@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raptor Bench 4.5 · Start here</title>
+<style>
+:root{--ink:#163a3d;--grey:#476661;--green:#006554;--deep:#0f383a;--edge:#d1dfd8;--fog:#f3f6f1;--rust:#8a340c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--fog);font:16px/1.53 system-ui,-apple-system,sans-serif}
+main,header>div,nav>div,footer{max-width:1020px;margin:auto;padding:0 30px}
+header{background:var(--deep);color:#fff;overflow:hidden}
+header>div{display:grid;grid-template-columns:1fr 320px;align-items:center;min-height:220px}
+header svg{width:100%;margin-bottom:-10px}
+h1,h2,h3,p{margin:0 0 .55em}
+h1{font:normal clamp(40px,6vw,66px)/1.08 Georgia,serif;letter-spacing:-.03em;margin:10px 0}
+h1 span{font:500 15px system-ui;vertical-align:middle;border:1px solid #78ab96;border-radius:20px;padding:4px 11px;letter-spacing:.01em}
+header p{font-size:17px;color:#dcf0e8;max-width:570px}
+small,.tag{font-weight:720;font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:block;color:var(--green)}
+header small{color:#a7dbc2}
+nav{background:white;border-bottom:1px solid var(--edge)}
+nav>div{display:flex;gap:32px}
+button{color:var(--ink);font:inherit;font-weight:650;font-size:15px;cursor:pointer;background:none;border:0;border-bottom:4px solid transparent;padding:17px 0 13px}
+button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #eba451;outline-offset:3px}
+button:hover,a:hover{text-decoration:underline}
+section{margin-top:32px}
+h2{font:normal clamp(27px,4vw,36px)/1.2 Georgia,serif;letter-spacing:-.025em}
+h3{font-size:18px;line-height:1.35}
+.intro{max-width:820px;color:var(--grey);margin-bottom:22px;font-size:17px}
+.panel,details{background:#fff;border:1px solid var(--edge);border-radius:11px;padding:22px 24px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.panel h3{margin:8px 0 14px}
+p:last-child{margin-bottom:0}
+ol,ul{padding:0 0 0 20px;margin:12px 0 0}
+li{padding-left:4px;margin:0 0 11px}li:last-child{margin:0}
+li::marker{font-weight:720;color:var(--green)}
+.note{background:#e2eee7;border-radius:9px;padding:17px 20px;margin:18px 0;color:#164638}
+.caution{background:#ffefd9;color:#723415;border-left:4px solid #bf641d;border-radius:0 8px 8px 0}
+code{font: 90%/1.55 ui-monospace,Consolas,monospace;color:#115e50;overflow-wrap:anywhere}
+a{color:var(--green)}
+details{margin-top:14px;padding:15px 20px}
+summary{font-weight:670;cursor:pointer}
+details p{margin-top:12px}
+dl{margin:0}dt{font-weight:700;margin-bottom:3px}dd{margin:0 0 16px;color:var(--grey)}dd:last-child{margin-bottom:0}
+.rows{border:1px solid var(--edge);border-radius:10px;background:white;overflow:hidden}
+.row{display:grid;grid-template-columns:29% 1fr;gap:8px 22px;padding:17px 20px}
+.row+.row{border-top:1px solid var(--edge)}
+.row b{display:block}
+.row p{margin:0}
+.row strong{display:block;color:var(--green);font-size:14px;margin-bottom:3px}
+.row strong.later{color:var(--rust)}
+footer{color:var(--grey);margin:38px auto;font-size:13px}
+footer>div{border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:16px}
+.links{display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:780px){header>div{grid-template-columns:1fr 180px}nav>div{gap:20px}.grid{grid-template-columns:1fr}.row{grid-template-columns:32% auto}}
+@media(max-width:595px){main,header>div,nav>div,footer{padding:0 17px}header>div{display:block;padding:28px 17px;min-height:0}header svg{display:none}header p{font-size:16px}nav>div{gap:12px;justify-content:space-between}button{font-size:13px;line-height:1.3;padding:13px 0 10px}.panel,.row{padding:17px}section{margin-top:24px}.row{display:block}.row p{margin-top:7px}.row code{display:inline}.intro{font-size:16px}}
+@media print{body{background:white;font-size:10pt}header,header p,header small{background:white;color:var(--ink)}header>div{display:block;min-height:0}h1{font-size:30pt}h2{font-size:21pt}header svg,nav{display:none}main,header>div,footer{padding:0}.grid{grid-template-columns:1.2fr 1fr}section[hidden]{display:block!important}section+section{break-before:page}.row,.panel,.note,details{break-inside:avoid;padding:10px}.intro{font-size:11pt}details>p{display:block}footer{margin:16px auto}a{text-decoration:none}h3{font-size:13pt}section{margin-top:16px}}
+
+.route{background:#f1f7f4;padding:8px;border-radius:10px}
+.route svg{width:100%;display:block;max-height:330px}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;justify-content:center}
+.key b{font-size:18px}
+#toggle{background:#11584f;color:white;font-size:14px;border:0;border-radius:6px;padding:10px 15px}
+#toggle:hover{background:#184340}
+#area .grid{grid-template-columns:1.04fr 1fr}
+#area .panel{padding:18px 20px}
+@media(max-width:820px){#area .grid{grid-template-columns:1fr}nav>div{flex-wrap:wrap;gap:0 20px;justify-content:flex-start}}
+@media(max-width:500px){nav>div{gap:0 13px}nav button{padding:11px 0 7px}}
+@media print{.route svg{max-height:220px}#toggle{display:none}#area .grid{grid-template-columns:1fr 1fr}}
+
+#scanner .grid{grid-template-columns:1.04fr 1fr}
+#scanner .panel{min-width:0}
+#scanner .panel p{font-size:15px}
+#scanner h3{margin:8px 0 10px}
+#scanner select{font:inherit;background:white;width:100%;margin:7px 0;border-radius:6px;border:1px solid #82aca0;padding:8px;color:var(--ink);font-weight:550}
+#scanner input[type=range]{accent-color:#086553;width:100%;margin:12px 0 6px}
+#scanner .figure{font:normal 37px/1.3 Georgia,serif;color:#133a36}
+#scanner .caption{color:var(--grey);font-size:14px}
+#scanner .labels{display:flex;justify-content:space-between;font-size:13px;font-weight:650}
+#scanner .thin{margin:14px 0;border-top:1px solid var(--edge)}
+#bins{display:flex;gap:4px;margin:6px 0 12px}
+#bins span{display:block;background:#dcbd9e;border-radius:3px;flex:1;height:14px}
+#bins span.pass{background:var(--green)}
+#bins span.none{background:repeating-linear-gradient(-45deg,#c1cec8,#c1cec8 3px,#eef1ef 3px,#eef1ef 6px)}
+#scanner .tagline{color:#78310f;font-weight:670}
+#beforeAfter{background:var(--green);color:white;border:0;border-radius:6px;padding:8px 18px;font-size:14px;margin:5px 0 10px}
+#exampleMap{display:block;width:100%;border-radius:8px;margin-bottom:8px}
+#scanner .key{justify-content:start;line-height:1.35}
+#scanner .maptext{min-height:48px}
+#scanner .dual{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#scanner .dual label{display:block;font-size:14px}
+#scanner .dual input{font:inherit;max-width:100%;width:100%;padding:6px;border:1px solid #71948a;border-radius:5px;margin-top:5px}
+#scanner .dual input:focus-visible,#scanner select:focus-visible{outline:2px solid #be5718}
+#massResult{display:block;margin-top:10px;font-weight:700}
+@media(max-width:900px){nav>div{flex-wrap:wrap;gap:0 20px;justify-content:flex-start}#scanner .grid{grid-template-columns:1fr}}
+@media(max-width:470px){#scanner .dual{grid-template-columns:1fr}#scanner .panel{padding:16px}nav>div{gap:0 14px}}
+@media print{#beforeAfter,#scanner input[type=range],#scanner .labels{display:none}#scanner .grid{grid-template-columns:1fr 1fr}#scanner .panel{padding:12px}#scanner .panel p{font-size:10pt}#scanner details{break-inside:avoid}#scanner select{appearance:none}}
+</style>
+</head>
+<body>
+<header><div>
+<div>
+<small>Field research &nbsp; / &nbsp; Project guide</small>
+<h1>Raptor Bench <span>4.5</span></h1>
+<p>Plan a survey, map fixed obstacles and record birds along the way.</p>
+</div>
+<svg viewBox="0 0 340 226" aria-hidden="true">
+<g fill="none" stroke="#39615b" stroke-width="1">
+<circle cx="181" cy="120" r="115"/><circle cx="181" cy="120" r="87"/><circle cx="181" cy="120" r="59"/><path d="M181 0V226M14 120H340" stroke-dasharray="3 7"/>
+<path d="M22 218C72 193 86 166 75 110S126 55 181 80 265 145 336 52" stroke="#8ac4a9" stroke-dasharray="4 6"/>
+</g>
+<circle cx="74" cy="126" r="4" fill="#efb168"/>
+<g transform="rotate(-13 180 110)">
+<path d="M174 98Q176 82 183 84L189 90 186 91 187 101Q201 101 223 85L258 75 306 75 288 80 313 83 283 86 306 90 277 92 294 97 268 98 280 103 252 103Q231 108 212 117L195 119 188 130 196 152Q182 159 166 152L174 131 166 119 140 116Q120 107 104 104L79 105 91 99 65 98 82 93 52 92 76 86 47 83 76 80 55 74 105 76Q134 81 153 94Z" fill="#c5e0ce"/>
+<path d="M107 88Q148 102 167 109M256 88Q219 102 194 110M181 106L181 144" fill="none" stroke="#699887" stroke-width="2"/>
+</g>
+</svg>
+</div></header>
+<nav aria-label="Guide"><div>
+<button data-page="scanner" aria-pressed="true">Scanner check</button>
+<button data-page="area" aria-pressed="false">Area search</button>
+<button data-page="start" aria-pressed="false">Get started</button>
+<button data-page="flight" aria-pressed="false">Who controls flight?</button>
+<button data-page="work" aria-pressed="false">What’s left?</button>
+<button data-page="files" aria-pressed="false">File map</button>
+</div></nav>
+<main>
+
+<section id="scanner">
+<h2>Will a small scanner see far enough?</h2>
+<p class="intro">For the example survey, <b>no</b>. Even the most favourable nominal leg needs more than 213 m of measured range for a diversion. The Livox Mid-360L typically sees a dark target at 45 m. You can still use its returns to map an obstacle before flight.</p>
+<div class="grid">
+<div class="panel">
+<small>01 &nbsp; / &nbsp; Example survey · 13 legs</small>
+<h3>Compare the range needed for a turn</h3>
+<label for="candidate" class="caption">Choose a sensor or try a different range</label>
+<select id="candidate">
+<option value="45">Livox Mid-360L · 45 m</option>
+<option value="10">Unitree L1 PM · 10 m</option>
+<option value="15">Unitree L1 RM or L2 · 15 m</option>
+<option value="450">Synthetic test scanner · 450 m</option>
+<option value="custom">Custom range</option>
+</select>
+<div class="labels"><span>1 m</span><output id="current" for="reach">45 m</output><span>500 m</span></div>
+<input id="reach" aria-label="Scanner range in metres" type="range" min="1" max="500" step="1" value="45">
+<div class="thin"></div>
+<div aria-live="polite"><div id="legCount" class="figure"></div><p id="verdict" class="tagline"></p></div>
+<div id="bins" aria-hidden="true"></div>
+<p class="caption">Green passes the range check only. Tan falls short. Stripes indicate no eligible alternate, even with unlimited range.</p>
+<p>The software checks the turn and the entire next leg. Passing this check cannot establish a clear path.</p>
+</div>
+<div class="panel">
+<small>02 &nbsp; / &nbsp; Ground survey · Separate test</small>
+<h3>See how the planner avoids a fixed object</h3>
+<svg id="exampleMap" viewBox="-270 -135 540 270" role="img" aria-label="Close-up of a tested survey route around a new exclusion">
+<defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#d7e5df" stroke-width="1" fill="none"/></pattern></defs>
+<rect x="-270" y="-135" width="540" height="270" fill="#eff6f2"/>
+<rect x="-270" y="-135" width="540" height="270" fill="url(#grid)"/>
+<circle r="33.05" fill="#f7cf8e" stroke="#ac661a" stroke-dasharray="4 3" stroke-width="1.7"/>
+<polyline id="beforeLine" fill="none" stroke="#ab4314" stroke-width="4" points="-90.0,350.0 60.0,350.0 720.0,208.5 720.0,491.5 0.0,1155.4 -0.0,-455.4 -180.0,-455.4 -180.0,1155.4 -360.0,1114.9 -360.0,-414.9 -540.0,-326.8 -540.0,1026.8 -720.0,867.9 -720.0,-167.9 -583.2,-65.3 -900.0,208.5 -900.0,491.5 180.0,1114.9 180.0,-414.9 360.0,-326.8 360.0,1026.8 540.0,867.9 540.0,-167.9" style="display:none"/>
+<polyline id="afterLine" fill="none" stroke="#006554" stroke-width="4" points="-90.0,350.0 60.0,350.0 51.5,-460.0 -231.5,-460.0 -895.4,260.0 715.4,260.0 715.4,440.0 -895.4,440.0 -854.9,620.0 674.9,620.0 586.8,800.0 -766.8,800.0 -607.9,980.0 427.9,980.0 325.3,843.2 51.5,1160.0 -231.5,1160.0 -854.9,80.0 674.9,80.0 586.8,-100.0 -766.8,-100.0 -607.9,-280.0 427.9,-280.0"/>
+<circle r="8.05" fill="#af421c" stroke="white" stroke-width="2"/>
+<path d="M31 -15L60 -33H94" fill="none" stroke="#853a13" stroke-width="1.6"/>
+<text x="101" y="-28" font-size="17" font-weight="620" fill="#883814">Exclusion</text>
+<path d="M-245 49V57H-195V49" stroke="#163a3d" stroke-width="2" fill="none"/>
+<text x="-242" y="43" style="font-size:16px" fill="#163a3d">50 m</text>
+</svg>
+<div class="key"><span style="color:#a73510">● Measured object</span><span style="color:#874603">◯ Added margin</span></div>
+<button type="button" id="beforeAfter" aria-pressed="true">Show original route</button>
+<p id="mapcaption" class="maptext" aria-live="polite">The revised passes clear the new exclusion and the 25 m test margin.</p>
+<p class="caption">This close-up uses two routes generated from the same boundary. A synthetic ground scan supplied the obstacle. Actual turns flown by PX4 can differ.</p>
+</div>
+</div>
+<div class="note caution"><b>Hold off on buying for flight.</b> The Mid-360L can flag obstacles and rule out turns. It cannot establish that the space ahead is clear. Live diversions still require a separately validated primary scanner, a reviewed mission and an independent pilot. A warning can leave the aircraft flying its previous course.</div>
+<div class="rows">
+<div class="row"><div><strong>Before buying</strong><b>Check your route</b></div><p>Open <b>Map &amp; aircraft → Area search</b>. Build the survey in tab 1. Enter the four measured limits in tab 3, then use <b>Scanner check</b> in tab 4. The example values above are specific to a software test.</p></div>
+<div class="row"><div><strong>From the ground</strong><b>Map an obstacle</b></div><p>Open the live Livox monitor from tab 4. With a stationary, level sensor at a surveyed point, choose <b>Map a fixed obstacle from the ground</b>. Review its circle, save a new fence and build the route again. Verify hidden sides, missing objects and all turns independently.</p></div>
+<div class="row"><div><strong>During bench tests</strong><b>Check a proposed turn</b></div><p>The optional Livox input can narrow the available paths or block a new request. Only the independent primary scan can trigger a diversion. A bird sighting never changes flight. Read <code>app/SCANNER.md</code> for the ROS 2 interface and fault checks.</p></div>
+</div>
+<details><summary>Will it fit my aircraft?</summary>
+<p>The head weighs 245 g before mounting and measures 65 × 65 × 63 mm. It uses Ethernet and lists 4.2 W at 12–27 V DC. The head alone is about 8.2% of a hypothetical 3 kg takeoff mass. Use the actual spare payload after the rest of the aircraft has been weighed.</p>
+<div class="dual"><label>Available payload in grams<input id="mass" type="number" min="0" step="any" placeholder="Measured allowance"></label><label>Mount, cables and power hardware in grams<input id="extra" type="number" min="0" step="any" placeholder="Weighed together"></label></div>
+<output id="massResult" for="mass extra" aria-live="polite"></output>
+<p>This arithmetic cannot verify balance, airflow, power peaks, mounting or whether the wing and propeller block the scan.</p></details>
+<details><summary>What do the specifications mean?</summary>
+<p>The <a href="https://www.livoxtech.com/mid-360l/specs">Livox data sheet</a> gives the 45 m typical range for 10% reflectivity at 100 klx. The 100 m cutoff does not promise detection there. The quoted ≤3 cm precision at 10 m uses an 80% reflective target at 25 °C. Its vertical view extends only 10° down and 34° up, even though it sees 360° horizontally.</p>
+<p><a href="https://www.mybotshop.de/Livox-Mid360L_1">MYBOTSHOP</a> listed €399.95 including 19% VAT before shipping, with manufacturer delivery unconfirmed. The <a href="https://www.unitree.com/L2/">Unitree comparison</a> lists the L1 PM from US$249 with 10 m at 10% reflectivity. The Unitree options above are range comparisons only.</p>
+<p>Verify the exact L version with <a href="https://github.com/Livox-SDK/livox_ros_driver2">Livox ROS Driver 2</a> before purchase. The desktop installer does not install ROS. There has been no hardware or firmware test.</p></details>
+<details><summary>Where did the 213 m figure come from?</summary>
+<p>The illustrative route uses a 130 m trigger plus an 8 m margin. A diversion must also see across the new approach and both ends of the next survey leg, with room for turns. The smallest optimistic bound across the nominal legs is 213.26 m. Real conditions may need more. A lower trigger alone would still leave zero legs passing at 45 m on this route.</p></details>
+</section>
+<section id="area">
+<h2>Choose the area. Let the software draw the route.</h2>
+<p class="intro">Open <b>Map &amp; aircraft → Area search</b> in version 4.5. The example below comes from a software test of the planner and scanner. This example used a synthetic 450 m primary scanner. No aircraft was connected.</p>
+<div class="grid">
+<div class="panel">
+<small>01 &nbsp; / &nbsp; What the pilot sets</small>
+<h3>A boundary and tested aircraft limits</h3>
+<ol>
+<li>Supply a QGroundControl <code>.plan</code> with a fence and planned home. Include known obstacles as exclusions. Leave the survey waypoints empty.</li>
+<li>Enter your aircraft’s tested limits, launch details and pass spacing. Choose <b>Build search route</b>. Inspect turns and any omitted passes.</li>
+<li>Choose <b>Save mission for QGroundControl</b>. The pilot still reviews and loads the plan and fence, verifies recovery and controls launch.</li>
+<li>Open <b>Find birds</b> and use the field recorder with your chosen model and bird. A sighting starts a record. The survey continues.</li>
+</ol>
+</div>
+<div class="panel">
+<small>02 &nbsp; / &nbsp; Example from the software test</small>
+<h3>One possible response to an obstruction</h3>
+<div class="route">
+<svg viewBox="0 0 530 530" role="img" aria-label="Synthetic circular study area with survey passes. The aircraft is approaching an obstacle before item 3. The possible diversion goes to item 6.">
+<circle cx="265" cy="265" r="240" fill="#e1efe6" stroke="#347262" stroke-width="3"/>
+<polyline points="265.0,265.0 265.0,190.0 214.6,40.0 315.4,40.0 486.7,220.0 43.3,220.0 43.3,310.0 486.7,310.0 447.8,400.0 82.2,400.0 123.3,345.3 214.6,490.0 315.4,490.0 447.8,130.0 82.2,130.0 123.3,184.7" fill="none" stroke="#668e83" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="265.0" cy="190.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="214.6" cy="40.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="315.4" cy="40.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="486.7" cy="220.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="43.3" cy="220.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="43.3" cy="310.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="486.7" cy="310.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="447.8" cy="400.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="82.2" cy="400.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="123.3" cy="345.3" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="214.6" cy="490.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="315.4" cy="490.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="447.8" cy="130.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="82.2" cy="130.0" r="3" fill="#648c83" stroke="white" stroke-width="2"/><circle cx="123.3" cy="184.7" r="3" fill="#648c83" stroke="white" stroke-width="2"/>
+<polyline id="old" points="407.4,136.7 486.7,220.0 43.3,220.0 43.3,310.0 486.7,310.0" fill="none" stroke="#aa541c" stroke-dasharray="9 6" stroke-width="4"/>
+<polyline id="new" points="407.4,136.7 486.7,310.0 447.8,400.0" fill="none" stroke="#0378ac" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="407.4" cy="136.7" r="9" fill="#053f46" stroke="white" stroke-width="2"/><circle cx="466.0" cy="198.3" r="10" fill="#c34919" stroke="white" stroke-width="2"/><circle cx="486.7" cy="310.0" r="8" fill="#036b9b" stroke="white" stroke-width="2"/>
+<text x="390" y="115" font-weight="700" font-size="21" fill="#053f46" text-anchor="end">Plane</text>
+<text x="475" y="247" font-weight="700" font-size="24" fill="#893e0e">3</text>
+<text x="459" y="298" font-weight="700" font-size="24" fill="#006592">6</text>
+<text x="265" y="288" font-size="19" text-anchor="middle" fill="#274941">Home</text>
+<circle cx="265" cy="265" r="6" fill="#0c463c"/>
+</svg><div class="key"><span><b style="color:#668e83">━</b> Survey</span><span><b style="color:#c34919">●</b> Obstacle</span><span><b style="color:#0378ac">━</b> Alternate</span></div></div>
+<p id="explain" aria-live="polite">A scanner return blocked the approach to item 3. The software requested item 6 and skipped three items.</p>
+<button id="toggle" aria-pressed="true" type="button">Show original route</button>
+</div></div>
+<div class="note caution"><b>Bench prototype with real flight requests.</b> Use only with propulsion disconnected during development. The example lines show requested waypoints. Actual PX4 turns can differ. The aircraft, firmware, camera, radio and scanner have not been tested together.</div>
+<details><summary>What happens if the way ahead is blocked?</summary>
+<p>Known exclusions shape the planned route. A separate experimental interface can request a later loaded survey waypoint after pilot approval of scanner diversions. It measures the shortcut and exit against the fence and scanner coverage. It can skip part of the survey. If no path qualifies, the app calls for pilot takeover. PX4 may keep flying the last route.</p>
+<p>The prototype requires a dedicated, validated 360° scanner covering the flight height band. The bird camera cannot do this job. Sensors, mounting, actual flight limits and latency still need engineering and testing. See <code>app/AREA_SEARCH.md</code> in the ZIP for the interface and limitations.</p></details>
+<details><summary>What does the app do if it finds a bird?</summary><p>It records the selected label and the track in the camera image. No detection changes the aircraft’s route, speed or altitude. If the track is lost, the camera resumes looking for that label. Several sightings may be the same bird.</p></details>
+</section>
+<section id="start">
+<h2>Start with one folder and one launcher</h2>
+<p class="intro">Version 4.5 includes the earlier tools. Keep your older recordings, models, saved setups and calibration files. You can leave the code in the <code>app</code> folder alone.</p>
+<div class="grid">
+<div class="panel">
+<small>01 &nbsp; / &nbsp; Open the app</small>
+<h3>On a laptop or desktop</h3>
+<ol>
+<li>Extract <b>RaptorBench_4_5.zip</b>. Open the extracted folder.</li>
+<li>Use Python 3.10 or later with Tk. On Windows, double-click <b>Open_Raptor_Bench.pyw</b> if Python opens .pyw files. On macOS or Linux, open a terminal in this folder and run <code>python3 Open_Raptor_Bench.pyw</code>.</li>
+<li>Choose <b>Setup → Install desktop</b> for video, maps and calibration. Choose <b>Install full</b> if you also want YOLO and flight logs. The installer needs internet access.</li>
+</ol>
+</div>
+<div class="panel">
+<small>02 &nbsp; / &nbsp; Try a sample</small>
+<h3>No drone or model needed</h3>
+<p>Choose <b>Start here → Practice study</b>. Pick a folder. The app creates a short synthetic example with two moving shapes.</p>
+<p>Press <b>Play</b>. Type <b>Straight motion</b> under Behaviour and click <b>Save</b>. Try the second sighting and label its turn.</p>
+<p>In <b>Record &amp; review → Study report</b>, open <code>observations.behaviour.csv</code> from the practice folder. You get a printable report and a spreadsheet-ready CSV.</p>
+</div>
+</div>
+<div class="note caution"><b>Aircraft status</b> &nbsp; The flight interface is experimental and can send real commands. Keep propulsion disconnected for bench work. You can do all the practice steps without opening the PX4 panel.</div>
+<details><summary>I already have a bird video</summary>
+<p>Choose <b>Record &amp; review → Review &amp; calibration → Review recording</b>. Add a trusted Ultralytics detection or segmentation model in .pt format and select one of its native labels. Trusted files matter because model files can execute code. A label called “bird” cannot distinguish species. Model weights are separate from the app.</p>
+<p>Choose an MP4 or AVI and a results folder. After processing, open <code>birds.csv</code> in <b>Behaviour journal</b> and review the original video. Use <code>birds.behaviour.csv</code> in <b>Study report</b>. A standard monocular video supplies no calibrated distance in this app.</p>
+</details>
+<details><summary>I want to record with a camera</summary>
+<p>In <b>Camera setup</b>, select a live device, a trusted detector and a label. If available, select calibration for that exact stereo pair and resolution. Set your own comparison distance and minimum alert. Use <b>Camera setup → Save camera setup as…</b> and close the window. Open <b>Field recorder</b>, choose the saved setup and a results folder, then record.</p>
+<p>Open <code>observations.csv</code> in <b>Behaviour journal</b>. Keep the matching <code>capture.avi</code> beside it. The recorder starts a separate sighting after loss or confusion. One bird may appear in several sightings. Keep raw data private, including locations in maps and flight logs.</p>
+</details>
+<details><summary>The launcher won’t open</summary>
+<p>Extract the whole ZIP before opening the launcher. Keep the <code>app</code> folder beside it. On Windows, try <code>py -3 Open_Raptor_Bench.pyw</code> in a terminal in the extracted folder. On macOS or Linux, run <code>python3 -m tkinter</code> to check that Python can open a desktop window. The desktop installation needs Tk, pip, venv support and a writable folder.</p>
+<p>If the app opens but a tool is missing packages, check the last lines in <b>Setup</b>. Desktop and Full install in a local <code>.venv</code> folder. Full can take several GB. The manual installation instructions are in <code>app/README.md</code>.</p>
+</details>
+</section>
+<section id="flight">
+<h2>PX4 flies the plane</h2>
+<p class="intro">The flight controller runs its own PX4 firmware. Raptor Bench runs on a separate computer. Its earlier PX4 survey panel has three controls below. The new Area search panel is separate. Only one panel should be connected at a time.</p>
+<div class="rows">
+<div class="row"><div><b>Begin a stored mission</b><code>survey_link.py</code></div><p>The pilot reviews and loads a route and fence through QGroundControl. Area search can generate the waypoints. After pilot arming and confirmation, the app can request Mission with a Takeoff item active. The aircraft still needs a configured launch method. A hand or catapult launch requires a physical launch.</p></div>
+<div class="row"><div><b>Change airspeed</b><code>survey_pace.py</code></div><p>On one approved level, straight leg, a series of stereo measurements can lead to a small airspeed request inside pilot-approved limits. PX4 controls pitch and throttle. Wind and the bird’s motion affect the actual gap. The minimum distance triggers a warning and blocks adjustments. It cannot force separation.</p></div>
+<div class="row"><div><b>Request Return</b><code>survey_link.py</code></div><p>The pilot can request PX4’s configured Return mode during a qualifying survey. The app does not check the actual recovery route. Closing the panel or stopping speed adjustments can leave the previous mission and requested speed in effect.</p></div>
+</div>
+<div class="note caution"><b>If the bird turns</b> &nbsp; The image tracker can continue while the bird stays visible. The plane keeps following its stored route. There is no autonomous pursuit module or hidden switch in this release.</div>
+<h3>What happens near an obstacle?</h3>
+<p>Area search checks mapped exclusions. The optional scanner interface can select a later approved survey item for a limited diversion. The older PX4 survey panel uses stereo warnings only. Neither screen guarantees obstacle clearance.</p>
+<p>The flight panel requires a verified study area for Mission and speed requests. It also checks the controller’s reported fence health. The software cannot replace an independent pilot radio, onboard failsafes or tested takeover controls.</p>
+</section>
+<section id="work">
+<h2>What works and what still needs building</h2>
+<p class="intro">The research tools can be tried on a computer. The proposed fixed wing has no tested hardware configuration yet.</p>
+<div class="rows">
+<div class="row"><div><strong>Available in software</strong><b>Identify and record</b></div><p>Load a trusted detector, choose its label and record image tracks. The field recorder keeps looking for new sightings after loss. Measure accuracy, missed birds, false matches and track switches on representative labelled footage before drawing conclusions.</p></div>
+<div class="row"><div><strong>Available in software</strong><b>Review behaviours</b></div><p>Play a sighting, mark its interval, confirm species if known, enter behaviour, confidence and notes, then export a report. A person assigns the behaviours. Tracker IDs cannot establish biological identity or population counts.</p></div>
+<div class="row"><div><strong>Needs calibration</strong><b>Measure range</b></div><p>Use a synchronized stereo pair. Calibrate at the actual capture settings, then compare estimates with independent measurements at the intended distances. Report error and the fraction of unusable frames. No universal range or precision has been demonstrated.</p></div>
+<div class="row"><div><strong>Prototype</strong><b>Search an area</b></div><p>Area search exports a connected QGroundControl mission from your fence, planned home and aircraft limits. Its preview reports omitted segments. An independent pilot must review and upload the mission and fence. The separate Survey lines tool produces a GIS layer only.</p></div>
+<div class="row"><div><strong>Prototype</strong><b>Takeoff and control</b></div><p>Verify the stored mission, airspeed feedback, geofence action, radio takeover, command loss and recovery on the exact PX4 firmware and controller. The app never arms the plane. No physical test has been completed.</p></div>
+<div class="row"><div><strong>Limited prototype</strong><b>React to obstacles</b></div><p>Automatic skips to a later survey waypoint require a dedicated scanner, confirmed route and independent pilot control. Open-ended path planning, moving-object avoidance and physical validation remain unfinished.</p></div>
+<div class="row"><div><strong class="later">Unfinished</strong><b>Build the aircraft</b></div><p>Finalize the wing, measured mass and balance, propulsion, payload, camera mounting, onboard compute and power budget. Integrate GNSS, airspeed sensing, pilot radio and V-tail controls. Configure PX4 and verify the actual aircraft with a fixed-wing flight team. Quietness and endurance remain unmeasured.</p></div>
+</div>
+<div class="note"><b>Best next milestone for the study</b> &nbsp; Review one real clip with a trusted detector. Compare it with manual annotations of the same frames. That gives you measurable results before the airframe exists.</div>
+</section>
+<section id="files">
+<h2>Which file does what?</h2>
+<p class="intro">All the source files below live in <code>app</code>. Use the launcher for normal work. The names are here if you need to explain the project to a supervisor or engineer.</p>
+<div class="rows">
+<div class="row"><div><b>Fly the plane</b></div><p><b>PX4 firmware on the flight controller</b> executes the stored mission and operates the flight controls. Its firmware and aircraft settings are separate from this ZIP.</p></div>
+<div class="row"><div><b>Generate a survey</b></div><p><code>search.py</code> opens the area search window. <code>search_geometry.py</code> selects connected passes with room for turns. <code>search_plan.py</code> writes a QGroundControl mission.</p></div>
+<div class="row"><div><b>Read and use Livox data</b></div><p><code>livox_input.py</code> receives ROS 2 messages. <code>livox_panel.py</code> shows the returns. <code>livox_map.py</code> adds a fixed exclusion. <code>livox_guard.py</code> can restrict an automatic diversion. <code>sensor_fit.py</code> checks the range needed for a route.</p></div>
+<div class="row"><div><b>Check and request a diversion</b></div><p><code>obstacle_feed.py</code> reads the scanner. <code>diversion.py</code> tests possible shortcuts. <code>search_watch.py</code> manages permission and requests a later mission item via <code>survey_link.py</code>.</p></div>
+<div class="row"><div><b>Talk to PX4</b></div><p><code>survey.py</code> shows the live panel. <code>survey_session.py</code> manages permission, recording and sensor checks. <code>survey_link.py</code> sends and checks the actual MAVLink requests.</p></div>
+<div class="row"><div><b>Assess speed and distance</b></div><p><code>stereo.py</code> estimates range. <code>calibrate_pair.py</code> creates the calibration. <code>survey_pace.py</code> calculates limited airspeed requests for one approved leg.</p></div>
+<div class="row"><div><b>Check the area</b></div><p><code>transects.py</code> drafts sample lines. <code>study_area.py</code> previews the fence. <code>area_readback.py</code> and <code>area_guard.py</code> compare it with PX4 and check reported position. <code>scene_warning.py</code> and <code>scene_watch.py</code> handle forward warnings.</p></div>
+<div class="row"><div><b>Find birds in images</b></div><p><code>model_catalog.py</code> and <code>model_picker.py</code> handle labels. <code>station.py</code> opens the camera station. <code>perception.py</code> tracks a bird in the image. <code>field_recorder.py</code> saves the study.</p></div>
+<div class="row"><div><b>Study behaviour</b></div><p><code>review.py</code> analyses saved footage. <code>behaviour.py</code> saves annotations. <code>study_report.py</code> summarizes them. <code>follow_view.py</code> crops a recorded video. <code>flight_review.py</code> aligns observations and recorded flight data.</p></div>
+<div class="row"><div><b>Open the tools</b></div><p><code>home.py</code> opens the main menu. <code>start.py</code> contains the review and calibration tabs. <code>Flight_lab.html</code> is a separate demonstration. <code>test_*.py</code> files test the software.</p></div>
+<div class="row"><div><b>Autonomous pursuit</b></div><p>No file implements this. It would be a separate flight-guidance function that decides where the aircraft goes when the bird changes direction. It is outside this release.</p></div>
+</div>
+</section>
+</main>
+<footer><div><span>Raptor Bench 4.5 &nbsp; / &nbsp; PX4 reference documents</span>
+<div class="links"><a href="https://docs.px4.io/v1.17/en/flight_modes_fw/mission">Mission</a><a href="https://docs.px4.io/v1.17/en/flight_stack/controller_diagrams">Flight controls</a><a href="https://docs.px4.io/v1.17/en/computer_vision/collision_prevention">Collision prevention</a></div>
+</div></footer>
+<script>
+const buttons=[...document.querySelectorAll('nav button')], pages=[...document.querySelectorAll('main section')];
+function show(key){
+  if(!pages.some(e=>e.id===key)) key='scanner';
+  for(const p of pages)p.hidden=p.id!==key;
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.page===key));
+}
+for(const button of buttons)button.addEventListener('click',()=>show(button.dataset.page));
+show(location.hash.slice(1));
+const toggle=document.querySelector('#toggle');
+toggle.onclick=()=>{
+ const enabled=toggle.getAttribute('aria-pressed')!=='true';
+ toggle.setAttribute('aria-pressed',String(enabled));
+ document.querySelector('#new').style.display=enabled?'':'none';
+ document.querySelector('#old').style.display=enabled?'':'none';
+ document.querySelector('#explain').textContent=enabled?'A scanner return blocked the approach to item 3. The software requested item 6 and skipped three items.':'The original survey aims for item 3, passing through the reported obstruction. The orange dot is the simulated scanner return.';
+ toggle.textContent=enabled?'Show original route':'Show tested diversion';
+};
+
+const bounds=[404.64119757306037, 213.2588547035593, 278.0501842625139, 282.17199478819765, 230.5432169944059, null, null, null, 397.44182718184317, null, null, null, null];
+const byId=id=>document.getElementById(id);
+function fit(){
+ let m=Number(byId('reach').value);
+ const count=bounds.filter(b=>b!==null && b<m).length;
+ byId('current').textContent=m+' m';
+ byId('legCount').textContent=count+' of '+bounds.length+' legs';
+ byId('verdict').textContent=count?'Might have enough range for a diversion.':'No leg passes the range check.';
+ byId('bins').replaceChildren(...bounds.map((b,i)=>{
+   let box=document.createElement('span');
+   box.className=b===null?'none':b<m?'pass':'';
+   box.title='Leg '+(i+1)+' · '+(b===null?'No alternate':'More than '+b.toFixed(2)+' m');
+   return box;
+ }));
+}
+byId('candidate').onchange=e=>{if(e.target.value!=='custom'){byId('reach').value=e.target.value;fit();}else byId('reach').focus()};
+byId('reach').oninput=()=>{byId('candidate').value='custom';fit()};
+fit();
+byId('beforeAfter').onclick=()=>{
+ const el=byId('beforeAfter'), showNew=el.getAttribute('aria-pressed')!=='true';
+ el.setAttribute('aria-pressed',String(showNew));
+ byId('beforeLine').style.display=showNew?'none':'';
+ byId('afterLine').style.display=showNew?'':'none';
+ el.textContent=showNew?'Show original route':'Show revised route';
+ byId('mapcaption').textContent=showNew?'The revised passes clear the new exclusion and the 25 m test margin.':'The original pass runs directly through the measured object. The planner had no exclusion here.';
+};
+function weight(){
+ const a=byId('mass').valueAsNumber,b=byId('extra').valueAsNumber,d=a-b-245;
+ byId('massResult').textContent=!(a>=0&&b>=0)?'Enter both masses to check the allowance.':d>=0?Number(d.toFixed(2))+' g of payload remaining by mass alone.':Number((-d).toFixed(2))+' g over the allowance.';
+}
+byId('mass').oninput=byId('extra').oninput=weight;
+weight();
+
+let expanded=[];
+addEventListener('beforeprint',()=>{expanded=[...document.querySelectorAll('details:not([open])')];expanded.forEach(d=>d.open=true)});
+addEventListener('afterprint',()=>expanded.forEach(d=>d.open=false));
+</script>
+</body></html>

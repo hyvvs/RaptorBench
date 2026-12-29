@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raptor Bench 4.5 · What can it fly?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a3c;background:#f4f6f1;font:16px/1.53 system-ui,sans-serif}
+main,header>div,footer{max-width:1070px;margin:auto;padding:0 30px}
+header{background:#123d3d;color:#fff;padding:28px 0 32px}
+h1,h2,h3,p{margin:0 0 .55em}h1,h2{font:normal clamp(32px,5vw,47px)/1.13 Georgia,serif;letter-spacing:-.03em}h1{margin:11px 0}h2{font-size:clamp(26px,4vw,34px);margin-top:32px}
+h3{font-size:18px;line-height:1.35}header p{max-width:790px;color:#dcf4e9;margin:0}small{font-size:12px;font-weight:720;letter-spacing:.13em;text-transform:uppercase;color:#136b59}header small{color:#a7dfca}
+.grid{display:grid;grid-template-columns:1.03fr 1fr;gap:22px;align-items:start}
+.panel,.box{border:1px solid #d5dfd9;border-radius:12px;background:white;overflow:hidden}
+.panel{padding:18px}svg{display:block;width:100%;height:auto;border-radius:7px;background:#eff5f0}svg text{font-family:system-ui,sans-serif;fill:#173c3d;font-size:17px;font-weight:610}svg .light{font-size:15px;font-weight:500;fill:#415b5a}
+.caption{font-size:14px;color:#506461;margin:12px 0 0}button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #b7cbc2;background:#fff;color:#143a3b;border-radius:7px;padding:8px 11px;text-align:left;flex:1}
+button:hover{background:#e8f1eb}button[aria-pressed=true]{color:white;background:#11685b;border-color:#11685b}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ed9751;outline-offset:3px}
+.controls{display:flex;gap:8px;margin:12px 0;font-size:14px}.controls b{display:block;font-size:19px;white-space:nowrap;letter-spacing:-.02em}
+#explanation{background:#e4efe8;padding:14px 16px;border-radius:9px;min-height:120px}
+p+p{margin-top:12px}.math{margin-top:18px;border-top:1px solid #d4dfd9;padding-top:16px}
+.note{padding:16px 19px;background:#ffedd9;border-left:4px solid #b75418;border-radius:0 10px 10px 0;margin-top:20px;color:#703413}
+.row{padding:16px 18px;display:grid;grid-template-columns:1fr 3.2fr;gap:20px}.row+.row{border-top:1px solid #dbe3df}.row p{margin:0}.row strong{display:block;color:#126957;font-size:14px}.row .no{color:#92400c}
+details{margin-top:13px;border:1px solid #d5dfd9;border-radius:8px;background:white;padding:13px 17px}summary{cursor:pointer;font-weight:680}
+code{font:14px/1.5 ui-monospace,monospace;color:#126957;overflow-wrap:anywhere}dl{font-size:15px}dt{font-weight:680}dd{margin:3px 0 9px}a{color:#026556}footer{margin:22px auto 42px;font-size:14px;color:#456462}.links{display:flex;flex-wrap:wrap;gap:7px 20px;margin-top:10px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.panel{padding:12px}#explanation{min-height:0}svg{max-height:430px}main,header>div,footer{padding:0 17px}}
+@media(max-width:570px){.row{display:block}.row p{margin-top:6px}.controls{gap:5px}.controls b{font-size:16px}.controls button{font-size:13px;padding:8px}.panel{padding:9px}header{padding:22px 0}h2{margin-top:24px}svg text{font-size:19px}svg .light{font-size:17px}}
+@media print{body{font-size:10pt;background:white}main,header>div,footer{padding:0}header,header p,header small{background:white;color:#163c3b}header{padding:0}h1{font-size:26pt}h2{font-size:20pt}.grid{grid-template-columns:1fr 1fr}.row,details,.note{break-inside:avoid}.controls{display:none}#cap{break-before:page}.panel{padding:10px}.row{display:grid;padding:10px}.row strong{font-size:10pt}#explanation{min-height:0}}
+</style></head>
+<body><header><div>
+<small>Raptor Bench 4.5 &nbsp; / &nbsp; Software review</small>
+<h1>What can it fly today?</h1>
+<p>Raptor Bench can plan a survey and send limited requests to PX4. The aircraft is still a design. The software has been tested with synthetic inputs and scripted devices, with no flight test.</p>
+</div></header>
+<main>
+<h2>Where the 213 metres came from</h2>
+<div class="grid">
+<div class="panel">
+<svg viewBox="0 0 540 495" role="img" aria-labelledby="mapName mapDesc">
+<title id="mapName">Illustrative range around an aircraft on the approach to waypoint 3</title>
+<desc id="mapDesc">The plane is facing right, 34 metres short of waypoint 3. The possible rejoin at 6 is 117 metres away. The next waypoint 7 is 205.21 metres away. A range circle centred on the plane shows the selected comparison distance.</desc>
+<defs><pattern id="grid" height="50" width="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" stroke="#d6e0d9" stroke-width="1" fill="none"/></pattern></defs>
+<rect width="540" height="495" fill="url(#grid)"/>
+<circle id="reach" cx="115" cy="118" r="90" fill="#59bb9e" fill-opacity=".18" stroke="#147663" stroke-width="2.6"/>
+<path d="M0 118H183" stroke="#445954" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
+<path d="M115 118L313.382 242.107 390.09 422.579" stroke="#cc7136" stroke-width="32.2" stroke-linecap="round" stroke-linejoin="round" opacity=".21" fill="none"/>
+<path d="M115 118L313.382 242.107 390.09 422.579" stroke="#ad4815" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M115 118L390.09 422.579" stroke="#49605c" stroke-dasharray="5 6" stroke-width="2" fill="none"/>
+<path d="M95 108L108 110L103 88L112 88L124 110L142 115L148 118L142 121L124 126L112 148L103 148L108 126L95 128L90 135L86 135L88 118L86 101L90 101Z" stroke="white" stroke-width="2" fill="#113e40"/>
+<g fill="white" stroke-width="3"><circle cx="183" cy="118" r="6" stroke="#445954"/><circle cx="313.382" cy="242.107" r="7" stroke="#ad4815"/><circle cx="390.09" cy="422.579" r="7" stroke="#ad4815"/></g>
+<text x="74" y="64">Aircraft</text>
+<text x="223" y="89">3 · Original waypoint</text>
+<path d="M189 115L216 87" stroke="#445954" stroke-width="1.5"/>
+<text x="333" y="227">6 · Rejoin</text><text x="333" y="249" class="light">117 m away</text>
+<text x="214" y="446">7 · Next waypoint</text><text x="214" y="469" class="light">205.21 m away</text>
+<path d="M26 429V438H126V429" fill="none" stroke="#193e3e" stroke-width="2.3"/>
+<text x="52" y="421" class="light">50 m</text>
+<text x="25" y="274" id="rLabel" style="fill:#106454">45 m radius</text>
+<text x="25" y="297" class="light">Range comparison</text>
+</svg>
+<p class="caption">Top view to scale from the synthetic survey. Orange shows a possible shortcut and its next leg. The dashed diagonal measures distance. The green circle compares ranges and makes no claim about visibility or clearance.</p>
+</div>
+<div>
+<small>Compare three distances</small>
+<div class="controls" role="group" aria-label="Range shown on the map">
+<button data-radius="45" aria-pressed="true"><b>45 m</b>Livox</button>
+<button data-radius="117.00194" aria-pressed="false"><b>117 m</b>Rejoin</button>
+<button data-radius="213.25885" aria-pressed="false"><b>213.26 m</b>Full check</button>
+</div>
+<div id="explanation" aria-live="polite">The Livox Mid-360L has a typical range of 45 m on a 10% reflective target in bright daylight. Both later waypoints lie beyond that circle.</div>
+<p class="math"><b>Why the extra distance?</b> Version 4.5 can ask PX4 to skip to an already loaded waypoint. It checks the shortcut, the rejoin turn and the entire following straight segment before committing.</p>
+<p>The most favourable limiting position on this example approach puts waypoint 7 about 205.21 m away. Adding 8 m of example clearance and 5 cm of geometric padding gives <b>213.26 m</b>. Even that range alone cannot establish that the manoeuvre is possible.</p>
+<p class="caption">This is an optimistic lower bound across the planned straight legs. The illustrated position is at the limit of the allowed approach. The calculation does not prove a flyable turn. PX4 has no universal 213 m sensor requirement.</p>
+</div></div>
+<div class="note"><b>Could the aircraft use a shorter view?</b> A different controller could repeatedly plan just the next few seconds while keeping room for a way out. Version 4.5 has no such controller. At 20 m/s the aircraft covers 45 m in 2.25 seconds. Scanning, processing and starting the turn take part of that time. A fixed wing must keep moving, and the sensor’s vertical field of view rotates as the aircraft banks.</div>
+<h2 id="cap">What each tool does</h2>
+<p>The two aircraft panels are separate alternatives. Use one controller interface at a time. Neither is validated for flight.</p>
+<div class="box">
+<div class="row"><div><strong>Observation</strong><b>Camera setup</b></div><p>Open a local camera or clip, choose a trusted YOLO model and pick one of its native labels. Tracks a detection in the image. A model trained only for “bird” cannot distinguish an eagle from a kite. A separate classifier can suggest a species for review. No trained weights are supplied.</p></div>
+<div class="row"><div><strong>Measurement</strong><b>Stereo vision</b></div><p>An aligned, calibrated stereo pair can estimate distance and an uncertainty interval. A single ordinary camera does not provide this measurement here. Poor texture, range or visibility can leave distance unknown. The Livox monitor reports nearby returns without identifying a bird.</p></div>
+<div class="row"><div><strong>Research</strong><b>Field recorder</b></div><p>Writes video and sighting logs. Searches again after a lost or ambiguous track. A later sighting can be a different individual. The journal and study report support manual behaviour annotations and data export. The recorder sends no flight requests.</p></div>
+<div class="row"><div><strong>Planning</strong><b>Area search</b></div><p>Builds a connected survey from the fence, home and aircraft limits. Can plan around mapped exclusions, including a circle drafted from a stationary ground scan. A person reviews and loads the plan and fence through QGroundControl. No live exploration of unknown terrain is implemented.</p></div>
+<div class="row"><div><strong>Real command interface</strong><b>Area search during flight</b></div><p>After approval, a separate validated 360° primary scan can trigger a request to skip to a later stored survey waypoint. The Livox input can reject a proposed path or block a new request. No Livox-only steering, automatic launch or camera-driven turn is available in this panel.</p></div>
+<div class="row"><div><strong>Real command interface</strong><b>PX4 survey</b></div><p>After independent arming and pilot approval, this panel can request Mission with Takeoff active, bounded airspeed adjustments on one straight level leg for one confirmed stereo track, and configured Return. It cannot turn after a bird. At the minimum distance or on track loss it blocks new speed requests. The aircraft may retain its previous speed.</p></div>
+<div class="row"><div><strong>Aircraft firmware</strong><b>PX4</b></div><p>With a properly configured aircraft, PX4 stabilizes the plane, navigates the loaded mission and manages airspeed and altitude. The airframe build, V-tail setup, sensor installation, flight limits, pilot takeover and recovery are unverified.</p></div>
+<div class="row"><div><strong class="no">Missing</strong><b>Autonomous operation</b></div><p>No continuous local obstacle avoidance, guaranteed separation, automatic bird pursuit, gimbal control, reliable individual re-identification or measurement of true bird speed. No integrated one-button flight from launch to landing. An app warning or disconnect cannot stop a flying aircraft.</p></div>
+</div>
+<details><summary>Which files in the ZIP handle these functions?</summary><dl>
+<dt>Camera and observations</dt><dd><code>model_picker.py</code>, <code>perception.py</code>, <code>stereo.py</code>, <code>field_recorder.py</code></dd>
+<dt>Area search and range checks</dt><dd><code>search_plan.py</code>, <code>search_geometry.py</code>, <code>sensor_fit.py</code>, <code>diversion.py</code>, <code>search_watch.py</code></dd>
+<dt>Scanner input and restrictions</dt><dd><code>obstacle_feed.py</code>, <code>livox_input.py</code>, <code>livox_map.py</code>, <code>livox_guard.py</code></dd>
+<dt>Supervised flight requests and speed feedback</dt><dd><code>survey_session.py</code>, <code>survey_pace.py</code>, <code>survey_link.py</code></dd>
+</dl></details>
+</main><footer><b>Verification</b> &nbsp; The packaged version passed 463 software tests. No physical Livox, real ROS 2 driver, PX4 firmware, flight controller or airframe was validated. This offline guide cannot connect to hardware.
+<div class="links"><a href="https://www.livoxtech.com/mid-360l/specs">Livox specifications</a><a href="https://docs.px4.io/main/en/flight_modes_fw/mission">PX4 fixed-wing Mission</a><a href="https://docs.px4.io/main/en/computer_vision/collision_prevention">PX4 collision prevention</a><a href="https://docs.px4.io/main/en/flight_stack/controller_diagrams">PX4 flight controls</a></div></footer>
+<script>
+const msgs=[
+document.querySelector('#explanation').textContent,
+'Waypoint 6 is already about 117 m away here. Removing the check on the following leg would still put the rejoin point beyond the Livox’s typical 45 m reach. This is one specific route.',
+'The circle now reaches the far end of the next leg plus the example buffer. This is a geometric lower bound. Weather, obstructions, turn limits and actual sensor coverage can still rule out a diversion.'
+];
+const buttons=[...document.querySelectorAll('button[data-radius]')];
+buttons.forEach((b,i)=>b.onclick=()=>{
+  buttons.forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+  document.getElementById('reach').setAttribute('r',Number(b.dataset.radius)*2);
+  document.getElementById('rLabel').textContent=b.querySelector('b').textContent+' radius';
+  document.getElementById('explanation').textContent=msgs[i];
+});
+</script></body></html>

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Raptor Bench · Flight lab</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#006456;--ink:#153935;--text:#526862;--line:#cddad1;--paper:#f6f7f0;--orange:#ab501d}
+body{margin:0;font:15px/1.48 system-ui,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:#113b38;color:white}
+main,header>div{max-width:1220px;margin:auto;padding:0 30px}
+header>div,.row,.top,.player,.legend,.tabs{display:flex;gap:14px;align-items:center}
+header>div{min-height:64px;font-weight:650;font-size:17px}
+.logo{width:46px;color:#cbeaab}
+.badge{font-size:12px;font-weight:600;letter-spacing:.03em;margin-left:auto;border:1px solid #78a5a0;border-radius:20px;padding:4px 11px;color:#e2f5ef}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(31px,4vw,47px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:650}
+p,small{color:var(--text)}
+.top{justify-content:space-between;margin:25px 0 21px;flex-wrap:wrap}
+.top p{margin-top:7px;max-width:760px}
+.slug{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:var(--green);margin-bottom:5px}
+button,input,select{font:inherit;min-width:0;color:var(--ink);background:white;border:1px solid #9db5ac;border-radius:7px;padding:9px 10px}
+button,select{cursor:pointer}
+button{font-weight:620;font-size:14px}
+button:hover{background:#e5f1eb}button:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover,[aria-pressed=true]:hover{background:#004d44}
+:focus-visible{outline:3px solid #eb9d32;outline-offset:3px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:298px minmax(0,1fr);gap:20px;align-items:start}
+.panel,.box{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.panel{padding:18px 19px}
+label{display:block;font-weight:620;font-size:13px;margin:14px 0 5px}
+label span{font-weight:400;color:var(--text)}
+select,input{font-size:14px;width:100%}
+small{display:block;font-size:13px;margin-top:6px}
+.panel .primary{padding:11px;width:100%;margin-top:16px}
+.actionLink{font-size:13px;padding:5px 0;color:var(--green);border:none;background:none;text-decoration:underline;text-underline-offset:3px}
+.note{margin-top:15px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--text)}
+.tabs{gap:6px}
+.warn{color:#973b15;margin-top:7px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0}
+.kpis>div{padding:1px 15px;min-width:0}
+.kpis>div+div{border-left:1px solid var(--line)}
+.kpis span,.label{font-size:12px;color:var(--text);font-weight:550;display:block}
+.kpis b{font-weight:600;font-size:clamp(18px,2.1vw,27px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.kpis i{font-weight:400;font-size:13px;font-style:normal;margin-left:4px;color:var(--text)}
+.map{position:relative;background:#103e3c;color:white}
+.map svg,.chart{display:block;width:100%;height:auto}
+.map .legend{color:#e0efea;position:absolute;left:2.5%;top:5%;gap:16px;font-weight:530;letter-spacing:.01em}
+.legend{gap:17px;flex-wrap:wrap;font-size:12px}
+.key:before{display:inline-block;content:"";width:9px;height:9px;background:var(--c);border-radius:9px;margin-right:6px}
+.status{background:#e3f2e8;border-block:1px solid #cee2d6;padding:11px 16px;display:flex;flex-wrap:wrap;gap:5px 12px;font-size:14px}
+.status b{color:#035d4f}.status.caution{background:#fff1df;border-color:#efcfaf}.caution b{color:#983f10}
+.player{padding:12px 16px;gap:10px;font-size:13px}
+.player button{min-width:69px}.player select{width:auto}.player input{flex:1;accent-color:var(--green);padding:0}
+.chartbox{padding:14px 17px;border-top:1px solid var(--line)}
+.row{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.chartbox p{font-size:13px;margin-top:5px}
+.chart{margin-top:6px}
+#progress{min-width:85px;text-align:right}
+details{margin:17px 0 40px;border-top:1px solid var(--line);padding:14px 0;color:var(--text);font-size:14px}
+summary{font-weight:600;color:var(--green);cursor:pointer}details p{max-width:920px;margin:8px 0}
+#caption{overflow-wrap:anywhere}
+#timing{background:#edf3f0;padding:13px 17px;overflow-wrap:anywhere;font-size:13px}
+#now{font-size:12px;color:var(--green)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form>div{min-width:0}.top{margin:19px 0 15px}main,header>div{padding-inline:16px}.note{margin-top:10px}.panel{padding:13px 16px}.grid{gap:12px}}
+@media(max-width:550px){header>div{font-size:14px;gap:7px;min-height:54px}.logo{width:32px}.badge{font-size:10px;padding:4px 7px}.kpis{grid-template-columns:1fr 1fr;gap:6px 0}.kpis>div:nth-child(3){border:0}.player{padding:10px 8px;gap:5px}.player button{min-width:0;font-size:12px;padding:8px}.player select{padding:7px 3px;font-size:12px}.map .legend{font-size:10px;gap:8px;top:3%}#progress{min-width:67px;font-size:11px}.kpis b{font-size:21px}.panel label{font-size:12px}.form{gap:0 9px}.map svg{min-height:155px}select,input{padding:8px 5px}.chartbox{padding:10px}#caption{font-size:14px}}
+</style></head>
+<body><header><div>
+<svg class="logo" viewBox="0 0 74 40" aria-hidden="true"><path fill="currentColor" d="M1 4Q22 6 36 18L41 15L46 16L42 19Q55 7 73 2L58 14L64 13L48 23L52 23L40 28L43 36L36 33L29 37L32 27L18 22L23 22L8 13L15 15Z"/></svg>Raptor Bench <span style="font-weight:400;color:#bedbd3">/ 03</span>
+<span class="badge">Offline · No aircraft link</span></div></header>
+<main><div class="top"><div><div class="slug" id="slug">Fixed-wing simulation</div>
+<h1 id="title">Flight lab</h1><p id="caption">Choose a bird and a distance. Watch the virtual plane change pace and test a different route.</p></div>
+<div class="tabs" id="tabs" hidden><button id="reviewTab">Recording</button><button id="simTab">Simulate</button></div></div>
+<div class="grid">
+<aside class="panel"><div class="row"><h2 id="formTitle">Set up a trial</h2><span id="now"></span></div>
+<div class="form">
+<div id="species"><label for="bird">Example bird label</label><select id="bird"><option>golden_eagle</option><option>red_kite</option><option>peregrine_falcon</option></select></div>
+<div id="segmentBox" hidden><label for="segment">Recorded track</label><select id="segment"></select></div>
+<div id="scenario"><label for="scene">Scenario</label><select id="scene">
+<option value="detour">Trees on the route</option><option value="open">Bird changes pace</option><option value="blocked">Both routes blocked</option>
+<option value="lost">Bird leaves view</option><option value="cross">Two similar birds cross</option><option value="missing">Depth signal fails</option>
+<option value="turn">Bird turns back</option><option value="slow">Bird slows sharply</option><option value="none">No matching bird</option></select></div>
+<div><label for="goal">Desired distance (m)</label><input id="goal" type="number" step="any" min="0" placeholder="Enter metres">
+<button id="example" class="actionLink">Try a 90 m example</button></div>
+<div><label for="minimum">Minimum (m) <span>· optional</span></label><input id="minimum" type="number" min="0" step="any" placeholder="Leave blank to omit"></div>
+</div>
+<button id="run" class="primary">Run simulation</button>
+<p id="error" class="warn" role="alert"></p>
+<p id="help" class="note">This exercise starts in level flight. The plane cannot hover. The test ends if it runs out of options. Distances are for experiments only.</p>
+</aside>
+<section class="box" aria-label="Flight results">
+<div class="kpis" id="stats"></div>
+<div class="map" id="map">
+<div class="legend"><span class="key" style="--c:#aeebdc">Aircraft</span><span class="key" style="--c:#ffcf77">Bird</span><span class="key" style="--c:#ed987b">Obstacle</span></div>
+<svg viewBox="0 0 840 294" role="img" aria-label="Illustrative map of the plane, bird and two possible routes">
+<defs>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" stroke="#54817d" fill="none" stroke-width=".8" opacity=".53"/></pattern>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#703f37"/><path d="M0 0V9" stroke="#f59d7d" stroke-width="3"/></pattern>
+<g id="tree"><path d="M0 -10L-7 0H-4L-10 8H10L4 0H7Z" fill="#ffd7bf"/><path d="M0 6V12" stroke="#ffd7bf" stroke-width="3"/></g>
+<g id="eagle"><path d="M19 0L9 4L6 12L3 20L-6 28L-3 15L-6 16L-3 7L-11 5L-17 10L-15 0L-17 -10L-11 -5L-3 -7L-6 -16L-3 -15L-6 -28L3 -20L6 -12L9 -4L13 -4Z" fill="#ffcf77" stroke="#664523" stroke-width="1"/></g>
+</defs>
+<path d="M-20 240Q145 188 208 246T430 282T623 222T875 214V310H-20" fill="#225650"/>
+<path d="M340 -20Q490 76 617 43T860 130V-20" fill="#214d47"/>
+<g id="contour" fill="none" stroke="#79a89a" stroke-width=".9" opacity=".37"></g>
+<path d="M-20 243Q110 208 186 257T439 283T647 231T870 217" fill="none" stroke="#67aeb7" stroke-width="10" opacity=".32"/>
+<rect width="840" height="294" fill="url(#grid)"/>
+<g id="routes"></g><g id="trees"></g>
+<path id="trail" fill="none" stroke="#a9ede1" stroke-width="3.7" stroke-linecap="round"/>
+<path id="birdTrail" fill="none" stroke="#fbd489" stroke-width="2.2" stroke-dasharray="4 5"/>
+<line id="beam" stroke="#fbf8dc" stroke-width="1.7" stroke-dasharray="4 4"/>
+<g id="plane"><path d="M19 0Q15 4 8 4L-2 27L-8 26L-4 4L-14 3L-19 10L-22 8L-19 0L-22 -8L-19 -10L-14 -3L-4 -4L-8 -26L-2 -27L8 -4Q15 -4 19 0Z" fill="#b5f7ea" stroke="#0a3936" stroke-width="1.4"/></g>
+<use id="subject" href="#eagle"/>
+<text x="818" y="276" text-anchor="end" fill="#d2e8e4" font-size="13" letter-spacing="2">SIMULATED · LEVEL FLIGHT</text>
+</svg></div>
+<div id="timing" hidden></div>
+<div class="status" id="status"><b id="stage">Ready</b><span id="reason">Enter a distance or try the example.</span></div>
+<div class="player">
+<button id="play" disabled>Play</button><button id="reset" title="Return to the first sample" disabled>Reset</button>
+<input type="range" id="scrub" aria-label="Review time" min="0" max="0" value="0" disabled>
+<span id="progress">0.0 s</span><select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select></div>
+<div class="chartbox">
+<div class="row"><h2>Separation</h2><div class="legend"><span class="key" style="--c:#006456" id="rangeKey">Simulated</span><span class="key" style="--c:#bc6e29">Goal</span><span class="key" style="--c:#ae3a3b" id="minKey" hidden>Minimum</span></div></div>
+<svg class="chart" id="plot" viewBox="0 0 780 143" role="img" aria-label="Separation history in metres"></svg>
+<p id="outcome">The dashed line shows your goal once you enter it. The optional minimum is a separate threshold.</p>
+</div>
+<div class="chartbox" id="speedBox" hidden><div class="row"><h2 id="speedTitle">Aircraft speed</h2><div class="legend"><span class="key" style="--c:#006456">Ground</span><span class="key" id="airKey" style="--c:#6652a3">Air</span></div></div>
+<svg class="chart" id="speedPlot" viewBox="0 0 780 143" role="img" aria-label="Aircraft speeds in metres per second"></svg>
+<p id="speedNote"></p></div>
+</section></div>
+<details><summary>How to read this experiment</summary>
+<p>The 90 m example is illustrative. It is not a recommended wildlife distance or an assertion of camera range. The map represents a fictional level corridor, with two preset routes, a moving bird and a speed range. The simulation tests each route against known circles. It does not detect real obstacles. A change of pace can reduce a distance error, but a plane cannot hover if a bird slows down. A blocked route, lost identity, missing depth or infeasible speed ends the exercise. The final frame is the end of the test, not a command to stop in the air.</p>
+<p>In a generated report, Recording shows only measured data. Simulate uses the selected segment’s detection times and availability of depth to start or end the exercise. It never substitutes simulated distances for missing measurements in the recording. The bird trajectory, aircraft motion and obstacle positions on the map are invented.</p>
+<p>To open your observations, use Flight review in the Raptor Bench desktop app. You can compare the selected track with a completed PX4 speed export if you know the clock alignment. The tracker’s numbers describe one segment of video. They cannot establish a bird’s identity across interruptions.</p>
+<p>If the camera station recorded PX4 speeds over USB, you can review those reports without a separate speed file. Receipt age measures elapsed time on the computer since a message arrived. The sensor delay is unknown. A synchronised flight log takes priority for the entire recording, including gaps.</p>
+<p>No motors, autopilot, aircraft link, camera access, navigation commands or real-world flight parameters are present in this page.</p>
+</details>
+</main>
+<script id="recording" type="application/json">null</script>
+<script id="exercise">
+"use strict";
+// Two pre-drawn tracks on an illustration. This model has no geodetic coordinates,
+// free steering, flight dynamics, sensors, aircraft API or real world outputs.
+const paceNames=['golden_eagle','red_kite','peregrine_falcon'];
+function layout(scene){
+ const trees=scene==='detour'||scene==='blocked'?[{x:340,y:0,r:35}]:[];
+ if(scene==='blocked')trees.push({x:340,y:-77,r:35});
+ const routes=[false,true].map(bend=>{
+   let points=[],length=0;
+   for(let x=0;x<=870;x++){
+     const y=bend&&x>140&&x<540?-77*Math.sin(Math.PI*(x-140)/400)**2:0;
+     const last=points.at(-1);
+     if(last)length+=Math.hypot(1,y-last.y);
+     points.push({x,y,length});
+   }
+   const clear=trees.every(o=>points.every(p=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+10));
+   return {points,clear};
+ });
+ return {trees,routes};
+}
+function exercise(scene,choice,goal,minimum,record=null){
+ if(!Number.isFinite(goal)||goal<=0||(minimum!==null&&(!Number.isFinite(minimum)||minimum<=0||minimum>=goal)))throw Error('Use a positive goal. If you enter a minimum, keep it below the goal.');
+ const terrain=layout(scene), result=[], tick=.1;
+ let speed=15, travel=0, x=0, bird=110, evidence=0, locked=false, lane=0, frame=-1;
+ const profile=record?0:paceNames.indexOf(choice);
+ if(profile<0)throw Error('Choose an example label.');
+ const route=terrain.routes.findIndex(r=>r.clear);
+ let lastSeen=-1,prevGap=null,fastTicks=0;
+ for(let i=0;i<=400;i++){
+   const t=i/10;
+   // Synthetic moving subjects with different changes of pace. No inference from live images.
+   const pace=(scene==='turn'&&t>=17)?-9:(scene==='slow'&&t>=17)?2:
+        [15,14,16][profile]+(t<8?0:t<17?3:t<28?-3:1);
+   if(i)bird+=pace*tick;
+   const by=11*Math.sin(t*.21+profile*.85);
+   const line=terrain.routes[lane].points, start=line[x], end=line[x+1];
+   const offset=(travel-start.length)/(end.length-start.length);
+   const p={x:x+offset, y:start.y+offset*(end.y-start.y)};
+   const gap=Math.hypot(bird-p.x,by-p.y);
+   let state='Searching',why='Waiting for the selected label.',stop=false,visible=false,hasDepth=true;
+   let terminal='';
+   if(record&&scene!=='none'){
+     const a=record.samples, elapsed=t-1;
+     // Feed only presence and depth availability into the fictional scene.
+     // Each actual sample supplies at most one vote, regardless of playback rate.
+     while(frame+1<a.length && a[frame+1].t-a[0].t<=elapsed+1e-8){
+       frame++;lastSeen=a[frame].t-a[0].t;
+       if(a[frame].range_m===null) {terminal='No depth for this recorded detection.';break;}
+       evidence++;
+     }
+     visible=frame>=0;
+     if(!terminal&&elapsed>a.at(-1).t-a[0].t+1e-8){visible=false;terminal='End of this recorded track. No automatic switch.';}
+     else if(visible && elapsed-lastSeen>.6){visible=false;terminal='Gap in the recorded sightings.';}
+     hasDepth=visible&&a[frame].range_m!==null;
+   }else{
+     const labels=t<1.6?[]:t<2.1?['red_kite']:t<2.6?['red_kite','golden_eagle']:paceNames;
+     visible=scene!=='none'&&labels.includes(choice)&&!(scene==='lost'&&t>=15);
+     if(visible)evidence++;
+     if(!visible&&locked)terminal='Lost sight of this bird. No automatic switch.';
+   }
+   if(scene==='turn'&&t>=17)terminal='The bird doubled back. Forward following ended.';
+   if(scene==='none'){visible=false;evidence=0;}
+   if(scene==='lost'&&t>=15){visible=false;terminal='The selected bird left the view.';}
+   if(scene==='missing'&&t>=15){hasDepth=false;terminal='Depth signal lost. Distance unknown.';}
+   if(scene==='cross'&&t>=15){visible=false;terminal='Two birds overlap. Identity uncertain.';}
+   let range=visible&&hasDepth?gap:null;
+   if(visible&&evidence<3){state='Checking';why='Waiting for three distinct sightings.'}
+   if(!visible&&t>=8&&!locked)terminal='No matching bird in the search window.';
+   if(range!==null&&minimum!==null&&range<=minimum)terminal='At or inside the selected minimum.';
+   if(!terminal&&x>=100&&route<0)terminal='Both routes blocked. No clear option on this map.';
+   if(!terminal&&x>=100&&route===1)lane=1;
+   if(!terminal&&visible&&evidence>=3){
+     locked=true;
+     const bend=lane===1&&x<540;
+     state=bend?'Detour':'Following';
+     // Only cartoon pace choices in a forward-moving exercise, no vehicle control signals.
+     const diff=gap-goal;
+     const change=prevGap===null?0:(gap-prevGap);
+     const paceStep=diff+change*27;
+     const next=paceStep>2?1:paceStep< -2?-1:0;
+     const before=speed;
+     speed=Math.max(11,Math.min(21,speed+next*.16));
+     why=(speed>before?'Speeding up.':speed<before?'Slowing down.':
+        next===0?'Holding pace.':'At a speed limit.')+(bend?' Taking the clear branch.':'');
+     fastTicks=(speed>=21&&diff>2&&change>.11)?fastTicks+1:0;
+     if(speed<=11.001&&diff< -2&&change<-.25)terminal='The bird is closing faster than the plane can slow.';
+     else if(speed<=11.001&&diff< -2&&change<-.05&&t>=17&&scene==='slow')terminal='The bird is slower than the plane’s minimum pace.';
+     else if(fastTicks>=80)terminal='The gap is growing at maximum pace.';
+     else if(bird<=x)terminal='Bird outside the forward corridor.';
+   }
+   if(terminal){state='Trial ended';why=terminal;stop=true;}
+   if(!stop&&i===400){state='Complete';why='End of the 40-second test window.'+
+     (range!==null&&Math.abs(range-goal)>2?' The final gap missed the goal by more than 2 m.':'')}
+   result.push({t,x:p.x,y:p.y,bx:bird,by,range_m:range,speed,visible,state,why,lane,stop,locked});
+   if(stop)break;
+   prevGap=range;
+   travel+=speed*tick;
+   const path=terrain.routes[lane].points;
+   while(x<path.length-1 && path[x+1].length<=travel)x++;
+ }
+ return {terrain,rows:result};
+}
+</script>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id), txt=(id,v)=>$(id).textContent=v, show=(id,on)=>$(id).hidden=!on;
+const report=JSON.parse($('recording').textContent);
+const usb=report?.speed_source==='usb_hud_unverified';
+let demo=!report, rows=[], pos=0, playing=false, handle=0, base=0, previous=0, target=null, floor=null, track=null;
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+const point=(x,y)=>(40+.94*x).toFixed(2)+','+(163+.94*y).toFixed(2);
+const svgVisible=(id,on)=>$(id).style.display=on?'':'none';
+function pathData(a,bird=false){
+ let d='',pen=false;
+ for(const r of a){
+  if(bird&&!r.visible){pen=false;continue;}
+  d+=(pen?'L':'M')+(bird?point(r.bx,r.by):point(r.x,r.y));pen=true;
+ }
+ return d;
+}
+for(let i=0;i<8;i++){
+ $('contour').innerHTML+='<path d="M-40 '+(203+i*9)+' q170 -70 290 19 t320 0 t320 -19"/>'+
+     '<path d="M330 '+(-67+i*10)+' q122 67 244 51 t300 85"/>';
+}
+function drawRoutes(world){
+ $('routes').innerHTML=world.routes.map((r,j)=>'<path d="'+pathData(r.points.filter((p,i)=>i%5===0))+'" stroke="'+(j?'#77a8a4':'#c3d6c6')+'" opacity=".65" stroke-width="2" fill="none" stroke-dasharray="6 6"/>').join('');
+ $('trees').innerHTML=world.trees.map(o=>'<g transform="translate('+point(o.x,o.y)+')"><circle r="33" stroke="#f59d7d" stroke-width="2" fill="url(#hatch)"/><use href="#tree" x="-10" y="2"/><use href="#tree" x="9" y="-4"/></g>').join('');
+}
+function drawMap(r,history){
+ $('trail').setAttribute('d',pathData(history));
+ $('birdTrail').setAttribute('d',pathData(history,true));
+ const prev=history.at(-2);
+ const angle=prev?Math.atan2(r.y-prev.y,r.x-prev.x)*180/Math.PI:0;
+ $('plane').setAttribute('transform','translate('+point(r.x,r.y)+') rotate('+angle+')');
+ $('subject').setAttribute('transform','translate('+point(r.bx,r.by)+') scale(.82)');
+ svgVisible('subject',r.visible);
+ svgVisible('beam',r.range_m!==null);
+ const [x1,y1]=point(r.x,r.y).split(','), [x2,y2]=point(r.bx,r.by).split(',');
+ for(const [k,v] of Object.entries({x1,y1,x2,y2}))$('beam').setAttribute(k,v);
+}
+function displayStats(entries){
+ $('stats').innerHTML=entries.map(([key,value,units])=>'<div><span>'+key+'</span><b>'+value+'</b><i>'+units+'</i></div>').join('');
+}
+function chart(id,series,lines,unit){
+ const w=780,h=143, left=65,right=765,bottom=114, top=13;
+ let max=1, found=false;
+ for(const row of rows)for(const [field] of series)if(Number.isFinite(row[field])){max=Math.max(max,row[field]);found=true;}
+ for(const [v] of lines)if(v!==null)max=Math.max(max,v);
+ const start=rows[0]?.t??0,end=rows.at(-1)?.t??1,span=Math.max(1e-8,end-start);
+ const x=t=>left+(right-left)*(t-start)/span, y=v=>bottom-(bottom-top)*v/max;
+ let html='<g fill="#4a635d" font-size="13">';
+ for(let i=0;i<=2;i++){
+  const val=max*i/2, by=y(val);
+  html+='<path d="M'+left+' '+by+'H'+right+'" stroke="#dce6e2"/><text x="54" text-anchor="end" y="'+(by+4)+'">'+fmt(val,max<10?1:0)+' '+unit+'</text>';
+ }
+ for(let i=0;i<=(end===start?0:4);i++){
+  const t=start+span*i/4;
+  html+='<text x="'+x(t)+'" y="137" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+fmt(t)+' s</text>';
+ }
+ for(const [v,color] of lines)if(v!==null)html+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="6 5"/>';
+ for(const [field,color] of series){
+  let d='',last=null;
+  for(const a of rows){
+   const n=a[field];if(!Number.isFinite(n)){last=null;continue;}
+   const cx=x(a.t).toFixed(2),cy=y(n).toFixed(2);
+   d+=(last===null||a.t-last>.6?'M'+cx+' '+cy+'l.01 0':'L'+cx+' '+cy);
+   last=a.t;
+  }
+  html+='<path d="'+d+'" stroke="'+color+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/>';
+ }
+ if(!found)html+='<text x="420" y="57" text-anchor="middle" fill="#435a57">'+(rows.length?'No measured samples':'Waiting for the trial')+'</text>';
+ $(id).innerHTML=html+'<path id="'+id+'Cursor" stroke="#193a36" stroke-opacity=".6" stroke-width="1.6" d="M0 5V117"/></g>';
+ $(id+'Cursor').style.visibility=rows.length?'visible':'hidden';
+}
+function plots(){
+ show('minKey',floor!==null);
+ chart('plot',[['range_m','#006456']],[[target,'#bc6e29'],[floor,'#ae3a3b']],'m');
+ show('speedBox',rows.length>0);
+ if(rows.length){
+  chart('speedPlot',demo?[['speed','#006456']]:[['ground_mps','#006456'],['air_mps','#6652a3']],[],'m/s');
+  $('speedBox').querySelector('.legend').hidden=demo;
+  txt('speedTitle',!demo&&usb?'USB speeds · unverified':'Aircraft speed');
+  txt('airKey',!demo&&usb?'Reported air':report?.boot_at_zero_s!=null?'Calibrated air':'Air');
+  txt('speedNote',demo?'Speed in the fictional still-air corridor. The playback menu changes only how fast the animation plays.':
+      usb?'PX4 speeds as reported over USB, unverified. Receipt age must be 1,000 ms or less. Sensor delay and airspeed calibration are unknown.':
+      report.boot_at_zero_s===null?'No usable aircraft speeds. A range change alone does not give the bird’s flight speed.':
+      'Nearest sample within 100 ms. Blank spans have no match. '+(rows.some(a=>a.air_publication_only)?'Some airspeeds use publication time only. Sensor age is unknown.':''));
+ }
+}
+function setStatus(s,why,warn=false){
+ txt('stage',s);txt('reason',why);$('status').classList.toggle('caution',warn);
+}
+function update(k){
+ pos=k;
+ const r=rows[k], dur=rows.at(-1).t-rows[0].t;
+ $('scrub').value=pos;txt('progress',fmt(r.t)+' s');
+ const x=65+700*(r.t-rows[0].t)/Math.max(dur,1e-8);
+ for(const id of ['plotCursor','speedPlotCursor'])$(id).setAttribute('transform','translate('+x+',0)');
+ const dist=r.range_m,err=dist===null||target===null?null:dist-target;
+ const delta=err===null?'—':(err>0?'+':'')+fmt(err);
+ const below=floor!==null&&dist!==null&&(r.near_m??dist)<=floor;
+ if(demo){
+   drawMap(r,rows.slice(0,k+1));
+   displayStats([['Separation',fmt(dist),'m'],['Goal',fmt(target),'m'],['Gap − goal',delta,'m'],['Plane speed',fmt(r.speed),'m/s']]);
+   setStatus(r.state,r.why,r.stop);
+ }else{
+   displayStats([['Stereo range',fmt(dist),'m'],['Gap − goal',delta,'m'],[usb?'Reported ground':'Ground speed',fmt(r.ground_mps),'m/s'],[usb?'Reported air':'Air speed',fmt(r.air_mps),'m/s']]);
+   const note=dist===null?'No reliable depth at this frame.':below?(r.near_m!=null?'Near estimate at or below your minimum.':'At or below your minimum.'):
+     (r.rate===null?'Separation rate unavailable.':r.rate===0?'No change in separation.':(r.rate<0?'Closing at ':'Opening at ')+fmt(Math.abs(r.rate),2)+' m/s.');
+   setStatus('Frame '+r.frame,note,below||dist===null);
+   let timing='No clock alignment';
+   if(usb){
+     timing=r.px4_hud_age_ms==null?'No fresh USB speed at this frame':
+       'USB · unverified · PX4 system '+r.px4_system_id+' · receipt age '+fmt(r.px4_hud_age_ms,1)+' ms';
+   }else if(report.boot_at_zero_s!==null){
+     timing='ULog · Ground time offset '+fmt(r.ground_skew_ms,0)+' ms  ·  Air time offset '+fmt(r.air_skew_ms,0)+' ms'+(r.air_publication_only?' (publication only)':'');
+   }
+   txt('timing',report.source+'  ·  Track '+track.track+'  ·  Segment '+track.segment+'  ·  '+timing);
+ }
+}
+function pause(){playing=false;cancelAnimationFrame(handle);txt('play','Play');}
+function animate(t){
+ if(!playing)return;
+ if(previous)base+=Math.max(0,t-previous)*Number($('speed').value)/1000;
+ previous=t;
+ let n=pos;
+ while(n+1<rows.length&&rows[n+1].t<=base)n++;
+ if(pos!==n)update(n);
+ if(n===rows.length-1)pause();
+ else handle=requestAnimationFrame(animate);
+}
+function play(){
+ if(rows.length<2)return;
+ if(pos>=rows.length-1)update(0);
+ playing=true;txt('play','Pause');base=rows[pos].t;previous=0;
+ handle=requestAnimationFrame(animate);
+}
+function enable(enabled){
+ for(const id of ['play','reset','scrub'])$(id).disabled=!enabled;
+ $('scrub').max=Math.max(0,rows.length-1);$('scrub').value=0;
+}
+function clear(){
+ pause();rows=[];enable(false);target=floor=null;plots();txt('progress','0.0 s');txt('error','');
+ displayStats([['Separation','—','m'],['Goal','—','m'],['Gap − goal','—','m'],['Plane speed','—','m/s']]);
+ if(demo){
+  drawRoutes(layout($('scene').value));
+  const r={x:0,y:0,bx:110,by:0,visible:true,range_m:null};drawMap(r,[r]);
+ }
+ txt('outcome','The desired distance is a goal. The optional minimum is a separate threshold.');
+ txt('timing','');
+ setStatus('Ready',demo?'Enter a distance or try the example.':'Choose a segment and apply the comparison.');
+}
+function run(auto=true){
+ clear();
+ try{
+  function optional(id){
+    const e=$(id);if(!e.validity.valid)throw Error('Use numbers in metres.');
+    if(e.value==='')return null;
+    const v=e.valueAsNumber;
+    if(!Number.isFinite(v)||v<=0||v>1000000)throw Error('Enter a positive distance up to 1,000,000 m.');
+    return v;
+  }
+  target=optional('goal');floor=optional('minimum');
+  if(target!==null&&floor!==null&&floor>=target)throw Error('The minimum must be lower than the desired distance.');
+  if(report)track=report.tracks[Number($('segment').value)];
+  if(demo){
+   if(target===null)throw Error('Enter your desired distance or choose the example.');
+   const trial=exercise($('scene').value,$('bird').value,target,floor,track);
+   rows=trial.rows;drawRoutes(trial.terrain);
+  }else rows=track.samples;
+  plots();enable(rows.length>1);update(0);
+  let nearest=Infinity,n=0,absolute=0,hits=0;
+  for(const s of rows)if(s.range_m!==null){
+   n++;nearest=Math.min(nearest,s.range_m);
+   if(target!==null)absolute+=Math.abs(s.range_m-target);
+   if(floor!==null&&(s.near_m??s.range_m)<=floor)hits++;
+  }
+  txt('outcome',n?(demo?'Full trial':'Selected segment')+'  ·  Closest '+fmt(nearest,2)+' m'+(target===null?'':'  ·  Mean absolute gap error '+fmt(absolute/n,2)+' m')+
+    (floor===null?'':'  ·  '+hits+(hits===1?' sample':' samples')+' at or below minimum'+(!demo&&report.source==='Camera station'?' by near estimate':''))+'  ·  '+n+'/'+rows.length+' ranges available.':
+    'No usable range samples. Missing distance stays unknown.');
+  if(auto&&demo)play();
+ }catch(e){txt('error',e.message);}
+}
+const preferences={recording:null,exercise:null};
+function mode(sim){
+ const old=demo?'exercise':'recording', key=sim?'exercise':'recording';
+ preferences[old]=[$('goal').value,$('minimum').value];
+ if(preferences[key])[$('goal').value,$('minimum').value]=preferences[key];
+ demo=sim;
+ txt('title',demo?'Flight lab':'Flight review');
+ txt('slug',demo?'Fixed-wing simulation':'Recorded observations');
+ txt('caption',report?(demo?'Using the sighting times and depth availability for “'+report.label+'”. All motion and distances here are fictional.':
+  report.label+'  ·  Class '+report.class_id+'  ·  '+report.tracks.length+' segments. Compare the selected bird’s range with recorded aircraft speeds.'):'Choose a bird and a distance. Watch the virtual plane change pace and test a different route.');
+ txt('formTitle',demo?'Set up a trial':'Choose a sighting');txt('rangeKey',demo?'Simulated':'Recorded');
+ txt('run',demo?'Run simulation':'Apply comparison');
+ txt('help',demo?'This exercise starts in level flight. The plane cannot hover. The test ends if it runs out of options. Distances are for experiments only.':
+  'Each segment is a continuous sighting. A new track may represent a different bird. “Simulate” tests the sighting timeline in a fictional scene. Nothing moves the aircraft.');
+ for(const [id,on] of Object.entries({tabs:!!report,segmentBox:!!report,species:!report,example:demo,scenario:demo,map:demo,timing:!demo}))show(id,on);
+ $('reviewTab').setAttribute('aria-pressed',String(!demo));$('simTab').setAttribute('aria-pressed',String(demo));
+ if(demo)clear();else run(false);
+}
+if(report){
+ $('goal').value=report.desired_m??'';
+ $('minimum').value=report.minimum_m??'';
+}
+if(report)report.tracks.forEach((g,i)=>$('segment').add(new Option('#'+g.segment+' · '+fmt(g.samples[0].t)+'–'+fmt(g.samples.at(-1).t)+' s',i)));
+$('reviewTab').onclick=()=>mode(false);$('simTab').onclick=()=>mode(true);
+$('run').onclick=()=>run();$('example').onclick=()=>{$('goal').value='90';run();};
+$('reset').onclick=()=>{pause();update(0)};
+$('play').onclick=()=>playing?pause():play();
+$('scrub').oninput=e=>{pause();update(Number(e.target.value))};
+for(const id of ['bird','scene','segment'])$(id).onchange=()=>demo?clear():run(false);
+for(const id of ['goal','minimum']){
+ $(id).oninput=clear;
+ $(id).onkeydown=e=>{if(e.key==='Enter')run()};
+}
+mode(demo);
+})();
+</script>
+</body></html>

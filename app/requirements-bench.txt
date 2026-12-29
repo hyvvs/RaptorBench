@@ -1,0 +1,5 @@
+numpy>=1.23
+Pillow>=9.3
+opencv-python>=4.8
+-r requirements-px4.txt
+shapely>=2.0,<3

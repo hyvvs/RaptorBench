@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raptor Bench 4.5 · Field guide</title>
+<style>
+:root{color-scheme:light;--green:#006955;--ink:#183838;--muted:#49635e;--line:#cbd9d1}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f6ef;font:16px/1.53 system-ui,sans-serif}
+main,header{max-width:980px;margin:auto;padding:0 28px}
+header{display:flex;align-items:center;gap:14px;padding-block:24px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+header span{margin-left:auto;color:var(--muted);font-size:13px;font-weight:500}
+svg{width:53px;height:31px;color:var(--green)}
+h1,h2,p{margin:0}
+h1{font:500 clamp(31px,5vw,47px)/1.07 Georgia,serif;letter-spacing:-.025em;margin:28px 0 12px}
+h2{font-size:21px;letter-spacing:-.02em;line-height:1.26;margin-bottom:12px}
+p{color:var(--muted)}
+main>p{max-width:720px}
+.split{display:grid;grid-template-columns:1fr 1.08fr;gap:32px;margin:27px 0 30px}
+section{padding:10px 0}
+ol{list-style:none;padding:0;counter-reset:guide;margin:16px 0 0}
+li{counter-increment:guide;position:relative;padding-left:38px;margin-block:16px}
+li::before{content:counter(guide);position:absolute;left:0;top:1px;display:grid;place-items:center;width:25px;height:25px;border:1px solid #9db9af;color:var(--green);font-size:13px;border-radius:50%;font-weight:700}
+.demo{background:#123e3c;color:#fff;padding:22px 24px;border-radius:16px}
+.demo p{color:#c6e4dc;font-size:14px}
+.demo h2{margin-bottom:5px}
+label{display:block;font-weight:650;font-size:14px;margin:14px 0 5px}
+select{display:block;width:100%;border:1px solid #93bcad;font:inherit;color:#123e3c;border-radius:6px;padding:8px 10px;background:white}
+select:focus,summary:focus{outline:3px solid #e8ad4c;outline-offset:3px}
+output{display:block;border-top:1px solid #527673;padding-top:13px;margin-top:18px;color:#dcf4c4;min-height:62px;font-weight:500}
+dl{margin:0}
+dl>div{display:grid;grid-template-columns:185px 1fr;gap:18px;border-top:1px solid var(--line);padding:12px 0}
+dt{font-weight:650}
+dd{color:var(--muted);margin:0}
+code,pre{font: .92em ui-monospace,monospace}
+pre{overflow:auto;background:#e4ece5;padding:14px;border-radius:6px;line-height:1.8}
+summary{font-weight:650;color:var(--green);cursor:pointer;padding:14px 0}
+details{border-block:1px solid var(--line);margin:10px 0 40px}
+details p{padding:0 0 12px}
+a{color:var(--green)}
+@media(max-width:720px){.split,dl>div{grid-template-columns:1fr;gap:6px}main,header{padding-inline:19px}header{font-size:14px;gap:9px}header span{max-width:112px;text-align:right}.demo{padding:19px}.split{margin:20px 0}}
+.demo input{border-radius:6px;border:1px solid #93bcad;width:100%;padding:8px 10px;font:inherit;color:#123e3c;background:white}
+.demo input[type=file]{font-size:13px}
+#resolve{min-height:84px;font-size:16px}
+#source{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 74 40" aria-hidden="true"><path fill="currentColor" d="M1 4Q22 6 36 18L41 15L46 16L42 19Q55 7 73 2L58 14L64 13L48 23L52 23L40 28L43 36L36 33L29 37L32 27L18 22L23 22L8 13L15 15Z"/></svg>
+Raptor Bench 4.5 <span>Field team guide</span>
+</header>
+<main>
+<h1>Choose a study area</h1><p>For a connected survey choose <b>Map &amp; aircraft → Area search</b>. See <a href="AREA_SEARCH.md">the new search guide</a>. Only this new interface supports scanner diversions.</p>
+<p>In QGroundControl, open <b>Plan View → Fence</b>. Draw one fixed circle or polygon as an inclusion area and add any internal exclusions. Save the <code>.plan</code> locally.</p>
+<section><h2>Preview without a flight route</h2>
+<p>In the desktop launcher, choose <b>Study area… → Open QGroundControl plan…</b>. The preview works without a controller. You can also compare the saved area with a disarmed PX4 board. A file on this computer does not change the fence on the aircraft. <a href="STUDY_AREA.md">Read the area guide</a>.</p></section>
+<section style="border-left:4px solid #a34a24;padding:10px 20px;background:#fff2df;margin-bottom:16px">
+<h2>Live PX4 survey sends real flight requests</h2>
+<p>The new desktop panel can request a stored mission, adjust airspeed along one approved leg using the selected bird’s estimated range and request Return. It cannot steer after a bird or avoid unexpected obstacles. A pilot must remain in control. This code has had software tests only. <a href="SURVEY.md">Read the survey guide</a> before connecting a vehicle.</p>
+</section>
+<section><h2>Check the forward view</h2>
+<p>In <b>Camera + PX4 USB</b>, choose a calibrated live stereo pair, enter <b>Forward warning (m)</b> and start observation. No model or flight controller is needed for this check. Enable recording to save <code>forward.csv</code>.</p>
+<p style="margin-top:8px">In <b>Live PX4 survey</b>, uncertain or nearby readings block new Mission and speed requests. The aircraft can continue flying its route. A featureless sky can leave the view unknown. No reading proves that a route is clear.</p></section>
+<h2>Check the camera and PX4 separately</h2>
+<p>Raptor Bench can record live controller readings beside camera observations. You can try either device on its own first. The separate firmware check sends a diagnostic request. These two tools send no flight commands.</p>
+<section><h2>Two-way firmware check</h2><p>Open PX4 speeds → Check PX4 firmware over USB. Use one disarmed board on USB power alone with propulsion and servos disconnected. Close the camera monitor and any other serial apps first. Select its port and click Request firmware version. The separate tool sends one MAVLink diagnostic request after two disarmed heartbeats. It requires both an acknowledgement and firmware response from the selected controller. No automatic retries or flight commands. Tested with a virtual serial port only.</p></section><div class="split">
+<section><h2>First connection</h2>
+<ol>
+<li>Extract the entire folder. For the desktop installation, see <a href="#install">setup below</a>. This page is a guide. Use the installed app for hardware.</li>
+<li>Use a PX4 controller on the desk with no propulsion, flight battery or servos connected. Connect it with a USB data cable. Close other serial tools.</li>
+<li>In the desktop app select <b>Camera + PX4 USB</b>, then <b>Refresh ports</b>. Choose the new port and <b>Connect PX4</b>.</li>
+<li>Look for a PX4 number and <b>Disarmed</b>. Roll and pitch may change when you tilt the board. Dashes mean no fresh reading. See <a href="PX4_USB.md">the USB guide</a> if no heartbeat appears.</li>
+</ol>
+</section>
+<section class="demo"><h2>Can the camera resolve the gap?</h2>
+<p>Try a distance below, or load a Raptor Bench calibration file. This estimates the shift between the two views at the image centre. It does not measure a bird.</p>
+<label for="cal">Stereo calibration (optional JSON)</label><input id="cal" type="file" accept=".json">
+<label for="metres">Distance to test (metres)</label><input id="metres" type="number" step="any" min="0" placeholder="Enter your distance">
+<output id="resolve" aria-live="polite"></output>
+<p id="source"></p></section>
+</div>
+<section><h2>Measure accuracy without a model</h2>
+<ol>
+<li>Print the <a href="Checkerboard.svg">checkerboard</a>. Measure the actual square size. With observation stopped, choose <b>Camera setup → Calibrate stereo pair…</b>. Follow the <a href="CALIBRATION.md">calibration guide</a>.</li>
+<li>Use a separate <a href="Range_panel.svg">textured panel</a> for validation. With the new JSON in the camera station, check that the panel covers the middle of both images. Stop observation.</li>
+<li>Measure from the lens midpoint to the panel. In the main app choose <b>Test a distance → USB stereo</b>. Select that JSON and enter the measured distance. Compare error <b>and</b> the number of frames that produced an estimate.</li>
+</ol></section>
+<section><h2>Offline examples</h2>
+<p><a href="Flight_lab.html"><b>Open the flight simulation</b></a> and choose a label, a scenario and your desired distance. The minimum is optional. Try the trees, then block both routes. The two paths, moving birds and obstacles are fictional.</p>
+<p style="margin-top:8px"><a href="Example_review.html"><b>Open a synthetic flight review</b></a> to see two separate sightings, stereo range and recorded-speed examples. Select segment 2 and drag the time slider to see how missing readings appear.</p></section>
+<h2>Choose a model and a bird</h2>
+<p>The Bird menu reads names directly from your model, including capitals and underscores. No label approval is required. Mixed models can include non-bird labels.</p>
+<div class="split">
+<section>
+<h2>In the desktop app</h2>
+<ol>
+<li>Choose <b>Review recording</b> for saved footage or <b>Camera + PX4 USB</b> for a local camera or clip with a live preview.</li>
+<li>Use <b>Add model…</b> to open a trusted YOLO detection or segmentation <code>.pt</code> file. Confirm that you trust the file. The app adds all its labels automatically.</li>
+<li>Pick a <b>Model</b> and a <b>Bird</b>. Choose the input, then select <b>Review recording</b> or <b>Start observation</b>. Press <b>Stop</b> before switching birds.</li>
+<li><b>Optional review.</b> A biologist can choose <b>Edit labels… → Clear</b>, select names for the study and choose <b>Save model</b>. Use <b>Select all</b> and save again to restore the full list.</li>
+</ol>
+</section>
+<section class="demo" aria-label="Example menus">
+<h2>Try the menus</h2>
+<p>These examples run in this page. They use sample labels and have no camera or aircraft connection.</p>
+<label for="model">Model</label>
+<select id="model"><option value="raptors">Raptors · spring survey</option><option value="owls">Owls · woodland</option><option value="general">General wildlife</option></select>
+<label for="bird">Bird</label>
+<select id="bird"><option value="golden_eagle">golden_eagle</option><option value="peregrine_falcon">peregrine_falcon</option><option value="red_kite">red_kite</option></select>
+<output for="model bird" id="status" aria-live="polite">The tracker would look for detections labelled “golden_eagle”.</output>
+<p>Try Owls to see the model’s original spelling. General wildlife has just one label, “bird”. Duplicate names in the app show their class numbers.</p>
+</section>
+</div>
+<section>
+<h2>Review a flight or make a follow clip</h2>
+<ol>
+<li>After reviewing a recording, choose <b>Flight review</b>. The app fills in the bird file. For a saved camera session, choose its <code>observations.csv</code> instead.</li>
+<li>If the station recorded USB HUD speeds, leave the speed file and clock blank to see those unverified readings. If you have a completed flight log, <b>PX4 speeds</b> can export a speed file. Use that file only if you know the flight controller’s clock reading in seconds at the start of the video. Otherwise leave both speed inputs blank.</li>
+<li>Choose <b>Build flight review</b>. Open a segment in the local report. Compare the range and the aircraft’s speed. Use <b>Simulate</b> to try a fictional flight based on the presence and timing of those detections. No flight commands are sent.</li>
+<li>For MP4 and AVI recordings, <b>Follow clip</b> makes a separate silent video centred on one sighting. Use the segment number in the flight review. Always check the original footage for context.</li>
+</ol></section><section>
+<h2>What the instruments tell you</h2>
+<dl>
+<div><dt>Bird label</dt><dd>A category to look for. The camera station follows one matching track on screen. Recording review logs all matching tracks. Check the footage before entering a confirmed species in <code>verified_species</code>.</dd></div>
+<div><dt>Camera distance</dt><dd>A compatible stereo setup can estimate distance using two views. The camera station’s optional minimum triggers a warning. Without reliable depth, the distance stays unknown.</dd></div>
+<div><dt>Closing speed</dt><dd>If a measured gap shrinks by two metres in one second, the relative range rate is −2 m/s. A bird can fly quickly across the view while the gap barely changes.</dd></div>
+<div><dt>Aircraft speed</dt><dd><b>PX4 speeds</b> reads a completed log. Wind can make the speed over the ground different from the speed through the air.</dd></div>
+<div><dt>Flight control</dt><dd>On a configured fixed wing, <a href="https://docs.px4.io/main/en/flight_stack/controller_diagrams">PX4</a> can adjust throttle and nose angle to manage airspeed and altitude. The separate Live PX4 survey panel requests Mission, Return and limited airspeed changes. Area search can request a later survey item after scanner checks. No separation guarantee.</dd></div>
+</dl>
+</section>
+<details id="install" open>
+<summary>One-time setup on a desktop computer</summary>
+<p>Extract the entire Raptor Bench 4.5 ZIP. Use a Python 3.10 or later installation with Tk. In a dedicated Python environment, open a terminal in the extracted folder containing <code>start.py</code>. For camera and USB checks alone you can use <code>requirements-bench.txt</code> instead of the full setup below. The full setup also supports the model picker and PX4 flight logs.</p>
+<pre>python -m pip install -r requirements.txt
+python start.py</pre>
+<p>After setup, use a shortcut to start the app. Windows users with Python file associations can use <code>Open_Raptor_Bench.pyw</code> with the same Python environment or an installed local <code>.venv</code>.</p>
+<p>Bring your own trusted model and a short test clip. A model file can run code. Keep the original file in place after adding it. See <code>README.md</code> and <code>CAMERA_SETUP.md</code> for camera requirements and optional ZED software.</p>
+</details>
+</main>
+<script>
+const birds = {raptors:["golden_eagle","peregrine_falcon","red_kite"],owls:["Barn_Owl","Tawny_Owl"],general:["bird"]};
+const model = document.getElementById("model");
+const bird = document.getElementById("bird");
+const result = document.getElementById("status");
+function explain() {
+  result.textContent = bird.value === "bird"
+    ? "This model can look for birds in general. It has no separate label for an eagle or owl."
+    : "The tracker would look for detections labelled “" + bird.value + "”.";
+}
+function change() {
+  bird.replaceChildren(...birds[model.value].map(name => new Option(name,name)));
+  explain();
+}
+model.addEventListener("change",change);
+bird.addEventListener("change",explain);
+change();
+</script>
+<script id="geometry">
+function resolution(r,z){
+ if(!r)return "Choose a valid local calibration JSON to continue.";
+ if(!Number.isFinite(z)||z<=0)return "Enter a positive distance to see the expected image shift.";
+ const d=r.focal_px*r.baseline_m/z, error=Math.max(.5,r.error_px);
+ const prefix="Expected shift "+d.toFixed(2)+" pixels. ";
+ if(d<r.min_disparity_px||d>r.max_disparity_px||d<=error)return prefix+"Outside the configured measurement interval. Treat the range as unknown.";
+ const scale=r.focal_px*r.baseline_m;
+ return prefix+"A "+error.toFixed(1)+" pixel change would put the depth between "+(scale/(d+error)).toFixed(2)+" and "+(scale/(d-error)).toFixed(2)+" m. This only illustrates sensitivity to pixel error.";
+}
+</script>
+<script>
+(()=>{
+const cal=document.getElementById('cal'), z=document.getElementById('metres');
+let r,version=0;
+const display=label=>{
+ document.getElementById('resolve').textContent=resolution(r,z.valueAsNumber);
+ if(label)document.getElementById('source').textContent=label;
+};
+const demo=()=>{r={baseline_m:.062,focal_px:1000,error_px:1,min_disparity_px:2,max_disparity_px:192};
+ display("Example only. Assumes 62 mm spacing, 1,000 px focal length and 1 px error. These are not measurements of your camera.");};
+demo();z.addEventListener('input',()=>display());
+cal.addEventListener('change',async()=>{
+ const token=++version,file=cal.files[0];if(!file)return demo();
+ try{
+  if(file.size>128000)throw Error();
+  const data=JSON.parse(await file.text()),a=data.rig??data;
+  if(token!==version)return;
+  if(!['baseline_m','focal_px','min_disparity_px','max_disparity_px','error_px'].every(k=>Number.isFinite(a[k])&&a[k]>0)||
+    a.min_disparity_px>=a.max_disparity_px||a.synchronized!==true||a.rectified!==true||a.layout!=='left_right')throw Error();
+  r=a;display("From your local file. No image, setting or aircraft data is sent anywhere. Use the separate physical range check.");
+ }catch(e){if(token===version){r=null;display("Could not read the file. Select the calibrated stereo profile, not a saved camera setup.");}}
+});
+})();
+</script>
+</body>
+</html>

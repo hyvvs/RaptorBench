@@ -1,0 +1,35 @@
+# Local environments and build products
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.pem
+*.key
+
+# Locally supplied models and research data
+*.pt
+*.onnx
+*.engine
+*.bag
+*.db3
+*.mcap
+*.svo
+*.svo2
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.ulg
+*.tlog
+*.jsonl
+*.csv
+*.plan
+*.log
+recordings/
+sessions/

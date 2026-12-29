@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Raptor Bench · Synthetic example</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#006456;--ink:#153935;--text:#526862;--line:#cddad1;--paper:#f6f7f0;--orange:#ab501d}
+body{margin:0;font:15px/1.48 system-ui,sans-serif;background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums}
+header{background:#113b38;color:white}
+main,header>div{max-width:1220px;margin:auto;padding:0 30px}
+header>div,.row,.top,.player,.legend,.tabs{display:flex;gap:14px;align-items:center}
+header>div{min-height:64px;font-weight:650;font-size:17px}
+.logo{width:46px;color:#cbeaab}
+.badge{font-size:12px;font-weight:600;letter-spacing:.03em;margin-left:auto;border:1px solid #78a5a0;border-radius:20px;padding:4px 11px;color:#e2f5ef}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(31px,4vw,47px)/1.08 Georgia,serif;letter-spacing:-.03em}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:650}
+p,small{color:var(--text)}
+.top{justify-content:space-between;margin:25px 0 21px;flex-wrap:wrap}
+.top p{margin-top:7px;max-width:760px}
+.slug{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:700;color:var(--green);margin-bottom:5px}
+button,input,select{font:inherit;min-width:0;color:var(--ink);background:white;border:1px solid #9db5ac;border-radius:7px;padding:9px 10px}
+button,select{cursor:pointer}
+button{font-weight:620;font-size:14px}
+button:hover{background:#e5f1eb}button:disabled{opacity:.55;cursor:default}
+.primary,[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}
+.primary:hover,[aria-pressed=true]:hover{background:#004d44}
+:focus-visible{outline:3px solid #eb9d32;outline-offset:3px}
+[hidden]{display:none!important}
+.grid{display:grid;grid-template-columns:298px minmax(0,1fr);gap:20px;align-items:start}
+.panel,.box{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden}
+.panel{padding:18px 19px}
+label{display:block;font-weight:620;font-size:13px;margin:14px 0 5px}
+label span{font-weight:400;color:var(--text)}
+select,input{font-size:14px;width:100%}
+small{display:block;font-size:13px;margin-top:6px}
+.panel .primary{padding:11px;width:100%;margin-top:16px}
+.actionLink{font-size:13px;padding:5px 0;color:var(--green);border:none;background:none;text-decoration:underline;text-underline-offset:3px}
+.note{margin-top:15px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--text)}
+.tabs{gap:6px}
+.warn{color:#973b15;margin-top:7px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 0}
+.kpis>div{padding:1px 15px;min-width:0}
+.kpis>div+div{border-left:1px solid var(--line)}
+.kpis span,.label{font-size:12px;color:var(--text);font-weight:550;display:block}
+.kpis b{font-weight:600;font-size:clamp(18px,2.1vw,27px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.kpis i{font-weight:400;font-size:13px;font-style:normal;margin-left:4px;color:var(--text)}
+.map{position:relative;background:#103e3c;color:white}
+.map svg,.chart{display:block;width:100%;height:auto}
+.map .legend{color:#e0efea;position:absolute;left:2.5%;top:5%;gap:16px;font-weight:530;letter-spacing:.01em}
+.legend{gap:17px;flex-wrap:wrap;font-size:12px}
+.key:before{display:inline-block;content:"";width:9px;height:9px;background:var(--c);border-radius:9px;margin-right:6px}
+.status{background:#e3f2e8;border-block:1px solid #cee2d6;padding:11px 16px;display:flex;flex-wrap:wrap;gap:5px 12px;font-size:14px}
+.status b{color:#035d4f}.status.caution{background:#fff1df;border-color:#efcfaf}.caution b{color:#983f10}
+.player{padding:12px 16px;gap:10px;font-size:13px}
+.player button{min-width:69px}.player select{width:auto}.player input{flex:1;accent-color:var(--green);padding:0}
+.chartbox{padding:14px 17px;border-top:1px solid var(--line)}
+.row{justify-content:space-between;flex-wrap:wrap;gap:6px}
+.chartbox p{font-size:13px;margin-top:5px}
+.chart{margin-top:6px}
+#progress{min-width:85px;text-align:right}
+details{margin:17px 0 40px;border-top:1px solid var(--line);padding:14px 0;color:var(--text);font-size:14px}
+summary{font-weight:600;color:var(--green);cursor:pointer}details p{max-width:920px;margin:8px 0}
+#caption{overflow-wrap:anywhere}
+#timing{background:#edf3f0;padding:13px 17px;overflow-wrap:anywhere;font-size:13px}
+#now{font-size:12px;color:var(--green)}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.form{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form>div{min-width:0}.top{margin:19px 0 15px}main,header>div{padding-inline:16px}.note{margin-top:10px}.panel{padding:13px 16px}.grid{gap:12px}}
+@media(max-width:550px){header>div{font-size:14px;gap:7px;min-height:54px}.logo{width:32px}.badge{font-size:10px;padding:4px 7px}.kpis{grid-template-columns:1fr 1fr;gap:6px 0}.kpis>div:nth-child(3){border:0}.player{padding:10px 8px;gap:5px}.player button{min-width:0;font-size:12px;padding:8px}.player select{padding:7px 3px;font-size:12px}.map .legend{font-size:10px;gap:8px;top:3%}#progress{min-width:67px;font-size:11px}.kpis b{font-size:21px}.panel label{font-size:12px}.form{gap:0 9px}.map svg{min-height:155px}select,input{padding:8px 5px}.chartbox{padding:10px}#caption{font-size:14px}}
+</style></head>
+<body><header><div>
+<svg class="logo" viewBox="0 0 74 40" aria-hidden="true"><path fill="currentColor" d="M1 4Q22 6 36 18L41 15L46 16L42 19Q55 7 73 2L58 14L64 13L48 23L52 23L40 28L43 36L36 33L29 37L32 27L18 22L23 22L8 13L15 15Z"/></svg>Raptor Bench <span style="font-weight:400;color:#bedbd3">/ 03</span>
+<span class="badge">Synthetic example · No aircraft link</span></div></header>
+<main><div class="top"><div><div class="slug" id="slug">Fixed-wing simulation</div>
+<h1 id="title">Flight lab</h1><p id="caption">Choose a bird and a distance. Watch the virtual plane change pace and test a different route.</p></div>
+<div class="tabs" id="tabs" hidden><button id="reviewTab">Recording</button><button id="simTab">Simulate</button></div></div>
+<div class="grid">
+<aside class="panel"><div class="row"><h2 id="formTitle">Set up a trial</h2><span id="now"></span></div>
+<div class="form">
+<div id="species"><label for="bird">Example bird label</label><select id="bird"><option>golden_eagle</option><option>red_kite</option><option>peregrine_falcon</option></select></div>
+<div id="segmentBox" hidden><label for="segment">Recorded track</label><select id="segment"></select></div>
+<div id="scenario"><label for="scene">Scenario</label><select id="scene">
+<option value="detour">Trees on the route</option><option value="open">Bird changes pace</option><option value="blocked">Both routes blocked</option>
+<option value="lost">Bird leaves view</option><option value="cross">Two similar birds cross</option><option value="missing">Depth signal fails</option>
+<option value="turn">Bird turns back</option><option value="slow">Bird slows sharply</option><option value="none">No matching bird</option></select></div>
+<div><label for="goal">Desired distance (m)</label><input id="goal" type="number" step="any" min="0" placeholder="Enter metres">
+<button id="example" class="actionLink">Try a 90 m example</button></div>
+<div><label for="minimum">Minimum (m) <span>· optional</span></label><input id="minimum" type="number" min="0" step="any" placeholder="Leave blank to omit"></div>
+</div>
+<button id="run" class="primary">Run simulation</button>
+<p id="error" class="warn" role="alert"></p>
+<p id="help" class="note">This exercise starts in level flight. The plane cannot hover. The test ends if it runs out of options. Distances are for experiments only.</p>
+</aside>
+<section class="box" aria-label="Flight results">
+<div class="kpis" id="stats"></div>
+<div class="map" id="map">
+<div class="legend"><span class="key" style="--c:#aeebdc">Aircraft</span><span class="key" style="--c:#ffcf77">Bird</span><span class="key" style="--c:#ed987b">Obstacle</span></div>
+<svg viewBox="0 0 840 294" role="img" aria-label="Illustrative map of the plane, bird and two possible routes">
+<defs>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" stroke="#54817d" fill="none" stroke-width=".8" opacity=".53"/></pattern>
+<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="9" height="9" fill="#703f37"/><path d="M0 0V9" stroke="#f59d7d" stroke-width="3"/></pattern>
+<g id="tree"><path d="M0 -10L-7 0H-4L-10 8H10L4 0H7Z" fill="#ffd7bf"/><path d="M0 6V12" stroke="#ffd7bf" stroke-width="3"/></g>
+<g id="eagle"><path d="M19 0L9 4L6 12L3 20L-6 28L-3 15L-6 16L-3 7L-11 5L-17 10L-15 0L-17 -10L-11 -5L-3 -7L-6 -16L-3 -15L-6 -28L3 -20L6 -12L9 -4L13 -4Z" fill="#ffcf77" stroke="#664523" stroke-width="1"/></g>
+</defs>
+<path d="M-20 240Q145 188 208 246T430 282T623 222T875 214V310H-20" fill="#225650"/>
+<path d="M340 -20Q490 76 617 43T860 130V-20" fill="#214d47"/>
+<g id="contour" fill="none" stroke="#79a89a" stroke-width=".9" opacity=".37"></g>
+<path d="M-20 243Q110 208 186 257T439 283T647 231T870 217" fill="none" stroke="#67aeb7" stroke-width="10" opacity=".32"/>
+<rect width="840" height="294" fill="url(#grid)"/>
+<g id="routes"></g><g id="trees"></g>
+<path id="trail" fill="none" stroke="#a9ede1" stroke-width="3.7" stroke-linecap="round"/>
+<path id="birdTrail" fill="none" stroke="#fbd489" stroke-width="2.2" stroke-dasharray="4 5"/>
+<line id="beam" stroke="#fbf8dc" stroke-width="1.7" stroke-dasharray="4 4"/>
+<g id="plane"><path d="M19 0Q15 4 8 4L-2 27L-8 26L-4 4L-14 3L-19 10L-22 8L-19 0L-22 -8L-19 -10L-14 -3L-4 -4L-8 -26L-2 -27L8 -4Q15 -4 19 0Z" fill="#b5f7ea" stroke="#0a3936" stroke-width="1.4"/></g>
+<use id="subject" href="#eagle"/>
+<text x="818" y="276" text-anchor="end" fill="#d2e8e4" font-size="13" letter-spacing="2">SIMULATED · LEVEL FLIGHT</text>
+</svg></div>
+<div id="timing" hidden></div>
+<div class="status" id="status"><b id="stage">Ready</b><span id="reason">Enter a distance or try the example.</span></div>
+<div class="player">
+<button id="play" disabled>Play</button><button id="reset" title="Return to the first sample" disabled>Reset</button>
+<input type="range" id="scrub" aria-label="Review time" min="0" max="0" value="0" disabled>
+<span id="progress">0.0 s</span><select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option></select></div>
+<div class="chartbox">
+<div class="row"><h2>Separation</h2><div class="legend"><span class="key" style="--c:#006456" id="rangeKey">Simulated</span><span class="key" style="--c:#bc6e29">Goal</span><span class="key" style="--c:#ae3a3b" id="minKey" hidden>Minimum</span></div></div>
+<svg class="chart" id="plot" viewBox="0 0 780 143" role="img" aria-label="Separation history in metres"></svg>
+<p id="outcome">The dashed line shows your goal once you enter it. The optional minimum is a separate threshold.</p>
+</div>
+<div class="chartbox" id="speedBox" hidden><div class="row"><h2 id="speedTitle">Aircraft speed</h2><div class="legend"><span class="key" style="--c:#006456">Ground</span><span class="key" id="airKey" style="--c:#6652a3">Air</span></div></div>
+<svg class="chart" id="speedPlot" viewBox="0 0 780 143" role="img" aria-label="Aircraft speeds in metres per second"></svg>
+<p id="speedNote"></p></div>
+</section></div>
+<details><summary>How to read this experiment</summary>
+<p>The 90 m example is illustrative. It is not a recommended wildlife distance or an assertion of camera range. The map represents a fictional level corridor, with two preset routes, a moving bird and a speed range. The simulation tests each route against known circles. It does not detect real obstacles. A change of pace can reduce a distance error, but a plane cannot hover if a bird slows down. A blocked route, lost identity, missing depth or infeasible speed ends the exercise. The final frame is the end of the test, not a command to stop in the air.</p>
+<p>In a generated report, Recording shows only measured data. Simulate uses the selected segment’s detection times and availability of depth to start or end the exercise. It never substitutes simulated distances for missing measurements in the recording. The bird trajectory, aircraft motion and obstacle positions on the map are invented.</p>
+<p>To open your observations, use Flight review in the Raptor Bench desktop app. You can compare the selected track with a completed PX4 speed export if you know the clock alignment. The tracker’s numbers describe one segment of video. They cannot establish a bird’s identity across interruptions.</p>
+<p>If the camera station recorded PX4 speeds over USB, you can review those reports without a separate speed file. Receipt age measures elapsed time on the computer since a message arrived. The sensor delay is unknown. A synchronised flight log takes priority for the entire recording, including gaps.</p>
+<p>No motors, autopilot, aircraft link, camera access, navigation commands or real-world flight parameters are present in this page.</p>
+</details>
+</main>
+<script id="recording" type="application/json">{"label":"golden_eagle","class_id":2,"detector_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","desired_m":90.0,"minimum_m":80.0,"source":"Camera station","speed_source":"ulog","boot_at_zero_s":10.0,"tracks":[{"segment":1,"track":5,"samples":[{"frame":0,"t":0.0,"range_m":103.0,"near_m":100.0,"rate":null,"ground_mps":14.0,"air_mps":16.177471728510618,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":1,"t":0.2,"range_m":102.97759130187347,"near_m":99.97759130187347,"rate":null,"ground_mps":14.133234589846786,"air_mps":16.300683043172718,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":2,"t":0.4,"range_m":102.91045278321205,"near_m":99.91045278321205,"rate":null,"ground_mps":14.265877245244628,"air_mps":16.421669923912688,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":3,"t":0.6,"range_m":102.79884682067167,"near_m":99.79884682067167,"rate":null,"ground_mps":14.397338661590123,"air_mps":16.539894850386435,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":4,"t":0.8,"range_m":102.64320954177,"near_m":99.64320954177,"rate":null,"ground_mps":14.52703478228707,"air_mps":16.6548325730564,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":5,"t":1.0,"range_m":102.44414907948561,"near_m":99.44414907948561,"rate":null,"ground_mps":14.654389393592304,"air_mps":16.765972446769474,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":6,"t":1.2,"range_m":102.20244313860086,"near_m":99.20244313860086,"rate":null,"ground_mps":14.778836684617302,"air_mps":16.872820699450568,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":7,"t":1.4,"range_m":101.91903588364411,"near_m":98.91903588364411,"rate":null,"ground_mps":14.899823761112,"air_mps":16.974902625832502,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":8,"t":1.6,"range_m":101.59503416103428,"near_m":98.59503416103428,"rate":null,"ground_mps":15.016813101862603,"air_mps":17.071764696475885,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":9,"t":1.8,"range_m":101.23170307072533,"near_m":98.23170307072533,"rate":null,"ground_mps":15.12928494679007,"air_mps":17.162976572709095,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":10,"t":2.0,"range_m":100.83046090528285,"near_m":97.83046090528285,"rate":null,"ground_mps":15.236739606139475,"air_mps":17.248133018536297,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":11,"t":2.2,"range_m":100.39287347688415,"near_m":97.39287347688415,"rate":null,"ground_mps":15.338699680500932,"air_mps":17.326855701019383,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":12,"t":2.4,"range_m":99.92064785521069,"near_m":96.92064785521069,"rate":null,"ground_mps":15.434712181799046,"air_mps":17.398794871135003,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":13,"t":2.6,"range_m":99.4156255415847,"near_m":96.4156255415847,"rate":null,"ground_mps":15.52435054582768,"air_mps":17.463630917639048,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":14,"t":2.8,"range_m":98.8797751069818,"near_m":95.8797751069818,"rate":null,"ground_mps":15.607216527388822,"air_mps":17.521075787035024,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":15,"t":3.0,"range_m":98.3151843237193,"near_m":95.3151843237193,"rate":null,"ground_mps":15.682941969615793,"air_mps":17.570874263337732,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":16,"t":3.2,"range_m":97.72405182266539,"near_m":94.72405182266539,"rate":null,"ground_mps":15.751190439620052,"air_mps":17.612805101946478,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":17,"t":3.4,"range_m":97.10867830973159,"near_m":94.10867830973159,"rate":null,"ground_mps":15.811658723194762,"air_mps":17.646682012590293,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":18,"t":3.6,"range_m":96.47145737718921,"near_m":93.47145737718921,"rate":null,"ground_mps":15.864078171934452,"air_mps":17.672354486978076,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":19,"t":3.8,"range_m":95.81486594698536,"near_m":92.81486594698536,"rate":null,"ground_mps":15.908215896785766,"air_mps":17.689708467476606,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":20,"t":4.0,"range_m":95.14145438471672,"near_m":92.14145438471672,"rate":null,"ground_mps":15.943875802726625,"air_mps":17.69866685384567,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":21,"t":4.2,"range_m":94.4538363242447,"near_m":91.4538363242447,"rate":null,"ground_mps":15.97089945997692,"air_mps":17.69918984577886,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":22,"t":4.4,"range_m":93.7546782440991,"near_m":90.7546782440991,"rate":null,"ground_mps":15.989166807870113,"air_mps":17.691275119728353,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":23,"t":4.6,"range_m":93.04668883781171,"near_m":90.04668883781171,"rate":null,"ground_mps":15.998596688258598,"air_mps":17.67495783922795,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":24,"t":4.8,"range_m":92.33260822114613,"near_m":89.33260822114613,"rate":null,"ground_mps":15.99914720608301,"air_mps":17.65031049866857,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":25,"t":5.0,"range_m":91.61519701983826,"near_m":88.61519701983826,"rate":null,"ground_mps":15.99081591550353,"air_mps":17.617442601220297,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":26,"t":5.2,"range_m":90.89722538193388,"near_m":87.89722538193388,"rate":null,"ground_mps":15.973639830766261,"air_mps":17.57650017233182,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":27,"t":5.4,"range_m":90.18146195910168,"near_m":87.18146195910168,"rate":null,"ground_mps":15.94769526175639,"air_mps":17.527665110968798,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":28,"t":5.6,"range_m":89.47066290141207,"near_m":86.47066290141207,"rate":null,"ground_mps":15.913097474968733,"air_mps":17.47115438147337,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":29,"t":5.8,"range_m":88.76756091000175,"near_m":85.76756091000175,"rate":null,"ground_mps":15.870000181401915,"air_mps":17.407219049635298,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":30,"t":6.0,"range_m":88.07485439179577,"near_m":85.07485439179577,"rate":null,"ground_mps":15.818594853651364,"air_mps":17.336143167257223,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":31,"t":6.2,"range_m":87.39519676002725,"near_m":84.39519676002725,"rate":null,"ground_mps":15.759109875235124,"air_mps":17.258242510169705,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":32,"t":6.4,"range_m":86.73118592368921,"near_m":83.73118592368921,"rate":null,"ground_mps":15.691809525931891,"air_mps":17.173863175302817,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":33,"t":6.6,"range_m":86.08535400826901,"near_m":83.08535400826901,"rate":null,"ground_mps":15.61699280763918,"air_mps":17.08338004304719,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":34,"t":6.8,"range_m":85.46015734916209,"near_m":82.46015734916209,"rate":null,"ground_mps":15.534992115968109,"air_mps":16.98719511173592,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":35,"t":7.0,"range_m":84.85796679803813,"near_m":81.85796679803813,"rate":null,"ground_mps":15.446171763476649,"air_mps":16.88573571164697,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":36,"t":7.2,"range_m":84.28105838114644,"near_m":81.28105838114644,"rate":null,"ground_mps":15.350926361102301,"air_mps":16.779452606460783,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":37,"t":7.4,"range_m":83.73160434710262,"near_m":80.73160434710262,"rate":null,"ground_mps":15.249679064985179,"air_mps":16.668817990608044,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":38,"t":7.6,"range_m":83.21166464010153,"near_m":80.21166464010153,"rate":null,"ground_mps":15.142879696470494,"air_mps":16.554323391404925,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":39,"t":7.8,"range_m":82.72317883275868,"near_m":79.72317883275868,"rate":null,"ground_mps":15.031002743642928,"air_mps":16.43647748529622,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":40,"t":8.0,"range_m":82.26795855090016,"near_m":79.26795855090016,"rate":null,"ground_mps":14.914545253271625,"air_mps":16.315803837908337,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":41,"t":8.2,"range_m":81.84768042060946,"near_m":78.84768042060946,"rate":null,"ground_mps":14.7940246225315,"air_mps":16.192838577952678,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":42,"t":8.4,"range_m":81.46387956570345,"near_m":78.46387956570345,"rate":null,"ground_mps":14.66997630031181,"air_mps":16.068128015313746,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":43,"t":8.6,"range_m":81.1179436815611,"near_m":78.1179436815611,"rate":null,"ground_mps":14.542951408324566,"air_mps":15.942226213904362,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":44,"t":8.8,"range_m":80.81110770887423,"near_m":77.81110770887423,"rate":null,"ground_mps":14.413514292581766,"air_mps":15.815692530071278,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":45,"t":9.0,"range_m":80.54444912844042,"near_m":77.54444912844042,"rate":null,"ground_mps":14.282240016119735,"air_mps":15.689089127487598,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":46,"t":9.2,"range_m":80.31888389558391,"near_m":77.31888389558391,"rate":null,"ground_mps":14.149711804109856,"air_mps":15.562978479572793,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":47,"t":9.4,"range_m":80.13516303018096,"near_m":77.13516303018096,"rate":null,"ground_mps":14.016518452706608,"air_mps":15.437920870536578,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":48,"t":9.6,"range_m":79.99386987559333,"near_m":76.99386987559333,"rate":null,"ground_mps":13.88325171314484,"air_mps":15.314471906149022,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":49,"t":9.8,"range_m":79.89541803708657,"near_m":76.89541803708657,"rate":null,"ground_mps":13.750503662708201,"air_mps":15.193180045295994,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":50,"t":10.0,"range_m":79.84005000754178,"near_m":76.84005000754178,"rate":null,"ground_mps":13.618864074249029,"air_mps":15.074584163286818,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":51,"t":10.2,"range_m":79.82783648546973,"near_m":76.82783648546973,"rate":null,"ground_mps":13.488917795946337,"air_mps":14.95921115773978,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":52,"t":10.4,"range_m":79.85867638751829,"near_m":76.85867638751829,"rate":null,"ground_mps":13.361242152943152,"air_mps":14.847573607682145,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":53,"t":10.6,"range_m":79.93229755483709,"near_m":76.93229755483709,"rate":null,"ground_mps":13.236404382407176,"air_mps":14.740167496264764,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":54,"t":10.8,"range_m":80.04825814984116,"near_m":77.04825814984116,"rate":null,"ground_mps":13.114959113410295,"air_mps":14.637470007208835,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":55,"t":11.0,"range_m":80.20594873710778,"near_m":77.20594873710778,"rate":null,"ground_mps":12.99744590282331,"air_mps":14.539937404774726,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":56,"t":11.2,"range_m":80.40459503935993,"near_m":77.40459503935993,"rate":null,"ground_mps":12.884386838173437,"air_mps":14.448003006671767,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":57,"t":11.4,"range_m":80.64326135674746,"near_m":77.64326135674746,"rate":null,"ground_mps":12.776284218114561,"air_mps":14.362075258914937,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":58,"t":11.6,"range_m":80.9208546349433,"near_m":77.9208546349433,"rate":null,"ground_mps":12.6736183208155,"air_mps":14.282535921181477,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":59,"t":11.8,"range_m":81.23612916493953,"near_m":78.23612916493953,"rate":null,"ground_mps":12.576845270180806,"air_mps":14.209738370729536,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":60,"t":12.0,"range_m":81.58769189486507,"near_m":78.58769189486507,"rate":null,"ground_mps":12.486395009384143,"air_mps":14.144006032414183,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":61,"t":12.2,"range_m":81.974008331667,"near_m":78.974008331667,"rate":null,"ground_mps":12.402669390717344,"air_mps":14.085630941775912,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":62,"t":12.4,"range_m":82.3934090081075,"near_m":79.3934090081075,"rate":null,"ground_mps":12.326040390241616,"air_mps":14.034872447585553,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":63,"t":12.6,"range_m":82.84409648824091,"near_m":79.84409648824091,"rate":null,"ground_mps":12.256848455172824,"air_mps":13.99195605960992,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":64,"t":12.8,"range_m":83.32415288235777,"near_m":80.32415288235777,"rate":null,"ground_mps":12.195400991343064,"air_mps":13.957072446717333,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":65,"t":13.0,"range_m":83.83154784032463,"near_m":80.83154784032463,"rate":null,"ground_mps":12.141970997458476,"air_mps":13.930376589774236,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":66,"t":13.2,"range_m":84.36414699031893,"near_m":81.36414699031893,"rate":null,"ground_mps":12.096795852220968,"air_mps":13.911987093096418,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":67,"t":13.4,"range_m":84.91972078816246,"near_m":81.91972078816246,"rate":null,"ground_mps":12.060076259702456,"air_mps":13.901985657513936,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":68,"t":13.6,"range_m":85.49595374080697,"near_m":82.49595374080697,"rate":null,"ground_mps":12.031975357657089,"air_mps":13.900416717390772,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":69,"t":13.8,"range_m":86.0904539660218,"near_m":83.0904539660218,"rate":null,"ground_mps":12.012617992733071,"air_mps":13.907287243211904,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":70,"t":14.0,"range_m":86.70076304898912,"near_m":83.70076304898912,"rate":null,"ground_mps":12.002090165804143,"air_mps":13.922566710614847,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":71,"t":14.2,"range_m":87.32436615532554,"near_m":84.32436615532554,"rate":null,"ground_mps":12.000438649885023,"air_mps":13.946187236003249,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":72,"t":14.4,"range_m":87.95870235903128,"near_m":84.95870235903128,"rate":null,"ground_mps":12.007670782328319,"air_mps":13.978043878140038,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":73,"t":14.6,"range_m":88.6011751430182,"near_m":85.6011751430182,"rate":null,"ground_mps":12.023754432226154,"air_mps":14.017995104380198,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":74,"t":14.8,"range_m":89.24916302919371,"near_m":86.24916302919371,"rate":null,"ground_mps":12.048618143161313,"air_mps":14.06586341947181,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":75,"t":15.0,"range_m":89.90003029457674,"near_m":86.90003029457674,"rate":null,"ground_mps":12.082151450673724,"air_mps":14.12143615413171,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":76,"t":15.2,"range_m":90.55113772960291,"near_m":87.55113772960291,"rate":null,"ground_mps":12.124205373031785,"air_mps":14.184466409892275,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":77,"t":15.4,"range_m":91.19985339463315,"near_m":88.19985339463315,"rate":null,"ground_mps":12.174593073128221,"air_mps":14.2546741560216,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":78,"t":15.6,"range_m":91.8435633307188,"near_m":88.8435633307188,"rate":null,"ground_mps":12.233090688559694,"air_mps":14.331747473643626,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":79,"t":15.8,"range_m":92.4796821808951,"near_m":89.4796821808951,"rate":null,"ground_mps":12.299438326202395,"air_mps":14.415343941530898,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":80,"t":16.0,"range_m":93.10566367867098,"near_m":90.10566367867098,"rate":null,"ground_mps":12.37334121686484,"air_mps":14.50509215741311,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":81,"t":16.2,"range_m":93.71901096095803,"near_m":90.71901096095803,"rate":null,"ground_mps":12.454471024888024,"air_mps":14.60059338804259,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":82,"t":16.4,"range_m":94.31728666342993,"near_m":91.31728666342993,"rate":null,"ground_mps":12.542467306874627,"air_mps":14.701423340685812,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":83,"t":16.6,"range_m":94.8981227572243,"near_m":91.8981227572243,"rate":null,"ground_mps":12.636939113066433,"air_mps":14.807134048170566,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":84,"t":16.8,"range_m":95.45923008698698,"near_m":92.45923008698698,"rate":null,"ground_mps":12.73746672425536,"air_mps":14.917255859113864,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":85,"t":17.0,"range_m":95.99840757151028,"near_m":92.99840757151028,"rate":null,"ground_mps":12.843603516511383,"air_mps":15.031299524488466,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":86,"t":17.2,"range_m":96.51355102962631,"near_m":93.51355102962631,"rate":null,"ground_mps":12.954877945442698,"air_mps":15.148758371257767,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":87,"t":17.4,"range_m":97.00266159557803,"near_m":94.00266159557803,"rate":null,"ground_mps":13.070795641172484,"air_mps":15.269110553422042,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":88,"t":17.6,"range_m":97.46385368979843,"near_m":94.46385368979843,"rate":null,"ground_mps":13.190841604724701,"air_mps":15.391821370475139,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":89,"t":17.8,"range_m":97.89536251287461,"near_m":94.89536251287461,"rate":null,"ground_mps":13.314482496060805,"air_mps":15.516345642971121,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":90,"t":18.0,"range_m":98.2955510324506,"near_m":95.2955510324506,"rate":null,"ground_mps":13.441169003602148,"air_mps":15.642130134646758,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":91,"t":18.2,"range_m":98.66291643492376,"near_m":95.66291643492376,"rate":null,"ground_mps":13.570338284710669,"air_mps":15.768616010338814,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":92,"t":18.4,"range_m":98.99609601600358,"near_m":95.99609601600358,"rate":null,"ground_mps":13.701416466285387,"air_mps":15.89524131877613,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":93,"t":18.6,"range_m":99.29387248652284,"near_m":96.29387248652284,"rate":null,"ground_mps":13.833821194365008,"air_mps":16.02144348921594,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":94,"t":18.8,"range_m":99.55517867230566,"near_m":96.55517867230566,"rate":null,"ground_mps":13.966964221409278,"air_mps":16.146661830832375,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":95,"t":19.0,"range_m":99.77910158939916,"near_m":96.77910158939916,"rate":null,"ground_mps":14.100254019764346,"air_mps":16.270340023752897,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":96,"t":19.2,"range_m":99.96488587855222,"near_m":96.96488587855222,"rate":null,"ground_mps":14.233098409700986,"air_mps":16.39192859067542,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":97,"t":19.4,"range_m":100.11193658546648,"near_m":97.11193658546648,"rate":null,"ground_mps":14.364907190349868,"air_mps":16.51088733808532,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":98,"t":19.6,"range_m":100.21982127604092,"near_m":97.21982127604092,"rate":null,"ground_mps":14.495094761845154,"air_mps":16.62668775622641,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":99,"t":19.8,"range_m":100.28827147856987,"near_m":97.28827147856987,"rate":null,"ground_mps":14.623082727026757,"air_mps":16.738815367163358,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":100,"t":20.0,"range_m":100.3171834476251,"near_m":97.3171834476251,"rate":null,"ground_mps":14.74830246114244,"air_mps":16.84677201050352,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":101,"t":20.2,"range_m":100.30661824714326,"near_m":97.30661824714326,"rate":null,"ground_mps":14.870197638133062,"air_mps":16.950078056623248,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":102,"t":20.4,"range_m":100.25680115304027,"near_m":97.25680115304027,"rate":null,"ground_mps":14.988226702277217,"air_mps":17.0482745375657,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":103,"t":20.6,"range_m":100.16812037847055,"near_m":97.16812037847055,"rate":null,"ground_mps":15.10186527421423,"air_mps":17.140925186143043,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":104,"t":20.8,"range_m":100.0411251276331,"near_m":97.0411251276331,"rate":null,"ground_mps":15.210608480656049,"air_mps":17.227618374183695,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":105,"t":21.0,"range_m":99.87652298678343,"near_m":96.87652298678343,"rate":null,"ground_mps":15.313973197437578,"air_mps":17.30796894131339,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":106,"t":21.2,"range_m":99.67517666383131,"near_m":96.67517666383131,"rate":null,"ground_mps":15.411500195940043,"air_mps":17.381619906145165,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":107,"t":21.4,"range_m":99.43810009057744,"near_m":96.43810009057744,"rate":null,"ground_mps":15.502756183351256,"air_mps":17.448244052275733,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":108,"t":21.6,"range_m":99.16645390425576,"near_m":96.16645390425576,"rate":null,"ground_mps":15.587335727698306,"air_mps":17.507545382042093,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":109,"t":21.8,"range_m":98.86154032759303,"near_m":95.86154032759303,"rate":null,"ground_mps":15.664863059100172,"air_mps":17.55926043157951,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":110,"t":22.0,"range_m":98.52479746906087,"near_m":95.52479746906087,"rate":null,"ground_mps":15.734993739237613,"air_mps":17.60315944133842,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":111,"t":22.2,"range_m":98.15779306737069,"near_m":95.15779306737069,"rate":null,"ground_mps":15.797416191623253,"air_mps":17.639047376859825,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":112,"t":22.4,"range_m":97.76221770653535,"near_m":94.76221770653535,"rate":null,"ground_mps":15.851853085873168,"air_mps":17.66676479527411,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":113,"t":22.6,"range_m":97.33987752998709,"near_m":94.33987752998709,"rate":null,"ground_mps":15.898062569829918,"air_mps":17.686188553673613,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":114,"t":22.8,"range_m":96.89268648428859,"near_m":93.89268648428859,"rate":null,"ground_mps":15.935839344062973,"air_mps":17.69723235621175,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":115,"t":23.0,"range_m":96.4226581248942,"near_m":93.4226581248942,"rate":null,"ground_mps":15.965015573972746,"air_mps":17.699847137498097,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":116,"t":23.2,"range_m":95.93189701820559,"near_m":92.93189701820559,"rate":null,"ground_mps":15.985461635445906,"air_mps":17.694021280586014,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":117,"t":23.4,"range_m":95.42258977581048,"near_m":92.42258977581048,"rate":null,"ground_mps":15.99708669074921,"air_mps":17.679780668584428,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":118,"t":23.6,"range_m":94.89699575829037,"near_m":91.89699575829037,"rate":null,"ground_mps":15.999839092103258,"air_mps":17.657188569664363,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":119,"t":23.8,"range_m":94.35743748732499,"near_m":91.35743748732499,"rate":null,"ground_mps":15.993706611143171,"air_mps":17.626345355971228,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":120,"t":24.0,"range_m":93.80629080600373,"near_m":90.80629080600373,"rate":null,"ground_mps":15.978716493246763,"air_mps":17.58738805769157,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":121,"t":24.2,"range_m":93.24597482827258,"near_m":90.24597482827258,"rate":null,"ground_mps":15.954935336488804,"air_mps":17.540489754255553,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":122,"t":24.4,"range_m":92.67894171929352,"near_m":89.67894171929352,"rate":null,"ground_mps":15.922468795759189,"air_mps":17.485858805379923,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":123,"t":24.6,"range_m":92.10766634916996,"near_m":89.10766634916996,"rate":null,"ground_mps":15.881461113359546,"air_mps":17.423737925367732,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":124,"t":24.8,"range_m":91.53463586299418,"near_m":88.53463586299418,"rate":null,"ground_mps":15.832094478163738,"air_mps":17.3544031047776,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":125,"t":25.0,"range_m":90.96233921049638,"near_m":87.96233921049638,"rate":null,"ground_mps":15.77458821618939,"air_mps":17.278162384253214,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":126,"t":25.2,"range_m":90.3932566787223,"near_m":87.3932566787223,"rate":null,"ground_mps":15.70919781617656,"air_mps":17.195354485960817,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":127,"t":25.4,"range_m":89.82984947113286,"near_m":86.82984947113286,"rate":null,"ground_mps":15.636213794502737,"air_mps":17.106347308714817,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":128,"t":25.6,"range_m":89.2745493763089,"near_m":86.2745493763089,"rate":null,"ground_mps":15.55596040447707,"air_mps":17.01153629347748,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":129,"t":25.8,"range_m":88.72974856905394,"near_m":85.72974856905394,"rate":null,"ground_mps":15.468794195748227,"air_mps":16.91134266649435,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":130,"t":26.0,"range_m":88.19778958612385,"near_m":85.19778958612385,"rate":null,"ground_mps":15.375102430226123,"air_mps":16.806211567870896,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":131,"t":26.2,"range_m":87.68095551807224,"near_m":84.68095551807224,"rate":null,"ground_mps":15.275301361555242,"air_mps":16.696610073904658,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":132,"t":26.4,"range_m":87.18146045779103,"near_m":84.18146045779103,"rate":null,"ground_mps":15.169834385783526,"air_mps":16.58302512195934,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":133,"t":26.6,"range_m":86.70144024524875,"near_m":83.70144024524875,"rate":null,"ground_mps":15.059170071443043,"air_mps":16.465961347100176,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":134,"t":26.8,"range_m":86.24294354669,"near_m":83.24294354669,"rate":null,"ground_mps":14.943800077794371,"air_mps":16.345938840101955,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":135,"t":27.0,"range_m":85.80792330516252,"near_m":82.80792330516252,"rate":null,"ground_mps":14.824236970483513,"air_mps":16.22349083679047,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":136,"t":27.2,"range_m":85.39822859769032,"near_m":82.39822859769032,"rate":null,"ground_mps":14.701011944315972,"air_mps":16.09916134898313,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":137,"t":27.4,"range_m":85.0155969327177,"near_m":82.0155969327177,"rate":null,"ground_mps":14.574672463265216,"air_mps":15.973502747554027,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":138,"t":27.6,"range_m":84.66164701961706,"near_m":81.66164701961706,"rate":null,"ground_mps":14.445779828200491,"air_mps":15.84707330836138,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":139,"t":27.8,"range_m":84.33787204009163,"near_m":81.33787204009163,"rate":null,"ground_mps":14.314906683140135,"air_mps":15.720434731940356,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":140,"t":28.0,"range_m":84.04563344921831,"near_m":81.04563344921831,"rate":null,"ground_mps":14.182634471109498,"air_mps":15.594149647980698,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":141,"t":28.2,"range_m":83.78615533167776,"near_m":80.78615533167776,"rate":null,"ground_mps":14.049550850906716,"air_mps":15.46877911567634,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":142,"t":28.4,"range_m":83.56051933641434,"near_m":80.56051933641434,"rate":null,"ground_mps":13.916247086253007,"air_mps":15.3448801310524,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":143,"t":28.6,"range_m":83.36966021056965,"near_m":80.36966021056965,"rate":null,"ground_mps":13.783315418927051,"air_mps":15.223003152344033,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":144,"t":28.8,"range_m":83.21436195104809,"near_m":80.21436195104809,"rate":null,"ground_mps":13.651346437554041,"air_mps":15.10368965442134,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":145,"t":29.0,"range_m":83.0952545895132,"near_m":80.0952545895132,"rate":null,"ground_mps":13.520926453739369,"air_mps":14.987469723125587,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":146,"t":29.2,"range_m":83.01281162398806,"near_m":80.01281162398806,"rate":null,"ground_mps":13.392634897204244,"air_mps":14.874859700204565,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":147,"t":29.4,"range_m":82.96734810755453,"near_m":79.96734810755453,"rate":null,"ground_mps":13.267041741496147,"air_mps":14.7663598893102,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":148,"t":29.6,"range_m":82.95901940192424,"near_m":79.95901940192424,"rate":null,"ground_mps":13.144704971711139,"air_mps":14.66245233325019,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":149,"t":29.8,"range_m":82.9878206009004,"near_m":79.9878206009004,"rate":null,"ground_mps":13.026168105478485,"air_mps":14.563598672368899,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null}]},{"segment":2,"track":12,"samples":[{"frame":170,"t":34.0,"range_m":90.57747784683973,"near_m":87.57747784683973,"rate":null,"ground_mps":12.11300074596903,"air_mps":14.168168504251476,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":171,"t":34.2,"range_m":91.13253703858219,"near_m":88.13253703858219,"rate":null,"ground_mps":12.161342948670649,"air_mps":14.236625669559453,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":172,"t":34.4,"range_m":91.68845263119424,"near_m":88.68845263119424,"rate":null,"ground_mps":12.217853934341665,"air_mps":14.31202859215048,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":173,"t":34.6,"range_m":92.24276734093738,"near_m":89.24276734093738,"rate":null,"ground_mps":12.282282636054184,"air_mps":14.3940422720258,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":174,"t":34.8,"range_m":92.79302808127395,"near_m":89.79302808127395,"rate":null,"ground_mps":12.354342810062583,"air_mps":14.482302338923466,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":175,"t":35.0,"range_m":93.33679636226326,"near_m":90.33679636226326,"rate":null,"ground_mps":12.43371430752682,"air_mps":14.576416671142029,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":176,"t":35.2,"range_m":93.87165863406675,"near_m":90.87165863406675,"rate":null,"ground_mps":12.520044496869264,"air_mps":14.675967137658281,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":177,"t":35.4,"range_m":94.39523653151593,"near_m":91.39523653151593,"rate":null,"ground_mps":12.612949830445753,"air_mps":14.780511455799171,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":178,"t":35.6,"range_m":94.90519697709414,"near_m":91.90519697709414,"rate":null,"ground_mps":12.712017548570559,"air_mps":14.88958515621467,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":179,"t":35.8,"range_m":95.39926210025922,"near_m":92.39926210025922,"rate":null,"ground_mps":12.816807513324504,"air_mps":15.002703646421509,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":180,"t":36.0,"range_m":95.87521893178244,"near_m":92.87521893178244,"rate":null,"ground_mps":12.92685416399913,"air_mps":15.119364363750027,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":181,"t":36.2,"range_m":96.33092883269782,"near_m":93.33092883269782,"rate":null,"ground_mps":13.041668585489129,"air_mps":15.239049008128857,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":182,"t":36.4,"range_m":96.7643366185423,"near_m":93.7643366185423,"rate":null,"ground_mps":13.160740680443695,"air_mps":15.361225844787779,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":183,"t":36.6,"range_m":97.17347934081604,"near_m":94.17347934081604,"rate":null,"ground_mps":13.283541435526345,"air_mps":15.485352066648213,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":184,"t":36.8,"range_m":97.5564946889963,"near_m":94.5564946889963,"rate":null,"ground_mps":13.409525271714584,"air_mps":15.610876205905724,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":185,"t":37.0,"range_m":97.91162897799732,"near_m":94.91162897799732,"rate":null,"ground_mps":13.538132468197665,"air_mps":15.737240584090443,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":186,"t":37.2,"range_m":98.23724468766939,"near_m":95.23724468766939,"rate":null,"ground_mps":13.668791649103381,"air_mps":15.86388378972016,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":187,"t":37.4,"range_m":98.5318275227712,"near_m":95.5318275227712,"rate":null,"ground_mps":13.800922322006027,"air_mps":15.99024317253849,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":188,"t":37.6,"range_m":98.79399296382108,"near_m":95.79399296382108,"rate":null,"ground_mps":13.933937456937308,"air_mps":16.115757343256632,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":189,"t":37.8,"range_m":99.02249228132506,"near_m":96.02249228132506,"rate":null,"ground_mps":14.067246094442273,"air_mps":16.23986866769292,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":190,"t":38.0,"range_m":99.21621798808819,"near_m":96.21621798808819,"rate":null,"ground_mps":14.200255971093146,"air_mps":16.36202574422919,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":191,"t":38.2,"range_m":99.3742087066271,"near_m":96.3742087066271,"rate":null,"ground_mps":14.332376150796456,"air_mps":16.481685853577098,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":192,"t":38.4,"range_m":99.49565343110997,"near_m":96.49565343110997,"rate":null,"ground_mps":14.463019650203075,"air_mps":16.598317369970616,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":193,"t":38.6,"range_m":99.5798951657426,"near_m":96.5798951657426,"rate":null,"ground_mps":14.591606046557043,"air_mps":16.711402123072272,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":194,"t":38.8,"range_m":99.62643392408829,"near_m":96.62643392408829,"rate":null,"ground_mps":14.71756405639694,"air_mps":16.820437700099543,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":195,"t":39.0,"range_m":99.63492907644178,"near_m":96.63492907644178,"rate":null,"ground_mps":14.840334073653281,"air_mps":16.924939677943726,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":196,"t":39.2,"range_m":99.6052010350649,"near_m":96.6052010350649,"rate":null,"ground_mps":14.959370655865552,"air_mps":17.024443775364176,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":197,"t":39.4,"range_m":99.53723226982115,"near_m":96.53723226982115,"rate":null,"ground_mps":15.074144947473208,"air_mps":17.118507915696405,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":198,"t":39.6,"range_m":99.43116764950827,"near_m":96.43116764950827,"rate":null,"ground_mps":15.184147029414449,"air_mps":17.206714190909654,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":199,"t":39.8,"range_m":99.28731410696886,"near_m":96.28731410696886,"rate":null,"ground_mps":15.288888184593866,"air_mps":17.28867071828808,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":200,"t":40.0,"range_m":99.10613962885104,"near_m":96.10613962885104,"rate":null,"ground_mps":15.387903069154113,"air_mps":17.36401338148678,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":201,"t":40.2,"range_m":98.88827157367783,"near_m":95.88827157367783,"rate":null,"ground_mps":15.480751779904898,"air_mps":17.43240744822734,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":202,"t":40.4,"range_m":98.6344943246591,"near_m":95.6344943246591,"rate":null,"ground_mps":15.567021808724297,"air_mps":17.493549057445954,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":203,"t":40.6,"range_m":98.34574628642739,"near_m":95.34574628642739,"rate":null,"ground_mps":15.646329875249243,"air_mps":17.54716656928691,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":204,"t":40.8,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.5930217719438,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":205,"t":41.0,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.63091093998655,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":206,"t":41.2,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.660665739472513,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":207,"t":41.4,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.682153975820253,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":208,"t":41.6,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.69528018112346,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":209,"t":41.8,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.699986038295624,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":210,"t":42.0,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.69625064016109,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":211,"t":42.2,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.68409058234145,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":212,"t":42.4,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.663559889524546,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":213,"t":42.6,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.634749775443627,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":214,"t":42.8,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.597788237633136,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":215,"t":43.0,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.55283948876143,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":216,"t":43.2,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.50010322706696,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":217,"t":43.4,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.439813749139237,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":218,"t":43.6,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.37223890898626,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":219,"t":43.8,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.297678928013102,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":220,"t":44.0,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.216465061198683,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":221,"t":44.2,"range_m":null,"near_m":null,"rate":null,"ground_mps":null,"air_mps":17.128958125396593,"ground_skew_ms":null,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":222,"t":44.4,"range_m":88.40891105287903,"near_m":85.40891105287903,"rate":null,"ground_mps":15.576504134750635,"air_mps":17.035546896298527,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":223,"t":44.6,"range_m":87.80382785436905,"near_m":84.80382785436905,"rate":null,"ground_mps":15.491015853893346,"air_mps":16.936646381182115,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":224,"t":44.8,"range_m":87.20783356515611,"near_m":84.20783356515611,"rate":null,"ground_mps":15.398903289891155,"air_mps":16.83269597511725,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":225,"t":45.0,"range_m":86.62344413261172,"near_m":83.62344413261172,"rate":null,"ground_mps":15.300575680314234,"air_mps":16.72415750882222,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":226,"t":45.2,"range_m":86.05313557968039,"near_m":83.05313557968039,"rate":null,"ground_mps":15.196469874928537,"air_mps":16.61151319684289,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":227,"t":45.4,"range_m":85.49933370553866,"near_m":82.49933370553866,"rate":null,"ground_mps":15.08704839486026,"air_mps":16.495263495170573,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":228,"t":45.6,"range_m":84.96440397751522,"near_m":81.96440397751522,"rate":null,"ground_mps":14.972797377707597,"air_mps":16.375924877816836,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":229,"t":45.8,"range_m":84.4506416559996,"near_m":81.4506416559996,"rate":null,"ground_mps":14.85422441772936,"air_mps":16.254027542223525,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":230,"t":46.0,"range_m":83.96026219314072,"near_m":80.96026219314072,"rate":null,"ground_mps":14.731856310705862,"air_mps":16.130113053702278,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":231,"t":46.2,"range_m":83.49539194504244,"near_m":80.49539194504244,"rate":null,"ground_mps":14.606236713491404,"air_mps":16.004731939368945,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":232,"t":46.4,"range_m":83.05805923590421,"near_m":80.05805923590421,"rate":null,"ground_mps":14.47792372865634,"air_mps":15.878441242262467,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":233,"t":46.6,"range_m":82.65018581113998,"near_m":79.65018581113998,"rate":null,"ground_mps":14.347487424949765,"air_mps":15.75180204651486,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":234,"t":46.8,"range_m":82.27357871493915,"near_m":79.27357871493915,"rate":null,"ground_mps":14.215507304598889,"air_mps":15.625376984567408,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":235,"t":47.0,"range_m":81.92992262601838,"near_m":78.92992262601838,"rate":null,"ground_mps":14.082569728697333,"air_mps":15.49972773750806,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":236,"t":47.2,"range_m":81.62077268346015,"near_m":78.62077268346015,"rate":null,"ground_mps":13.949265312120898,"air_mps":15.37541253963545,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":237,"t":47.4,"range_m":81.34754783254704,"near_m":78.34754783254704,"rate":null,"ground_mps":13.81618629954464,"air_mps":15.25298369833638,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":238,"t":47.6,"range_m":81.11152471839314,"near_m":78.11152471839314,"rate":null,"ground_mps":13.683923934219006,"air_mps":15.132985140295284,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":239,"t":47.8,"range_m":80.91383215294893,"near_m":77.91383215294893,"rate":null,"ground_mps":13.553065831195214,"air_mps":15.015949994937568,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":240,"t":48.0,"range_m":80.75544617862677,"near_m":77.75544617862677,"rate":null,"ground_mps":13.424193366669869,"air_mps":14.902398225842916,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":241,"t":48.2,"range_m":80.6371857493682,"near_m":77.6371857493682,"rate":null,"ground_mps":13.297879095047666,"air_mps":14.79283432065183,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":242,"t":48.4,"range_m":80.559709047461,"near_m":77.559709047461,"rate":null,"ground_mps":13.17468420519744,"air_mps":14.687745049728658,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":243,"t":48.6,"range_m":80.5235104518262,"near_m":77.5235104518262,"rate":null,"ground_mps":13.055156027203068,"air_mps":14.587597303538901,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":244,"t":48.8,"range_m":80.5289181708403,"near_m":77.5289181708403,"rate":null,"ground_mps":12.939825600686135,"air_mps":14.492836018348894,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":245,"t":49.0,"range_m":80.57609255004901,"near_m":77.57609255004901,"rate":null,"ground_mps":12.82920531550385,"air_mps":14.403882199463604,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":246,"t":49.2,"range_m":80.6650250623763,"near_m":77.6650250623763,"rate":null,"ground_mps":12.7237866353041,"air_mps":14.321131050784834,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":247,"t":49.4,"range_m":80.79553798564702,"near_m":77.79553798564702,"rate":null,"ground_mps":12.624037914051467,"air_mps":14.244950218999909,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":248,"t":49.6,"range_m":80.96728476943561,"near_m":77.96728476943561,"rate":null,"ground_mps":12.53040231522484,"air_mps":14.175678160201443,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":249,"t":49.8,"range_m":81.179751090437,"near_m":78.179751090437,"rate":null,"ground_mps":12.443295842931407,"air_mps":14.113622636195146,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null},{"frame":250,"t":50.0,"range_m":81.43225659274225,"near_m":78.43225659274225,"rate":null,"ground_mps":12.36310549368411,"air_mps":14.059059347176039,"ground_skew_ms":0.0,"air_skew_ms":0.0,"air_publication_only":true,"px4_system_id":null,"px4_hud_age_ms":null}]}],"rows":231,"matched":231,"ranged":213,"skipped":20}</script>
+<script id="exercise">
+"use strict";
+// Two pre-drawn tracks on an illustration. This model has no geodetic coordinates,
+// free steering, flight dynamics, sensors, aircraft API or real world outputs.
+const paceNames=['golden_eagle','red_kite','peregrine_falcon'];
+function layout(scene){
+ const trees=scene==='detour'||scene==='blocked'?[{x:340,y:0,r:35}]:[];
+ if(scene==='blocked')trees.push({x:340,y:-77,r:35});
+ const routes=[false,true].map(bend=>{
+   let points=[],length=0;
+   for(let x=0;x<=870;x++){
+     const y=bend&&x>140&&x<540?-77*Math.sin(Math.PI*(x-140)/400)**2:0;
+     const last=points.at(-1);
+     if(last)length+=Math.hypot(1,y-last.y);
+     points.push({x,y,length});
+   }
+   const clear=trees.every(o=>points.every(p=>Math.hypot(o.x-p.x,o.y-p.y)>o.r+10));
+   return {points,clear};
+ });
+ return {trees,routes};
+}
+function exercise(scene,choice,goal,minimum,record=null){
+ if(!Number.isFinite(goal)||goal<=0||(minimum!==null&&(!Number.isFinite(minimum)||minimum<=0||minimum>=goal)))throw Error('Use a positive goal. If you enter a minimum, keep it below the goal.');
+ const terrain=layout(scene), result=[], tick=.1;
+ let speed=15, travel=0, x=0, bird=110, evidence=0, locked=false, lane=0, frame=-1;
+ const profile=record?0:paceNames.indexOf(choice);
+ if(profile<0)throw Error('Choose an example label.');
+ const route=terrain.routes.findIndex(r=>r.clear);
+ let lastSeen=-1,prevGap=null,fastTicks=0;
+ for(let i=0;i<=400;i++){
+   const t=i/10;
+   // Synthetic moving subjects with different changes of pace. No inference from live images.
+   const pace=(scene==='turn'&&t>=17)?-9:(scene==='slow'&&t>=17)?2:
+        [15,14,16][profile]+(t<8?0:t<17?3:t<28?-3:1);
+   if(i)bird+=pace*tick;
+   const by=11*Math.sin(t*.21+profile*.85);
+   const line=terrain.routes[lane].points, start=line[x], end=line[x+1];
+   const offset=(travel-start.length)/(end.length-start.length);
+   const p={x:x+offset, y:start.y+offset*(end.y-start.y)};
+   const gap=Math.hypot(bird-p.x,by-p.y);
+   let state='Searching',why='Waiting for the selected label.',stop=false,visible=false,hasDepth=true;
+   let terminal='';
+   if(record&&scene!=='none'){
+     const a=record.samples, elapsed=t-1;
+     // Feed only presence and depth availability into the fictional scene.
+     // Each actual sample supplies at most one vote, regardless of playback rate.
+     while(frame+1<a.length && a[frame+1].t-a[0].t<=elapsed+1e-8){
+       frame++;lastSeen=a[frame].t-a[0].t;
+       if(a[frame].range_m===null) {terminal='No depth for this recorded detection.';break;}
+       evidence++;
+     }
+     visible=frame>=0;
+     if(!terminal&&elapsed>a.at(-1).t-a[0].t+1e-8){visible=false;terminal='End of this recorded track. No automatic switch.';}
+     else if(visible && elapsed-lastSeen>.6){visible=false;terminal='Gap in the recorded sightings.';}
+     hasDepth=visible&&a[frame].range_m!==null;
+   }else{
+     const labels=t<1.6?[]:t<2.1?['red_kite']:t<2.6?['red_kite','golden_eagle']:paceNames;
+     visible=scene!=='none'&&labels.includes(choice)&&!(scene==='lost'&&t>=15);
+     if(visible)evidence++;
+     if(!visible&&locked)terminal='Lost sight of this bird. No automatic switch.';
+   }
+   if(scene==='turn'&&t>=17)terminal='The bird doubled back. Forward following ended.';
+   if(scene==='none'){visible=false;evidence=0;}
+   if(scene==='lost'&&t>=15){visible=false;terminal='The selected bird left the view.';}
+   if(scene==='missing'&&t>=15){hasDepth=false;terminal='Depth signal lost. Distance unknown.';}
+   if(scene==='cross'&&t>=15){visible=false;terminal='Two birds overlap. Identity uncertain.';}
+   let range=visible&&hasDepth?gap:null;
+   if(visible&&evidence<3){state='Checking';why='Waiting for three distinct sightings.'}
+   if(!visible&&t>=8&&!locked)terminal='No matching bird in the search window.';
+   if(range!==null&&minimum!==null&&range<=minimum)terminal='At or inside the selected minimum.';
+   if(!terminal&&x>=100&&route<0)terminal='Both routes blocked. No clear option on this map.';
+   if(!terminal&&x>=100&&route===1)lane=1;
+   if(!terminal&&visible&&evidence>=3){
+     locked=true;
+     const bend=lane===1&&x<540;
+     state=bend?'Detour':'Following';
+     // Only cartoon pace choices in a forward-moving exercise, no vehicle control signals.
+     const diff=gap-goal;
+     const change=prevGap===null?0:(gap-prevGap);
+     const paceStep=diff+change*27;
+     const next=paceStep>2?1:paceStep< -2?-1:0;
+     const before=speed;
+     speed=Math.max(11,Math.min(21,speed+next*.16));
+     why=(speed>before?'Speeding up.':speed<before?'Slowing down.':
+        next===0?'Holding pace.':'At a speed limit.')+(bend?' Taking the clear branch.':'');
+     fastTicks=(speed>=21&&diff>2&&change>.11)?fastTicks+1:0;
+     if(speed<=11.001&&diff< -2&&change<-.25)terminal='The bird is closing faster than the plane can slow.';
+     else if(speed<=11.001&&diff< -2&&change<-.05&&t>=17&&scene==='slow')terminal='The bird is slower than the plane’s minimum pace.';
+     else if(fastTicks>=80)terminal='The gap is growing at maximum pace.';
+     else if(bird<=x)terminal='Bird outside the forward corridor.';
+   }
+   if(terminal){state='Trial ended';why=terminal;stop=true;}
+   if(!stop&&i===400){state='Complete';why='End of the 40-second test window.'+
+     (range!==null&&Math.abs(range-goal)>2?' The final gap missed the goal by more than 2 m.':'')}
+   result.push({t,x:p.x,y:p.y,bx:bird,by,range_m:range,speed,visible,state,why,lane,stop,locked});
+   if(stop)break;
+   prevGap=range;
+   travel+=speed*tick;
+   const path=terrain.routes[lane].points;
+   while(x<path.length-1 && path[x+1].length<=travel)x++;
+ }
+ return {terrain,rows:result};
+}
+</script>
+<script>
+"use strict";
+(()=>{
+const $=id=>document.getElementById(id), txt=(id,v)=>$(id).textContent=v, show=(id,on)=>$(id).hidden=!on;
+const report=JSON.parse($('recording').textContent);
+const usb=report?.speed_source==='usb_hud_unverified';
+let demo=!report, rows=[], pos=0, playing=false, handle=0, base=0, previous=0, target=null, floor=null, track=null;
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+const point=(x,y)=>(40+.94*x).toFixed(2)+','+(163+.94*y).toFixed(2);
+const svgVisible=(id,on)=>$(id).style.display=on?'':'none';
+function pathData(a,bird=false){
+ let d='',pen=false;
+ for(const r of a){
+  if(bird&&!r.visible){pen=false;continue;}
+  d+=(pen?'L':'M')+(bird?point(r.bx,r.by):point(r.x,r.y));pen=true;
+ }
+ return d;
+}
+for(let i=0;i<8;i++){
+ $('contour').innerHTML+='<path d="M-40 '+(203+i*9)+' q170 -70 290 19 t320 0 t320 -19"/>'+
+     '<path d="M330 '+(-67+i*10)+' q122 67 244 51 t300 85"/>';
+}
+function drawRoutes(world){
+ $('routes').innerHTML=world.routes.map((r,j)=>'<path d="'+pathData(r.points.filter((p,i)=>i%5===0))+'" stroke="'+(j?'#77a8a4':'#c3d6c6')+'" opacity=".65" stroke-width="2" fill="none" stroke-dasharray="6 6"/>').join('');
+ $('trees').innerHTML=world.trees.map(o=>'<g transform="translate('+point(o.x,o.y)+')"><circle r="33" stroke="#f59d7d" stroke-width="2" fill="url(#hatch)"/><use href="#tree" x="-10" y="2"/><use href="#tree" x="9" y="-4"/></g>').join('');
+}
+function drawMap(r,history){
+ $('trail').setAttribute('d',pathData(history));
+ $('birdTrail').setAttribute('d',pathData(history,true));
+ const prev=history.at(-2);
+ const angle=prev?Math.atan2(r.y-prev.y,r.x-prev.x)*180/Math.PI:0;
+ $('plane').setAttribute('transform','translate('+point(r.x,r.y)+') rotate('+angle+')');
+ $('subject').setAttribute('transform','translate('+point(r.bx,r.by)+') scale(.82)');
+ svgVisible('subject',r.visible);
+ svgVisible('beam',r.range_m!==null);
+ const [x1,y1]=point(r.x,r.y).split(','), [x2,y2]=point(r.bx,r.by).split(',');
+ for(const [k,v] of Object.entries({x1,y1,x2,y2}))$('beam').setAttribute(k,v);
+}
+function displayStats(entries){
+ $('stats').innerHTML=entries.map(([key,value,units])=>'<div><span>'+key+'</span><b>'+value+'</b><i>'+units+'</i></div>').join('');
+}
+function chart(id,series,lines,unit){
+ const w=780,h=143, left=65,right=765,bottom=114, top=13;
+ let max=1, found=false;
+ for(const row of rows)for(const [field] of series)if(Number.isFinite(row[field])){max=Math.max(max,row[field]);found=true;}
+ for(const [v] of lines)if(v!==null)max=Math.max(max,v);
+ const start=rows[0]?.t??0,end=rows.at(-1)?.t??1,span=Math.max(1e-8,end-start);
+ const x=t=>left+(right-left)*(t-start)/span, y=v=>bottom-(bottom-top)*v/max;
+ let html='<g fill="#4a635d" font-size="13">';
+ for(let i=0;i<=2;i++){
+  const val=max*i/2, by=y(val);
+  html+='<path d="M'+left+' '+by+'H'+right+'" stroke="#dce6e2"/><text x="54" text-anchor="end" y="'+(by+4)+'">'+fmt(val,max<10?1:0)+' '+unit+'</text>';
+ }
+ for(let i=0;i<=(end===start?0:4);i++){
+  const t=start+span*i/4;
+  html+='<text x="'+x(t)+'" y="137" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+fmt(t)+' s</text>';
+ }
+ for(const [v,color] of lines)if(v!==null)html+='<path d="M'+left+' '+y(v)+'H'+right+'" stroke="'+color+'" stroke-width="2" stroke-dasharray="6 5"/>';
+ for(const [field,color] of series){
+  let d='',last=null;
+  for(const a of rows){
+   const n=a[field];if(!Number.isFinite(n)){last=null;continue;}
+   const cx=x(a.t).toFixed(2),cy=y(n).toFixed(2);
+   d+=(last===null||a.t-last>.6?'M'+cx+' '+cy+'l.01 0':'L'+cx+' '+cy);
+   last=a.t;
+  }
+  html+='<path d="'+d+'" stroke="'+color+'" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/>';
+ }
+ if(!found)html+='<text x="420" y="57" text-anchor="middle" fill="#435a57">'+(rows.length?'No measured samples':'Waiting for the trial')+'</text>';
+ $(id).innerHTML=html+'<path id="'+id+'Cursor" stroke="#193a36" stroke-opacity=".6" stroke-width="1.6" d="M0 5V117"/></g>';
+ $(id+'Cursor').style.visibility=rows.length?'visible':'hidden';
+}
+function plots(){
+ show('minKey',floor!==null);
+ chart('plot',[['range_m','#006456']],[[target,'#bc6e29'],[floor,'#ae3a3b']],'m');
+ show('speedBox',rows.length>0);
+ if(rows.length){
+  chart('speedPlot',demo?[['speed','#006456']]:[['ground_mps','#006456'],['air_mps','#6652a3']],[],'m/s');
+  $('speedBox').querySelector('.legend').hidden=demo;
+  txt('speedTitle',!demo&&usb?'USB speeds · unverified':'Aircraft speed');
+  txt('airKey',!demo&&usb?'Reported air':report?.boot_at_zero_s!=null?'Calibrated air':'Air');
+  txt('speedNote',demo?'Speed in the fictional still-air corridor. The playback menu changes only how fast the animation plays.':
+      usb?'PX4 speeds as reported over USB, unverified. Receipt age must be 1,000 ms or less. Sensor delay and airspeed calibration are unknown.':
+      report.boot_at_zero_s===null?'No usable aircraft speeds. A range change alone does not give the bird’s flight speed.':
+      'Nearest sample within 100 ms. Blank spans have no match. '+(rows.some(a=>a.air_publication_only)?'Some airspeeds use publication time only. Sensor age is unknown.':''));
+ }
+}
+function setStatus(s,why,warn=false){
+ txt('stage',s);txt('reason',why);$('status').classList.toggle('caution',warn);
+}
+function update(k){
+ pos=k;
+ const r=rows[k], dur=rows.at(-1).t-rows[0].t;
+ $('scrub').value=pos;txt('progress',fmt(r.t)+' s');
+ const x=65+700*(r.t-rows[0].t)/Math.max(dur,1e-8);
+ for(const id of ['plotCursor','speedPlotCursor'])$(id).setAttribute('transform','translate('+x+',0)');
+ const dist=r.range_m,err=dist===null||target===null?null:dist-target;
+ const delta=err===null?'—':(err>0?'+':'')+fmt(err);
+ const below=floor!==null&&dist!==null&&(r.near_m??dist)<=floor;
+ if(demo){
+   drawMap(r,rows.slice(0,k+1));
+   displayStats([['Separation',fmt(dist),'m'],['Goal',fmt(target),'m'],['Gap − goal',delta,'m'],['Plane speed',fmt(r.speed),'m/s']]);
+   setStatus(r.state,r.why,r.stop);
+ }else{
+   displayStats([['Stereo range',fmt(dist),'m'],['Gap − goal',delta,'m'],[usb?'Reported ground':'Ground speed',fmt(r.ground_mps),'m/s'],[usb?'Reported air':'Air speed',fmt(r.air_mps),'m/s']]);
+   const note=dist===null?'No reliable depth at this frame.':below?(r.near_m!=null?'Near estimate at or below your minimum.':'At or below your minimum.'):
+     (r.rate===null?'Separation rate unavailable.':r.rate===0?'No change in separation.':(r.rate<0?'Closing at ':'Opening at ')+fmt(Math.abs(r.rate),2)+' m/s.');
+   setStatus('Frame '+r.frame,note,below||dist===null);
+   let timing='No clock alignment';
+   if(usb){
+     timing=r.px4_hud_age_ms==null?'No fresh USB speed at this frame':
+       'USB · unverified · PX4 system '+r.px4_system_id+' · receipt age '+fmt(r.px4_hud_age_ms,1)+' ms';
+   }else if(report.boot_at_zero_s!==null){
+     timing='ULog · Ground time offset '+fmt(r.ground_skew_ms,0)+' ms  ·  Air time offset '+fmt(r.air_skew_ms,0)+' ms'+(r.air_publication_only?' (publication only)':'');
+   }
+   txt('timing',report.source+'  ·  Track '+track.track+'  ·  Segment '+track.segment+'  ·  '+timing);
+ }
+}
+function pause(){playing=false;cancelAnimationFrame(handle);txt('play','Play');}
+function animate(t){
+ if(!playing)return;
+ if(previous)base+=Math.max(0,t-previous)*Number($('speed').value)/1000;
+ previous=t;
+ let n=pos;
+ while(n+1<rows.length&&rows[n+1].t<=base)n++;
+ if(pos!==n)update(n);
+ if(n===rows.length-1)pause();
+ else handle=requestAnimationFrame(animate);
+}
+function play(){
+ if(rows.length<2)return;
+ if(pos>=rows.length-1)update(0);
+ playing=true;txt('play','Pause');base=rows[pos].t;previous=0;
+ handle=requestAnimationFrame(animate);
+}
+function enable(enabled){
+ for(const id of ['play','reset','scrub'])$(id).disabled=!enabled;
+ $('scrub').max=Math.max(0,rows.length-1);$('scrub').value=0;
+}
+function clear(){
+ pause();rows=[];enable(false);target=floor=null;plots();txt('progress','0.0 s');txt('error','');
+ displayStats([['Separation','—','m'],['Goal','—','m'],['Gap − goal','—','m'],['Plane speed','—','m/s']]);
+ if(demo){
+  drawRoutes(layout($('scene').value));
+  const r={x:0,y:0,bx:110,by:0,visible:true,range_m:null};drawMap(r,[r]);
+ }
+ txt('outcome','The desired distance is a goal. The optional minimum is a separate threshold.');
+ txt('timing','');
+ setStatus('Ready',demo?'Enter a distance or try the example.':'Choose a segment and apply the comparison.');
+}
+function run(auto=true){
+ clear();
+ try{
+  function optional(id){
+    const e=$(id);if(!e.validity.valid)throw Error('Use numbers in metres.');
+    if(e.value==='')return null;
+    const v=e.valueAsNumber;
+    if(!Number.isFinite(v)||v<=0||v>1000000)throw Error('Enter a positive distance up to 1,000,000 m.');
+    return v;
+  }
+  target=optional('goal');floor=optional('minimum');
+  if(target!==null&&floor!==null&&floor>=target)throw Error('The minimum must be lower than the desired distance.');
+  if(report)track=report.tracks[Number($('segment').value)];
+  if(demo){
+   if(target===null)throw Error('Enter your desired distance or choose the example.');
+   const trial=exercise($('scene').value,$('bird').value,target,floor,track);
+   rows=trial.rows;drawRoutes(trial.terrain);
+  }else rows=track.samples;
+  plots();enable(rows.length>1);update(0);
+  let nearest=Infinity,n=0,absolute=0,hits=0;
+  for(const s of rows)if(s.range_m!==null){
+   n++;nearest=Math.min(nearest,s.range_m);
+   if(target!==null)absolute+=Math.abs(s.range_m-target);
+   if(floor!==null&&(s.near_m??s.range_m)<=floor)hits++;
+  }
+  txt('outcome',n?(demo?'Full trial':'Selected segment')+'  ·  Closest '+fmt(nearest,2)+' m'+(target===null?'':'  ·  Mean absolute gap error '+fmt(absolute/n,2)+' m')+
+    (floor===null?'':'  ·  '+hits+(hits===1?' sample':' samples')+' at or below minimum'+(!demo&&report.source==='Camera station'?' by near estimate':''))+'  ·  '+n+'/'+rows.length+' ranges available.':
+    'No usable range samples. Missing distance stays unknown.');
+  if(auto&&demo)play();
+ }catch(e){txt('error',e.message);}
+}
+const preferences={recording:null,exercise:null};
+function mode(sim){
+ const old=demo?'exercise':'recording', key=sim?'exercise':'recording';
+ preferences[old]=[$('goal').value,$('minimum').value];
+ if(preferences[key])[$('goal').value,$('minimum').value]=preferences[key];
+ demo=sim;
+ txt('title',demo?'Flight lab':'Example flight review');
+ txt('slug',demo?'Fixed-wing simulation':'Example · Synthetic data');
+ txt('caption',report?(demo?'Using the sighting times and depth availability for “'+report.label+'”. All motion and distances here are fictional.':
+  report.label+'  ·  Class '+report.class_id+'  ·  '+report.tracks.length+' segments. Compare the selected bird’s range with recorded aircraft speeds.'):'Choose a bird and a distance. Watch the virtual plane change pace and test a different route.');
+ txt('formTitle',demo?'Set up a trial':'Choose a sighting');txt('rangeKey',demo?'Simulated':'Recorded');
+ txt('run',demo?'Run simulation':'Apply comparison');
+ txt('help',demo?'This exercise starts in level flight. The plane cannot hover. The test ends if it runs out of options. Distances are for experiments only.':
+  'Each segment is a continuous sighting. A new track may represent a different bird. “Simulate” tests the sighting timeline in a fictional scene. Nothing moves the aircraft.');
+ for(const [id,on] of Object.entries({tabs:!!report,segmentBox:!!report,species:!report,example:demo,scenario:demo,map:demo,timing:!demo}))show(id,on);
+ $('reviewTab').setAttribute('aria-pressed',String(!demo));$('simTab').setAttribute('aria-pressed',String(demo));
+ if(demo)clear();else run(false);
+}
+if(report){
+ $('goal').value=report.desired_m??'';
+ $('minimum').value=report.minimum_m??'';
+}
+if(report)report.tracks.forEach((g,i)=>$('segment').add(new Option('#'+g.segment+' · '+fmt(g.samples[0].t)+'–'+fmt(g.samples.at(-1).t)+' s',i)));
+$('reviewTab').onclick=()=>mode(false);$('simTab').onclick=()=>mode(true);
+$('run').onclick=()=>run();$('example').onclick=()=>{$('goal').value='90';run();};
+$('reset').onclick=()=>{pause();update(0)};
+$('play').onclick=()=>playing?pause():play();
+$('scrub').oninput=e=>{pause();update(Number(e.target.value))};
+for(const id of ['bird','scene','segment'])$(id).onchange=()=>demo?clear():run(false);
+for(const id of ['goal','minimum']){
+ $(id).oninput=clear;
+ $(id).onkeydown=e=>{if(e.key==='Enter')run()};
+}
+mode(demo);
+})();
+</script>
+</body></html>
