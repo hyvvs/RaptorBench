@@ -1,3 +1,5 @@
+> **4.6 experimental** · For the new aircraft controller see [Integrated survey](INTEGRATED.md). The 4.5 panels below remain available separately.
+
 # Raptor Bench 4.5 · Obstacle scanners
 
 **Purchase decision.** Hold off on buying an airborne scanner. The Livox Mid-360L is a candidate for ground testing if you can borrow one. Power, space, mounting, balance and coverage on the proposed V-tail have not been established. Keep propulsion disconnected for development. The optional PX4 interface can issue real commands.

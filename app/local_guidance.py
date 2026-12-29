@@ -1,0 +1,425 @@
+"""Finite-horizon wildlife survey guidance. No hardware writes.
+
+Positions use the fence tangent plane (east, north, AMSL). Course and
+yaw are radians clockwise from true north. The envelope is an engineering
+model and must be checked against the actual aircraft and local conditions.
+"""
+from __future__ import annotations
+
+from collections import deque
+from dataclasses import dataclass, replace
+import math
+
+import numpy as np
+from shapely import contains_properly, distance, points, prepare
+from shapely.geometry import MultiPoint, Polygon
+
+if __package__:
+    from .diversion import _allowed
+else:
+    from diversion import _allowed
+
+FIELDS = (
+    ("min_eas","Lower airspeed (m/s EAS)"), ("cruise_eas","Survey airspeed (m/s EAS)"),
+    ("max_eas","Upper airspeed (m/s EAS)"), ("max_ground","Max ground speed (m/s)"),
+    ("slew","Airspeed change limit (m/s²)"), ("max_bank_deg","Max tested bank (°)"),
+    ("max_climb","Vertical rate limit (m/s)"), ("low_amsl","Lowest altitude (m AMSL)"),
+    ("survey_amsl","Search altitude (m AMSL)"), ("high_amsl","Highest altitude (m AMSL)"),
+    ("radius_m","Tested ground turn radius (m)"), ("response_s","Worst response to turn (s)"),
+    ("margin_m","Horizontal clearance (m)"), ("half_height_m","Half-height of flight band (m)"),
+    ("horizon_m","Local path length (m)"), ("scan_range_m","Tested Livox range (m)"),
+    ("mapped_m","Surveyed inner radius (m)"), ("cell_m","Scan sample spacing (m)"),
+    ("uncertainty_m","Scan and mounting error (m)"), ("duration_s","Survey time limit (s)"),
+    ("min_battery_pct","Battery reserve (%)"),
+)
+
+def finite(x):
+    return type(x) in (float,int) and math.isfinite(x)
+
+def wrap(x):
+    return math.remainder(x, math.tau)
+
+def clip(x,low,high):
+    return max(low,min(x,high))
+
+@dataclass(frozen=True)
+class Limits:
+    min_eas: float
+    cruise_eas: float
+    max_eas: float
+    max_ground: float
+    slew: float
+    max_bank_deg: float
+    max_climb: float
+    low_amsl: float
+    survey_amsl: float
+    high_amsl: float
+    radius_m: float
+    response_s: float
+    margin_m: float
+    half_height_m: float
+    horizon_m: float
+    scan_range_m: float
+    mapped_m: float
+    cell_m: float
+    uncertainty_m: float
+    duration_s: float
+    min_battery_pct: float
+
+    def __post_init__(self):
+        for key,label in FIELDS:
+            v=getattr(self,key)
+            if not finite(v) or abs(v)>10000 or (not key.endswith('_amsl') and v<=0):
+                raise ValueError("Check "+label+".")
+        if self.low_amsl < -1000 or self.max_eas > 200:
+            raise ValueError("Flight limits exceed PX4 bridge bounds.")
+        if not self.min_eas < self.cruise_eas < self.max_eas or self.max_ground < self.max_eas:
+            raise ValueError("Require lower < survey < upper airspeed and a bounding ground speed.")
+        if not self.low_amsl+self.half_height_m < self.survey_amsl < self.high_amsl-self.half_height_m:
+            raise ValueError("Survey altitude must leave room for the vertical flight band.")
+        if (self.max_bank_deg>=80 or self.radius_m < self.max_eas**2 /
+                (9.80665*math.tan(math.radians(self.max_bank_deg)))):
+            raise ValueError("Turn radius below the ideal level-turn estimate at maximum airspeed. Check measured limits.")
+        if not .25 <= self.response_s < self.horizon_m/self.max_ground:
+            raise ValueError("Response must cover the command timeout and fit the horizon.")
+        if self.horizon_m <= self.max_ground*self.response_s + self.radius_m:
+            raise ValueError("Path must exceed delay travel plus a tested turn radius.")
+        if not self.horizon_m+self.margin_m+self.uncertainty_m < self.scan_range_m <= 45:
+            raise ValueError("Local path, clearance and uncertainty must fit measured Mid-360L range (up to 45 m).")
+        if not self.margin_m < self.mapped_m < self.horizon_m-self.margin_m:
+            raise ValueError("Surveyed inner radius must exceed clearance and leave a live scan region.")
+        if not .05 <= self.cell_m <= min(self.margin_m,2*self.half_height_m):
+            raise ValueError("Check scan sample spacing against the margin and band height.")
+        if not 0<self.min_battery_pct<100:
+            raise ValueError("Check battery reserve percentage.")
+        if self.duration_s <= self.response_s:
+            raise ValueError("Survey time limit too short.")
+
+    @property
+    def lead(self):
+        return self.response_s*self.max_ground
+
+@dataclass(frozen=True)
+class Command:
+    course: float
+    altitude: float
+    eas: float
+    state: str
+    distance: float | None
+    track: tuple | None
+    detail: str
+
+@dataclass(frozen=True)
+class Fix:
+    t: float
+    position: tuple
+    distance: float
+    error: float
+    key: tuple
+
+def world_fix(p, sample):
+    """Rotate a synchronized stereo measurement from FRD to local ENU."""
+    f,r,d=sample.xyz_frd
+    cr,sr=math.cos(p.roll),math.sin(p.roll)
+    cp,sp=math.cos(p.pitch),math.sin(p.pitch)
+    cy,sy=math.cos(p.yaw),math.sin(p.yaw)
+    right=r*cr-d*sr
+    down=r*sr+d*cr
+    forward=f*cp+down*sp
+    return (p.east+forward*sy+right*cy,p.north+forward*cy-right*sy,
+            p.alt+f*sp-down*cp)
+
+class Track:
+    """One coherent sighting. Lost samples immediately remove steering input."""
+    def __init__(self,cfg):
+        s=cfg.selection
+        self.selection=s.digest,s.class_id,s.label
+        self.minimum,self.desired=cfg.minimum,cfg.desired
+        if not (finite(cfg.minimum) and finite(cfg.desired) and 0<cfg.minimum<cfg.desired):
+            raise ValueError("Set minimum and desired observation distances.")
+        self.history=deque(maxlen=32)
+        self.previous=None
+        self.velocity=None
+
+    def update(self,p,s,now):
+        if (s.digest,s.class_id,s.label)!=self.selection:
+            raise ValueError("Camera model or selected bird changed.")
+        if not 0<=now-s.capture_s<=.35:
+            raise ValueError("Stale camera frame.")
+        old=self.previous
+        if old is s:
+            return
+        if old and (s.frame<=old.frame or s.capture_s<=old.capture_s):
+            raise ValueError("Camera clock or frame index reversed.")
+        self.previous=s
+        if (s.state!="tracking" or not s.identity or not s.xyz_frd or
+                abs(p.stamp-s.capture_s)>.16):
+            self.history.clear()
+            self.velocity=None
+            return
+        if (len(s.xyz_frd)!=3 or not all(finite(v) for v in
+            (*s.xyz_frd,s.range_m,s.near_m,s.far_m,s.confidence)) or
+            not 0<s.near_m<=s.range_m<=s.far_m or not .8<=s.confidence<=1
+            or s.xyz_frd[0]<=0 or abs(math.hypot(*s.xyz_frd)-s.range_m)>.02):
+            raise ValueError("Invalid bird geometry.")
+        if s.near_m<=self.minimum:
+            raise ValueError("Bird at or inside the configured minimum separation.")
+        key=s.generation,*s.identity
+        point=world_fix(p,s)
+        fix=Fix(s.capture_s,point,s.range_m,max(s.range_m-s.near_m,s.far_m-s.range_m),key)
+        if self.history and (key!=self.history[-1].key or fix.t-self.history[-1].t>.35):
+            self.history.clear()
+        self.history.append(fix)
+        while fix.t-self.history[0].t>1.2:
+            self.history.popleft()
+        self.velocity=None
+        if len(self.history)<4 or fix.t-self.history[0].t<.35:
+            return
+        # Least-squares velocity across time-aligned world observations.
+        times=np.array([v.t-fix.t for v in self.history])
+        coords=np.array([v.position for v in self.history])
+        centred=times-times.mean()
+        slope=(centred@coords)/(centred@centred)
+        residual=coords-(coords.mean(axis=0)+centred[:,None]*slope)
+        if np.max(np.linalg.norm(residual,axis=1))>max(1.,2*max(h.error for h in self.history)):
+            self.history.clear()
+            self.history.append(fix)
+            return
+        self.velocity=tuple(map(float,slope))
+
+def _arc(course, delta, radius, length, delay):
+    """Sample a straight delay, tangent turn and rollout by travelled distance."""
+    # Also include the join points, limiting sagitta error to < 1 cm.
+    turn=min(radius*abs(delta),length-delay)
+    n=max(2,math.ceil(turn/max(.001,min(1.,math.sqrt(.06*radius)))))
+    base=math.sin(course)*delay,math.cos(course)*delay
+    sign=1 if delta>=0 else -1
+    samples=[(0.,0.,0.),(base[0],base[1],delay)]
+    for i in range(1,n+1):
+        a=course+sign*turn*i/(n*radius)
+        samples.append((base[0]+sign*radius*(math.cos(course)-math.cos(a)),
+                        base[1]+sign*radius*(math.sin(a)-math.sin(course)),delay+turn*i/n))
+    x,y,s=samples[-1]
+    samples.append((x+(length-s)*math.sin(a),y+(length-s)*math.cos(a),length))
+    return samples
+
+def _envelope(p,scan,l):
+    """A clipped visibility polygon. The inner site survey is a separate prior.
+
+    Unknown directions end at the reviewed inner radius or the first return,
+    whichever is closer. No missing sector authorizes the outer path.
+    """
+    if len(scan.ranges)!=72 or len(scan.hits)!=72 or not scan.known:
+        raise ValueError("No current scan coverage across the flight band.")
+    rays=[]
+    for bound,hit in zip(scan.ranges,scan.hits):
+        if not finite(bound) or not 0<=bound<=l.scan_range_m or (
+            hit is not None and (not finite(hit) or hit<0)):
+            raise ValueError("Invalid Livox sector.")
+        rays.append(min(max(l.mapped_m,bound),math.inf if hit is None else hit))
+    if min(rays)<=l.margin_m:
+        raise ValueError("Return inside the clearance margin.")
+    polygon=[]
+    for i,r in enumerate(rays):
+        angle=p.yaw+math.radians(5*i-2.5)
+        dist=min(r,rays[i-1])
+        polygon.append((p.east+dist*math.sin(angle),p.north+dist*math.cos(angle)))
+    return Polygon(polygon)
+
+class Planner:
+    """Replan at each sweep. No future waypoints or bird identity inferred."""
+    def __init__(self,area,limits,cfg):
+        self.l=limits
+        self.area=area
+        self.zone=_allowed(area)
+        if self.zone.is_empty or not self.zone.is_valid:
+            raise ValueError("Check the study boundary.")
+        prepare(self.zone)
+        self.track=Track(cfg)
+        self.visits={}
+        self.last=self.last_t=None
+        self.contacts={}
+        self.pose_history=deque(maxlen=80)
+
+    def _cell(self,x,y):
+        step=self.l.horizon_m/2
+        return math.floor(x/step),math.floor(y/step)
+
+    def _fix_pose(self,p,t):
+        """Interpolate recent receipt-time poses, with wrapped yaw."""
+        prev=self.pose_history[0]
+        for cur in self.pose_history:
+            if prev.stamp<=t<=cur.stamp and cur.stamp>prev.stamp:
+                frac=(t-prev.stamp)/(cur.stamp-prev.stamp)
+                fields={key:getattr(prev,key)+frac*(getattr(cur,key)-getattr(prev,key))
+                        for key in ("east","north","alt","roll","pitch")}
+                return replace(p,stamp=t,yaw=wrap(prev.yaw+frac*wrap(cur.yaw-prev.yaw)),**fields)
+            prev=cur
+        return min(self.pose_history,key=lambda a:abs(t-a.stamp))
+
+    def _remember(self,p,scan):
+        # Static occupancy persists for this run. A later blind sector cannot
+        # erase a contact. The extra angular allowance covers a half bin.
+        l=self.l
+        size=l.cell_m
+        for i,d in enumerate(scan.hits):
+            if d is None or d>l.scan_range_m:
+                continue
+            angle=p.yaw+math.radians(i*5)
+            key=(round((p.east+d*math.sin(angle))/size),round((p.north+d*math.cos(angle))/size))
+            self.contacts[key]=max(self.contacts.get(key,0.),d*math.sin(math.radians(2.5))
+                                   +size/math.sqrt(2)+l.uncertainty_m)
+        if len(self.contacts)>20000:
+            raise ValueError("Local obstacle map capacity reached.")
+        if not self.contacts:
+            return None
+        a=np.array([(x*size,y*size,r) for (x,y),r in self.contacts.items()])
+        near=a[np.hypot(a[:,0]-p.east,a[:,1]-p.north)<l.horizon_m+l.margin_m+a[:,2]+1]
+        return (points(near[:,:2]),near[:,2]) if len(near) else None
+
+    def step(self,p,scan,sample,now):
+        l=self.l
+        if (not all(finite(v) for v in (p.stamp,p.east,p.north,p.alt,p.yaw,p.roll,p.pitch,
+                   p.north_mps,p.east_mps,p.eas,p.climb,now)) or not 0<=now-p.stamp<=.35):
+            raise ValueError("Aircraft pose is missing or stale.")
+        speed=math.hypot(p.east_mps,p.north_mps)
+        if (not 0<speed<=l.max_ground or not l.min_eas<=p.eas<=l.max_eas
+                or abs(p.roll)>math.radians(l.max_bank_deg) or abs(p.pitch)>=math.pi/2
+                or abs(p.climb)>l.max_climb or
+                not l.low_amsl+l.half_height_m<=p.alt<=l.high_amsl-l.half_height_m):
+            raise ValueError("Aircraft outside the tested flight envelope.")
+        dt=.05 if self.last_t is None else now-self.last_t
+        if not 0<dt<=.25:
+            raise ValueError("Planner update gap.")
+        if self.pose_history and p.stamp<self.pose_history[-1].stamp:
+            raise ValueError("Aircraft clock went backwards.")
+        if not self.pose_history or p.stamp>self.pose_history[-1].stamp:
+            self.pose_history.append(p)
+        self.track.update(self._fix_pose(p,sample.capture_s),sample,now)
+        visible=_envelope(p,scan,l)
+        if not visible.is_valid:
+            raise ValueError("Invalid scanner footprint.")
+        prepare(visible)
+        contacts=self._remember(p,scan)
+        course=math.atan2(p.east_mps,p.north_mps)
+        loc=self._cell(p.east,p.north)
+        self.visits[loc]=self.visits.get(loc,0)+dt
+        fix=self.track.history[-1] if self.track.history else None
+        active=bool(fix and self.track.velocity is not None)
+        desired=self.track.desired
+        target_alt=l.survey_amsl
+        target_eas=l.cruise_eas
+        preferred=course
+        if active:
+            e,n,z=fix.position
+            ve,vn,vz=self.track.velocity
+            # Keep a trailing offset along the observed bird's motion.
+            age=now-fix.t
+            lead=min(l.response_s+.5,l.horizon_m/speed)
+            e+=ve*age-p.east
+            n+=vn*age-p.north
+            forward=math.hypot(ve,vn)
+            line=math.atan2(e,n)
+            along=ve*math.sin(line)+vn*math.cos(line)
+            opening=along-(p.east_mps*math.sin(line)+p.north_mps*math.cos(line))
+            gap=fix.distance-desired
+            if abs(gap)<=fix.error:
+                gap=0.
+            target_eas=clip(p.eas+gap*.22+opening*.65,l.min_eas,l.max_eas)
+            # Do not speed up towards a bird that is already inside the goal.
+            if gap<0 or fix.distance-fix.error<desired:
+                target_eas=min(target_eas,p.eas)
+            if forward>.5:
+                # Match parallel travel while retaining the bird in front.
+                offset=min(desired*.7,math.hypot(e,n)*.7)
+                preferred=math.atan2(e+ve*(lead-offset/forward),n+vn*(lead-offset/forward))
+            else:
+                preferred=line
+            preferred=wrap(line+clip(wrap(preferred-line),-.35,.35))
+            target_alt=z+vz*(age+lead)
+        previous=self.last
+        base_eas=previous.eas if previous else p.eas
+        base_alt=previous.altitude if previous else p.alt
+        eas=clip(target_eas,base_eas-dt*l.slew,base_eas+dt*l.slew)
+        altitude=clip(target_alt,base_alt-dt*l.max_climb,base_alt+dt*l.max_climb)
+        altitude=clip(altitude,max(l.low_amsl+l.half_height_m,p.alt-l.half_height_m/2),
+                      min(l.high_amsl-l.half_height_m,p.alt+l.half_height_m/2))
+        if abs(altitude-base_alt)>dt*l.max_climb+.001:
+            raise ValueError("Altitude tracking outside the screened band.")
+        # Follow commands never bypass the local geometry or bird exclusion.
+        turn_cap=min(math.radians(80),(l.horizon_m-l.lead)/l.radius_m)
+        want=clip(wrap(preferred-course),-turn_cap,turn_cap)
+        options={0.,want,*(i*turn_cap/10 for i in range(-10,11))}
+        best=None
+        direct_ok=False
+        for delta in sorted(options,key=lambda d:(abs(d-want),abs(d),d)):
+            # Bound both immediate and worst-delay turns. Include a straight
+            # chord to cover late response on the approach.
+            tracks=[_arc(course,delta,l.radius_m,l.horizon_m,delay) for delay in (0.,l.lead)]
+            hull=MultiPoint([(p.east+x,p.north+y) for path in tracks for x,y,_ in path]).convex_hull
+            corridor=hull.buffer((l.margin_m+.012)/math.cos(math.pi/96),quad_segs=24)
+            if not contains_properly(self.zone,corridor) or not contains_properly(visible,corridor):
+                continue
+            if contacts is not None and (distance(contacts[0],corridor)<=contacts[1]).any():
+                continue
+            if fix and not self._separation(p,fix,tracks,now,speed,eas):
+                continue
+            x,y,_=tracks[-1][-1]
+            end=p.east+x,p.north+y
+            # Require mapped room for a continuation turn near the boundary.
+            if not self._exit(end,course+delta):
+                continue
+            score=abs(wrap(course+delta-preferred))
+            if not active:
+                score+=min(4.,self.visits.get(self._cell(*end),0))
+                score+=max(0.,2*l.radius_m+l.margin_m-self.area._clearance(end))/l.radius_m
+            if previous:
+                score+=.15*abs(wrap(course+delta-previous.course))
+            if abs(delta-want)<1e-8:
+                direct_ok=True
+            if best is None or best[0]>score:
+                best=score,wrap(course+delta)
+        if best is None:
+            raise ValueError("No local path meets coverage, separation and turn checks. Pilot take over.")
+        state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
+        detail="Local path checked"
+        if not direct_ok:
+            state="AVOID"
+            detail="Preferred course blocked. Checked a local alternative."
+            # Do not accelerate while the preferred path is obstructed.
+            eas=min(eas,base_eas)
+        self.last_t=now
+        self.last=Command(best[1],altitude,eas,state,fix.distance if fix else None,
+                          fix.key if fix else None,detail)
+        return self.last
+
+    def _exit(self,end,course):
+        # Tangent circles screen map space only. Never count beyond-scan
+        # portions of these circles as verified escape paths.
+        l=self.l
+        for side in (-1,1):
+            centre=(end[0]+side*l.radius_m*math.cos(course),
+                    end[1]-side*l.radius_m*math.sin(course))
+            if self.area._clearance(centre)>l.radius_m+l.margin_m:
+                return True
+        return False
+
+    def _separation(self,p,fix,paths,now,speed,eas):
+        """Continuous closest approach between linear segments of the model."""
+        velocity=self.track.velocity or (0.,0.,0.)
+        gate=self.track.minimum+fix.error+.012
+        # Ignore vertical separation, so climbing never earns a shortcut.
+        for path in paths:
+            for gs in {speed,clip(speed+eas-p.eas,.1,self.l.max_ground),self.l.max_ground}:
+                last=None
+                for x,y,s in path:
+                    t=now-fix.t+s/gs
+                    rel=(p.east+x-fix.position[0]-velocity[0]*t,
+                         p.north+y-fix.position[1]-velocity[1]*t)
+                    if last is not None:
+                        dx,dy=rel[0]-last[0],rel[1]-last[1]
+                        f=clip(-(dx*last[0]+dy*last[1])/max(1e-12,dx*dx+dy*dy),0.,1.)
+                        if math.hypot(last[0]+dx*f,last[1]+dy*f)<=gate:
+                            return False
+                    last=rel
+        return True

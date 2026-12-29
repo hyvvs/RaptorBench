@@ -40,8 +40,11 @@ def margin_metres(number):
 class AreaGuard:
     age_limit = 1.5
 
-    def __init__(self, path, margin):
+    def __init__(self, path, margin, *, fence_health=None):
         self.margin = margin_metres(margin)
+        if fence_health is not None and not callable(fence_health):
+            raise ValueError("Invalid fence status provider.")
+        self._fence_health = fence_health
         self.path = Path(path)
         if self.path.suffix.lower() != ".plan" or not self.path.is_file():
             raise ValueError("Choose a local QGroundControl .plan file.")
@@ -116,6 +119,22 @@ class AreaGuard:
             self._position = (now,message.lat,message.lon)
         return self.refresh(link,now)
 
+    def fence_problem(self, sys):
+        """Only an independent live check can cover an unreported MAVLink bit.
+
+        PX4 v1.17 does not publish MAV_SYS_STATUS_GEOFENCE. If configured,
+        require a fresh, clear FailsafeFlags report as well as any available
+        SYS_STATUS evidence. A contradictory report always revokes review.
+        """
+        masks = (sys.onboard_control_sensors_present, sys.onboard_control_sensors_enabled,
+                 sys.onboard_control_sensors_health)
+        flags = tuple(bool(m & c.MAV_SYS_STATUS_GEOFENCE) for m in masks)
+        if not all(flags) and (any(flags) or self._fence_health is None):
+            return "PX4 geofence must report present, active and healthy."
+        if self._fence_health is not None and self._fence_health() is not True:
+            return "PX4 geofence status unavailable, stale or breached."
+        return None
+
     def refresh(self, link, now=None):
         now = time.monotonic() if now is None else now
         if link.fence_breached:
@@ -130,8 +149,9 @@ class AreaGuard:
             ok = sys.onboard_control_sensors_present & sys.onboard_control_sensors_enabled & sys.onboard_control_sensors_health
             if not ok & c.MAV_SYS_STATUS_SENSOR_GPS:
                 raise ValueError("GPS unavailable or unhealthy.")
-            if not ok & c.MAV_SYS_STATUS_GEOFENCE:
-                raise ValueError("PX4 geofence must report present, active and healthy.")
+            problem = self.fence_problem(sys)
+            if problem:
+                raise ValueError(problem)
             if self._position[1:] == (0,0):
                 raise ValueError("No usable position.")
             point = (self._position[1]/1e7,self._position[2]/1e7)

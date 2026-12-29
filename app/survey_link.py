@@ -200,8 +200,9 @@ class Link:
               & sys.onboard_control_sensors_health)
         if ok & needed != needed:
             return "GPS, airspeed and independent RC must report present, active and healthy."
-        if ((self.area_guard is not None or sys.onboard_control_sensors_enabled & c.MAV_SYS_STATUS_GEOFENCE)
-                and not ok & c.MAV_SYS_STATUS_GEOFENCE):
+        if self.area_guard is not None:
+            return self.area_guard.fence_problem(sys)
+        if sys.onboard_control_sensors_enabled & c.MAV_SYS_STATUS_GEOFENCE and not ok & c.MAV_SYS_STATUS_GEOFENCE:
             return "PX4 geofence must report present, active and healthy."
         return None
 

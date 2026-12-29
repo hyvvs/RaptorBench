@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>raptor_px4</name>
+  <version>0.1.0</version>
+  <description>RaptorBench fixed-wing PX4 external mode and local guidance protocol</description>
+  <maintainer email="maintainers@example.invalid">RaptorBench maintainers</maintainer>
+  <license>All rights reserved</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>eigen3_cmake_module</buildtool_depend>
+  <build_depend>eigen</build_depend>
+  <depend>rclcpp</depend>
+  <depend>px4_msgs</depend>
+  <depend>px4_ros2_cpp</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

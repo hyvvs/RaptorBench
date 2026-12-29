@@ -29,6 +29,7 @@ TOOLS = {
     "Review & calibration": ("start.py", ()),
     "Behaviour journal": ("behaviour.py", ()),
     "Study report": ("study_report.py", ()),
+    "Integrated survey": ("integrated.py", YOLO+LINK+("shapely",)),
     "Area search": ("search.py", LINK+("shapely","numpy")),
     "Survey lines": ("transects.py", ("shapely",)),
     "Study area": ("study_area.py", LINK),
@@ -55,6 +56,7 @@ PANELS = (
         ("Study report","Summarise the saved behaviour journal in a printable report and a CSV."),
     )),
     ("Map & aircraft", (
+        ("Integrated survey","Experimental external PX4 mode with live stereo vision and Livox. Bench use only."),
         ("Area search","Plan a survey, check scanner range or open the Livox monitor."),
         ("Survey lines","Draw separate observation lines inside a study area. Offline planning only."),
         ("Study area","View a local boundary or compare it with a disarmed PX4 controller."),
@@ -99,7 +101,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title("Raptor Bench 4.5")
+    root.title("Raptor Bench 4.6 experimental")
     root.minsize(720,550)
     ink,green,paper="#17363c","#04685a","#f2f6f3"
     root.configure(background=paper)
@@ -115,7 +117,7 @@ def main():
     head=tk.Frame(root,bg=ink,padx=22,pady=16)
     head.pack(fill="x")
     tk.Label(head,text="Raptor Bench",bg=ink,fg="white",font=("TkDefaultFont",19,"bold")).pack(side="left")
-    tk.Label(head,text="4.5     /     FIELD WORKSPACE",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
+    tk.Label(head,text="4.6     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
     main_area=ttk.Frame(root,padding=(20,15))
     main_area.pack(fill="both",expand=True)
     notebook=ttk.Notebook(main_area)
@@ -133,7 +135,7 @@ def main():
                 return
             if state["busy"]:
                 raise ValueError("Please wait for setup to finish checking packages.")
-            if title in ("PX4 survey","Area search") and not messagebox.askokcancel("Open experimental panel?",
+            if title in ("PX4 survey","Area search","Integrated survey") and not messagebox.askokcancel("Open experimental panel?",
                     "This panel includes real flight requests. Keep propulsion disconnected. "
                     "Opening the panel alone sends no commands.",
                     default="cancel",parent=root):
@@ -157,7 +159,7 @@ def main():
         pane.columnconfigure(1,weight=1)
         for i,(title,description) in enumerate(rows):
             pane.rowconfigure(i,weight=1)
-            theme="Warn." if title=="PX4 survey" else ("Main." if i==0 else "")
+            theme="Warn." if title in ("PX4 survey","Integrated survey") else ("Main." if i==0 else "")
             b=ttk.Button(pane,text=title,width=21,style=theme+"TButton",command=lambda t=title:open_tool(t))
             b.grid(row=i,column=0,padx=(0,16),pady=6,sticky="ew")
             if title in TOOLS:

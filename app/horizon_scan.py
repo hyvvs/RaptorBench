@@ -1,0 +1,208 @@
+"""Instantaneous, sampled Livox evidence for a level horizontal corridor.
+
+No mission, control or ROS state lives here. Inputs come from one ROSFeed
+with raw forward / left / up points at the sensor origin. The returned
+bins are centred at 0, 5, ... 355 degrees clockwise from levelled forward.
+
+A positive range is a sampled bound, never a proof of empty volume. Only
+rays with a clean positive return can support a radial station. At each
+station we require angular and vertical coverage, including rays above and
+below the protected band. Any actual return at any height can shorten the
+bound. Tagged points can veto, but cannot supply positive evidence.
+
+start_m excludes the inner region from sampling. With zero start the first
+station is one radial increment out. The near field always requires separate
+coverage. Rays cannot rule out wires, holes between samples, missed echoes
+or moving obstacles. Attitude is one pose for the whole sweep. The caller
+must reject unsynchronised poses, account for motion and installation error
+and supply a tested conservative usable range and sampling resolution.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import math
+import numpy as np
+
+if __package__:
+    from .livox_input import Cloud, MAX_AGE, MAX_POINTS
+else:
+    from livox_input import Cloud, MAX_AGE, MAX_POINTS
+
+_BINS = 72
+_WIDTH = math.tau / _BINS
+_ZERO = (0.,) * _BINS
+# Never extend the claimed horizon beyond the Mid-360L comparison range.
+_MAX_RANGE = 45.
+
+
+@dataclass(frozen=True)
+class Evidence:
+    ranges: tuple[float, ...]        # 0 = unknown or blocked
+    nearest_m: float | None           # conservative horizontal distance
+    known: int                        # number with a positive sampled bound
+    hits: tuple[float | None, ...]    # None = no evidence of a hit, never clear
+
+
+def _finite(*values):
+    return all(type(x) in (float, int) and math.isfinite(x) for x in values)
+
+
+def _clock(c):
+    if (not isinstance(c, Cloud)
+            or not _finite(c.span_s, c.received, c.delivery_s)
+            or not .075 <= c.span_s <= .125 or c.received < 0
+            or not 0 <= c.delivery_s <= MAX_AGE - c.span_s
+            or type(c.stamp_ns) is not int or c.stamp_ns <= 0
+            or type(c.ordinal) is not int or c.ordinal <= 0
+            or type(c.generation) is not int or c.generation < 0
+            or (c.sequence is not None and
+                (type(c.sequence) is not int or c.sequence <= 0))):
+        raise ValueError("Invalid 10 Hz Livox timing or identity metadata.")
+
+
+def continuity(previous: Cloud | None, current: Cloud) -> None:
+    """Reject missing delivered frames and discontinuous device timing.
+
+    A reread of the same immutable object is allowed. Call evidence with
+    a fresh now even on rereads. Do not mix publishers or feed instances.
+    """
+    _clock(current)
+    if previous is None or current is previous:
+        return
+    _clock(previous)
+    gap_ns = current.stamp_ns - previous.stamp_ns - round(previous.span_s * 1e9)
+    if (current.generation != previous.generation
+            or current.ordinal != previous.ordinal + 1
+            or not 0 < current.received - previous.received <= MAX_AGE
+            or not 0 < gap_ns <= 25_000_000
+            or (previous.sequence is not None and current.sequence != previous.sequence + 1)):
+        raise ValueError("Interrupted Livox stream. Recheck the sensor and timing.")
+
+
+def _level(points, roll, pitch):
+    # Convert the sensor's FLU frame to aircraft FRD, then apply PX4 roll
+    # (right wing down positive) and pitch (nose up positive). Omit yaw.
+    x, left, up = points.T
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    right = -cr * left + sr * up
+    down = -sr * left - cr * up
+    forward = cp * x + sp * down
+    height = sp * x - cp * down
+    radius = np.hypot(forward, right)
+    bearing = (np.arctan2(right, forward) / _WIDTH + .5) % _BINS
+    bearing[bearing == _BINS] = 0.  # floating point wrap at the seam
+    return radius, height, bearing
+
+
+def _contacts(radius, bearing, uncertainty):
+    """Cover every azimuth bin possibly occupied by an uncertain hit."""
+    near = np.full(_BINS, np.inf)
+    np.minimum.at(near, bearing.astype(int), radius)
+    if near.min() <= uncertainty:
+        # Even the horizontal bearing is unknown at zero separation.
+        return np.zeros(_BINS)
+    if uncertainty > 0:
+        # For a nonempty bin, the nearest return gives the largest possible
+        # angular error. Add one bin for the unknown in-bin hit location.
+        spread = np.floor(np.arcsin(uncertainty / near) / _WIDTH) + 1
+        i = np.arange(_BINS)
+        apart = np.abs(i[:, None] - i)
+        overlap = np.minimum(apart, _BINS - apart) <= spread
+        near = np.where(overlap, near, np.inf).min(axis=1)
+    return near - uncertainty
+
+
+def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
+             cell_m, uncertainty_m, start_m=0.) -> Evidence:
+    """Compute one frame's ray-sampled bounds in metres. Angles in radians.
+
+    max_m is the validated slant limit. uncertainty_m is a conservative
+    spatial allowance. cell_m controls maximum radial step, angular arc
+    length and vertical cell height. A return must be strictly beyond the
+    station. A missed cell ends the supported run for that whole sector.
+    No interpolation, frame accumulation or inferred sky returns.
+    """
+    _clock(cloud)
+    if not _finite(now) or not 0 <= now - cloud.received <= MAX_AGE - cloud.delivery_s - cloud.span_s:
+        raise ValueError("Stale Livox sweep or invalid clock.")
+    if (not _finite(roll, pitch, max_m, half_height_m, cell_m, uncertainty_m, start_m)
+            or abs(roll) > math.pi or abs(pitch) >= math.pi / 2
+            or not 0 < max_m <= _MAX_RANGE or not 0 <= uncertainty_m < max_m
+            or not 0 < half_height_m <= max_m or not 0 < cell_m <= max_m
+            or not 0 <= start_m < max_m - uncertainty_m):
+        raise ValueError("Check Livox pose, range, height band, resolution and uncertainty.")
+    points = np.asarray(cloud.points)
+    tags = np.asarray(cloud.tags)
+    if (points.ndim != 2 or points.shape[1] != 3 or len(points) > MAX_POINTS
+            or points.dtype.kind not in "iuf" or tags.shape != (len(points),)
+            or tags.dtype != np.uint8 or not np.isfinite(points).all()):
+        raise ValueError("Invalid Livox points or tags.")
+    points = points.astype(float, copy=False)
+    if np.any(np.abs(points) > 100.1):
+        raise ValueError("Invalid Livox coordinate units or origin.")
+    length = np.linalg.norm(points, axis=1)
+    if np.any(length > 100.1):
+        raise ValueError("Livox returns exceed the sensor cutoff.")
+    valid = length > 0  # exact nulls in the driver have neither range nor direction
+    points = points[valid]
+    radius, height, bearing = _level(points, roll, pitch)
+    cap = _contacts(radius, bearing, uncertainty_m)
+    hits = tuple(float(d) if math.isfinite(d) else None for d in cap)
+    nearest = float(cap.min()) if valid.any() else None
+    blocked = Evidence(_ZERO, nearest, 0, hits)
+
+    # A positive echo beyond the usable range may support a shorter ray,
+    # but no station outside the tested slant limit may use it.
+    good = (tags[valid] == 0) & (radius > start_m + uncertainty_m)
+    if not good.any() or nearest == 0:
+        return blocked
+    high = half_height_m + uncertainty_m
+    reach = max_m - uncertainty_m
+    if reach <= high or (reach - start_m) / cell_m > 1024 or 2 * high / cell_m > MAX_POINTS:
+        return blocked
+    interior = math.ceil(2 * high / cell_m)
+    layers = interior + 2
+    # Two additional witnesses bracket the upper and lower boundaries.
+    dz = 2 * high / interior
+    r, a = radius[good], bearing[good]
+    slope = height[good] / r
+    native = points[good, 2] / length[valid][good]
+    slant_factor = np.hypot(1., slope)
+    steps = math.ceil((reach - start_m) / cell_m)
+    stations = np.linspace(start_m, reach, steps + 1)
+    active = np.ones(_BINS, dtype=bool)
+    supported = np.zeros(_BINS)
+    for distance in stations[0 if start_m > 0 else 1:]:
+        active &= cap > distance
+        subdivisions = math.ceil(distance * _WIDTH / cell_m)
+        columns = subdivisions * _BINS
+        if not active.any() or subdivisions * layers > len(r):
+            break
+        # A first-return ray contributes only at the height where it
+        # crosses this station. Height at the endpoint can be very different.
+        z = slope * distance
+        usable = ((r > distance + uncertainty_m)
+                  & (distance * slant_factor <= reach)
+                  & (np.abs(z) <= high + dz))
+        if usable.sum() < subdivisions * layers:
+            break
+        col = (a[usable] * subdivisions).astype(int) % columns
+        heights = z[usable]
+        row = np.clip(np.floor((heights + high) / dz).astype(int) + 1, 1, interior)
+        row[heights <= -high] = 0
+        row[heights >= high] = layers - 1
+        cells = np.bincount(col * layers + row, minlength=columns * layers)
+        active &= cells.reshape(_BINS, -1).all(axis=1)
+        if not active.any():
+            break
+        # Roll or pitch can make a single native laser plane span several
+        # levelled heights. Reject such a plane even when the cells are full.
+        low, top = np.full(columns, np.inf), np.full(columns, -np.inf)
+        np.minimum.at(low, col, native[usable])
+        np.maximum.at(top, col, native[usable])
+        active &= ((top - low) > 1e-6).reshape(_BINS, subdivisions).all(axis=1)
+        if distance > start_m:
+            supported[active] = distance
+    return Evidence(tuple(map(float, supported)), nearest,
+                    int(np.count_nonzero(supported)), hits)
