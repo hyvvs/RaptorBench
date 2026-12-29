@@ -56,7 +56,7 @@ PANELS = (
         ("Study report","Summarise the saved behaviour journal in a printable report and a CSV."),
     )),
     ("Map & aircraft", (
-        ("Integrated survey","Experimental external PX4 mode with live stereo vision and Livox. Bench use only."),
+        ("Integrated survey","PX4, stereo and Livox with pilot or automatic runway control. Bench use only."),
         ("Area search","Plan a survey, check scanner range or open the Livox monitor."),
         ("Survey lines","Draw separate observation lines inside a study area. Offline planning only."),
         ("Study area","View a local boundary or compare it with a disarmed PX4 controller."),
@@ -101,7 +101,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title("Raptor Bench 4.6 experimental")
+    root.title("Raptor Bench 4.7 experimental")
     root.minsize(720,550)
     ink,green,paper="#17363c","#04685a","#f2f6f3"
     root.configure(background=paper)
@@ -117,7 +117,7 @@ def main():
     head=tk.Frame(root,bg=ink,padx=22,pady=16)
     head.pack(fill="x")
     tk.Label(head,text="Raptor Bench",bg=ink,fg="white",font=("TkDefaultFont",19,"bold")).pack(side="left")
-    tk.Label(head,text="4.6     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
+    tk.Label(head,text="4.7     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
     main_area=ttk.Frame(root,padding=(20,15))
     main_area.pack(fill="both",expand=True)
     notebook=ttk.Notebook(main_area)

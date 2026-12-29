@@ -1,6 +1,6 @@
 # RaptorBench PX4 external mode
 
-`raptor_px4_bridge` registers a real **fixed-wing** mode named **RaptorBench** on PX4. The Python controller supplies desired ground course, altitude above mean sea level and equivalent airspeed. PX4 runs attitude, rate, control allocation and energy control. This package never arms, launches, changes mode, writes parameters or sends servo commands.
+`raptor_px4_bridge` registers a **fixed-wing** mode named **RaptorBench** on PX4. The Python controller supplies desired ground course, altitude above mean sea level and equivalent airspeed. PX4 runs attitude, rate, control allocation and energy control. This C++ package never arms, launches, changes mode, writes parameters or sends servo commands. **Automatic runway** authorizes the separate Python controller to request mission start, mode entry and return over MAVLink.
 
 This is unvalidated aircraft integration. The standalone tests exercise the local protocol and control interlocks. They cannot establish that the ROS node builds with your installation, the selected vehicle accepts the setpoints, steering achieves the requested course, or a particular recovery action is clear of obstacles. Validate those separately in PX4 SITL and a restrained hardware setup with propulsion disabled before any flight.
 
@@ -28,9 +28,9 @@ colcon test --packages-select raptor_px4
 colcon test-result --verbose
 ```
 
-Keep the library's message compatibility check enabled. Verify that your board contains the PX4 external mode support and publishes the [v1.17.0 DDS topics](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/uxrce_dds_client/dds_topics.yaml). Use a dedicated ROS domain with one aircraft, the default root namespace and a trusted bridge. Setpoint messages have no system-ID field. Checking the incoming vehicle ID and endpoint counts cannot isolate multiple aircraft on a shared DDS bus.
+Keep the library's message compatibility check enabled. Verify that your board includes PX4 external mode support and publishes the [v1.17.0 DDS topics](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/uxrce_dds_client/dds_topics.yaml). PX4 builds that define `CONSTRAINED_FLASH` omit [external mode registration](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/ModeManagement.hpp). Use a dedicated ROS domain with one aircraft, the default root namespace and a trusted bridge. Setpoint messages have no system-ID field. Checking the incoming vehicle ID and endpoint counts cannot isolate multiple aircraft on a shared DDS bus.
 
-## Start and take over
+## Start the panel
 
 With the agent and aircraft link running, start the panel from the same sourced shell. For a new shell, first set `RAPTOR_ROOT` to the path to this checkout.
 
@@ -42,10 +42,23 @@ printf '%s\n' "$(ros2 pkg prefix raptor_px4)/lib/raptor_px4/raptor_px4_bridge"
 python3 app/integrated.py
 ```
 
-1. Choose the printed executable path in **Choose installed PX4 bridge**. Connect while disarmed. The app creates an inherited private socket. Running the executable through `ros2 run` alone cannot supply that connection.
-2. Check the registered mode on the controller. PX4 assigns one of eight slots. For reported navigation state `n` in 23–30, the external mode number is `n - 22`, the [RC flight-mode slot value](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/module.yaml) is `n + 77` and the MAVLink main/submode pair is `(4, n - 12)`. Verify the mapping with the aircraft disarmed. Keep a separate switch position assigned to a tested internal recovery mode.
-3. Launch under independent pilot or PX4 control. Prepare control in **Mission** or **Position** after takeoff. Wait for **READY** and PX4 mode availability, then select **RaptorBench** with the RC mode switch. Only an observed transition into that registered mode enables setpoint publication. A valid RC signal is mandatory. PX4 status identifies the selected mode but does not authenticate whether RC or another control station requested it. Exclude other mode commanders.
-4. To take over, switch to the tested internal mode and verify the actual PX4 mode. Do not rely on stick deflection alone. [PX4 v1.17.0 Commander](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/Commander.cpp) limits that override path to rotary wing. Deactivation ends this session permanently. A new session requires a fresh process and disarmed registration.
+Choose the printed executable path in **Choose installed PX4 bridge**. The app creates an inherited private socket. Running the executable through `ros2 run` alone cannot supply that connection.
+
+PX4 assigns one of eight external slots. For reported navigation state `n` in 23–30, the external mode number is `n - 22`, the [RC flight-mode slot value](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/module.yaml) is `n + 77` and the MAVLink main/submode pair is `(4, n - 12)`. Verify the mapping with the aircraft disarmed. Keep a separate switch position assigned to a tested internal recovery mode.
+
+### Pilot
+
+Connect while disarmed. Launch under independent pilot or PX4 control. Prepare control in **Mission** or **Position** after takeoff. Wait for **READY** and PX4 mode availability, then select **RaptorBench** with the RC mode switch.
+
+### Automatic runway
+
+This option requires a configured runway aircraft with steerable wheels, calibrated airspeed, and a surveyed, uploaded mission and geofence. The five mission items are a runway-aligned takeoff, unlimited hold, landing-pattern marker, loiter to altitude and landing. Verify the return and landing geometry and the absence of rally points. [PX4's return selection](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/navigator/rtl.cpp) can choose an eligible rally point even with `RTL_TYPE=1`.
+
+**Start · Arm and fly** authorizes the Python controller to send `MAV_CMD_MISSION_START` once the checks pass. That command can arm and begin the takeoff roll. PX4 [steers toward the takeoff coordinates](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/fw_mode_manager/FixedWingModeManager.cpp) until the takeoff altitude is exceeded. The controller checks the hold, streams guidance and requests RaptorBench mode only after **READY**. On a normal finish, Python requests Return and monitors landing and disarm over MAVLink after this bridge exits. A bridge failure cannot guarantee a return.
+
+### Pilot takeover in either workflow
+
+Switch to the tested internal mode and verify the actual PX4 mode. Do not rely on stick deflection alone. [PX4 v1.17.0 Commander](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/Commander.cpp) limits that override path to rotary wing. Only an observed transition into the registered mode enables setpoint publication. A valid RC signal is mandatory. PX4 status identifies the selected mode but does not authenticate the command source. Exclude other mode commanders. Deactivation ends this session permanently. A new session requires a fresh process and disarmed registration.
 
 ## What crosses the bridge
 
@@ -60,6 +73,18 @@ The parent launches `raptor_px4_bridge FD SYSTEM_ID` with `pass_fds=(FD,)`. FD i
 | C++ to Python | `STOP reason` | Terminal failure or deactivation. Best effort if the peer or middleware has failed. |
 
 The bridge reports status every 100 ms. `n` is the assigned navigation state. `f=1` requires one advancing, recent PX4 `FailsafeFlags` source with `geofence_breached=false`. A stale, absent, invalid or breached report gives `0` during priming and inhibits control. This bit alone cannot demonstrate that the intended fence exists. The app independently checks the uploaded fence over MAVLink.
+
+**Automatic runway only** adds the literal argument `runway` after SYSTEM_ID and a fourth field to each periodic reply. The guidance and STOP formats stay unchanged. These observations require current RC, unique DDS endpoints, fence and mission health, a registered slot, matching actual and intended modes, and PX4 as the mode executor.
+
+| Reply | Observation |
+| --- | --- |
+| `PRIMING n f WAIT` | Required evidence is incomplete or inconsistent. |
+| `PRIMING n 1 GROUND` | Disarmed and positively landed with preflight passed in Manual, Altitude, Position or Stabilized. |
+| `PRIMING n 1 MISSION` | Armed in Mission. The aircraft may still be on the ground. |
+| `READY n 1 MISSION` | Airborne in Mission with a continuous prestream. PX4 sent a newer health report after the external-mode health reply with the mode's `mode_req_other` block cleared. |
+| `ACTIVE n 1 SURVEY` | Armed and airborne in the assigned external mode. |
+
+Wait for **GROUND** before authorizing a launch request. Withhold guidance until the aircraft is established at the mission hold. A mode command acknowledgement alone cannot enable setpoints. The C++ node waits for the matching PX4 vehicle status. No C++ mode-change request is sent.
 
 The initial disarmed wait does not require guidance. After the first packet, the packet age and gaps must stay within 250 ms, including while waiting for the pilot. Guidance uses course in radians clockwise from true north in the interval [−π, π], altitude in metres AMSL and equivalent airspeed in m/s. Wire sanity bounds are −1000 to 20000 m and above 0 to 200 m/s. The app and PX4 must enforce the aircraft's much narrower tested operating envelope.
 
@@ -80,4 +105,4 @@ g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 test/test_guidance.cpp -o /t
 
 The test uses Linux socket pairs and deterministic telemetry fixtures. It covers malformed packets, timeouts, sequence and timestamp errors, readiness, fence status, pilot override, disconnect and one-shot activation. It never opens a flight controller or DDS connection.
 
-For a cross-language test from a full checkout, run `python3 test/test_channel.py`. It compiles a temporary C++ peer and uses the actual Python `Channel.spawn` to exercise the inherited socket, prestream, activation and forced fence failure. All PX4 observations in that test are fixtures.
+For cross-language tests from a full checkout, run `python3 test/test_channel.py`. They compile a temporary C++ peer and use the actual Python `Channel.spawn` to exercise both packet formats, prestream, activation and forced fence failure. All PX4 observations in those tests are fixtures.

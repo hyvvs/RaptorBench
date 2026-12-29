@@ -1,10 +1,12 @@
-# Raptor Bench 4.6 · Experimental integration
+# Raptor Bench 4.7 · Automatic runway survey
 
-**[Integrated survey setup and source map](app/INTEGRATED.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
+**[Field workflow](app/INTEGRATED.md)** · **[Runway and mission requirements](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
-Open **Map & aircraft → Integrated survey** for the new controller. It connects a selected YOLO bird label and stereo range to local search, following, speed adjustment and Livox-based turn selection within a QGroundControl fence. No survey waypoints are required. Choose both observation distances in the interface. The pilot manages launch, selects the mode once and can switch out by RC.
+Open **Map & aircraft → Integrated survey → Field**. With a saved station, choose the bird, viewing distance and surveyed site plan. Select **Automatic runway** and review the field checks. **Start · Arm and fly** authorizes arming, takeoff, survey, return and landing in a single session. The pilot-selected workflow remains available.
 
-This branch contains real PX4 fixed-wing command code. It is an unvalidated prototype. Build and verify the ROS 2 node, aircraft response, recovery, timing and sensor coverage before considering field use. No aircraft parameters, trained model or site data are bundled. Missing scan evidence can prevent guidance even in open sky.
+This is experimental software with real PX4 flight commands. A technician must prepare a wheeled fixed wing and a surveyed site with a matching runway mission and fence already on PX4. The geofence alone cannot define an approach. During the survey the aircraft searches without waypoints, follows a selected bird using stereo measurements and checks local paths against Livox scans. PX4 controls takeoff and recovery on the prepared mission. The independent RC pilot remains responsible for intervention.
+
+Hardware, the ROS 2 build, real aircraft dynamics and landing performance remain unverified. Keep propulsion disconnected in bench tests. No flight profile, field data or detector weights are included.
 
 ## Start here
 
@@ -24,6 +26,7 @@ Choose **Setup → Install desktop** for camera, calibration and planning tools 
 
 | Component | Capabilities | Main files |
 | --- | --- | --- |
+| [Automatic runway](app/RUNWAY_PLAN.md) | Mission and site validation, start, handover, return request and landing confirmation | [runway_plan.py](app/runway_plan.py), [runway_link.py](app/runway_link.py), [runway_session.py](app/runway_session.py) |
 | [Integrated survey](app/INTEGRATED.md) | Combined camera, telemetry, geofence, local path planning and live PX4 mode | [integrated_session.py](app/integrated_session.py), [local_guidance.py](app/local_guidance.py), [bridge.cpp](ros2/raptor_px4/src/bridge.cpp) |
 | [Vision](app/CAMERA_SETUP.md) | Local cameras and clips, user-supplied YOLO models and native labels, image tracking and calibrated stereo range estimates | [perception.py](app/perception.py), [stereo.py](app/stereo.py) |
 | [Research](app/RESEARCH.md) | Continuous recording, sightings, behaviour annotations and report export | [field_recorder.py](app/field_recorder.py), [behaviour.py](app/behaviour.py), [study_report.py](app/study_report.py) |

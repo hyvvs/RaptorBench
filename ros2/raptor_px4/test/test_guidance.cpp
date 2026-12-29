@@ -9,12 +9,14 @@ using namespace raptor;
   std::string("line ") + std::to_string(__LINE__) + " failed: " #x); } while (false)
 
 struct Status {
-  enum { VEHICLE_TYPE_FIXED_WING = 2, ARMING_STATE_ARMED = 2,
+  enum { VEHICLE_TYPE_FIXED_WING = 2, ARMING_STATE_ARMED = 2, ARMING_STATE_DISARMED = 1,
+         NAVIGATION_STATE_MANUAL = 0, NAVIGATION_STATE_ALTCTL = 1, NAVIGATION_STATE_STAB = 15,
          NAVIGATION_STATE_AUTO_MISSION = 3, NAVIGATION_STATE_POSCTL = 2 };
   unsigned system_id{7}, vehicle_type{2}, arming_state{2}, executor_in_charge{};
+  unsigned can_set_nav_states_mask{1U << 24};
   unsigned nav_state{3}, nav_state_user_intention{3}, failure_detector_status{};
   bool is_vtol{}, in_transition_mode{}, failsafe{}, failsafe_and_user_took_over{},
-       rc_calibration_in_progress{}, calibration_enabled{};
+       rc_calibration_in_progress{}, calibration_enabled{}, pre_flight_checks_pass{true};
   Time timestamp{1}, takeoff_time{1};
 };
 
@@ -33,11 +35,11 @@ struct Pair {
 
 struct Fixture {
   Pair sock;
-  Session session{sock.fd[1]};
+  Session session;
   Status v;
   Time now{4000 * ms};
   unsigned seq{};
-  Fixture() {
+  explicit Fixture(bool runway = false) : session(sock.fd[1], runway) {
     session.mode_id = 24;
     CHECK(connected_socket(sock.fd[1]));
   }
@@ -46,10 +48,13 @@ struct Fixture {
     v.nav_state = v.nav_state_user_intention = state;
     ++v.timestamp;
     CHECK(!session.checks.vehicle(v, 7, session.mode_id, now));
-    session.checks.radio_rx = session.checks.airborne_rx = now;
+    session.checks.radio_rx = now;
+    session.checks.airborne_rx = v.takeoff_time ? now : 0;
+    session.checks.landed_rx = v.takeoff_time ? 0 : now;
     session.checks.one_flags_source = true;
     session.checks.fence(v.timestamp, false, now);
     session.checks.dds_ready = true;
+    session.checks.mission_healthy = true;
   }
   void packet() {
     sock.send_packet("RB1 " + std::to_string(++seq) + " " +
@@ -86,6 +91,107 @@ struct Fixture {
     CHECK(recv(sock.fd[0], &c, 1, MSG_DONTWAIT) < 0 && errno == EAGAIN);
   }
 };
+
+struct Runway : Fixture {
+  Runway() : Fixture(true) {
+    v.arming_state = Status::ARMING_STATE_DISARMED;
+    v.takeoff_time = 0;
+    sample(2);
+  }
+
+  void expect(const char *text) {
+    session.report(now);
+    CHECK(sock.reply() == text);
+  }
+
+  void launch() {
+    expect("PRIMING 24 1 GROUND");
+    v.arming_state = Status::ARMING_STATE_ARMED;
+    sample(3);
+    expect("PRIMING 24 1 MISSION"); // Rolling on the runway
+    CHECK(!session.answer_health_check(now));
+    v.takeoff_time = 1;
+    session.checks.blocked_modes = 1U << 24;
+    for (unsigned i = 0; i <= 10; ++i) {
+      now += 100 * ms;
+      sample(3);
+      packet();
+      expect("PRIMING 24 1 MISSION");
+      CHECK(!session.active());
+    }
+    CHECK(session.answer_health_check(now));
+    CHECK(!session.available(now));
+    sample(3);
+    expect("PRIMING 24 1 MISSION"); // PX4 has yet to clear its mode block
+    session.checks.blocked_modes = 0;
+    sample(3);
+    expect("READY 24 1 MISSION");
+    CHECK(session.available(now));
+  }
+};
+
+void runway_lifecycle() {
+  Runway pre;
+  auto &i = pre.session.checks;
+  i.landed_rx = 0;
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.sample(2);
+  i.radio_rx = 0;
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.v.can_set_nav_states_mask = 1U << 23;
+  pre.sample(2);
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.v.can_set_nav_states_mask = 1U << 24;
+  pre.v.pre_flight_checks_pass = false;
+  pre.sample(2);
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.v.pre_flight_checks_pass = true;
+  pre.sample(3); // Disarmed Mission isn't a pilot mode
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.sample(15);
+  i.mission_healthy = false;
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.sample(15);
+  i.blocked_modes = 1U << 24; // Registered, but PX4 correctly inhibits in-flight mode on ground
+  pre.expect("PRIMING 24 1 GROUND");
+  CHECK(!pre.session.answer_health_check(pre.now));
+  pre.v.arming_state = 2;
+  pre.v.takeoff_time = 1;
+  pre.sample(2);
+  pre.expect("PRIMING 24 1 WAIT");
+  pre.packet(); // Position is only allowed in the manual workflow
+  pre.session.poll(pre.now);
+  pre.stopped("runway_interlock");
+  Runway bypass;
+  bypass.v.arming_state = 2;
+  bypass.sample(3);
+  bypass.session.report(bypass.now);
+  bypass.stopped("mission_without_ground");
+  Runway disagreement;
+  disagreement.launch();
+  disagreement.sample(24);
+  disagreement.v.nav_state_user_intention = 2;
+  ++disagreement.v.timestamp;
+  CHECK(!disagreement.session.checks.vehicle(disagreement.v, 7, 24, disagreement.now));
+  disagreement.session.activate(disagreement.now);
+  disagreement.stopped("mode_changed");
+  Runway pilot;
+  pilot.launch();
+  pilot.sample(24);
+  pilot.session.activate(pilot.now);
+  CHECK(pilot.session.active() && pilot.sock.reply() == "ACTIVE 24 1 SURVEY");
+  pilot.sample(2);
+  pilot.session.stop("deactivated");
+  pilot.stopped("deactivated");
+  Runway fault;
+  fault.launch();
+  fault.sample(24);
+  fault.session.activate(fault.now);
+  CHECK(fault.sock.reply() == "ACTIVE 24 1 SURVEY");
+  fault.session.checks.blocked_modes = 1U << 24;
+  fault.session.interlocks_changed(fault.now);
+  fault.stopped("px4_inhibited");
+}
 
 void protocol() {
   Guidance g;
@@ -237,5 +343,6 @@ int main() {
   interlocks();
   fence();
   lifecycle();
+  runway_lifecycle();
   std::cout << "PX4 bridge protocol, interlocks and lifecycle passed\n";
 }

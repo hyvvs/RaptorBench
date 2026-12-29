@@ -228,10 +228,16 @@ def _envelope(p,scan,l):
 
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
-    def __init__(self,area,limits,cfg):
+    def __init__(self,area,limits,cfg,*,return_margin=None):
         self.l=limits
         self.area=area
         self.zone=_allowed(area)
+        self.edge=limits.margin_m
+        if return_margin is not None:
+            if not finite(return_margin) or return_margin < self.edge:
+                raise ValueError("Invalid return manoeuvre margin.")
+            self.zone=self.zone.buffer(-(return_margin-self.edge))
+            self.edge=return_margin
         if self.zone.is_empty or not self.zone.is_valid:
             raise ValueError("Check the study boundary.")
         prepare(self.zone)
@@ -372,7 +378,7 @@ class Planner:
             score=abs(wrap(course+delta-preferred))
             if not active:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
-                score+=max(0.,2*l.radius_m+l.margin_m-self.area._clearance(end))/l.radius_m
+                score+=max(0.,2*l.radius_m+self.edge-self.area._clearance(end))/l.radius_m
             if previous:
                 score+=.15*abs(wrap(course+delta-previous.course))
             if abs(delta-want)<1e-8:
@@ -400,7 +406,7 @@ class Planner:
         for side in (-1,1):
             centre=(end[0]+side*l.radius_m*math.cos(course),
                     end[1]-side*l.radius_m*math.sin(course))
-            if self.area._clearance(centre)>l.radius_m+l.margin_m:
+            if self.area._clearance(centre)>l.radius_m+self.edge:
                 return True
         return False
 

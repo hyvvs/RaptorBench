@@ -10,7 +10,9 @@ import time
 
 
 class Channel:
-    def __init__(self, sock, process=None):
+    def __init__(self, sock, process=None, *, runway=False):
+        self.runway = runway
+        self.vehicle = None
         self.socket, self.process = sock, process
         sock.setblocking(False)
         self.mode_id = self.state = self.received = self.sent = self.activated = None
@@ -19,7 +21,7 @@ class Channel:
         self.failure = None
 
     @classmethod
-    def spawn(cls, path, system):
+    def spawn(cls, path, system, *, runway=False):
         if not sys.platform.startswith("linux") or type(system) is not int or not 1 <= system <= 245:
             raise ValueError("The bridge requires Linux and one valid PX4 system ID.")
         path = Path(path).resolve(strict=True)
@@ -27,9 +29,9 @@ class Channel:
         try:
             with child:
                 process = subprocess.Popen(
-                    [str(path), str(child.fileno()), str(system)],
+                    [str(path), str(child.fileno()), str(system)] + (["runway"] if runway else []),
                     pass_fds=(child.fileno(),), stdin=subprocess.DEVNULL)
-            return cls(parent, process)
+            return cls(parent, process, runway=runway)
         except BaseException:
             parent.close()
             raise
@@ -43,10 +45,16 @@ class Channel:
         if message.startswith("STOP "):
             raise ValueError("PX4 bridge stopped. " + message[5:])
         fields = message.split(" ")
-        if (len(fields) != 3 or fields[1] not in {str(n) for n in range(23, 31)}
+        if (len(fields) != (4 if self.runway else 3) or fields[1] not in {str(n) for n in range(23, 31)}
                 or fields[2] not in ("0", "1")):
             raise ValueError("Unexpected PX4 bridge response.")
-        state, mode, fence = fields
+        state, mode, fence = fields[:3]
+        if self.runway:
+            stages = {"PRIMING": ("WAIT", "GROUND", "MISSION"),
+                      "READY": ("MISSION",), "ACTIVE": ("SURVEY",)}
+            if fields[3] not in stages.get(state, ()) or (fields[3] != "WAIT" and fence != "1"):
+                raise ValueError("Invalid PX4 runway status.")
+            self.vehicle = fields[3]
         allowed = {None: ("PRIMING",), "PRIMING": ("PRIMING", "READY"),
                    "READY": ("READY", "ACTIVE"), "ACTIVE": ("ACTIVE",)}
         if (state not in allowed[self.state] or self.mode_id not in (None, int(mode))

@@ -128,9 +128,11 @@ class Stream {
 // VehicleStatus arrives roughly every 500 ms, land detection every second,
 // and manual control at up to 25 Hz over the v1.17 DDS bridge.
 struct Interlocks {
-  Time status_rx{}, status_stamp{}, radio_rx{}, airborne_rx{};
+  Time status_rx{}, status_stamp{}, radio_rx{}, airborne_rx{}, landed_rx{};
   Time fence_rx{}, flags_stamp{};
   bool prior_mode{}, survey_mode{}, armed_airborne{}, dds_ready{}, one_flags_source{};
+  bool pilot_ground{}, mission_mode{}, mode_registered{}, mission_healthy{};
+  std::uint32_t blocked_modes{};
 
   void fence(Time stamp_us, bool breached, Time now) {
     // A replay cannot extend the window, even if its value is clear.
@@ -147,6 +149,10 @@ struct Interlocks {
            recent(now, fence_rx, 1000 * ms) && skew <= 1000000;
   }
 
+  bool external_allowed(unsigned mode) const {
+    return mode >= 23 && mode <= 30 && !(blocked_modes & (1U << mode));
+  }
+
   template <typename Vehicle>
   const char *vehicle(const Vehicle &v, unsigned system_id, unsigned mode, Time now) {
     if (v.system_id != system_id || v.vehicle_type != Vehicle::VEHICLE_TYPE_FIXED_WING ||
@@ -160,11 +166,34 @@ struct Interlocks {
     const bool intended = v.nav_state == v.nav_state_user_intention && !v.executor_in_charge;
     prior_mode = intended && (v.nav_state == Vehicle::NAVIGATION_STATE_AUTO_MISSION ||
                               v.nav_state == Vehicle::NAVIGATION_STATE_POSCTL);
-    survey_mode = intended && v.nav_state == mode;
+    // v1.17 ModeManagement::getModeStatus adds this bit for registered
+    // slots even while their run checks inhibit entry. No health dependency
+    // here, or ground readiness would require a flight already in progress.
+    mode_registered = mode >= 23 && mode <= 30 && (v.can_set_nav_states_mask & (1U << mode));
+    survey_mode = intended && mode >= 23 && mode <= 30 && v.nav_state == mode;
+    mission_mode = intended && v.arming_state == Vehicle::ARMING_STATE_ARMED &&
+                   v.nav_state == Vehicle::NAVIGATION_STATE_AUTO_MISSION;
+    pilot_ground = intended && v.arming_state == Vehicle::ARMING_STATE_DISARMED &&
+        !v.takeoff_time && v.pre_flight_checks_pass &&
+        (v.nav_state == Vehicle::NAVIGATION_STATE_MANUAL ||
+         v.nav_state == Vehicle::NAVIGATION_STATE_ALTCTL ||
+         v.nav_state == Vehicle::NAVIGATION_STATE_POSCTL ||
+         v.nav_state == Vehicle::NAVIGATION_STATE_STAB);
     return nullptr;
   }
 
-  const char *inhibit(Time now, bool active) const {
+  std::string_view phase(Time now, bool active) const {
+    if (!mode_registered || !dds_ready || !clear_fence(now) || !mission_healthy ||
+        !recent(now, radio_rx, 300 * ms)) return "WAIT";
+    const bool landed = recent(now, landed_rx, 1500 * ms);
+    const bool flying = recent(now, airborne_rx, 1500 * ms);
+    if (active) return survey_mode && armed_airborne && flying ? "SURVEY" : "WAIT";
+    if (pilot_ground && landed) return "GROUND";
+    if (mission_mode && (landed || flying)) return "MISSION";
+    return "WAIT";
+  }
+
+  const char *inhibit(Time now, bool active, bool runway = false) const {
     if (!recent(now, status_rx, 1000 * ms)) return "vehicle_status_timeout";
     if (!clear_fence(now)) return "fence_breach_or_stale";
     if (!dds_ready) return "dds_endpoints";
@@ -172,13 +201,16 @@ struct Interlocks {
     if (!recent(now, airborne_rx, 1500 * ms)) return "land_or_stale";
     if (!recent(now, radio_rx, 300 * ms)) return "rc_lost";
     if (active ? !survey_mode : !prior_mode) return "mode_changed";
+    if (runway && phase(now, active) != (active ? "SURVEY" : "MISSION")) {
+      return "runway_interlock";
+    }
     return nullptr;
   }
 };
 
 class Session {
  public:
-  explicit Session(int fd) : fd_(fd) {}
+  explicit Session(int fd, bool runway = false) : fd_(fd), runway_(runway) {}
   Interlocks checks;
   unsigned mode_id{};
   const char *failure() const { return failure_; }
@@ -192,7 +224,19 @@ class Session {
   }
 
   bool available(Time now) const {
-    return !failure_ && ready_sent_ && stream_.primed(now) && !checks.inhibit(now, active_);
+    return ready_sent_ && eligible(now) && (!runway_ || checks.external_allowed(mode_id));
+  }
+
+  // PX4 won't clear its mode_req_other bit until it receives a successful
+  // arming check. Do not tell the automatic caller READY before that exchange.
+  bool answer_health_check(Time now) {
+    if (!runway_ || ready_sent_) return available(now);
+    if (!eligible(now)) {
+      passed_at_flags_stamp_ = 0;
+      return false;
+    }
+    if (!passed_at_flags_stamp_) passed_at_flags_stamp_ = checks.flags_stamp;
+    return true;
   }
 
   void poll(Time now) {
@@ -202,16 +246,26 @@ class Session {
   }
 
   void interlocks_changed(Time now) {
-    if (failure_ || !ready_sent_) return;
-    if (const char *error = checks.inhibit(now, active_)) return stop(error);
+    if (failure_ || (!ready_sent_ && !(runway_ && stream_.started()))) return;
+    if (const char *error = checks.inhibit(now, active_, runway_)) return stop(error);
+    if (runway_ && ready_sent_ && !checks.external_allowed(mode_id)) stop("px4_inhibited");
   }
 
   void report(Time now) {
     poll(now);
     if (failure_) return;
-    const bool ready = stream_.primed(now) && !checks.inhibit(now, active_);
+    const bool acknowledged = passed_at_flags_stamp_ && checks.flags_stamp > passed_at_flags_stamp_ &&
+                              checks.external_allowed(mode_id);
+    const bool ready = eligible(now) && (!runway_ || acknowledged);
     const char *state = active_ ? "ACTIVE " : (ready ? "READY " : "PRIMING ");
-    const auto reply = state + std::to_string(mode_id) + (checks.clear_fence(now) ? " 1" : " 0");
+    auto reply = state + std::to_string(mode_id) + (checks.clear_fence(now) ? " 1" : " 0");
+    if (runway_) {
+      const auto phase = checks.phase(now, active_);
+      if (phase == "GROUND") saw_ground_ = true;
+      if (phase == "MISSION" && !saw_ground_) return stop("mission_without_ground");
+      reply += ' ';
+      reply += phase;
+    }
     if (!send_status(fd_, reply)) return stop("status_send_failed");
     ready_sent_ = ready;
   }
@@ -226,10 +280,17 @@ class Session {
   }
 
  private:
+  bool eligible(Time now) const {
+    return !failure_ && (!runway_ || saw_ground_) && stream_.primed(now) &&
+           !checks.inhibit(now, active_, runway_);
+  }
+
   const int fd_;
+  const bool runway_;
   Stream stream_;
   const char *failure_{};
-  bool ready_sent_{}, active_{};
+  bool ready_sent_{}, active_{}, saw_ground_{};
+  Time passed_at_flags_stamp_{};
 };
 
 }  // namespace raptor

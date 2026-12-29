@@ -60,8 +60,10 @@ _MODE_GRACE = 1.5
 
 
 class PilotLink:
+    wire_type = _Readback
+
     def __init__(self, port, system, cancel, fence_path, limits, *, fence_health=None):
-        self.link = _Readback(port, system, cancel)
+        self.link = self.wire_type(port, system, cancel)
         self.guard = self.link.area_guard = area_guard.AreaGuard(
             fence_path, limits.margin_m, fence_health=fence_health)
         self.area, self.limits = self.guard.area, limits
@@ -284,6 +286,9 @@ class PilotLink:
         return Pose(stamp, east, north, gps.alt / 1000., gps.vy / 100., gps.vx / 100.,
                     -gps.vz / 100., hud.airspeed, att.roll, att.pitch, att.yaw)
 
+    def _mode_request_in_progress(self):
+        return False
+
     def snapshot(self, mode_id, active: bool) -> Pose:
         """Permit one asynchronous transition into the registered external mode."""
         if self._watch is not True:
@@ -299,7 +304,13 @@ class PilotLink:
                 self._active_at = now
             if not active and self._active_at is not None:
                 raise ValueError("Pilot override or external mode loss.")
-            if active and mode == (survey_link.AUTO, mode_id - 12):
+            # A requested transition can reach the MAVLink reader before
+            # ROS. Only the runway subclass has an outstanding mode request.
+            early = (not active and self._mode_request_in_progress()
+                     and mode == (survey_link.AUTO, mode_id - 12))
+            if early:
+                pass
+            elif active and mode == (survey_link.AUTO, mode_id - 12):
                 if not self._confirmed and now - self._active_at > _MODE_GRACE:
                     raise ValueError("External mode heartbeat arrived too late.")
                 self._confirmed = True
@@ -308,7 +319,7 @@ class PilotLink:
                 raise ValueError("Pilot override, unexpected mode or missing external heartbeat.")
             # Link._interrupt invalidates AreaGuard once on the one expected
             # heartbeat change. Any additional interruption revokes review.
-            allowed = tuple(value + int(self._confirmed) for value in self._baseline)
+            allowed = tuple(value + int(self._confirmed or early) for value in self._baseline)
             if self._generation() != allowed:
                 raise ValueError("Pilot control, health or fence changed during the session.")
             self.guard.require(self.link, allowed[1])

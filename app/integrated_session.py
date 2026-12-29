@@ -1,7 +1,7 @@
 """One integrated survey, with a dedicated MAVLink input and ROS 2 mode output.
 
-Launch and mode entry are under independent pilot control. This session cannot
-arm the aircraft, change mode, restart, or change the reviewed model or fence.
+The optional runway session can arm, launch, enter survey and request
+recovery. Pilot-selected sessions retain the separate read-only serial link.
 """
 from __future__ import annotations
 
@@ -31,12 +31,17 @@ def _same_view(first, current):
         current.state, current.generation, current.identity, current.digest, current.class_id, current.label)
 
 
+class NoSurveyCoverage(ValueError):
+    """No rays support starting a survey from the PX4 hold."""
+
+
 class Driver:
     """One bounded planning step per complete new sweep. No blind timer sends."""
-    def __init__(self, pilot, channel, scanner, camera, limits, guard, log):
+    def __init__(self, pilot, channel, scanner, camera, limits, guard, log, *, return_margin=None):
         self.pilot, self.channel, self.scanner, self.camera = pilot, channel, scanner, camera
         self.limits, self.guard, self.log = limits, guard, log
-        self.planner = local_guidance.Planner(pilot.area, limits, camera.cfg)
+        self.runway = return_margin is not None
+        self.planner = local_guidance.Planner(pilot.area, limits, camera.cfg, return_margin=return_margin)
         self.cloud = self.sent = None
 
     def _live(self):
@@ -44,7 +49,7 @@ class Driver:
         channel = self.channel
         if not channel.fence_health():
             raise ValueError("PX4 has no current fence status.")
-        if channel.active and time.monotonic()-channel.activated >= self.limits.duration_s:
+        if not self.runway and channel.active and time.monotonic()-channel.activated >= self.limits.duration_s:
             raise ValueError("Study time limit reached. Pilot take over.")
 
     def tick(self):
@@ -63,6 +68,9 @@ class Driver:
         scan = horizon_scan.evidence(raw, roll=p.roll, pitch=p.pitch, now=time.monotonic(),
                                      max_m=l.scan_range_m, half_height_m=l.half_height_m,
                                      cell_m=l.cell_m, uncertainty_m=l.uncertainty_m, start_m=l.mapped_m)
+        if (self.runway and not c.active and not scan.known and
+                (scan.nearest_m is None or scan.nearest_m > l.scan_range_m)):
+            raise NoSurveyCoverage("No supported scan sectors at survey hold.")
         # No pending setpoint has been flown while priming. Start each
         # preview from measured airspeed/height. Only a transmitted solution
         # may be the previous command for active slew limiting.
@@ -104,7 +112,7 @@ class Driver:
 
 class Run:
     def __init__(self, config, fence_path, camera_cfg, output_dir, port, sysid, topic, frame,
-                 lidar_id, bridge_path, *, trusted=False, surveyed=False):
+                 lidar_id, bridge_path, *, trusted=False, surveyed=False, automatic=None):
         if trusted is not True or surveyed is not True:
             raise ValueError("Review the bird, trusted software and surveyed flight area.")
         if not isinstance(config, local_guidance.Limits):
@@ -114,6 +122,16 @@ class Run:
         self.camera = bird_stream.BirdStream(camera_cfg, output_dir, trusted=True)
         self.scanner = livox_input.ROSFeed(topic, frame, lidar_id)
         self.ready, self.prepared, self.done = (threading.Event() for _ in range(3))
+        self.automatic = automatic
+        self.can_finish, self.finish_requested = threading.Event(), threading.Event()
+        if automatic is not None:
+            if __package__:
+                from .runway_plan import Site
+            else:
+                from runway_plan import Site
+            if not isinstance(automatic, Site):
+                raise ValueError("Automatic operation requires a reviewed runway configuration.")
+            automatic.check(config)
         self.cancel = threading.Event()
         self.status = "Connecting while disarmed."
         self.thread = None
@@ -125,7 +143,15 @@ class Run:
         self.thread = threading.Thread(target=self._worker, name="Integrated survey", daemon=False)
         self.thread.start()
 
+    def finish(self):
+        if not self.can_finish.is_set() or self.cancel.is_set() or self.done.is_set():
+            raise ValueError("An automatic survey must be active before requesting landing.")
+        self.finish_requested.set()
+        self.can_finish.clear()
+
     def prepare(self):
+        if self.automatic is not None:
+            raise ValueError("Automatic runway control is already selected.")
         if not self.ready.is_set() or self.prepared.is_set() or self.cancel.is_set() or self.done.is_set():
             raise ValueError("Finish the disarmed review first. Only one preparation is allowed.")
         self.prepared.set()
@@ -148,6 +174,8 @@ class Run:
     def _connect(self, pilot, channel):
         start = time.monotonic()
         needed = {"HEARTBEAT", "SYS_STATUS", "GLOBAL_POSITION_INT", "EXTENDED_SYS_STATE", "BATTERY_STATUS"}
+        if self.automatic is not None:
+            needed.update(("MISSION_CURRENT","ATTITUDE","HOME_POSITION"))
         while True:
             self._guard()
             pilot.pump()
@@ -157,6 +185,8 @@ class Run:
             missing = needed.difference(pilot.link.seen)
             if not channel.mode_id or not channel.fence_ok:
                 wait = "Waiting for PX4 mode registration and clear fence status."
+            elif self.automatic is not None and channel.vehicle != "GROUND":
+                wait = "Waiting for disarmed ground, independent RC, mission and PX4 preflight checks."
             elif missing:
                 wait = "Waiting for " + ", ".join(sorted(missing))
             else:
@@ -220,10 +250,18 @@ class Run:
                 self.camera.start()
                 port = stack.enter_context(serial.Serial(
                     self.port, 115200, timeout=.005, write_timeout=.18, exclusive=True))
-                channel = px4_bridge.Channel.spawn(self.bridge, self.system)
+                channel = px4_bridge.Channel.spawn(self.bridge, self.system, runway=self.automatic is not None)
                 stack.callback(channel.close)
-                pilot = flight_input.PilotLink(port, self.system, self.cancel, self.fence, self.config,
-                                               fence_health=channel.fence_health)
+                if self.automatic is None:
+                    pilot = flight_input.PilotLink(port, self.system, self.cancel, self.fence, self.config,
+                                                   fence_health=channel.fence_health)
+                else:
+                    if __package__:
+                        from . import runway_link, runway_session
+                    else:
+                        import runway_link, runway_session
+                    pilot = runway_link.RunwayPilot(port, self.system, self.cancel, self.fence,
+                                                    self.config, self.automatic, channel)
                 proof = self._connect(pilot, channel)
                 log = (self.camera.folder / "guidance.jsonl").open("x", encoding="utf-8")
                 cfg = self.camera.cfg
@@ -231,7 +269,10 @@ class Run:
                        bird=cfg.selection.label, class_id=cfg.selection.class_id,
                        model_sha256=cfg.selection.digest, desired_m=cfg.desired, minimum_m=cfg.minimum)
                 try:
-                    self._guide(pilot, channel, log)
+                    if self.automatic is None:
+                        self._guide(pilot, channel, log)
+                    else:
+                        runway_session.Sortie(self, pilot, channel, log, Driver, _write).execute()
                 except Exception as exc:
                     self.status = "Pilot take over. " + str(exc)
                     raise
@@ -240,6 +281,7 @@ class Run:
         finally:
             self.cancel.set()
             self.ready.clear()
+            self.can_finish.clear()
             try:
                 if log:
                     with log:

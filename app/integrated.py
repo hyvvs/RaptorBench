@@ -1,11 +1,11 @@
 """Desktop panel for a single pilot-supervised research session.
 
-Opening this window does not access a device or load model weights. Numeric
-settings never save paths, sensor IDs, credentials or session approvals.
+Opening this window or a saved station does not access a device or load
+model weights. Pilot control is the default even after opening a template.
 """
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import asdict, replace
 import json
 import math
 import os
@@ -14,9 +14,25 @@ import subprocess
 import sys
 
 if __package__:
-    from . import bird_stream, field_area, px4_monitor
+    from . import bird_stream, field_area, px4_monitor, station_preset
 else:
-    import bird_stream, field_area, px4_monitor
+    import bird_stream, field_area, px4_monitor, station_preset
+
+
+def _picker(parent, busy):
+    if __package__:
+        from .model_picker import ModelPicker
+    else:
+        from model_picker import ModelPicker
+    return ModelPicker(parent, busy)
+
+
+def _runway():
+    if __package__:
+        from . import runway_plan
+    else:
+        import runway_plan
+    return runway_plan
 
 
 def _guidance():
@@ -90,19 +106,29 @@ def load_limits(path):
     return raw
 
 
-def _checked_camera(reviewed, path, desired, minimum):
+def _checked_camera(reviewed, path, desired, minimum, selection=None):
     if reviewed is None or not path:
-        raise ValueError("Choose a saved camera profile in Study.")
+        raise ValueError("Choose a saved camera profile in Equipment.")
     if bird_stream.load(path)!=reviewed:
         raise ValueError("The camera setup changed. Choose it again and verify the bird.")
-    return replace(reviewed, desired=_number(desired,"desired distance"),
+    chosen = selection if selection is not None else reviewed.selection
+    return replace(reviewed, selection=chosen, detector=chosen.path,
+                   desired=_number(desired,"desired distance"),
                    minimum=_number(minimum,"minimum distance"))
 
 
-def create_session(camera, values, raw, *, trusted, surveyed):
-    if trusted is not True or surveyed is not True:
-        raise ValueError("Confirm the selected bird, trusted files and surveyed area first.")
-    cfg = _checked_camera(camera, values["camera"], values["desired"], values["minimum"])
+def _site(raw, fence, limits):
+    runway = _runway()
+    if set(raw)!={k for k,_ in runway.FIELDS}:
+        raise ValueError("Enter the tested runway parameters.")
+    site = runway.Site(**{k:_number(raw[k],title) for k,title in runway.FIELDS})
+    site.check(limits)
+    plan = runway.load(fence,field_area.load_area(fence),limits,site)
+    return site,plan
+
+
+def _inputs(camera, values, raw, selection, files, automatic):
+    cfg = _checked_camera(camera, values["camera"], values["desired"], values["minimum"], selection)
     if not values["fence"] or not values["output"] or not values["bridge"]:
         raise ValueError("Choose a study fence, recording folder and installed PX4 bridge.")
     if not values["port"].strip():
@@ -112,11 +138,27 @@ def create_session(camera, values, raw, *, trusted, surveyed):
     fence,output,bridge = (Path(values[k]).resolve(strict=True) for k in ("fence","output","bridge"))
     if not output.is_dir() or not bridge.is_file() or not os.access(bridge,os.X_OK):
         raise ValueError("Choose an existing results folder and an executable bridge file.")
-    return _run(read_limits(raw), fence, cfg, output, values["port"].strip(),
-                _identifier(values["sysid"],1,245,"PX4 system ID"),
-                values["topic"].strip(),values["frame"].strip(),
-                _identifier(values["lidar_id"],0,255,"Livox ID"),bridge,
-                trusted=True,surveyed=True)
+    if files is not None:
+        station_preset.verify(values,camera,files)
+    limits = read_limits(raw)
+    site = _site(automatic,fence,limits)[0] if automatic is not None else None
+    args = (limits, fence, cfg, output, values["port"].strip(),
+            _identifier(values["sysid"],1,245,"PX4 system ID"),
+            values["topic"].strip(),values["frame"].strip(),
+            _identifier(values["lidar_id"],0,255,"Livox ID"),bridge)
+    return args,site
+
+
+def create_session(camera, values, raw, *, trusted, surveyed, selection=None,
+                   files=None, automatic=None, runway_clear=False):
+    if trusted is not True or surveyed is not True:
+        raise ValueError("Confirm the selected bird, trusted files and surveyed area first.")
+    if automatic is not None and runway_clear is not True:
+        raise ValueError("Confirm the runway is clear and the recovery area has been surveyed.")
+    args,site = _inputs(camera, values, raw, selection, files, automatic)
+    if site is not None:
+        return _run(*args,trusted=True,surveyed=True,automatic=site)
+    return _run(*args,trusted=True,surveyed=True)
 
 
 def main():
@@ -149,40 +191,52 @@ def main():
     footer.pack(side="bottom",fill="x")
     tabs = ttk.Notebook(main_area)
     tabs.pack(fill="both",expand=True)
-    study,limits,hardware = [ttk.Frame(tabs,padding=13) for _ in range(3)]
-    for pane,title in ((study,"1   Study"),(limits,"2   Tested limits"),(hardware,"3   Devices and approval")):
+    field,hardware,limits,runway = [ttk.Frame(tabs,padding=13) for _ in range(4)]
+    for pane,title in ((field,"Field"),(hardware,"Equipment"),(limits,"Tested limits"),(runway,"Runway")):
         tabs.add(pane,text=title)
     locked = []
     fields = _guidance().FIELDS
+    site_fields = _runway().FIELDS
     numeric = {k:tk.StringVar() for k,_ in fields}
-    values = {k:tk.StringVar() for k in ("camera","fence","output","desired","minimum","bridge",
-                                         "sysid","port","topic","frame","lidar_id")}
+    site = {k:tk.StringVar() for k,_ in site_fields}
+    values = {k:tk.StringVar() for k in station_preset.FIELDS}
     values["topic"].set("/livox/lidar")
-    target = tk.StringVar(value="No bird selected")
-    area = tk.StringVar(value="No fence selected")
-    status = tk.StringVar(value="Disconnected. Choose a study, aircraft limits and devices.")
+    area = tk.StringVar(value="No study plan selected")
+    overview = tk.StringVar()
+    mode = tk.StringVar(value="pilot")
+    instructions = tk.StringVar()
+    status = tk.StringVar(value="Open a station, or set up equipment and limits for the first visit.")
     trust = tk.BooleanVar(value=False)
     surveyed = tk.BooleanVar(value=False)
+    clear = tk.BooleanVar(value=False)
     camera = session = None
-    prepared = stopping = closing = False
+    prepared = finishing = stopping = closing = busy = False
+    files = {}
 
     def label(pane,text,*,heading=False,width=385,colour=ink):
         ttk.Label(pane,text=text,foreground=colour,wraplength=width,justify="left",
                   font=("TkDefaultFont",11,"bold") if heading else ("TkDefaultFont",10)).pack(
                       anchor="w",pady=(3,6))
-    def display(pane,var):
+
+    def display(pane,var,colour=green):
         ttk.Label(pane,textvariable=var,wraplength=386,justify="left",
-                  foreground=green).pack(anchor="w",pady=(2,7))
-    def button(pane,text,cmd):
+                  foreground=colour).pack(anchor="w",pady=(2,7))
+
+    def button(pane,text,cmd,*,inline=False):
         b=ttk.Button(pane,text=text,command=cmd)
-        b.pack(fill="x",pady=3)
+        if inline:
+            b.pack(side="left",padx=(0,6),pady=3)
+        else:
+            b.pack(fill="x",pady=3)
         locked.append(b)
         return b
+
     def sides(pane):
         panels = [ttk.Frame(pane) for _ in range(2)]
         for panel in panels:
             panel.pack(side="left",anchor="n",fill="both",expand=True,padx=(2,16))
         return panels
+
     def entry(pane,title,var,width=12):
         line=ttk.Frame(pane)
         line.pack(fill="x",pady=2)
@@ -190,42 +244,78 @@ def main():
         e=ttk.Entry(line,textvariable=var,width=width)
         e.pack(side="right")
         locked.append(e)
+
+    def inputs(pane,rows,variables):
+        grid=ttk.Frame(pane)
+        grid.pack(fill="x")
+        columns=sides(grid)
+        half=(len(rows)+1)//2
+        for i,(k,title) in enumerate(rows):
+            entry(columns[i//half],title,variables[k],width=9)
+
     def warn(exc):
         messagebox.showwarning("Check integrated survey",str(exc),parent=root)
+
+    def current(group):
+        return {key:var.get() for key,var in group.items()}
+
+    def automatic():
+        return mode.get()=="automatic"
+
+    def reset_approvals(*_):
+        trust.set(False)
+        surveyed.set(False)
+        clear.set(False)
+
+    def changed(*_):
+        reset_approvals()
+        duration = numeric["duration_s"].get() or "—"
+        port = values["port"].get() or "No PX4 port"
+        plan = Path(values["fence"].get()).name or "No plan"
+        overview.set(f"{plan}   ·   {port}\nActive survey limit   {duration} s")
+
+    def change_model(busy_loading):
+        nonlocal busy
+        busy = busy_loading
+        reset_approvals()
+        update()
+
     def choose(key):
         nonlocal camera
         if key=="output":
             path=filedialog.askdirectory(parent=root,title="Existing local results folder")
         else:
-            types={"camera":("Camera profile","*.json"),"fence":("QGroundControl fence","*.plan"),
+            types={"camera":("Camera profile","*.json"),"fence":("QGroundControl plan","*.plan"),
                    "bridge":("Installed bridge executable","*")}
             path=filedialog.askopenfilename(parent=root,title=types[key][0],filetypes=[types[key]])
         if not path:
             return
-        values[key].set("")
+        reset_approvals()
         try:
+            path=Path(path).resolve(strict=True)
+            pins={} if key=="output" else {key:station_preset.fingerprint(path)}
             if key=="camera":
-                camera=None
-                target.set("No valid camera setup selected")
-                values["desired"].set("")
-                values["minimum"].set("")
                 cfg=bird_stream.load(path)
-                target.set(f"{cfg.selection.label}   ·   class {cfg.selection.class_id}   ·   {cfg.detector.name}")
+                pins["calibration"]=station_preset.fingerprint(cfg.calibration)
+                picker.restore(cfg.detector,cfg.selection)
                 values["desired"].set(str(cfg.desired))
                 values["minimum"].set(str(cfg.minimum))
                 camera=cfg
             elif key=="fence":
-                area.set("No valid fence selected")
-                area.set(field_area.load_area(path).describe())
-            values[key].set(path)
+                description=field_area.load_area(path).describe()
+                area.set(description)
+            files.update(pins)
+            values[key].set(str(path))
         except Exception as exc:
             warn(exc)
+
     def setup():
         try:
             script=Path(__file__).resolve().with_name("station.py")
             subprocess.Popen([sys.executable,str(script)],cwd=script.parent)
         except Exception as exc:
             warn(exc)
+
     def refresh():
         try:
             values["port"].set("")
@@ -235,17 +325,26 @@ def main():
                 status.set("No serial devices found. Check the link and refresh.")
         except Exception as exc:
             warn(exc)
-    def raw():
-        return {key:var.get() for key,var in numeric.items()}
+
+    def preview():
+        try:
+            path=values["fence"].get()
+            if not path or files.get("fence")!=station_preset.fingerprint(path):
+                raise ValueError("Select the current QGroundControl plan on Field.")
+            _,plan=_site(current(site),path,read_limits(current(numeric)))
+            messagebox.showinfo("Local plan check",plan.report,parent=root)
+        except Exception as exc:
+            warn(exc)
+
     def profile(save):
         try:
             opts=dict(parent=root,filetypes=[("Survey limits","*.json")])
             if save:
-                read_limits(raw())
+                read_limits(current(numeric))
                 path=filedialog.asksaveasfilename(defaultextension=".json",**opts)
                 if path:
-                    save_limits(path,raw())
-                    status.set("Saved numeric limits only. No selections or approvals were saved.")
+                    save_limits(path,current(numeric))
+                    status.set("Saved numeric limits only.")
             else:
                 path=filedialog.askopenfilename(**opts)
                 if path:
@@ -255,99 +354,192 @@ def main():
         except Exception as exc:
             warn(exc)
 
-    left,right=sides(study)
-    label(left,"Choose the bird",heading=True)
-    label(left,"In Camera setup, select a trusted model and bird, live stereo camera, calibration and both distances. Save the profile, then close that window.")
-    button(left,"Open Camera setup…",setup)
-    button(left,"Load camera profile…",lambda:choose("camera"))
-    display(left,values["camera"])
-    display(left,target)
+    def template(save):
+        nonlocal camera
+        if session is not None or busy:
+            return
+        try:
+            opts=dict(parent=root,filetypes=[("Station template","*.json")])
+            if save:
+                bird=picker.selection()
+                v=current(values)
+                include_site=automatic() or any(s.strip() for s in current(site).values())
+                args,parameters=_inputs(camera,v,current(numeric),bird,files,
+                                        current(site) if include_site else None)
+                path=filedialog.asksaveasfilename(defaultextension=".json",**opts)
+                if path:
+                    station_preset.save(path,v,files,bird,args[0],parameters)
+                    status.set("Private station saved. Keep local paths private. Approvals and flight mode reset on load.")
+                return
+            path=filedialog.askopenfilename(**opts)
+            if not path:
+                return
+            reset_approvals()
+            saved=station_preset.load(path)
+            description=field_area.load_area(saved.settings["fence"]).describe()
+            picker.restore(saved.bird.path,saved.bird)
+            mode.set("pilot")
+            camera=saved.camera
+            files.clear()
+            files.update(saved.files)
+            serial.configure(values=[saved.settings["port"]])
+            for group,data in ((values,saved.settings),(numeric,asdict(saved.limits)),
+                               (site,asdict(saved.runway) if saved.runway else {})):
+                for key,var in group.items():
+                    var.set(str(data.get(key,"")))
+            area.set(description)
+            change_mode()
+            tabs.select(field)
+            status.set("Station opened. Check equipment, plan and bird. No devices connected.")
+        except Exception as exc:
+            warn(exc)
+
+    left,right=sides(field)
+    tools=ttk.Frame(left)
+    tools.pack(fill="x",pady=(0,5))
+    button(tools,"Open station…",lambda:template(False),inline=True)
+    button(tools,"Save station as…",lambda:template(True),inline=True)
+    label(left,"Study bird",heading=True)
+    picker=_picker(left,change_model)
+    picker.pack(fill="x",pady=(0,6))
+    # Watch both user and programmatic changes, including edits to the list.
+    picker_names=[]
+    for combo in (picker.model,picker.bird):
+        text=tk.StringVar(value=combo.get())
+        combo.configure(textvariable=text)
+        text.trace_add("write",reset_approvals)
+        picker_names.append(text)
     entry(left,"Desired distance (m)",values["desired"])
     entry(left,"Minimum distance (m)",values["minimum"])
-    label(left,"Edits here apply to this session only. Verify the selected label and the fixed forward-facing stereo mount.")
-    label(right,"Choose the surveyed study area",heading=True)
-    button(right,"Choose QGroundControl fence…",lambda:choose("fence"))
-    display(right,values["fence"])
-    display(right,area)
-    label(right,"Map every known fixed obstacle as an exclusion. The area close to the sensor depends on that survey. Use only a near-field radius covered by the verified map.")
-    button(right,"Choose recording and log folder…",lambda:choose("output"))
-    display(right,values["output"])
-    label(right,"The camera records during the session. Use one PX4 control panel at a time.",colour=rust)
+    button(left,"Choose QGroundControl plan…",lambda:choose("fence"))
+    display(left,overview)
+    display(left,area)
 
-    label(limits,"Use measured aircraft and sensor limits. No flight values are preselected.",width=795,heading=True)
-    grid=ttk.Frame(limits)
-    grid.pack(fill="x")
-    columns=sides(grid)
-    half=(len(fields)+1)//2
-    for i,(k,title) in enumerate(fields):
-        entry(columns[i//half],title,numeric[k],width=9)
-    tools=ttk.Frame(limits)
-    tools.pack(fill="x",pady=8)
-    for title,save in (("Load limits…",False),("Save limits as…",True)):
-        b=ttk.Button(tools,text=title,command=lambda s=save:profile(s))
-        b.pack(side="left",padx=4)
-        locked.append(b)
-
-    left,right=sides(hardware)
-    label(left,"Disarmed PX4   /   115200 baud",heading=True)
-    button(left,"Refresh serial devices",refresh)
-    serial=ttk.Combobox(left,textvariable=values["port"],state="readonly",width=28)
-    serial.pack(fill="x",pady=4)
-    entry(left,"PX4 system ID",values["sysid"])
-    button(left,"Choose installed PX4 bridge…",lambda:choose("bridge"))
-    display(left,values["bridge"])
-    label(left,"Livox ROS 2 input",heading=True)
-    entry(left,"Topic",values["topic"],22)
-    entry(left,"Frame name",values["frame"],22)
-    entry(left,"Device ID",values["lidar_id"])
-    label(right,"Before connecting",heading=True)
-    for var,text in ((trust,"I trust the model and bridge and verified the selected class is a bird."),
-                     (surveyed,"I independently surveyed the entire flight altitude band. It is clear of fixed obstacles outside mapped exclusions.")):
+    label(right,"Who controls launch and landing?",heading=True)
+    modes=ttk.Frame(right)
+    modes.pack(fill="x",pady=3)
+    for name,key in (("Pilot","pilot"),("Automatic runway","automatic")):
+        option=ttk.Radiobutton(modes,text=name,value=key,variable=mode,command=lambda:change_mode())
+        option.pack(side="left",padx=(0,20))
+        locked.append(option)
+    display(right,instructions,colour=rust)
+    label(right,"Confirm for this session",heading=True)
+    for var,text in (
+            (trust,"I verified the equipment, trusted model and bridge, and confirmed the selected label is a bird."),
+            (surveyed,"I surveyed the full altitude band inside the fence. It is clear of fixed obstacles outside mapped exclusions."),
+            (clear,"The runway is clear. I surveyed the entire flight and recovery area, including departure, landing and go-around. All are clear.")):
         b=tk.Checkbutton(right,text=text,variable=var,justify="left",anchor="w",
                          wraplength=355,bg=paper,fg=ink,activebackground=paper,
                          font=("TkDefaultFont",10))
         b.pack(fill="x",pady=3)
         locked.append(b)
-    label(right,"Pilot sequence",heading=True)
-    label(right,"1. Connect while disarmed. Wait for checks to pass. The pilot controls launch independently.")
-    label(right,"2. Once airborne, prepare control. Wait for readiness before selecting RaptorBench with the RC switch.")
-    label(right,"3. Switch out of RaptorBench to take over. End the session after takeover. There is no automatic re-entry.",colour=rust)
+    runway_check=b
 
-    def reset_approvals(*_):
-        trust.set(False)
-        surveyed.set(False)
-    for var in (*values.values(),*numeric.values()):
-        var.trace_add("write",reset_approvals)
+    left,right=sides(hardware)
+    label(left,"Camera and recording",heading=True)
+    label(left,"Use Camera setup to save a calibrated forward stereo profile with your initial bird and distances. Close it before starting.")
+    button(left,"Open Camera setup…",setup)
+    button(left,"Load camera profile…",lambda:choose("camera"))
+    display(left,values["camera"])
+    button(left,"Choose recording and log folder…",lambda:choose("output"))
+    display(left,values["output"])
+    label(left,"Study plan",heading=True)
+    display(left,values["fence"])
+    label(left,"Use one control panel at a time. The camera records during the session.",colour=rust)
+
+    label(right,"Disarmed PX4   /   115200 baud",heading=True)
+    button(right,"Refresh serial devices",refresh)
+    serial=ttk.Combobox(right,textvariable=values["port"],state="readonly",width=28)
+    serial.pack(fill="x",pady=4)
+    entry(right,"PX4 system ID",values["sysid"])
+    button(right,"Choose installed PX4 bridge…",lambda:choose("bridge"))
+    display(right,values["bridge"])
+    label(right,"Livox ROS 2 input",heading=True)
+    entry(right,"Topic",values["topic"],22)
+    entry(right,"Frame name",values["frame"],22)
+    entry(right,"Device ID",values["lidar_id"])
+
+    label(limits,"Use measured aircraft and sensor limits. No flight values are preselected.",width=795,heading=True)
+    inputs(limits,fields,numeric)
+    tools=ttk.Frame(limits)
+    tools.pack(fill="x",pady=5)
+    button(tools,"Load limits…",lambda:profile(False),inline=True)
+    button(tools,"Save limits as…",lambda:profile(True),inline=True)
+    label(limits,"The inner radius must match the verified map of fixed obstructions around the aircraft.",width=790)
+
+    label(runway,"Automatic runway flight only",width=795,heading=True)
+    label(runway,"Use one convex fence without exclusions and a matching runway mission in the same QGroundControl plan. Planned home marks the runway start. Verify the entire flight volume is clear.",width=795)
+    inputs(runway,site_fields,site)
+    label(runway,"Choose the plan on Field. Set the return threshold above battery reserve. The active survey time excludes launch and recovery.",width=795)
+    button(runway,"Check local runway plan",preview)
+
+    for var in (*values.values(),*numeric.values(),*site.values()):
+        var.trace_add("write",changed)
 
     banner=tk.Label(footer,textvariable=status,wraplength=834,anchor="w",justify="left",
                     bg="#e1efe9",fg=ink,padx=10,pady=7,font=("TkDefaultFont",10,"bold"))
     banner.pack(fill="x",pady=(8,4))
     commands=ttk.Frame(footer)
     commands.pack(fill="x",pady=(0,4))
-    label(footer,"Pilot takeover uses the RC switch. Stop ends app output. The aircraft can keep flying.",width=830,colour=rust)
+    label(footer,"Use the RC switch for pilot takeover. Stop ends app output. The aircraft can keep flying.",width=830,colour=rust)
 
     def can_prepare():
-        return (session is not None and not stopping and not prepared and
+        return (not automatic() and session is not None and not stopping and not prepared and
                 not session.done.is_set() and session.ready.is_set() and
                 not session.prepared.is_set())
 
+    def can_finish():
+        return (automatic() and session is not None and not stopping and not finishing and
+                not session.done.is_set() and session.can_finish.is_set())
+
+    def controls():
+        prepare.configure(state="normal" if can_prepare() else "disabled")
+        finish.configure(state="normal" if can_finish() else "disabled")
+
+    def approved():
+        return all(var.get() is True for var in (trust,surveyed,clear))
+
+    def refresh_launch(*_):
+        enabled=session is None and not busy and automatic() and approved()
+        launch.configure(state="normal" if enabled else "disabled")
+
     def update():
         active=session is not None
+        enabled=not active and not busy
         for widget in locked:
-            widget.configure(state="disabled" if active else "normal")
-        serial.configure(state="disabled" if active else "readonly")
-        connect.configure(state="disabled" if active else "normal")
-        prepare.configure(state="normal" if can_prepare() else "disabled")
+            widget.configure(state="normal" if enabled else "disabled")
+        serial.configure(state="readonly" if enabled else "disabled")
+        picker.set_enabled(enabled)
+        connect.configure(state="normal" if enabled and not automatic() else "disabled")
+        refresh_launch()
         halt.configure(state="normal" if active and not stopping else "disabled")
+        controls()
 
-    def start():
-        nonlocal session,prepared,stopping
-        if session is not None:
+    def change_mode():
+        reset_approvals()
+        for item in (connect,prepare,launch,finish,halt):
+            item.pack_forget()
+        if automatic():
+            instructions.set("Start authorizes PX4 to arm, take off, survey and land automatically after checks. No further launch prompt. Finish & land requests early recovery.")
+            runway_check.pack(fill="x",pady=3)
+            row=(launch,finish,halt)
+        else:
+            instructions.set("Connect while disarmed. The pilot launches. Once airborne, prepare control and wait for readiness before selecting RaptorBench by RC. The pilot takes over to land.")
+            runway_check.pack_forget()
+            row=(connect,prepare,halt)
+        for item in row:
+            item.pack(side="left",fill="x",expand=True,padx=3)
+        update()
+
+    def start(auto=False):
+        nonlocal session,prepared,stopping,finishing
+        if session is not None or busy or automatic()!=auto or (auto and not approved()):
             return
         job=None
         try:
-            job=create_session(camera,{k:v.get() for k,v in values.items()},raw(),
-                               trusted=trust.get(),surveyed=surveyed.get())
+            job=create_session(camera,current(values),current(numeric),selection=picker.selection(),
+                               files=files,trusted=trust.get(),surveyed=surveyed.get(),
+                               automatic=current(site) if auto else None,runway_clear=clear.get())
             job.start()
         except Exception as exc:
             if job is not None:
@@ -356,9 +548,10 @@ def main():
             warn(exc)
             return
         session=job
-        prepared=stopping=False
+        prepared=stopping=finishing=False
         banner.configure(bg="#e1efe9",fg=ink)
-        status.set("Connecting. Keep PX4 disarmed during checks.")
+        status.set("Automatic flight requested. Keep the runway clear." if auto else
+                   "Connecting. Keep PX4 disarmed during checks.")
         update()
 
     def authorize():
@@ -369,6 +562,18 @@ def main():
             session.prepare()
             prepared=True
             update()
+        except Exception as exc:
+            status.set(str(exc))
+
+    def recover():
+        nonlocal finishing
+        if not can_finish():
+            return
+        try:
+            session.finish()
+            finishing=True
+            status.set("Early recovery requested. Verify PX4 mode independently.")
+            controls()
         except Exception as exc:
             status.set(str(exc))
 
@@ -388,15 +593,15 @@ def main():
                 result=session.poll()
                 if result:
                     status.set(result)
-                prepare.configure(state="normal" if can_prepare() else "disabled")
+                controls()
             except Exception as exc:
                 stop()
                 status.set("Pilot take over. "+str(exc))
             if session.done.is_set():
                 final=status.get()
                 session=None
-                reset_approvals()
-                update()
+                mode.set("pilot")
+                change_mode()
                 if closing:
                     root.destroy()
                     return
@@ -414,11 +619,14 @@ def main():
 
     connect=ttk.Button(commands,text="Connect while disarmed",command=start,style="Main.TButton")
     prepare=ttk.Button(commands,text="Prepare airborne control",command=authorize)
+    launch=ttk.Button(commands,text="Start  ·  Arm and fly",command=lambda:start(True),style="Main.TButton")
+    finish=ttk.Button(commands,text="Finish & land",command=recover)
     halt=ttk.Button(commands,text="Stop session",command=stop,style="Stop.TButton")
-    for item in (connect,prepare,halt):
-        item.pack(side="left",fill="x",expand=True,padx=3)
+    for var in (trust,surveyed,clear):
+        var.trace_add("write",refresh_launch)
     root.protocol("WM_DELETE_WINDOW",close)
-    update()
+    changed()
+    change_mode()
     poll()
     root.mainloop()
 

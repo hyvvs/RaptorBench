@@ -10,20 +10,37 @@ import unittest
 from unittest.mock import Mock, patch
 
 if __package__:
-    from . import integrated as panel, station
+    from . import integrated as panel, station, station_preset, runway_plan
     from .model_catalog import Selection,file_digest
+    from .test_runway_plan import document as plan, site as example_site
+    from .test_local_guidance import limits as example_limits
 else:
-    import integrated as panel, station
+    import integrated as panel, station, station_preset, runway_plan
     from model_catalog import Selection,file_digest
+    from test_runway_plan import document as plan, site as example_site
+    from test_local_guidance import limits as example_limits
+
+
+class Variable:
+    def __init__(self,value=""):
+        self.value=value
+        self.observers=[]
+
+    def trace_add(self,event,callback):
+        self.observers.append(callback)
+
+    def set(self,value):
+        self.value=value
+        for callback in self.observers:
+            callback()
+
+    def get(self):
+        return self.value
 
 
 class TestedLimits(unittest.TestCase):
     def test_round_trip_all_fields_including_heights_below_sea_level(self):
-        if __package__:
-            from .test_local_guidance import limits
-        else:
-            from test_local_guidance import limits
-        sample=replace(limits(),low_amsl=-40.,survey_amsl=-10.,high_amsl=0.)
+        sample=replace(example_limits(),low_amsl=-40.,survey_amsl=-10.,high_amsl=0.)
         raw={k:str(v) for k,v in asdict(sample).items()}
         with TemporaryDirectory() as work:
             path=Path(work)/"limits.json"
@@ -102,11 +119,14 @@ class Desktop(unittest.TestCase):
     def desktop(self):
         stack=ExitStack()
         self.addCleanup(stack.close)
-        mocks={}
+        panel._guidance.return_value=station_preset.local_guidance
+        mocks={"picker":stack.enter_context(patch.object(panel,"_picker")).return_value}
         for name in ("Tk","Frame","StringVar","BooleanVar","Checkbutton","Label","ttk.Style",
                      "ttk.Frame","ttk.Label","ttk.Combobox","ttk.Notebook","ttk.Entry",
-                     "ttk.Button","messagebox.showwarning"):
+                     "ttk.Button","ttk.Radiobutton","filedialog.askopenfilename","messagebox.showwarning"):
             mocks[name]=stack.enter_context(patch("tkinter."+name))
+        mocks["StringVar"].side_effect=Variable
+        mocks["BooleanVar"].side_effect=Variable
         return mocks
 
     def test_open_never_connects(self):
@@ -118,6 +138,127 @@ class Desktop(unittest.TestCase):
             fake["Tk"].return_value.mainloop.assert_called_once()
             for f in (run,create,ports,spawn,load):
                 f.assert_not_called()
+
+    def example_station(self):
+        setup=self.root/"camera.json"
+        calibration=self.root/"calibration.json"
+        calibration.write_text("{}")
+        model=self.root/"native.pt"
+        model.write_bytes(b"fixture")
+        original=Selection(model,file_digest(model),"detect",4,"golden eagle")
+        selection=replace(original,class_id=8,label="kite")
+        camera=station.Settings(0,model,selection=original,calibration=calibration,
+                                desired=60.,minimum=12.)
+        station.save_profile(setup,camera)
+        fence=self.root/"mission.plan"
+        fence.write_text(json.dumps(plan()))
+        bridge=self.root/"bridge"
+        bridge.touch(mode=0o700)
+        values=dict(camera=setup,fence=fence,bridge=bridge,output=self.root,
+                    port="/dev/synthetic",sysid="1",topic="/livox/lidar",frame="front",
+                    lidar_id="7",desired="58,5",minimum="12")
+        files={k:file_digest(values[k]) for k in station_preset.FILES}
+        files["calibration"]=file_digest(calibration)
+        site=example_site()
+        path=self.root/"station.json"
+        station_preset.save(path,values|dict(trusted=True,password="not persisted",mode="automatic"),
+                            files,selection,example_limits(),site)
+        return path,values,files,camera,selection,site
+
+    def test_templates_are_private_untrusted_and_bound_to_reviewed_files(self):
+        path,v,files,camera,bird,site=self.example_station()
+        payload=json.loads(path.read_text())
+        self.assertEqual(set(payload["settings"]),set(station_preset.FIELDS))
+        self.assertNotIn("not persisted",path.read_text())
+        self.assertNotIn("automatic",path.read_text())
+        with self.assertRaises(FileExistsError):
+            station_preset.save(path,v,files,bird,example_limits(),site)
+        saved=station_preset.load(path)
+        self.assertEqual(saved.camera,camera)
+        self.assertEqual(saved.bird,bird)
+        self.assertEqual(saved.settings["desired"],"58.5")
+        self.assertEqual(saved.runway,site)
+        self.assertEqual(saved.limits,example_limits())
+        other=self.root/"modified.json"
+        for change in (dict(trusted=True),dict(runway={}),dict(runway=payload["runway"]|{"return_pct":1}),
+                       dict(settings=payload["settings"]|dict(port="tcp://user:pass@remote")),
+                       dict(settings=payload["settings"]|dict(surveyed=True)),
+                       dict(limits=payload["limits"]|dict(duration_s=True))):
+            other.write_text(json.dumps(payload|change))
+            with self.assertRaises(ValueError):
+                station_preset.load(other)
+        for part in (v["fence"],v["bridge"],camera.calibration):
+            old=part.read_bytes()
+            part.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError,"changed"):
+                station_preset.load(path)
+            part.write_bytes(old)
+        station_preset.save(self.root/"pilot.json",v,files,bird,example_limits())
+        self.assertIsNone(station_preset.load(self.root/"pilot.json").runway)
+
+    def test_auto_open_approval_arm_finish_and_stop(self):
+        fake=self.desktop()
+        path,v,files,camera,bird,site=self.example_station()
+        fake["filedialog.askopenfilename"].return_value=str(path)
+        fake["picker"].selection.return_value=bird
+        job=Mock(done=Event(),can_finish=Event())
+        job.poll.return_value="Survey"
+        with patch.object(panel,"_run",return_value=job) as create, \
+             patch.object(runway_plan,"load",wraps=runway_plan.load) as inspect_plan, \
+             patch.object(panel.px4_monitor,"ports") as ports, \
+             patch.object(panel.subprocess,"Popen") as spawn:
+            panel.main()
+            actions={kw["text"]:kw["command"] for _,kw in fake["ttk.Button"].call_args_list}
+            poll=fake["Tk"].return_value.after.call_args.args[1]
+            auto=fake["ttk.Radiobutton"].call_args_list[-1].kwargs
+            approvals=[args.kwargs["variable"] for args in fake["Checkbutton"].call_args_list]
+            start=actions["Start  ·  Arm and fly"]
+            finish=actions["Finish & land"]
+            auto["variable"].set("automatic")
+            for var in approvals:
+                var.set(True)
+            actions["Open station…"]()
+            fake["messagebox.showwarning"].assert_not_called()
+            fake["picker"].restore.assert_called_once_with(bird.path,bird)
+            self.assertEqual(auto["variable"].get(),"pilot")
+            self.assertFalse(any(v.get() for v in approvals))
+            start()
+            create.assert_not_called()
+            ports.assert_not_called()
+            spawn.assert_not_called()
+            auto["variable"].set("automatic")
+            auto["command"]()
+            for var in approvals[:2]:
+                var.set(True)
+            start()
+            create.assert_not_called()
+            for var in approvals:
+                var.set(True)
+            actions["Connect while disarmed"]()
+            create.assert_not_called()
+            start()
+            start()
+            inspect_plan.assert_called_once()
+            args,kwargs=create.call_args
+            self.assertEqual(args[2],replace(camera,selection=bird,desired=58.5))
+            self.assertEqual(kwargs,dict(automatic=site,trusted=True,surveyed=True))
+            create.assert_called_once()
+            job.start.assert_called_once()
+            actions["Prepare airborne control"]()
+            job.prepare.assert_not_called()
+            finish()
+            job.finish.assert_not_called()
+            job.can_finish.set()
+            poll()
+            finish()
+            finish()
+            job.finish.assert_called_once()
+            actions["Stop session"]()
+            job.stop.assert_called_once()
+            job.done.set()
+            poll()
+            self.assertEqual(auto["variable"].get(),"pilot")
+            self.assertFalse(any(v.get() for v in approvals))
 
     def test_prepare_requires_readiness_only_once_stop_blocks_reentry(self):
         fake=self.desktop()

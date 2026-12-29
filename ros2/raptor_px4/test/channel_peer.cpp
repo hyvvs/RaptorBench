@@ -8,12 +8,13 @@
 int main(int argc, char **argv) {
   using namespace raptor;
   int fd{};
-  if (argc != 3 || !number(argv[1], fd) || !connected_socket(fd) ||
+  const bool runway = argc == 4 && std::string_view(argv[3]) == "runway";
+  if ((argc != 3 && !runway) || !number(argv[1], fd) || !connected_socket(fd) ||
       std::string_view(argv[2]) != "7") return 2;
-  Session s(fd);
+  Session s(fd, runway);
   s.mode_id = 24;
   auto &i = s.checks;
-  i.armed_airborne = i.dds_ready = i.prior_mode = true;
+  i.dds_ready = i.mode_registered = i.mission_healthy = true;
   const auto start = now_ns();
   auto last = start;
   s.report(start);  // Initial discovery without a fence sample
@@ -22,10 +23,16 @@ int main(int argc, char **argv) {
   while (!s.failure() && now_ns() - start < 5000 * ms) {
     usleep(10000);
     const auto now = now_ns();
-    i.status_rx = i.radio_rx = i.airborne_rx = now;
+    i.pilot_ground = runway && now - start < 300 * ms;
+    i.armed_airborne = !i.pilot_ground;
+    i.prior_mode = i.mission_mode = i.armed_airborne && !s.active();
+    i.status_rx = i.radio_rx = now;
+    i.airborne_rx = i.armed_airborne ? now : 0;
+    i.landed_rx = i.pilot_ground ? now : 0;
     i.status_stamp = now / 1000;
     i.fence(i.status_stamp, false, now);
     s.poll(now);
+    if (runway) i.blocked_modes = s.answer_health_check(now) ? 0 : (1U << 24);
     if (now - last < 100 * ms) continue;
     last = now;
     if (s.active() && ++active_ticks > 3) {

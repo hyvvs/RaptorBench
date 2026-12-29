@@ -45,7 +45,7 @@ class RaptorMode final : public px4_ros2::ModeBase {
   }
 
   void checkArmingAndRunConditions(px4_ros2::HealthAndArmingCheckReporter &r) override {
-    if (!session_.available(now_ns())) {
+    if (!session_.answer_health_check(now_ns())) {
       r.armingCheckFailureExt(px4_ros2::events::ID("raptor_unavailable"),
                               px4_ros2::events::Log::Error,
                               "RaptorBench guidance unavailable");
@@ -95,6 +95,12 @@ void run(Session &s, unsigned system_id) {
       flags_topic, rclcpp::QoS(1).best_effort(), [&](Flags::UniquePtr msg) {
         const auto now = now_ns();
         s.checks.fence(msg->timestamp, msg->geofence_breached, now);
+        s.checks.blocked_modes = msg->mode_req_other;
+        s.checks.mission_healthy = !msg->auto_mission_missing && !msg->mission_failure &&
+            !msg->navigator_failure && !msg->home_position_invalid && !msg->manual_control_signal_lost &&
+            !msg->global_position_invalid && !msg->local_position_invalid &&
+            !msg->local_altitude_invalid && !msg->local_velocity_invalid &&
+            !msg->attitude_invalid && !msg->angular_velocity_invalid;
         s.interlocks_changed(now);
       });
   auto radio = node->create_subscription<Radio>(
@@ -106,6 +112,7 @@ void run(Session &s, unsigned system_id) {
   auto land = node->create_subscription<Land>(
       land_topic, rclcpp::QoS(1).best_effort(), [&](Land::UniquePtr msg) {
         const auto now = now_ns();
+        s.checks.landed_rx = msg->landed && !msg->freefall ? now : 0;
         s.checks.airborne_rx = !msg->landed && !msg->maybe_landed && !msg->ground_contact &&
                                !msg->freefall ? now : 0;
         s.interlocks_changed(now);
@@ -163,12 +170,13 @@ void run(Session &s, unsigned system_id) {
 int main(int argc, char **argv) {
   int fd{};
   unsigned system_id{};
-  if (argc != 3 || !raptor::number(argv[1], fd) || !raptor::connected_socket(fd) ||
+  const bool runway = argc == 4 && std::string_view(argv[3]) == "runway";
+  if ((argc != 3 && !runway) || !raptor::number(argv[1], fd) || !raptor::connected_socket(fd) ||
       !raptor::number(argv[2], system_id) || system_id < 1 || system_id > 245) {
-    std::fprintf(stderr, "Expected inherited Unix SEQPACKET fd and PX4 system ID 1..245\n");
+    std::fprintf(stderr, "Expected inherited Unix SEQPACKET fd, PX4 system ID 1..245 and optional runway\n");
     return 2;
   }
-  Session session(fd);
+  Session session(fd, runway);
   try {
     rclcpp::init(1, argv);
     run(session, system_id);
