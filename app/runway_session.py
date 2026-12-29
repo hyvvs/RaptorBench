@@ -9,8 +9,10 @@ import time
 
 
 if __package__:
+    from .approach_watch import ApproachWatch
     from .integrated_session import NoSurveyCoverage
 else:
+    from approach_watch import ApproachWatch
     from integrated_session import NoSurveyCoverage
 
 
@@ -143,6 +145,7 @@ class Sortie:
         r.status = "Return requested. Waiting for PX4 confirmation."
         self.event(phase="RETURN REQUESTED",reason=reason)
         confirmed = False
+        watch = ApproachWatch() if p.hand else None
         while True:
             # From the request onward this is a passive monitor. The ROS
             # mode is inactive and PX4 owns the approach, flare and disarm.
@@ -153,16 +156,27 @@ class Sortie:
             if p.landed():
                 gps = p.link.seen["GLOBAL_POSITION_INT"][2]
                 self.event(phase="LANDED AND DISARMED",latitude=gps.lat/1e7,longitude=gps.lon/1e7,
-                           altitude_amsl_m=gps.alt/1000,boot_ms=gps.time_boot_ms)
+                           altitude_amsl_m=gps.alt/1000,boot_ms=gps.time_boot_ms,
+                           **({"approach_review":watch.summary()} if watch else {}))
                 place = "Landing patch arrival" if p.hand else "Runway landing"
-                r.status = place + " and disarm confirmed by PX4 telemetry. " + reason + "."
+                outcome = place + " and disarm confirmed by PX4 telemetry. " + reason + "."
+                r.status = watch.message(outcome,finished=True) if watch else outcome
                 return
             if p.returning and p.pending is None:
                 if not confirmed:
                     self.event(phase="RETURN CONFIRMED")
                     confirmed = True
-                r.status = ("PX4 Return · Monitoring belly approach, stop on the patch and disarm."
-                            if p.hand else "PX4 Return · Monitoring approach, touchdown and automatic disarm.")
+                if watch:
+                    alert = watch.observe(p,time.monotonic())
+                    if alert:
+                        try:
+                            self.event(approach_alert=alert)
+                        except OSError:
+                            # Keep the passive landing monitor active on a logging fault.
+                            pass
+                    r.status = watch.message("PX4 Return · Monitoring belly approach, stop on the patch and disarm.")
+                else:
+                    r.status = "PX4 Return · Monitoring approach, touchdown and automatic disarm."
             elif elapsed > 3.:
                 raise TimeoutError("PX4 Return not confirmed.")
             if elapsed > self.site.recovery_timeout_s:

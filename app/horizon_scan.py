@@ -41,6 +41,10 @@ class Evidence:
     nearest_m: float | None           # conservative horizontal distance
     known: int                        # number with a positive sampled bound
     hits: tuple[float | None, ...]    # None = no evidence of a hit, never clear
+    # Keep one unsmeared horizontal position per occupied bin for the extra
+    # motion veto. Adjacent copies in hits are not separate physical objects.
+    echoes: tuple[tuple[float, float], ...] | None = None  # forward, right
+    midpoint: float | None = None  # estimated host monotonic seconds
 
 
 def _finite(*values):
@@ -93,6 +97,21 @@ def _level(points, roll, pitch):
     bearing = (np.arctan2(right, forward) / _WIDTH + .5) % _BINS
     bearing[bearing == _BINS] = 0.  # floating point wrap at the seam
     return radius, height, bearing
+
+
+def _echoes(radius, bearing, max_m):
+    """Nearest physical echo in each bin, including tagged veto points."""
+    bins = bearing.astype(int)
+    nearest = np.full(_BINS, np.inf)
+    np.minimum.at(nearest, bins, radius)
+    chosen = np.flatnonzero((radius <= max_m) & (radius == nearest[bins]))
+    if not len(chosen):
+        return ()
+    # Resolve exact ties by acquisition order.
+    use = chosen[np.unique(bins[chosen], return_index=True)[1]]
+    angle = (bearing[use]-.5)*_WIDTH
+    return tuple((float(x), float(y)) for x, y in
+                 zip(radius[use]*np.cos(angle), radius[use]*np.sin(angle)))
 
 
 def _contacts(radius, bearing, uncertainty):
@@ -150,7 +169,9 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
     cap = _contacts(radius, bearing, uncertainty_m)
     hits = tuple(float(d) if math.isfinite(d) else None for d in cap)
     nearest = float(cap.min()) if valid.any() else None
-    blocked = Evidence(_ZERO, nearest, 0, hits)
+    echoes = _echoes(radius, bearing, max_m)
+    midpoint = cloud.received - cloud.delivery_s - cloud.span_s / 2
+    blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint)
 
     # A positive echo beyond the usable range may support a shorter ray,
     # but no station outside the tested slant limit may use it.
@@ -205,4 +226,4 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
         if distance > start_m:
             supported[active] = distance
     return Evidence(tuple(map(float, supported)), nearest,
-                    int(np.count_nonzero(supported)), hits)
+                    int(np.count_nonzero(supported)), hits, echoes, midpoint)

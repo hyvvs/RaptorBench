@@ -102,7 +102,10 @@ class Stream {
     for (unsigned count = 0; count < 8; ++count) {
       char buffer[256];
       const auto n = recv(fd, buffer, sizeof(buffer), MSG_DONTWAIT | MSG_TRUNC);
-      if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) return nullptr;
+      if (n < 0 && errno == EAGAIN) return nullptr;
+#if EAGAIN != EWOULDBLOCK
+      if (n < 0 && errno == EWOULDBLOCK) return nullptr;
+#endif
       if (n <= 0) return "controller_disconnected";
       Guidance next;
       if (n > static_cast<ssize_t>(sizeof(buffer)) ||

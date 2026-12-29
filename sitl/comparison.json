@@ -1,0 +1,98 @@
+{
+  "software": "PX4 v1.17.0, SIH airplane 10041, Raptor Bench 4.9",
+  "scope": "One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.",
+  "navigator": "SIH-only tangent experiment",
+  "validation": "FAIL_TOUCHDOWN",
+  "touchdown": {
+    "first_ground_sample_us": 203700000,
+    "offset_m_east_north": [
+      65.03,
+      -0.79
+    ],
+    "radial_error_m": 65.04,
+    "allowed_radius_m": 35.0,
+    "inside_touchdown_radius": false,
+    "post_contact_path_m": 7.99,
+    "allowed_slide_m": 65.0,
+    "inside_slide_limit": true
+  },
+  "sih_descent_experiment": false,
+  "approach": {
+    "ulog_samples": 6225,
+    "previous_point_error_from_tangent_m": 0.01,
+    "lateral_limit_after_margin_m": 56.0,
+    "peak_abs_cross_track_m": 0.94,
+    "inside_lateral_limit": true
+  },
+  "ulog_sha256": "32458ce834bdf1c8667a48a485b7b2105fc8e9be01daad665cdfbbfb6808a41d",
+  "px4_external_slot": 23,
+  "px4_log_nav_states": [
+    2,
+    3,
+    23,
+    5
+  ],
+  "elapsed_from_start_s": {
+    "MISSION START REQUESTED": 0.0,
+    "HOLD": 30.72,
+    "AIRBORNE REVIEW": 30.72,
+    "SURVEY REQUESTED": 32.07,
+    "SURVEY CONFIRMED": 32.48,
+    "RETURN REQUESTED": 44.095,
+    "RETURN CONFIRMED": 44.445,
+    "LANDED AND DISARMED": 198.445
+  },
+  "active_requests": {
+    "SEARCH": 10,
+    "ACQUIRE": 4,
+    "FOLLOW": 82,
+    "AVOID": 22
+  },
+  "consecutive_requests": [
+    [
+      "SEARCH",
+      10
+    ],
+    [
+      "ACQUIRE",
+      4
+    ],
+    [
+      "FOLLOW",
+      35
+    ],
+    [
+      "AVOID",
+      22
+    ],
+    [
+      "FOLLOW",
+      47
+    ]
+  ],
+  "airspeed_requests_while_following_mps": [
+    12.47,
+    14.14
+  ],
+  "synthetic_bird_range_m": [
+    57.19,
+    58.48
+  ],
+  "requested_range_m": 55.0,
+  "nearest_synthetic_scan_return_m": 12.97,
+  "px4_logged_survey_airspeed_setpoints_mps": [
+    12.45,
+    14.29
+  ],
+  "max_recorded_height_above_site_m": 47.37,
+  "final_fix_m_east_north": [
+    252.96,
+    -170.84
+  ],
+  "planned_contact_m_east_north": [
+    180,
+    -170
+  ],
+  "telemetry_landed": true,
+  "telemetry_disarmed": true
+}

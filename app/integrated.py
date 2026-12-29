@@ -357,6 +357,35 @@ def main():
         except Exception as exc:
             warn(exc)
 
+    def build_field():
+        if session is not None or busy:
+            return
+        reset_approvals()
+        try:
+            if __package__:
+                from . import site_builder
+            else:
+                import site_builder
+            choice=site_builder.show(root,source=values["fence"].get(),
+                                     limits=current(numeric),site=current(hand_site))
+            if choice is None or session is not None or busy:
+                return
+            path,draft=choice
+            fingerprint=station_preset.fingerprint(path)
+            if fingerprint!=draft.digest:
+                raise ValueError("The exported field plan changed. Review it again.")
+            mode.set("pilot")
+            files["fence"]=fingerprint
+            values["fence"].set(str(path))
+            for group,data in ((numeric,draft.settings.limits),(hand_site,draft.settings.field)):
+                for key,value in asdict(data).items():
+                    group[key].set(str(value))
+            area.set(draft.area.describe())
+            change_mode()
+            status.set("New local plan selected. Pilot mode selected. Review and upload separately in QGroundControl.")
+        except Exception as exc:
+            warn(exc)
+
     def profile(save):
         try:
             opts=dict(parent=root,filetypes=[("Survey limits","*.json")])
@@ -512,7 +541,10 @@ def main():
     label(hand_tab,"Hand launch and automatic belly landing",width=795,heading=True)
     label(hand_tab,"Planned home marks the hand-launch point. Survey the landing patch separately. Check the measured launch trigger, motor delay and automatic disarm time against PX4.",width=795)
     inputs(hand_tab,hand_fields,hand_site)
-    button(hand_tab,"Check local hand-launch plan",lambda:preview(True))
+    tools=ttk.Frame(hand_tab)
+    tools.pack(fill="x")
+    button(tools,"Build hand-launch plan…",build_field,inline=True)
+    button(tools,"Check local hand-launch plan",lambda:preview(True),inline=True)
 
     for var in (*values.values(),*numeric.values(),*site.values(),*hand_site.values()):
         var.trace_add("write",changed)

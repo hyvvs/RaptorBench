@@ -1,0 +1,173 @@
+"""Read the mission log and an independent flight-controller log. Fail closed."""
+from collections import Counter
+import csv
+import hashlib
+from itertools import groupby
+import json
+import math
+from pathlib import Path
+import sys
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
+from survey_map import _plane
+
+PHASES=("HAND LAUNCH REVIEW","MISSION START REQUESTED","HOLD","AIRBORNE REVIEW",
+        "SURVEY REQUESTED","SURVEY CONFIRMED","RETURN REQUESTED","RETURN CONFIRMED",
+        "LANDED AND DISARMED")
+
+def require(test,reason):
+    if not test:
+        raise ValueError(reason)
+
+def contact(log,review):
+    """Estimate first contact independently of the delayed land detector.
+
+    SIH airplane has a level ground plane at the fixture's patch height.
+    Take the first simulated truth fix within 1 cm of that plane after LAND.
+    Never apply this assumption to an aircraft log.
+    """
+    plan,site=review['plan'],review['site']
+    frames=log.get_dataset('position_setpoint_triplet').data
+    stamp=next(int(t) for t,v in zip(frames['timestamp'],frames['current.type']) if v==4)
+    project=_plane(plan['land'][:2])
+    truth=log.get_dataset('vehicle_global_position_groundtruth').data
+    samples=[(int(t),float(h)-site['landing_height_m'],project((float(lat),float(lon)),'Truth'))
+             for t,h,lat,lon in zip(*(truth[k] for k in ('timestamp','alt','lat','lon'))) if int(t)>=stamp]
+    require(len(samples)>2 and samples[0][1]>1. and
+            all(0<b[0]-a[0]<500000 for a,b in zip(samples,samples[1:])), 'Missing SIH truth data')
+    index=next((i for i,(_,height,_) in enumerate(samples) if height<=.01),None)
+    require(index is not None,'No simulated ground contact')
+    point=samples[index][2]
+    radius=math.hypot(*point)
+    slide=sum(math.dist(a[2],b[2]) for a,b in zip(samples[index:],samples[index+1:]))
+    return dict(first_ground_sample_us=samples[index][0],
+                offset_m_east_north=[round(x,2) for x in point],
+                radial_error_m=round(radius,2),allowed_radius_m=site['scatter_m'],
+                inside_touchdown_radius=radius<=site['scatter_m'],
+                post_contact_path_m=round(slide,2),allowed_slide_m=site['slide_m'],
+                inside_slide_limit=slide<=site['slide_m'])
+
+def approach(log,review,work):
+    """Evaluate every ULog GPS estimate from LAND selection through disarm.
+
+    A stopped aircraft inside the patch does not imply it flew the approach.
+    Use the original survey tangent, not the previous point reported by PX4.
+    """
+    plan,site=review['plan'],review['site']
+    frames=log.get_dataset('position_setpoint_triplet').data
+    active=[i for i,v in enumerate(frames['current.type'])
+            if v==4 and frames['current.valid'][i]]
+    require(active,'No PX4 LAND setpoint')
+    first=active[0]
+    stamp=int(frames['timestamp'][first])
+    project=_plane(plan['land'][:2])
+    angle=math.radians(plan['approach_deg'])
+    def axes(lat,lon):
+        x,y=project((float(lat),float(lon)),'PX4 log')
+        return (x*math.sin(angle)+y*math.cos(angle),x*math.cos(angle)-y*math.sin(angle))
+    require(frames['previous.valid'][first],'No previous PX4 setpoint')
+    previous=axes(frames['previous.lat'][first],frames['previous.lon'][first])
+    offset=math.hypot(previous[0]+plan['approach_m'],previous[1])
+    limit=site['approach_width_m']/2-plan['margin_m']
+    positions=log.get_dataset('vehicle_global_position').data
+    rows=[]
+    for t,lat,lon,height in zip(*(positions[k] for k in ('timestamp','lat','lon','alt'))):
+        if int(t)<stamp:
+            continue
+        along,cross=axes(lat,lon)
+        rows.append(((int(t)-stamp)/1e6,along,cross,float(height)-site['landing_height_m']))
+    require(len(rows)>2 and rows[0][0]<.5 and
+            all(0<b[0]-a[0]<.5 for a,b in zip(rows,rows[1:])),'Incomplete approach evidence')
+    require(rows[0][1]<-site['patch_before_m'] and rows[-1][1]>-site['patch_before_m'],
+            'No approach crossing into the patch')
+    peak=max(abs(r[2]) for r in rows)
+    with (work/'approach.csv').open('w',newline='') as stream:
+        writer=csv.writer(stream,lineterminator='\n')
+        writer.writerow(['seconds_from_land_selection','along_m','cross_m','height_over_patch_m'])
+        for r in rows:
+            writer.writerow([round(x,3) for x in r])
+    return dict(ulog_samples=len(rows),previous_point_error_from_tangent_m=round(offset,2),
+                lateral_limit_after_margin_m=round(limit,2),peak_abs_cross_track_m=round(peak,2),
+                inside_lateral_limit=peak<limit)
+
+def inspect(work):
+    from pyulog import ULog
+    events=[json.loads(line) for line in (work/'sortie.jsonl').read_text().splitlines()]
+    phases=[r for r in events if 'phase' in r and r['phase']!='LAUNCH EVENT']
+    require(tuple(r['phase'] for r in phases)==PHASES,'Missing, duplicate or out of order flight phase')
+    require([r['detector'] for r in events if 'detector' in r and r['detector']!='waiting']
+            ==['detected','enabled'],'Missing detector evidence')
+    packets=[r for r in events if 'seq' in r]
+    require([r['seq'] for r in packets]==list(range(1,1+len(packets))),'Guidance sequence gap')
+    accepted=[r for r in packets if r['bridge']=='ACTIVE']
+    counts=Counter(r['command']['state'] for r in accepted)
+    require(set(counts)=={'SEARCH','ACQUIRE','FOLLOW','AVOID'},f'Incomplete guidance coverage {counts}')
+    runs=[(state,len(list(group))) for state,group in groupby(accepted,key=lambda r:r['command']['state'])]
+    require([state for state,_ in runs[:3]]==['SEARCH','ACQUIRE','FOLLOW'] and runs[-1][0]=='FOLLOW',
+            'No completed search, acquisition and follow after diversion')
+    require(len({r['mode'] for r in accepted})==1,'Mode changed')
+    ranges=[r['command']['distance'] for r in accepted if r['command']['state']=='FOLLOW']
+    speeds=[r['command']['eas'] for r in accepted if r['command']['state']=='FOLLOW']
+    require(min(ranges)>12. and max(speeds)-min(speeds)>.1,'Follow feedback absent')
+    trace=json.loads((work/'trace.json').read_text())
+    require(all(math.hypot(p['x'],p['y'])<1500 for p in trace),'Fence excursion')
+    require(trace[-1]['landed']==1 and not trace[-1]['armed'] and trace[-1]['speed']<=.5,
+            'Final state is not stationary, landed and disarmed')
+    logs=list(work.glob('log/*/*.ulg'))
+    require(len(logs)==1,'Expected one PX4 log')
+    log=ULog(str(logs[0]))
+    require(not log.dropouts,'Incomplete PX4 log')
+    status=log.get_dataset('vehicle_status').data
+    nav=list(map(int,status['nav_state']))
+    mode=accepted[0]['mode']
+    require(3 in nav and mode in nav and 5 in nav and nav.index(3)<nav.index(mode)<nav.index(5),
+            'PX4 did not report Mission, selected slot, Return in order')
+    require(2 in status['arming_state'] and not any(status['failsafe']),'No arming or PX4 failsafe')
+    require(status['arming_state'][-1]==1 and log.get_dataset('vehicle_land_detected').data['landed'][-1],
+            'PX4 log does not confirm landing and disarm')
+    last_fix=log.get_dataset('vehicle_global_position').data['timestamp'][-1]
+    require(abs(int(last_fix)-int(status['timestamp'][-1]))<500000,'Position log ended early')
+    require(not any(log.get_dataset('failsafe_flags').data['geofence_breached']),'PX4 fence breach')
+    require(phases[-3]['reason']=='Survey complete','Unexpected return trigger')
+    survey_start=phases[5]['monotonic_s']
+    survey_end=phases[6]['monotonic_s']
+    def survey_values(topic,field):
+        data=log.get_dataset(topic).data
+        values=[float(v) for t,v in zip(data['timestamp'],data[field])
+                if survey_start+.25 < t/1e6 < survey_end-.25]
+        require(len(values)>10 and all(map(math.isfinite,values)),f'Missing {topic} samples')
+        return values
+    eas=survey_values('fixed_wing_longitudinal_setpoint','equivalent_airspeed')
+    survey_values('fixed_wing_lateral_setpoint','course')
+    require(max(eas)-min(eas)>.1,'No PX4 airspeed setpoint change')
+    path=approach(log,phases[0],work)
+    ground=contact(log,phases[0])
+    failed=[name for name,ok in (('APPROACH_CORRIDOR',path['inside_lateral_limit']),
+                                  ('TOUCHDOWN',ground['inside_touchdown_radius']),
+                                  ('SLIDE',ground['inside_slide_limit'])) if not ok]
+    changed='RB_SIH_USE_FINAL_TANGENT' in (work/'px4.log').read_text(errors='replace')
+    start=phases[1]['monotonic_s']
+    output=dict(software='PX4 v1.17.0, SIH airplane 10041, Raptor Bench 4.9',
+                scope='One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.',
+                navigator='SIH-only tangent experiment' if changed else 'unmodified PX4 v1.17.0 navigator',
+                validation='FAIL_'+'_'.join(failed) if failed else 'PASS',
+                touchdown=ground,
+                sih_descent_experiment=math.isclose(
+                    log.initial_parameters['FW_LND_THRTC_SC'],.3,abs_tol=1e-5),
+                approach=path,ulog_sha256=hashlib.sha256(logs[0].read_bytes()).hexdigest(),
+                px4_external_slot=mode,px4_log_nav_states=list(dict.fromkeys(nav)),
+                elapsed_from_start_s={r['phase']:round(r['monotonic_s']-start,3) for r in phases[1:]},
+                active_requests=dict(counts),consecutive_requests=runs,
+                airspeed_requests_while_following_mps=[round(v,2) for v in (min(speeds),max(speeds))],
+                synthetic_bird_range_m=[round(v,2) for v in (min(ranges),max(ranges))],
+                requested_range_m=55.,nearest_synthetic_scan_return_m=round(min(r['nearest_m'] for r in accepted),2),
+                px4_logged_survey_airspeed_setpoints_mps=[round(v,2) for v in (min(eas),max(eas))],
+                max_recorded_height_above_site_m=max(p['height'] for p in trace),
+                final_fix_m_east_north=[trace[-1]['x'],trace[-1]['y']],
+                planned_contact_m_east_north=[180,-170],telemetry_landed=True,telemetry_disarmed=True)
+    (work/'result.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
+    require(not failed,f"Failed {failed}. See {work/'result.json'}")
+    return output
+
+if __name__=='__main__':
+    print(json.dumps(inspect(Path(sys.argv[1])),indent=2))

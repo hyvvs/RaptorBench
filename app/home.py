@@ -28,6 +28,10 @@ TOOLS = {
     "Field recorder": ("field_recorder.py", YOLO),
     "Review & calibration": ("start.py", ()),
     "Behaviour journal": ("behaviour.py", ()),
+    "Secondary recorder": ("framing_live.py", ()),
+    "Digital framing": ("framing_export.py", CAM),
+    "Corridor review": ("corridor_review.py", LINK+("shapely","numpy")),
+    "Deployment check": ("deployment_check.py", ()),
     "Study report": ("study_report.py", ()),
     "Integrated survey": ("integrated.py", YOLO+LINK+("shapely",)),
     "Area search": ("search.py", LINK+("shapely","numpy")),
@@ -48,11 +52,17 @@ PANELS = (
         ("Example review", "Explore a completed, fictional session in your browser."),
         ("Camera & range guide", "Check the stereo setup and explore what your lenses can measure."),
     )),
+    ("Equipment", (
+        ("Deployment check","Check this computer, bridge and station files without connecting to a vehicle."),
+        ("Corridor review","Compare a planned departure and landing with a surveyed obstacle file."),
+        ("Secondary recorder","Preview live pointing requests for a separate camera. Requires a recorder adapter."),
+    )),
     ("Record & review", (
         ("Camera setup","Choose a camera, add a trusted detector, pick a label and save a setup."),
         ("Field recorder","Record a new session and log sightings. The camera has no flight control."),
         ("Review & calibration","Analyse saved video, test distances, read flight logs or export clips."),
-        ("Behaviour journal","Open observations.csv or birds.csv and mark behaviours in the footage."),
+        ("Behaviour journal","Review motion and behaviour suggestions, edit the intervals and save annotations."),
+        ("Digital framing","Export a smoother close-up and its original frame numbers from recorded footage."),
         ("Study report","Summarise the saved behaviour journal in a printable report and a CSV."),
     )),
     ("Map & aircraft", (
@@ -101,7 +111,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title("Raptor Bench 4.8 experimental")
+    root.title("Raptor Bench 4.9 experimental")
     root.minsize(720,550)
     ink,green,paper="#17363c","#04685a","#f2f6f3"
     root.configure(background=paper)
@@ -117,7 +127,7 @@ def main():
     head=tk.Frame(root,bg=ink,padx=22,pady=16)
     head.pack(fill="x")
     tk.Label(head,text="Raptor Bench",bg=ink,fg="white",font=("TkDefaultFont",19,"bold")).pack(side="left")
-    tk.Label(head,text="4.8     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
+    tk.Label(head,text="4.9     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
     main_area=ttk.Frame(root,padding=(20,15))
     main_area.pack(fill="both",expand=True)
     notebook=ttk.Notebook(main_area)

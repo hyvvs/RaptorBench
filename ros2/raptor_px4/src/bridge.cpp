@@ -11,6 +11,7 @@
 #include <px4_msgs/msg/vehicle_land_detected.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
 #include <px4_ros2/components/mode.hpp>
+#include <px4_ros2/components/message_compatibility_check.hpp>
 #include <px4_ros2/components/shared_subscription.hpp>
 #include <px4_ros2/control/setpoint_types/fixedwing/lateral_longitudinal.hpp>
 #include <px4_ros2/utils/message_version.hpp>
@@ -128,6 +129,11 @@ void run(Session &s, unsigned system_id) {
   if (s.failure()) return;
   if (!s.checks.status_rx || node->count_publishers(status_topic) != 1) {
     return s.stop("no_unique_px4");
+  }
+  // This unversioned message is consumed directly here and is absent
+  // from the pinned interface library's standard set of checked topics.
+  if (!px4_ros2::messageCompatibilityCheck(*node, {{"fmu/out/failsafe_flags", "FailsafeFlags"}})) {
+    return s.stop("flags_format_mismatch");
   }
   RaptorMode mode(*node, s);
   if (!mode.doRegister() || mode.id() < Vehicle::NAVIGATION_STATE_EXTERNAL1 ||

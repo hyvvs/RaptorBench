@@ -11,6 +11,7 @@ from pathlib import Path
 from queue import Queue, Empty, Full
 import threading
 import time
+from typing import Callable
 
 if __package__:
     from . import px4_monitor
@@ -157,6 +158,15 @@ class RangeHistory:
         row["relative_range_rate_mps"] = (row["range_m"] - first) / (t - t0)
 
 
+@dataclass(frozen=True)
+class PixelReceiver:
+    """Opt into a synchronous, borrowed rectified view with the live sample."""
+    callback: Callable
+
+    def __call__(self, capture_s, width, height, row, left=None):
+        self.callback(capture_s, width, height, row, left)
+
+
 def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=None, scene=None):
     """Run on a worker. Archive every processed frame, display only the latest."""
     if stop.is_set():
@@ -242,7 +252,11 @@ def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=
                     if count % 20 == 0:
                         log.flush()
                 if cam.is_live and live_sample is not None:
-                    live_sample(frame.capture_s, left.shape[1], left.shape[0], row.copy())
+                    args = frame.capture_s, left.shape[1], left.shape[0], row.copy()
+                    if isinstance(live_sample, PixelReceiver):
+                        live_sample(*args, left)
+                    else:
+                        live_sample(*args)
                 publish(left, row)
                 count += 1
                 if not cam.is_live:

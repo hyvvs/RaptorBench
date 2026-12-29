@@ -1,6 +1,12 @@
-# Raptor Bench 4.8 · Hand launch and belly landing
+# Raptor Bench 4.9 · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
+
+**Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+The unmodified PX4 v1.17.0 navigator completed a simulated hand release, climb, survey, recovery and disarm. The flight **failed the approach check**. The aircraft deviated 204.34 m from the planned final line with a 56 m lateral allowance. It still stopped inside the patch. A new monitor retains approach alerts through disarm. This is a release blocker for automatic recovery. See the [baseline flight record](sitl/baseline.json).
+
+The [simulator-only approach change](sitl/comparison.json) corrected the sideways deviation but missed the touchdown radius. A [further descent experiment](sitl/descent.json) passed one full mission. See the [flight comparison](sitl/approaches.svg). Neither experiment changes installed firmware. Some earlier runs stopped for takeover after telemetry or obstacle checks failed.
 
 Open **Map & aircraft → Integrated survey → Field**. Choose the saved station, bird, viewing distance and surveyed site plan. **Hand + belly** uses PX4's fixed-wing launch detector for a manual release and a separate landing patch for automatic recovery. It requires no runway or wheels. The landing direction and elevation can differ from launch. **Pilot** and **Automatic runway** remain available.
 
@@ -8,7 +14,17 @@ This is experimental software with real PX4 flight commands. **Start · Arm laun
 
 A technician must prepare a compatible airframe and surveyed mission and install the matching fence and mission on PX4. Raptor Bench uses stereo and Livox to choose local paths during the airborne survey. PX4 controls takeoff and recovery on the prepared mission. The independent RC pilot remains responsible for intervention.
 
-Hardware, ROS 2 node compilation, real aircraft dynamics and landing performance remain unverified. No aircraft-specific flight settings, field data or detector weights are included.
+The [software-in-the-loop test](sitl/README.md) uses actual PX4 fixed-wing controllers, a native simulator adapter and synthetic measurements. Hardware, ROS 2 node compilation and DDS transport, real aircraft dynamics and landing performance remain unverified. No aircraft-specific flight settings, field data or detector weights are included.
+
+## New in 4.9
+
+| Where | What changed |
+| --- | --- |
+| Integrated survey → Hand launch | [Build a site plan](app/SITE_BUILDER.md) from a surveyed site and fence. The crew still reviews and loads the mission using QGroundControl. |
+| Equipment | [Review obstacles along departure and recovery](app/CORRIDOR_REVIEW.md), [check installation](app/DEPLOYMENT.md) and preview secondary camera requests. |
+| Airborne survey | [Check for a different bird after a brief gap](app/TRACKING.md), estimate changing velocity, [project moving scanner contacts and check additional turns](app/AVOIDANCE.md). |
+| Return | [Report sideways deviation](app/approach_watch.py) on observed final approach samples. This monitor cannot steer PX4 during landing. |
+| Record & review | [Export stabilised crops](app/TRACKING.md) and [review behaviour suggestions](app/RESEARCH.md). Training and evaluation tools use your labelled data. |
 
 ## Start here
 
@@ -36,6 +52,12 @@ Choose **Setup → Install desktop** for camera, calibration and planning tools 
 | [Area search](app/AREA_SEARCH.md) | Survey generation from a fence and measured aircraft limits, mapped exclusions and experimental selection of a later loaded waypoint | [search_plan.py](app/search_plan.py), [diversion.py](app/diversion.py), [search_watch.py](app/search_watch.py) |
 | [Scanner](app/SCANNER.md) | Optional Livox ROS 2 input, obstacle display, ground mapping, range checks and restrictions on diversions | [livox_input.py](app/livox_input.py), [livox_guard.py](app/livox_guard.py), [sensor_fit.py](app/sensor_fit.py) |
 | [PX4 survey](app/SURVEY.md) | Supervised Mission and Return requests plus bounded airspeed adjustments on one approved straight leg | [survey_session.py](app/survey_session.py), [survey_link.py](app/survey_link.py), [survey_pace.py](app/survey_pace.py) |
+
+## Testing this revision
+
+The local run passed 693 Python application tests, six landing audit tests, two Python/C++ channel tests and the standalone C++ guidance tests. The JavaScript exercise checked 41,939 frames in 216 trials. Detector loading and inference used an untrained local model. Training and validation smoke tests used synthetic shapes. These are engineering checks. Species accuracy, identity across long interruptions and biological behaviour classification still require labelled footage.
+
+The [separate PX4 simulation](sitl/README.md) records each mode transition, command history and approach. The ROS 2 node still requires a host with the specified dependencies. The simulated sensor path starts at synthetic stereo measurements and synthetic lidar points, so this test cannot assess perception or the field sensor drivers.
 
 ## Earlier flight panels
 

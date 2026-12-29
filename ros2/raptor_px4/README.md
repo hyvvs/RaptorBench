@@ -6,6 +6,8 @@ This is unvalidated aircraft integration. The standalone tests exercise the loca
 
 ## Build on the Linux companion
 
+The [deployment helper](../../app/DEPLOYMENT.md) can create a fresh pinned workspace. The node additionally checks the unversioned FailsafeFlags definition before registering. The [PX4 simulator test](../../sitl/README.md) uses this package's guidance header with a native uORB fixture. It does not compile or exercise this ROS 2 node, its message checks, the agent or the DDS endpoints.
+
 Use a native Linux installation with a C++17 compiler supporting floating-point `from_chars`, ROS 2 Humble, colcon, git, rosdep initialized and the app dependencies installed. Set up the [PX4 ROS 2 link](https://docs.px4.io/v1.17/en/ros2/user_guide) with one PX4 v1.17.0, its uXRCE-DDS client and a compatible Micro XRCE-DDS agent. The controller also needs a separate MAVLink connection. Do not have the agent and MAVLink reader open the same serial device.
 
 From the root of this checkout, using a new workspace outside the repository, run

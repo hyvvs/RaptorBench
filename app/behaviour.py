@@ -174,6 +174,7 @@ class Preview:
     """Optional frame preview from the recording that produced the log."""
     def __init__(self, book, path):
         path = Path(path).resolve()
+        self.path = path
         if not path.is_file() or path.suffix.lower() not in VIDEO_TYPES:
             raise ValueError("Choose a local AVI, MP4, M4V, MKV, MOV or WebM recording.")
         if book.camera:
@@ -195,8 +196,7 @@ class Preview:
             self.close()
             raise
 
-    def read(self, segment, frame):
-        from PIL import Image, ImageDraw
+    def frame_data(self, frame):
         cv = self.cv
         if self.cap.get(cv.CAP_PROP_POS_FRAMES) != frame:
             if not self.cap.set(cv.CAP_PROP_POS_FRAMES, frame):
@@ -204,7 +204,11 @@ class Preview:
         ok, data = self.cap.read()
         if not ok or data is None or self.cap.get(cv.CAP_PROP_POS_FRAMES) != frame+1:
             raise ValueError("The decoder could not confirm the requested frame position.")
-        image = Image.fromarray(cv.cvtColor(data, cv.COLOR_BGR2RGB))
+        return data
+
+    def read(self, segment, frame):
+        from PIL import Image, ImageDraw
+        image = Image.fromarray(self.cv.cvtColor(self.frame_data(frame), self.cv.COLOR_BGR2RGB))
         box = self.book.boxes.get((segment,frame))
         if box:
             x,y,r,b = box
@@ -218,7 +222,20 @@ class Preview:
         self.cap.release()
 
 
+def draft(entry, suggestion):
+    """Populate a form without changing the saved journal or inferring identity."""
+    audit = (f"[Suggested for frames {entry.start}–{entry.end}] "
+             f"{suggestion.label}. {suggestion.evidence}")
+    return Entry(entry.segment, entry.start, entry.end, entry.species, suggestion.label,
+                 "Unrated", "\n".join(filter(None,(entry.notes,audit))))
+
+
 def main(source=None):
+    from concurrent.futures import ThreadPoolExecutor
+    if __package__:
+        from . import science_dialog
+    else:
+        import science_dialog
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
 
@@ -395,6 +412,19 @@ def main(source=None):
         return Entry(seg,samples[start]["frame"],samples[end]["frame"],species.get().strip(),
                      behaviour.get().strip(),confidence.get(),notes.get("1.0","end-1c").strip())
 
+    def suggest():
+        stop()
+        marked = form()
+        result = science_dialog.choose(root,book,marked,media,Preview,executor)
+        if result is None:
+            return
+        updated = draft(marked,result)
+        behaviour.set(updated.behaviour)
+        confidence.set(updated.confidence)
+        notes.delete("1.0","end")
+        notes.insert("1.0",updated.notes)
+        status.set("Draft only. Check the interval, edit the behaviour, set confidence and save.")
+
     def discard():
         stop()
         return original == form() or messagebox.askyesno("Unsaved annotation","Discard your changes?",parent=root)
@@ -479,6 +509,7 @@ def main(source=None):
     play.pack(side="left")
     ttk.Button(tools,text="Previous frame",command=lambda:move(position.get()-1)).pack(side="left",padx=3)
     ttk.Button(tools,text="Next frame",command=lambda:move(position.get()+1)).pack(side="left")
+    ttk.Button(tools,text="Suggest…",command=suggest).pack(side="left",padx=3)
     ttk.Button(tools,text="Open video…",command=open_media).pack(side="right")
     for title,key in (("Set start","start"),("Set end","end"),("Full sighting","all")):
         ttk.Button(marks,text=title,command=lambda k=key:mark(k)).pack(side="left",padx=2)
@@ -498,7 +529,11 @@ def main(source=None):
     root.deiconify()
     if book.camera and book.path.with_name("capture.avi").is_file():
         open_media(book.path.with_name("capture.avi"))
-    root.mainloop()
+    executor=ThreadPoolExecutor(max_workers=1)
+    try:
+        root.mainloop()
+    finally:
+        executor.shutdown(wait=False,cancel_futures=True)
 
 
 if __name__=="__main__":

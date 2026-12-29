@@ -33,3 +33,6 @@ Thumbs.db
 *.log
 recordings/
 sessions/
+
+# Local simulator output, parameter sets and log files
+trial*/

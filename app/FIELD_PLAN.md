@@ -19,6 +19,16 @@ Open the [Field workflow](INTEGRATED.md) with a saved hand-launch station. The o
 
 Detector notifications are optional. The receiver checks the source, packet integrity, boot time and sequence of supported broadcast events. A missing notification cannot create a detector confirmation. The flight transition relies on independent PX4 telemetry. The app can continue a flight already confirmed at the hold if an event was lost. The displayed waiting window starts at the command request, while the actual preflight disarm timer is owned by PX4. A timeout never guarantees stopped motors.
 
+## Final approach warning
+
+**APPROACH DEVIATION** means at least one sampled position reached or exceeded the lateral limit on final approach. The display retains the warning and largest observed displacement through landing. Patch arrival and disarm confirm the reported outcome at rest only. An aircraft may arrive on the patch after a substantial deviation.
+
+The [passive monitor](approach_watch.py) starts after an acknowledged Return and a confirmed PX4 mode change. It checks recent positions received after the return request while airborne or landing, on mission item index 4. To avoid reporting the recovery orbit as a deviation, the aircraft must be below the approach altitude by more than both the surveyed vertical tolerance and `NAV_FW_ALTL_RAD`. The projection must fall between the orbit exit and the end of the landing patch. The monitor measures displacement perpendicular to the planned tangent through touchdown. The limit is half the clear approach width minus the plan's horizontal margin.
+
+The first crossing adds a separate `approach_alert` event to `guidance.jsonl`. Positive cross-track values are right of the inbound path. The landing event contains an `approach_review` summary with a sample count, peak absolute displacement and a status of `deviation`, `sampled` or `unobserved`. Missing or stale evidence can leave part or all of the final approach unobserved. Even a sampled approach can miss excursions. Review the actual aircraft logs.
+
+The alert cannot steer, abort the landing or send additional requests. It leaves the existing landing monitor active. An independent pilot must monitor recovery and respond to deviations.
+
 ## What the site survey must establish
 
 - Mark the launch point and measure its elevation in metres above mean sea level (AMSL). Check actual PX4 home and GNSS against this mark. Keep the release corridor clear for the full width and length of the initial flight and climb.

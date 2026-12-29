@@ -13,7 +13,7 @@ represents birds. Neither a label string nor its fingerprint proves this.
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass, replace
+from dataclasses import astuple, dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -25,9 +25,9 @@ import time
 from uuid import uuid4
 
 if __package__:
-    from . import station, field_recorder, stereo, survey_pace
+    from . import station, field_recorder, stereo, survey_pace, identity_guard
 else:
-    import station, field_recorder, stereo, survey_pace
+    import station, field_recorder, stereo, survey_pace, identity_guard
 
 
 MAX_AGE = .35
@@ -186,12 +186,13 @@ class BirdStream:
     def _record(self, calibration):
         index = field_recorder.Sightings(self.folder / "sightings.csv")
         started = datetime.now(timezone.utc)
-        stream = writer = None
+        stream = writer = associations = evidence = None
+        guard = identity_guard.Guard()
         previous = None
         reason = "error"
 
-        def capture(capture_s, width, height, row):
-            nonlocal stream, writer, previous
+        def capture(capture_s, width, height, row, left):
+            nonlocal stream, writer, previous, associations, evidence
             if (width, height) != (self.rig.width, self.rig.height):
                 raise ValueError("Stereo resolution changed.")
             sample = measure(self.cfg, self.rig, row, capture_s,
@@ -211,6 +212,19 @@ class BirdStream:
                 sample = Sample(sample.frame, capture_s, "uncertain", sample.generation,
                                 sample.digest, sample.class_id, sample.label,
                                 reason="Camera timing discontinuity.")
+            # Never predict forward during an outage. Even a visually compatible
+            # reacquisition still starts a fresh segment of stereo motion history.
+            if sample.identity is not None and not close:
+                check = guard.check(capture_s, sample.identity, left,
+                                    tuple(row[k] for k in ("x1","y1","x2","y2")))
+                if check.encounter is None:
+                    sample = Sample(sample.frame, capture_s, "ambiguous", sample.generation,
+                                    sample.digest, sample.class_id, sample.label,
+                                    reason="Image continuity withheld. " + check.decision)
+            else:
+                check = guard.check(capture_s)
+                if close:
+                    check = identity_guard.Evidence("minimum_crossing")
             if (sample.state in ("lost", "ambiguous") or gap or age > MAX_AGE or age < 0 or
                     (previous and previous.identity and previous.identity != sample.identity)):
                 sample = replace(sample, generation=sample.generation+1)
@@ -223,11 +237,18 @@ class BirdStream:
                 stream = (self.folder / "stereo_positions.csv").open("x", encoding="utf-8", newline="")
                 writer = csv.writer(stream)
                 writer.writerow(_COLUMNS)
+                associations = (self.folder / "association.csv").open("x", encoding="utf-8", newline="")
+                evidence = csv.writer(associations)
+                evidence.writerow(identity_guard.FIELDS)
+            evidence.writerow((sample.frame, capture_s, sample.generation, row["segment"],
+                               row.get("track_id"), sample.state, *astuple(check)))
             writer.writerow((sample.frame, capture_s, sample.generation, sample.state,
                              *(sample.identity or (None, None)), *(sample.xyz_frd or (None,)*3),
                              sample.range_m, sample.near_m, sample.far_m, sample.reason))
-            if sample.frame % 20 == 0:
-                stream.flush()
+            # A separate camera reader pairs the rows using the frame index.
+            # Publish the position last so its appearance decision is visible.
+            associations.flush()
+            stream.flush()
             if close:
                 raise ValueError(self.error)
             previous = sample
@@ -237,7 +258,7 @@ class BirdStream:
 
         try:
             station.process_stream(replace(self.cfg, calibration=calibration, output=self.folder),
-                                   self._stop, self._reset, lambda *_: None, live_sample=capture)
+                                   self._stop, self._reset, lambda *_: None, live_sample=station.PixelReceiver(capture))
             if not self._stop.is_set():
                 raise ValueError("Live camera stopped delivering observations.")
             reason = "stopped"
@@ -247,7 +268,15 @@ class BirdStream:
                     if stream is not None:
                         stream.close()
                 finally:
-                    index.close(reason)
+                    try:
+                        if associations is not None:
+                            associations.close()
+                    finally:
+                        index.close(reason)
+                # Detector boxes refer to rectified pixels, whereas capture.avi
+                # contains both raw eyes. Preserve the matching calibration.
+                with (self.folder / "stereo.json").open("xb") as file:
+                    file.write(self._calibration)
                 sel = self.cfg.selection
                 info = dict(format="RaptorBench/bird-stream-v1", end_reason=reason,
                             started_utc=started.isoformat(), ended_utc=datetime.now(timezone.utc).isoformat(),
@@ -256,6 +285,8 @@ class BirdStream:
                             desired_m=self.cfg.desired, sightings=index.count,
                             calibration_sha256=sha256(self._calibration).hexdigest(),
                             processed_frames=index.frames, ranged_frames=index.ranged,
+                            association="association.csv holds short visual matches only.",
+                            association_memory_s=identity_guard.MEMORY_S,
                             coordinates="Forward, right, down in metres from the stereo midpoint.",
                             timing="capture_s is monotonic host time after camera read, before inference.")
                 with (self.folder / "manifest.json").open("x", encoding="utf-8") as file:

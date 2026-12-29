@@ -16,8 +16,10 @@ from shapely.geometry import MultiPoint, Polygon
 
 if __package__:
     from .diversion import _allowed
+    from .avoidance_motion import Echo, MotionMap
 else:
     from diversion import _allowed
+    from avoidance_motion import Echo, MotionMap
 
 FIELDS = (
     ("min_eas","Lower airspeed (m/s EAS)"), ("cruise_eas","Survey airspeed (m/s EAS)"),
@@ -129,6 +131,49 @@ def world_fix(p, sample):
     return (p.east+forward*sy+right*cy,p.north+forward*cy-right*sy,
             p.alt+f*sp-down*cp)
 
+def _adaptive_velocity(times, coords, errors, baseline, residual):
+    """Estimate instantaneous motion, while retaining the old separation test.
+
+    Downweight noisier positions and large residuals. Use a turn/dive tangent
+    only if the previous observations predict the last two held-out fixes
+    better than straight travel by an amount beyond measurement jitter.
+    No unbounded acceleration term is extrapolated.
+    """
+    if np.max(np.abs(residual)) < 1e-8:
+        return baseline
+    quality = np.maximum(.1, errors)
+    robust = np.maximum(1., np.linalg.norm(residual, axis=1)/quality)
+    weights = 1. / (quality * np.sqrt(robust))
+    centred = coords - coords[-1]
+    matrix = np.column_stack((np.ones_like(times), times, times**2))
+
+    def fit(cols, count):
+        w = weights[:count, None]
+        solution, _, rank, _ = np.linalg.lstsq(
+            matrix[:count, :cols]*w, centred[:count]*w, rcond=None)
+        return solution if rank == cols and np.isfinite(solution).all() else None
+
+    linear = fit(2, len(times))
+    if linear is None:
+        return baseline
+    if len(times) < 7 or times[-3]-times[0] < .4:
+        return linear[1]
+    straight, curve = fit(2, -2), fit(3, -2)
+    if straight is None or curve is None:
+        return linear[1]
+    test = matrix[-2:]
+    err_s = np.linalg.norm(test[:, :2] @ straight - centred[-2:], axis=1)
+    err_c = np.linalg.norm(test @ curve - centred[-2:], axis=1)
+    if (np.any(err_c >= err_s) or np.any(err_c > quality[-2:])
+            or np.mean(err_s-err_c) < np.mean(quality[-2:])*.25):
+        return linear[1]
+    full = fit(3, len(times))
+    if full is None:
+        return linear[1]
+    # Damp the derivative. The independent linear course is also screened.
+    return .75 * full[1] + .25 * linear[1]
+
+
 class Track:
     """One coherent sighting. Lost samples immediately remove steering input."""
     def __init__(self,cfg):
@@ -139,7 +184,7 @@ class Track:
             raise ValueError("Set minimum and desired observation distances.")
         self.history=deque(maxlen=32)
         self.previous=None
-        self.velocity=None
+        self.velocity=self.linear_velocity=None
 
     def update(self,p,s,now):
         if (s.digest,s.class_id,s.label)!=self.selection:
@@ -155,7 +200,7 @@ class Track:
         if (s.state!="tracking" or not s.identity or not s.xyz_frd or
                 abs(p.stamp-s.capture_s)>.16):
             self.history.clear()
-            self.velocity=None
+            self.velocity=self.linear_velocity=None
             return
         if (len(s.xyz_frd)!=3 or not all(finite(v) for v in
             (*s.xyz_frd,s.range_m,s.near_m,s.far_m,s.confidence)) or
@@ -172,7 +217,7 @@ class Track:
         self.history.append(fix)
         while fix.t-self.history[0].t>1.2:
             self.history.popleft()
-        self.velocity=None
+        self.velocity=self.linear_velocity=None
         if len(self.history)<4 or fix.t-self.history[0].t<.35:
             return
         # Least-squares velocity across time-aligned world observations.
@@ -185,7 +230,10 @@ class Track:
             self.history.clear()
             self.history.append(fix)
             return
-        self.velocity=tuple(map(float,slope))
+        self.linear_velocity=tuple(map(float,slope))
+        estimate=_adaptive_velocity(times,coords,np.array([v.error for v in self.history]),
+                                    slope,residual)
+        self.velocity=tuple(map(float,estimate))
 
 def _arc(course, delta, radius, length, delay):
     """Sample a straight delay, tangent turn and rollout by travelled distance."""
@@ -245,6 +293,7 @@ class Planner:
         self.visits={}
         self.last=self.last_t=None
         self.contacts={}
+        self.motion=MotionMap()
         self.pose_history=deque(maxlen=80)
 
     def _cell(self,x,y):
@@ -263,6 +312,31 @@ class Planner:
             prev=cur
         return min(self.pose_history,key=lambda a:abs(t-a.stamp))
 
+    def _motion(self,p,scan,now,speed):
+        """Add projected occupancy in the same world frame as each corridor."""
+        l=self.l
+        stamp=scan.midpoint if scan.midpoint is not None else now
+        if not finite(stamp) or not 0 <= now-stamp <= .35:
+            raise ValueError("Invalid contact timestamp.")
+        at=self._fix_pose(p,stamp)
+        error=l.uncertainty_m + abs(stamp-at.stamp)*l.max_ground
+        c,s=math.cos(at.yaw),math.sin(at.yaw)
+        if scan.echoes is not None:
+            echoes=[Echo(at.east+f*s+r*c,at.north+f*c-r*s,error) for f,r in scan.echoes]
+        else:
+            # Synthetic and older observations have only sector centres.
+            echoes=[]
+            for i,d in enumerate(scan.hits):
+                if d is None or d>l.scan_range_m:
+                    continue
+                a=at.yaw+math.radians(5*i)
+                echoes.append(Echo(at.east+d*math.sin(a),at.north+d*math.cos(a),
+                                   error+2*d*math.sin(math.radians(1.25))))
+        # Include the potential reduction to the configured low airspeed.
+        # This is a conservative screening hypothesis, not a wind estimate.
+        gs=max(.1,speed+l.min_eas-p.eas)
+        self.motion.update(stamp,echoes,now,l.response_s+l.horizon_m/gs)
+
     def _remember(self,p,scan):
         # Static occupancy persists for this run. A later blind sector cannot
         # erase a contact. The extra angular allowance covers a half bin.
@@ -273,7 +347,7 @@ class Planner:
                 continue
             angle=p.yaw+math.radians(i*5)
             key=(round((p.east+d*math.sin(angle))/size),round((p.north+d*math.cos(angle))/size))
-            self.contacts[key]=max(self.contacts.get(key,0.),d*math.sin(math.radians(2.5))
+            self.contacts[key]=max(self.contacts.get(key,0.),2*d*math.sin(math.radians(1.25))
                                    +size/math.sqrt(2)+l.uncertainty_m)
         if len(self.contacts)>20000:
             raise ValueError("Local obstacle map capacity reached.")
@@ -307,6 +381,7 @@ class Planner:
             raise ValueError("Invalid scanner footprint.")
         prepare(visible)
         contacts=self._remember(p,scan)
+        self._motion(p,scan,now,speed)
         course=math.atan2(p.east_mps,p.north_mps)
         loc=self._cell(p.east,p.north)
         self.visits[loc]=self.visits.get(loc,0)+dt
@@ -356,42 +431,83 @@ class Planner:
         turn_cap=min(math.radians(80),(l.horizon_m-l.lead)/l.radius_m)
         want=clip(wrap(preferred-course),-turn_cap,turn_cap)
         options={0.,want,*(i*turn_cap/10 for i in range(-10,11))}
+        if previous:
+            options.add(clip(wrap(previous.course-course),-turn_cap,turn_cap))
         best=None
         direct_ok=False
-        for delta in sorted(options,key=lambda d:(abs(d-want),abs(d),d)):
-            # Bound both immediate and worst-delay turns. Include a straight
-            # chord to cover late response on the approach.
-            tracks=[_arc(course,delta,l.radius_m,l.horizon_m,delay) for delay in (0.,l.lead)]
+        blocked_by_motion=False
+
+        def evaluate(delta):
+            nonlocal blocked_by_motion
+            # The hull covers the intermediate response points. Also test
+            # a half-delay trajectory against time-varying bird separation.
+            tracks=[_arc(course,delta,l.radius_m,l.horizon_m,delay)
+                    for delay in (0.,l.lead/2,l.lead)]
             hull=MultiPoint([(p.east+x,p.north+y) for path in tracks for x,y,_ in path]).convex_hull
             corridor=hull.buffer((l.margin_m+.012)/math.cos(math.pi/96),quad_segs=24)
             if not contains_properly(self.zone,corridor) or not contains_properly(visible,corridor):
-                continue
-            if contacts is not None and (distance(contacts[0],corridor)<=contacts[1]).any():
-                continue
-            if fix and not self._separation(p,fix,tracks,now,speed,eas):
-                continue
+                return None
+            room=math.inf
+            if contacts is not None:
+                room=float((distance(contacts[0],corridor)-contacts[1]).min())
+                if not math.isfinite(room) or room<=0:
+                    return None
+            if self.motion.blocks(corridor):
+                if abs(delta-want)<1e-8:
+                    blocked_by_motion=True
+                return None
+            if fix and not self._separation(p,fix,tracks,now,speed,eas,base_eas):
+                return None
             x,y,_=tracks[-1][-1]
             end=p.east+x,p.north+y
             # Require mapped room for a continuation turn near the boundary.
             if not self._exit(end,course+delta):
-                continue
+                return None
             score=abs(wrap(course+delta-preferred))
+            if not direct_ok and abs(delta-want)>=1e-8:
+                # When already diverting, avoid grazing the inflated cell.
+                # Aim to retain one additional map cell plus measurement
+                # uncertainty as room for the next sweep. The angle over a
+                # turn radius trades this reserve against course error.
+                shortfall=max(0.,l.cell_m+l.uncertainty_m-room)
+                score+=2*math.atan2(shortfall,l.radius_m)
             if not active:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
                 score+=max(0.,2*l.radius_m+self.edge-self.area._clearance(end))/l.radius_m
             if previous:
                 score+=.15*abs(wrap(course+delta-previous.course))
-            if abs(delta-want)<1e-8:
-                direct_ok=True
-            if best is None or best[0]>score:
-                best=score,wrap(course+delta)
+            return score,wrap(course+delta)
+
+        # The coarse grid can miss an entire narrow turn window. Only if it
+        # finds no path, try the intervening angles with identical checks.
+        ordered=sorted(options)
+        midpoints=[(a+b)/2 for a,b in zip(ordered,ordered[1:]) if b-a>1e-6]
+        for candidates in (ordered,midpoints):
+            for delta in sorted(candidates,key=lambda d:(abs(d-want),abs(d),d)):
+                # Course error is a lower bound. All additional score terms
+                # are nonnegative, ties keep the earlier candidate, and the
+                # direct turn is always examined first. Skip work only for a
+                # turn that cannot displace an already fully checked path.
+                if (best is not None and abs(delta-want)>=1e-8 and
+                        abs(wrap(course+delta-preferred))>=best[0]):
+                    continue
+                result=evaluate(delta)
+                if result is None:
+                    continue
+                if abs(delta-want)<1e-8:
+                    direct_ok=True
+                if best is None or best[0]>result[0]:
+                    best=result
+            if best is not None:
+                break
         if best is None:
             raise ValueError("No local path meets coverage, separation and turn checks. Pilot take over.")
         state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
         detail="Local path checked"
         if not direct_ok:
             state="AVOID"
-            detail="Preferred course blocked. Checked a local alternative."
+            detail=("Projected moving contact. Checked a local alternative." if blocked_by_motion
+                    else "Preferred course blocked. Checked a local alternative.")
             # Do not accelerate while the preferred path is obstructed.
             eas=min(eas,base_eas)
         self.last_t=now
@@ -410,13 +526,21 @@ class Planner:
                 return True
         return False
 
-    def _separation(self,p,fix,paths,now,speed,eas):
+    def _separation(self,p,fix,paths,now,speed,eas,base_eas=None):
         """Continuous closest approach between linear segments of the model."""
-        velocity=self.track.velocity or (0.,0.,0.)
+        if base_eas is None:
+            base_eas=p.eas
+        velocities={self.track.velocity or (0.,0.,0.),
+                    self.track.linear_velocity or (0.,0.,0.)}
+        speeds={speed,clip(speed+eas-p.eas,.1,self.l.max_ground),self.l.max_ground,
+                clip(speed+min(eas,base_eas)-p.eas,.1,self.l.max_ground)}
+        return all(self._clear_of_bird(p,fix,paths,now,speeds,v) for v in velocities)
+
+    def _clear_of_bird(self,p,fix,paths,now,speeds,velocity):
         gate=self.track.minimum+fix.error+.012
         # Ignore vertical separation, so climbing never earns a shortcut.
         for path in paths:
-            for gs in {speed,clip(speed+eas-p.eas,.1,self.l.max_ground),self.l.max_ground}:
+            for gs in speeds:
                 last=None
                 for x,y,s in path:
                     t=now-fix.t+s/gs

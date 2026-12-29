@@ -1,0 +1,42 @@
+# What needs the aircraft?
+
+These checks separate data, equipment, site and flight requirements. The desktop tools and PX4 simulation use synthetic evidence. Test results belong to a specific airframe, payload, firmware revision, model and site. Save those identifiers with the evidence.
+
+**Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
+
+## Can be done before you have a drone
+
+| Need | Evidence to collect |
+| --- | --- |
+| Bird and behaviour labels | Biologist-reviewed footage with examples of each species and behaviour, lookalikes, groups, occlusions and empty frames. Keep individuals and recording sessions separate between training and evaluation. Use [the training tools](app/RESEARCH.md) with your data. No validated wildlife weights ship with this repository. |
+| Recognition accuracy | Report misses and false alarms per class, effective detection distance and identity changes per sighting. Compare automatic behaviour suggestions with independent human annotations. You can begin with existing recordings. |
+| Installation | [Check the host](app/DEPLOYMENT.md), build and test the ROS 2 node, and exercise the real DDS transport on a compatible Linux host. The [PX4 test](sitl/README.md) uses a native simulator adapter in place of ROS 2. |
+| Site preparation | Survey the intended release and recovery locations and obstacles. Generate a [candidate mission](app/SITE_BUILDER.md) and [review the corridors](app/CORRIDOR_REVIEW.md). Final acceptance needs aircraft measurements. |
+| Additional engineering | Live hardware gimbal driver, validated vertical avoidance, and live obstacle-aware replanning during launch and landing remain outstanding. Gaps in lidar returns can stop the survey. Loading the final mission and fence still requires QGroundControl. |
+
+## Need real components, even before assembly
+
+| Equipment | What the simulator cannot measure |
+| --- | --- |
+| Flight controller and receiver | Exact board support, firmware, independent pilot mode switch, link-loss behaviour, serial and DDS rates, mission and fence readback, and actual external mode entry and exit. Exercise hardware-in-the-loop before flying. |
+| Stereo pair | Sensor synchronisation, focus, camera calibration, usable range and error at multiple independently measured distances. Repeat on moving inanimate targets. Test low contrast and different light conditions. |
+| Livox sensor | Exact model and driver compatibility, timestamp behaviour, blind regions, sample density and reliable clearance evidence. Collect native scans of known obstacles, open sky, grass, foliage and narrow objects. |
+| Companion computer | Sustained processing latency with both sensors, inference, recording and guidance running together. Measure frame gaps, storage speed, heat, power consumption, boot behaviour and link recovery. |
+| Optional second camera | Mount offsets, mechanical stops, stabilisation, feedback and response delay. The [pointing utility](app/TRACKING.md) outputs requests only. Keep the calibrated stereo pair fixed. |
+
+## Need the assembled aircraft
+
+- [ ] Weigh the complete aircraft with the battery, sensors, computer, antennas, cables and mounts. Check balance, structural loads, cooling, vibration and power draw. The early 700 mm span and 3 kg estimate do not establish payload capacity.
+- [ ] Verify the actual V-tail control allocation, deflection directions, servos, motor controller, power supply, GPS, airspeed and terrain-height sensor. Keep propulsion disconnected for bench checks.
+- [ ] Establish rear-propeller clearance throughout release, flight, touchdown and slide. A low throttle request cannot tell you whether the propeller has stopped.
+- [ ] Validate alignment of the installed camera and scanner against the aircraft body. Measure timing offsets, vibration effects, blocked sectors and the effect of banking on scan coverage.
+- [ ] Establish a supported launch method and measured detector behaviour, motor timing, release heading error, distance to stable climb and missed-launch handling. The simulated force is specific to the simulator.
+- [ ] Measure controllable airspeeds, ground speeds in wind, turn radius, bank, sustained climb and descent, response delay and actual tracking error. Use these measurements to check whether the scanner can see far enough to turn. A 45 m software cap is not a measured working range.
+- [ ] Determine endurance, reserve and return energy with the full payload, including an aborted approach. Verify independent pilot takeover and recovery on the installed system.
+- [ ] Validate recovery on the intended surface. Measure approach path, terrain height accuracy, touchdown scatter, slide distance, propeller clearance, stop and automatic disarm. The simulated ground contact cannot establish any of these.
+- [ ] Compare requested and actual speed, height, course and separation using PX4 logs and independently measured moving test objects. Verify missed detections, conflicting detections, sensor dropouts and abort behaviour under supervision.
+- [ ] For the research protocol, verify any claimed acoustic performance with measurements, establish observation distances and stopping criteria, and record responses independently of the tracker.
+
+## Evidence to retain
+
+Save the station fingerprint, approved mission and fence, PX4 parameters and ULog, guidance log, original stereo recordings, calibration and reference measurements, raw lidar captures, association and sighting tables, annotations, test conditions and pilot observations. Keep exact site coordinates and wildlife records in private storage. Recheck affected measurements after hardware, software or payload changes.

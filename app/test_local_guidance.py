@@ -92,6 +92,20 @@ class Local(unittest.TestCase):
         again=self.planner.step(pose(100.1),sweep(),camera(1),100.1)
         self.assertEqual(again.state,'AVOID')
 
+    def test_diversion_preserves_room_for_next_scan(self):
+        # A shallow feasible turn grazes the inflated map cell in this
+        # scene. A wider legal turn can keep one more cell in reserve.
+        from shapely.geometry import LineString, Point
+        cmd=self.planner.step(pose(),sweep(26.),camera(),100.)
+        l=limits()
+        self.assertEqual(cmd.state,'AVOID')
+        def extra(course):
+            route=LineString([(x,y) for x,y,_ in g._arc(0.,course,l.radius_m,l.horizon_m,l.lead)])
+            return min(route.distance(Point(i*l.cell_m,j*l.cell_m))-radius-l.margin_m
+                       for (i,j),radius in self.planner.contacts.items())
+        self.assertTrue(0<extra(math.radians(16))<l.cell_m)
+        self.assertGreaterEqual(extra(cmd.course),l.cell_m+l.uncertainty_m)
+
     def test_uncertain_space_and_dead_end(self):
         for ev in (replace(sweep(),ranges=(0.,)*72,known=0),sweep(1),sweep(6),
                    replace(sweep(),ranges=(0.,)*72,known=1)):
