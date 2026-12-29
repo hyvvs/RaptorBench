@@ -154,20 +154,23 @@ class Aircraft(Wire):
                              stamp_ns=1_000_000_000+100_000_000*self.tick)
 
 
-@unittest.skipUnless(sys.platform.startswith("linux"),"Linux companion socket")
-class SortieTests(unittest.TestCase):
+class Scenario:
+    profile = staticmethod(site)
+    mission = staticmethod(document)
+    aircraft = Aircraft
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         path = root/"runway.plan"
-        path.write_text(json.dumps(document()))
+        path.write_text(json.dumps(self.mission()))
         end, peer = socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
         peer.setblocking(False)
         self.addCleanup(peer.close)
         self.channel = px4_bridge.Channel(end,runway=True)
         self.addCleanup(self.channel.close)
-        self.wire = w = Aircraft(peer)
+        self.wire = w = self.aircraft(peer)
         vision = NS(start=lambda:None,close=lambda:None,cfg=cfg(),done=threading.Event(),error="",
                     snapshot=lambda:camera(w.tick,t=w.now),folder=root)
         scanner = NS(start=lambda:None,close=lambda:None,snapshot=lambda:w.cloud)
@@ -175,7 +178,7 @@ class SortieTests(unittest.TestCase):
         with patch.object(app.bird_stream,"BirdStream",return_value=vision), \
              patch.object(app.livox_input,"ROSFeed",return_value=scanner):
             self.job = app.Run(replace(limits(),duration_s=1.),path,cfg(),root,"device",13,
-                              "/points","frame",0,"bridge",trusted=True,surveyed=True,automatic=site())
+                              "/points","frame",0,"bridge",trusted=True,surveyed=True,automatic=self.profile())
         self.step = lambda: None
 
     def fly(self):
@@ -197,6 +200,10 @@ class SortieTests(unittest.TestCase):
         self.assertFalse(self.job.can_finish.is_set())
         return [m.command for m in w.commands]
 
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"),"Linux companion socket")
+class SortieTests(Scenario,unittest.TestCase):
     def test_from_ground_to_disarm(self):
         self.assertEqual(self.fly(),[300,176,20],self.job.status)
         self.assertIn("landing and disarm confirmed",self.job.status)

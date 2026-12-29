@@ -167,7 +167,7 @@ def _simple(i, item):
             raise ValueError("Use a zero-parameter DO_LAND_START mission marker.")
         return _Item(_COMMANDS[i], (0,)*7)
     if item["frame"] not in _RELATIVE:
-        raise ValueError("Use altitude relative to home throughout the runway mission.")
+        raise ValueError("Use altitude relative to home throughout the mission.")
     lat, lon, height = _coordinate(p[4:], "Mission item")
     if (type(item.get("AltitudeMode", 1)) is not int or item.get("AltitudeMode", 1) != 1
             or "Altitude" in item and _number(item["Altitude"], "QGC altitude") != height):
@@ -191,7 +191,7 @@ def _local(path, area):
     with source.open("rb") as stream:
         raw = stream.read(1048577)
     if field_area.parse_area(raw) != area:
-        raise ValueError("The runway plan and the reviewed study boundary differ.")
+        raise ValueError("The mission plan and the reviewed study boundary differ.")
     doc = json.loads(raw.decode("utf-8-sig"))
     rally = doc.get("rallyPoints", {"version":1, "points":[]})
     if rally != {"version":1, "points":[]}:
@@ -202,7 +202,7 @@ def _local(path, area):
             type(m.get("vehicleType")) is not int or m["vehicleType"] != c.MAV_TYPE_FIXED_WING or
             not isinstance(m.get("items"), list)):
         raise ValueError("Choose a QGroundControl v2 mission for a PX4 fixed wing.")
-    home = _coordinate(m.get("plannedHomePosition"), "Surveyed runway start")
+    home = _coordinate(m.get("plannedHomePosition"), "Surveyed launch position")
     items = m["items"]
     if len(items) == 3 and isinstance(items[2],dict) and items[2].get("type") == "ComplexItem":
         items = items[:2] + _landing(items[2])
@@ -213,7 +213,7 @@ def _local(path, area):
 
 def _match(items, expected):
     if len(items) != len(expected):
-        raise ValueError("Uploaded mission length differs from the runway plan.")
+        raise ValueError("Uploaded mission length differs from the selected plan.")
     compared = []
     for i, (m, local) in enumerate(zip(items, expected)):
         if (not isinstance(m, c.MAVLink_mission_item_int_message) or m.get_msgbuf()[:1] != b"\xfd"
@@ -228,20 +228,20 @@ def _match(items, expected):
         tolerance = 0 if i == 2 else 1
         if (p[:4] != local.params[:4] or p[6] != local.params[6] or
                 any(abs(p[j]-local.params[j]) > tolerance for j in (4,5))):
-            raise ValueError(f"PX4 item {i+1} differs from the selected runway plan.")
+            raise ValueError(f"PX4 item {i+1} differs from the selected mission plan.")
         compared.append(_Item(m.command, p))
     return tuple(compared)
 
 
-def _check_px4(params, area, home, limits, site):
+def _check_px4(params, area, home, limits, site, *, wheels=True):
     for name, kind in PARAMS.items():
         v = params.get(name)
         if type(v) is not kind or not math.isfinite(v):
             raise ValueError(f"Missing, invalid or incorrectly typed PX4 parameter {name}.")
-    for name, expected in (("RWTO_TKOFF", 1), ("FW_W_EN", 1), ("RTL_TYPE", 1),
+    for name, expected in (("RWTO_TKOFF", int(wheels)), ("FW_W_EN", int(wheels)), ("RTL_TYPE", 1),
                            ("FW_LND_USETER", 1), ("FW_LND_ABORT", 3)):
         if params[name] != expected:
-            raise ValueError(f"Runway mode requires {name} = {expected}.")
+            raise ValueError(f"The selected launch profile requires {name} = {expected}.")
     if not 0 < params["COM_DISARM_LAND"] < site.recovery_timeout_s:
         raise ValueError("Check automatic post-landing disarm and recovery timeout.")
     if not (1 <= params["FW_LND_ANG"] <= 45 and 0 <= params["FW_LND_TD_OFF"] <= 10
@@ -250,7 +250,7 @@ def _check_px4(params, area, home, limits, site):
     if not limits.radius_m <= abs(params["NAV_LOITER_RAD"]) <= 10000:
         raise ValueError("PX4 return orbit fails the tested turn radius or parameter range.")
     outer = area._include
-    start = area._project(home[:2], "Runway start")
+    start = area._project(home[:2], "Launch position")
     far = max(math.dist(start,p) for p in outer.points) + (outer.radius or 0.)
     h, v = params["GF_MAX_HOR_DIST"], params["GF_MAX_VER_DIST"]
     if ((h != 0 and h <= far + site.start_error_m)
@@ -260,7 +260,7 @@ def _check_px4(params, area, home, limits, site):
 
 def _convex(area):
     if len(area.shapes) != 1:
-        raise ValueError("Runway return requires one inclusion fence without exclusions.")
+        raise ValueError("Direct return requires one inclusion fence without exclusions.")
     vertices = area._include.points
     directions = set()
     for a,b in area._include.edges:
@@ -390,11 +390,11 @@ def review(path, items, area, limits, site, params):
 
 def verify_start(plan, site, position, yaw):
     """Verify fresh ground coordinates (lat, lon, AMSL) and true yaw radians."""
-    lat, lon, alt = _coordinate(position, "Current runway position")
+    lat, lon, alt = _coordinate(position, "Current launch position")
     yaw = _number(yaw, "True yaw")
-    east,north = _plane(plan.start[:2])((lat,lon), "Current runway position")
+    east,north = _plane(plan.start[:2])((lat,lon), "Current launch position")
     heading = math.radians(site.heading_deg)
     error = math.remainder(yaw-heading, math.tau)
     if (math.hypot(east,north) > site.start_error_m or abs(alt-plan.start[2]) > site.height_error_m
             or abs(yaw) > math.pi + 1e-5 or abs(error) > math.radians(site.heading_error_deg)):
-        raise ValueError("Aircraft position, elevation or heading differs from the runway start.")
+        raise ValueError("Aircraft position, elevation or heading differs from the surveyed launch point.")

@@ -30,7 +30,8 @@ class Sortie:
 
     def execute(self):
         p, r = self.pilot, self.run
-        self.event(phase="RUNWAY REVIEW",site=asdict(self.site),plan=asdict(p.plan),
+        self.event(phase="HAND LAUNCH REVIEW" if p.hand else "RUNWAY REVIEW",
+                   site=asdict(self.site),plan=asdict(p.plan),
                    px4_plan_ids=p.ids,px4_parameters=p.params)
         # Keep the display live and the launch cancellable while checking
         # the stationary aircraft. Never count down a second time.
@@ -39,8 +40,13 @@ class Sortie:
             p.pump()
             self.inputs()
             p._ground()
-            r.status = f"ARM AND TAKE OFF in {max(1,math.ceil(end-time.monotonic()))} s. Stop to cancel."
-        r.status = "Requesting arming and runway takeoff. Pilot monitor PX4."
+            seconds = max(1,math.ceil(end-time.monotonic()))
+            if p.hand:
+                r.status = f"ARM LAUNCH DETECTION in {seconds} s. Keep still. Stop to cancel."
+            else:
+                r.status = f"ARM AND TAKE OFF in {seconds} s. Stop to cancel."
+        r.status = ("Arming requested. Treat the propeller as live." if p.hand else
+                    "Requesting arming and runway takeoff. Pilot monitor PX4.")
         p.launch(self.inputs)
         self.event(phase="MISSION START REQUESTED")
         self.launch_deadline = time.monotonic()+self.site.launch_timeout_s
@@ -53,13 +59,23 @@ class Sortie:
                 raise TimeoutError("Launch or arrival at the survey hold timed out.")
             if now > p.deadline + 1 and not p.armed:
                 raise ValueError("Missing armed Mission confirmation.")
+            if p.hand:
+                for state,stamp,sequence in p.hand.events:
+                    self.event(phase="LAUNCH EVENT",detector=state,boot_ms=stamp,sequence=sequence)
+                p.hand.events.clear()
+                if p.hand.disarmed_before_flight:
+                    self.event(phase="DISARMED BEFORE CONFIRMED FLIGHT")
+                    r.status = p.hand.note(p)
+                    return
             if p.at_anchor():
                 stable_since = now if stable_since is None else stable_since
                 if now-stable_since >= 1.:
                     break
             else:
                 stable_since = None
-            if p.armed:
+            if p.hand:
+                r.status = p.hand.note(p)
+            elif p.armed:
                 r.status = "PX4 Mission · Climbing to survey hold" if p.in_air else "PX4 armed · Runway takeoff"
         r.status = "PX4 survey hold · Rechecking the uploaded plan and fence."
         self.event(phase="HOLD")
@@ -135,14 +151,18 @@ class Sortie:
             p.pump()
             elapsed = time.monotonic()-start
             if p.landed():
-                self.event(phase="LANDED AND DISARMED")
-                r.status = "Runway landing and disarm confirmed by PX4 telemetry. " + reason + "."
+                gps = p.link.seen["GLOBAL_POSITION_INT"][2]
+                self.event(phase="LANDED AND DISARMED",latitude=gps.lat/1e7,longitude=gps.lon/1e7,
+                           altitude_amsl_m=gps.alt/1000,boot_ms=gps.time_boot_ms)
+                place = "Landing patch arrival" if p.hand else "Runway landing"
+                r.status = place + " and disarm confirmed by PX4 telemetry. " + reason + "."
                 return
             if p.returning and p.pending is None:
                 if not confirmed:
                     self.event(phase="RETURN CONFIRMED")
                     confirmed = True
-                r.status = "PX4 Return · Monitoring approach, touchdown and automatic disarm."
+                r.status = ("PX4 Return · Monitoring belly approach, stop on the patch and disarm."
+                            if p.hand else "PX4 Return · Monitoring approach, touchdown and automatic disarm.")
             elif elapsed > 3.:
                 raise TimeoutError("PX4 Return not confirmed.")
             if elapsed > self.site.recovery_timeout_s:

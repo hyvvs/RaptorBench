@@ -1,12 +1,14 @@
-# Raptor Bench 4.7 · Automatic runway survey
+# Raptor Bench 4.8 · Hand launch and belly landing
 
-**[Field workflow](app/INTEGRATED.md)** · **[Runway and mission requirements](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
+**[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
-Open **Map & aircraft → Integrated survey → Field**. With a saved station, choose the bird, viewing distance and surveyed site plan. Select **Automatic runway** and review the field checks. **Start · Arm and fly** authorizes arming, takeoff, survey, return and landing in a single session. The pilot-selected workflow remains available.
+Open **Map & aircraft → Integrated survey → Field**. Choose the saved station, bird, viewing distance and surveyed site plan. **Hand + belly** uses PX4's fixed-wing launch detector for a manual release and a separate landing patch for automatic recovery. It requires no runway or wheels. The landing direction and elevation can differ from launch. **Pilot** and **Automatic runway** remain available.
 
-This is experimental software with real PX4 flight commands. A technician must prepare a wheeled fixed wing and a surveyed site with a matching runway mission and fence already on PX4. The geofence alone cannot define an approach. During the survey the aircraft searches without waypoints, follows a selected bird using stereo measurements and checks local paths against Livox scans. PX4 controls takeoff and recovery on the prepared mission. The independent RC pilot remains responsible for intervention.
+This is experimental software with real PX4 flight commands. **Start · Arm launch detection** can arm the aircraft. Acceleration can start the propeller. A rear pusher needs verified clearance for the person's hand and for ground contact. The app cannot detect physical clearance or verify stopped blades. Keep propulsion disconnected in bench tests.
 
-Hardware, the ROS 2 build, real aircraft dynamics and landing performance remain unverified. Keep propulsion disconnected in bench tests. No flight profile, field data or detector weights are included.
+A technician must prepare a compatible airframe and surveyed mission and install the matching fence and mission on PX4. Raptor Bench uses stereo and Livox to choose local paths during the airborne survey. PX4 controls takeoff and recovery on the prepared mission. The independent RC pilot remains responsible for intervention.
+
+Hardware, ROS 2 node compilation, real aircraft dynamics and landing performance remain unverified. No aircraft-specific flight settings, field data or detector weights are included.
 
 ## Start here
 
@@ -26,6 +28,7 @@ Choose **Setup → Install desktop** for camera, calibration and planning tools 
 
 | Component | Capabilities | Main files |
 | --- | --- | --- |
+| [Hand + belly](app/FIELD_PLAN.md) | Launch detector checks, hand release monitoring, independent approach and slide footprint, landing and disarm confirmation | [field_plan.py](app/field_plan.py), [hand_launch.py](app/hand_launch.py), [runway_session.py](app/runway_session.py) |
 | [Automatic runway](app/RUNWAY_PLAN.md) | Mission and site validation, start, handover, return request and landing confirmation | [runway_plan.py](app/runway_plan.py), [runway_link.py](app/runway_link.py), [runway_session.py](app/runway_session.py) |
 | [Integrated survey](app/INTEGRATED.md) | Combined camera, telemetry, geofence, local path planning and live PX4 mode | [integrated_session.py](app/integrated_session.py), [local_guidance.py](app/local_guidance.py), [bridge.cpp](ros2/raptor_px4/src/bridge.cpp) |
 | [Vision](app/CAMERA_SETUP.md) | Local cameras and clips, user-supplied YOLO models and native labels, image tracking and calibrated stereo range estimates | [perception.py](app/perception.py), [stereo.py](app/stereo.py) |

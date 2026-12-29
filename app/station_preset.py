@@ -18,6 +18,7 @@ else:
     import bird_stream, local_guidance, model_catalog
 
 FORMAT = "RaptorBench/station-v1"
+FIELD_FORMAT = "RaptorBench/station-v2"
 FILES = ("camera", "fence", "bridge")
 FIELDS = (*FILES, "output", "port", "sysid", "topic", "frame", "lidar_id", "desired", "minimum")
 _TOP = {"format","settings","files","bird","limits","runway"}
@@ -32,6 +33,7 @@ class Preset:
     limits: local_guidance.Limits
     runway: object | None
     camera: object
+    field: object | None = None
 
 
 def fingerprint(path):
@@ -64,7 +66,13 @@ def _numbers(data, fields):
 
 
 def _decode(data):
-    if not isinstance(data,dict) or set(data)!=_TOP or data["format"]!=FORMAT:
+    if not isinstance(data,dict):
+        raise ValueError("Choose a Raptor Bench station template.")
+    # Keep v1 runway and pilot files compatible. A v2 hand-launch template
+    # carries exactly one field site and cannot mix in runway settings.
+    hand = data.get("format")==FIELD_FORMAT
+    keys = (_TOP-{"runway"}) | {"field"} if hand else _TOP
+    if set(data)!=keys or (not hand and data["format"]!=FORMAT):
         raise ValueError("Choose a Raptor Bench station template.")
     v = data["settings"]
     if (not isinstance(v,dict) or set(v)!=set(FIELDS) or
@@ -89,8 +97,16 @@ def _decode(data):
     bird = model_catalog.Selection.from_dict(data["bird"])
     _numbers(data["limits"],local_guidance.FIELDS)
     limits = local_guidance.Limits(**data["limits"])
-    runway = None
-    if data["runway"] is not None:
+    runway = field = None
+    if hand:
+        if __package__:
+            from . import field_plan
+        else:
+            import field_plan
+        _numbers(data["field"],field_plan.FIELDS)
+        field = field_plan.Site(**data["field"])
+        field.check(limits)
+    elif data["runway"] is not None:
         if __package__:
             from . import runway_plan
         else:
@@ -100,17 +116,21 @@ def _decode(data):
         runway.check(limits)
     camera = bird_stream.load(v["camera"])
     verify(v,camera,files)
-    return Preset(v,files,bird,limits,runway,camera)
+    return Preset(v,files,bird,limits,runway,camera,field)
 
 
-def save(path, values, files, selection, limits, runway=None):
+def save(path, values, files, selection, limits, runway=None, *, field=None):
     """Write a new owner-only file containing just the allowed station settings."""
     settings = {k:str(values[k]).strip() for k in FIELDS}
     for key in ("minimum","desired"):
         settings[key] = str(float(settings[key].replace(",",".")))
-    data = dict(format=FORMAT, settings=settings, files=dict(files),
-                bird=selection.to_dict(),limits=asdict(limits),
-                runway=asdict(runway) if runway is not None else None)
+    if field is not None and runway is not None:
+        raise ValueError("Save hand launch and runway plans in separate station files.")
+    data = dict(settings=settings,files=dict(files),bird=selection.to_dict(),limits=asdict(limits))
+    if field is not None:
+        data.update(format=FIELD_FORMAT,field=asdict(field))
+    else:
+        data.update(format=FORMAT,runway=asdict(runway) if runway is not None else None)
     _decode(data)
     encoded = json.dumps(data,allow_nan=False,indent=2).encode("utf-8")
     if len(encoded)>_MAX:

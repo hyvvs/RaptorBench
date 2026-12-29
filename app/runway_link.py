@@ -1,4 +1,4 @@
-"""One reviewed PX4 runway sortie. No plan, parameter or direct actuator writes.
+"""One reviewed PX4 runway or hand-launch sortie. No plan, parameter or direct actuator writes.
 
 Mission start can arm the aircraft. Only the explicit automatic workflow
 constructs this link. Each request is single-use, with a specific source
@@ -13,9 +13,9 @@ import time
 from pymavlink.dialects.v20 import common as c
 
 if __package__:
-    from . import flight_input, runway_plan, survey_link
+    from . import field_plan, flight_input, hand_launch, runway_plan, survey_link
 else:
-    import flight_input, runway_plan, survey_link
+    import field_plan, flight_input, hand_launch, runway_plan, survey_link
 
 MISSION = (survey_link.AUTO, survey_link.MISSION)
 RETURN = (survey_link.AUTO, survey_link.RTL)
@@ -36,8 +36,8 @@ def _extensions(packet, offset, count):
     return struct.unpack_from("<" + "I"*count, payload, offset)
 
 
-def _parameter(m):
-    kind = runway_plan.PARAMS[m.param_id]
+def _parameter(m, types):
+    kind = types[m.param_id]
     if kind is int and m.param_type == c.MAV_PARAM_TYPE_INT32:
         return struct.unpack("<i",struct.pack("<f",m.param_value))[0]
     if kind is float and m.param_type == c.MAV_PARAM_TYPE_REAL32 and math.isfinite(m.param_value):
@@ -48,7 +48,7 @@ def _parameter(m):
 class _Wire(flight_input._Readback):
     def _send(self, packet):
         kind = packet.get_type()
-        if (kind == "PARAM_REQUEST_READ" and packet.param_id in runway_plan.PARAMS or
+        if (kind == "PARAM_REQUEST_READ" and packet.param_id in self.types or
                 kind in ("MISSION_REQUEST_LIST", "MISSION_REQUEST_INT", "MISSION_ACK") and
                 packet.mission_type in (c.MAV_MISSION_TYPE_MISSION, c.MAV_MISSION_TYPE_RALLY)
                 and (kind != "MISSION_ACK" or packet.type == c.MAV_MISSION_ACCEPTED)):
@@ -58,13 +58,13 @@ class _Wire(flight_input._Readback):
         # Includes rejecting arbitrary COMMAND_LONG via inherited helpers.
         return super()._send(packet)
 
-    def download_runway(self):
+    def download_site(self):
         end = time.monotonic()+12
         params = {}
-        for name in runway_plan.PARAMS:
+        for name in self.types:
             item = self._ask(c.MAVLink_param_request_read_message(self.system,1,name.encode(),-1),
                              "PARAM_VALUE",end,lambda m: m.param_id == name)
-            params[name] = _parameter(item)
+            params[name] = _parameter(item, self.types)
         items = []
         try:
             for kind in (c.MAV_MISSION_TYPE_RALLY,c.MAV_MISSION_TYPE_MISSION):
@@ -73,10 +73,10 @@ class _Wire(flight_input._Readback):
                                   "MISSION_COUNT",end,lambda m: m.mission_type == kind)
                 if kind == c.MAV_MISSION_TYPE_RALLY:
                     if count.count:
-                        raise ValueError("A rally point could divert PX4 away from the runway.")
+                        raise ValueError("A rally point could divert PX4 away from the landing site.")
                 else:
                     if count.count != 5:
-                        raise ValueError("Expected the five-item runway mission.")
+                        raise ValueError("Expected the five-item fixed-wing mission.")
                     for seq in range(count.count):
                         req = c.MAVLink_mission_request_int_message(self.system,1,seq,kind)
                         items.append(self._ask(req,"MISSION_ITEM_INT",end,lambda m:m.seq == seq))
@@ -86,11 +86,15 @@ class _Wire(flight_input._Readback):
         return items, params
 
 
-class RunwayPilot(flight_input.PilotLink):
+class AutomaticPilot(flight_input.PilotLink):
     wire_type = _Wire
 
     def __init__(self, port, system, cancel, fence_path, limits, site, channel):
+        if type(site) not in (field_plan.Site,runway_plan.Site):
+            raise ValueError("Unrecognised automatic launch profile.")
         site.check(limits)
+        self.hand = hand_launch.Monitor(site) if type(site) is field_plan.Site else None
+        self.profile = field_plan if self.hand else runway_plan
         self.site, self.channel = site, channel
         self.phase = "GROUND"
         self.plan = self.ids = self.params = self.base_mode = None
@@ -99,7 +103,10 @@ class RunwayPilot(flight_input.PilotLink):
         self.last_progress = 0
         self.return_due = False
         super().__init__(port,system,cancel,fence_path,limits,fence_health=channel.fence_health)
-        runway_plan.load(self.guard.path,self.area,limits,site)
+        self.link.types = dict(self.profile.PARAMS)
+        if self.hand:
+            self.link.types.update(hand_launch.PARAMS)
+        self.profile.load(self.guard.path,self.area,limits,site)
 
     def _current(self,m):
         ids = _extensions(m,6,3)
@@ -118,22 +125,33 @@ class RunwayPilot(flight_input.PilotLink):
         return ids
 
     def _home(self, home):
-        # The aircraft diverges from runway heading after launch. This
+        # The aircraft diverges from launch heading in flight. This
         # comparison checks home coordinates only, using the surveyed bearing.
         yaw = math.remainder(math.radians(self.site.heading_deg),math.tau)
-        runway_plan.verify_start(self.plan,self.site,
+        self.profile.verify_start(self.plan,self.site,
                                   (home.latitude/1e7,home.longitude/1e7,home.altitude/1000),yaw)
 
     def _heartbeat(self,m):
         armed = bool(m.base_mode & c.MAV_MODE_FLAG_SAFETY_ARMED)
         mode = survey_link.mode(m)
+        # PX4 can revert to UNINIT after disarming when a ground check
+        # fails. Accept it only where no further flight request can follow.
+        passive = self.hand and not armed and (
+            self.phase=="TAKEOFF" and self.armed and not self.hand.air_transition or
+            self.phase=="RECOVERY" and self.returning)
+        expected = c.MAV_STATE_ACTIVE if armed else c.MAV_STATE_STANDBY
         if (not m.base_mode & c.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED or
-                m.system_status != (c.MAV_STATE_ACTIVE if armed else c.MAV_STATE_STANDBY)):
+                (m.system_status != expected and not (passive and m.system_status==c.MAV_STATE_UNINIT))):
             raise ValueError("Unexpected PX4 state.")
         if self.phase == "GROUND":
             if armed or mode != self.base_mode:
                 raise ValueError("Pilot state changed before launch.")
         elif self.phase == "TAKEOFF":
+            if self.hand and self.armed and not armed and not self.hand.air_transition:
+                self.hand.disarmed_before_flight = True
+                return
+            if self.hand and self.hand.disarmed_before_flight:
+                raise ValueError("Unexpected rearm after launch cancellation.")
             if not self.armed and not armed and mode == self.base_mode:
                 return
             if not armed or mode != MISSION:
@@ -164,6 +182,11 @@ class RunwayPilot(flight_input.PilotLink):
             kind = m.get_type()
             if kind == "BAD_DATA":
                 raise ValueError("Invalid MAVLink stream.")
+            # Older pymavlink versions keep EVENT as an opaque v2 frame
+            # with dummy source fields. The decoder checks the actual header.
+            if self.hand and self.phase == "TAKEOFF" and kind in ("EVENT","UNKNOWN_410"):
+                self.hand.observe(m,self.link.system)
+                return
             if m.get_srcComponent()!=1 or m.get_srcSystem()!=self.link.system:
                 return
             if m.get_msgbuf()[0]!=0xfd:
@@ -174,6 +197,12 @@ class RunwayPilot(flight_input.PilotLink):
                 if time.monotonic() > self.deadline or m.result != c.MAV_RESULT_ACCEPTED:
                     raise ValueError(f"PX4 request {m.command} rejected or late. Result {m.result}.")
                 self.last_ack, self.pending = self.pending, None
+            if self.phase=="RECOVERY" and self.hand:
+                # A second packet in the same read cannot hide renewed
+                # movement or an interrupted touchdown report.
+                if (kind=="EXTENDED_SYS_STATE" and m.landed_state!=GROUND or
+                        kind=="GLOBAL_POSITION_INT" and max(math.hypot(m.vx,m.vy),abs(m.vz))>50):
+                    self.hand.reset_stop()
             if kind == "HEARTBEAT":
                 self._heartbeat(m)
             elif kind == "MISSION_CURRENT":
@@ -189,9 +218,11 @@ class RunwayPilot(flight_input.PilotLink):
                 if m.mission_type not in (0,1,2) or _extensions(m,5,1)[0] != self.ids[m.mission_type]:
                     raise ValueError("PX4 download and active plan IDs disagree.")
             elif kind == "PARAM_VALUE" and self.params and m.param_id in self.params:
-                if _parameter(m) != self.params[m.param_id]:
-                    raise ValueError("Runway or recovery settings changed.")
+                if _parameter(m, self.link.types) != self.params[m.param_id]:
+                    raise ValueError("Launch or recovery settings changed.")
             elif kind == "EXTENDED_SYS_STATE" and self.phase == "TAKEOFF":
+                if self.hand:
+                    self.hand.landed_state(m.landed_state)
                 if m.landed_state == AIR:
                     self.in_air = True
                 elif self.in_air or m.landed_state not in (GROUND,c.MAV_LANDED_STATE_TAKEOFF):
@@ -228,9 +259,11 @@ class RunwayPilot(flight_input.PilotLink):
         proof = super().inspect()
         self.ground_token = self._generation()
         self._watch = False
-        items, self.params = self.link.download_runway()
+        items, self.params = self.link.download_site()
         self._require_open()
-        self.plan = runway_plan.review(self.guard.path,items,self.area,self.limits,self.site,self.params)
+        if self.hand:
+            self.hand.configure(self.params)
+        self.plan = self.profile.review(self.guard.path,items,self.area,self.limits,self.site,self.params)
         self._ground()
         return proof + " " + self.plan.report
 
@@ -246,7 +279,7 @@ class RunwayPilot(flight_input.PilotLink):
         a = self.link.fresh("ATTITUDE",.35)
         if max(abs(g.vz),math.hypot(g.vx,g.vy)) > 50 or abs(g.time_boot_ms-a.time_boot_ms)>200:
             raise ValueError("Require a stationary aircraft and current position and attitude.")
-        runway_plan.verify_start(self.plan,self.site,(g.lat/1e7,g.lon/1e7,g.alt/1000),a.yaw)
+        self.profile.verify_start(self.plan,self.site,(g.lat/1e7,g.lon/1e7,g.alt/1000),a.yaw)
         if not self.channel.fence_health() or self.channel.vehicle != "GROUND":
             raise ValueError("PX4 must confirm ground, RC, fence and preflight readiness.")
 
@@ -294,6 +327,8 @@ class RunwayPilot(flight_input.PilotLink):
         self.deadline = time.monotonic()+2.
         if phase != "ENTERING":
             self._watch = None
+        if self.hand and phase=="TAKEOFF":
+            self.hand.start(wire.fresh("ATTITUDE",.35))
         if phase == "RECOVERY":
             # The mode process exits on deactivation. No further commands or
             # fence health assertions are made. Observe landing independently.
@@ -322,13 +357,15 @@ class RunwayPilot(flight_input.PilotLink):
         g = self.link.fresh("GLOBAL_POSITION_INT",.35)
         land = self.link.fresh("EXTENDED_SYS_STATE",2.5)
         self.battery()
+        if self.hand and self.hand.disarmed_before_flight:
+            raise ValueError("PX4 disarmed before launch. No automatic retry.")
         if not (self.armed and self.last_ack==START and self.in_air and
                 self.channel.vehicle == "MISSION" and survey_link.mode(h) == MISSION and
                 progress.seq==1 and progress.mission_state==c.MISSION_STATE_ACTIVE and
                 land.landed_state == AIR):
             return False
         if abs((g.alt-g.relative_alt)/1000-self.plan.start[2]) > self.site.height_error_m:
-            raise ValueError("Airborne PX4 home elevation disagrees with the surveyed runway.")
+            raise ValueError("Airborne PX4 home elevation disagrees with the surveyed launch point.")
         lat,lon,alt = self.plan.anchor
         xy = self.area._project((g.lat/1e7,g.lon/1e7),"Aircraft")
         distance = math.dist(xy,self.area._project((lat,lon),"Hold"))
@@ -358,7 +395,7 @@ class RunwayPilot(flight_input.PilotLink):
         self._request(RECOVER,guard)
 
     def landed(self):
-        """Require observed RTL, touchdown near the strip and a later disarm."""
+        """Require observed RTL, touchdown at the site and a later disarm."""
         self._require_open()
         if self.phase!="RECOVERY" or self.last_ack!=RECOVER or not self.returning:
             return False
@@ -371,6 +408,13 @@ class RunwayPilot(flight_input.PilotLink):
                 any(link.seen[k][1]<=self.recovery_counter for k in
                     ("HEARTBEAT","GLOBAL_POSITION_INT","EXTENDED_SYS_STATE"))):
             return False
+        if self.hand:
+            # Landing can be at another bearing and elevation. Verify the
+            # resting position in patch coordinates instead of runway axes.
+            if not self.hand.check_stopped(g):
+                return False
+            self.profile.verify_landing(self.plan,self.site,(g.lat/1e7,g.lon/1e7,g.alt/1000))
+            return True
         if max(math.hypot(g.vx,g.vy),abs(g.vz)) > 50:
             return False
         xy = self.area._project((g.lat/1e7,g.lon/1e7),"Touchdown")
@@ -383,3 +427,7 @@ class RunwayPilot(flight_input.PilotLink):
                 abs(g.alt/1000-self.plan.land[2])>self.site.height_error_m):
             raise ValueError("Disarmed away from the expected runway. Check the aircraft.")
         return True
+
+
+# Keep the original programmatic entry point for 4.7 integrations.
+RunwayPilot = AutomaticPilot

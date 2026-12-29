@@ -1,6 +1,6 @@
 """One integrated survey, with a dedicated MAVLink input and ROS 2 mode output.
 
-The optional runway session can arm, launch, enter survey and request
+An optional automatic session can arm, launch, enter survey and request
 recovery. Pilot-selected sessions retain the separate read-only serial link.
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ class Driver:
     def __init__(self, pilot, channel, scanner, camera, limits, guard, log, *, return_margin=None):
         self.pilot, self.channel, self.scanner, self.camera = pilot, channel, scanner, camera
         self.limits, self.guard, self.log = limits, guard, log
-        self.runway = return_margin is not None
+        self.automatic = return_margin is not None
         self.planner = local_guidance.Planner(pilot.area, limits, camera.cfg, return_margin=return_margin)
         self.cloud = self.sent = None
 
@@ -49,7 +49,7 @@ class Driver:
         channel = self.channel
         if not channel.fence_health():
             raise ValueError("PX4 has no current fence status.")
-        if not self.runway and channel.active and time.monotonic()-channel.activated >= self.limits.duration_s:
+        if not self.automatic and channel.active and time.monotonic()-channel.activated >= self.limits.duration_s:
             raise ValueError("Study time limit reached. Pilot take over.")
 
     def tick(self):
@@ -68,7 +68,7 @@ class Driver:
         scan = horizon_scan.evidence(raw, roll=p.roll, pitch=p.pitch, now=time.monotonic(),
                                      max_m=l.scan_range_m, half_height_m=l.half_height_m,
                                      cell_m=l.cell_m, uncertainty_m=l.uncertainty_m, start_m=l.mapped_m)
-        if (self.runway and not c.active and not scan.known and
+        if (self.automatic and not c.active and not scan.known and
                 (scan.nearest_m is None or scan.nearest_m > l.scan_range_m)):
             raise NoSurveyCoverage("No supported scan sectors at survey hold.")
         # No pending setpoint has been flown while priming. Start each
@@ -126,11 +126,11 @@ class Run:
         self.can_finish, self.finish_requested = threading.Event(), threading.Event()
         if automatic is not None:
             if __package__:
-                from .runway_plan import Site
+                from . import field_plan, runway_plan
             else:
-                from runway_plan import Site
-            if not isinstance(automatic, Site):
-                raise ValueError("Automatic operation requires a reviewed runway configuration.")
+                import field_plan, runway_plan
+            if type(automatic) not in (runway_plan.Site, field_plan.Site):
+                raise ValueError("Automatic operation requires a reviewed launch and recovery site.")
             automatic.check(config)
         self.cancel = threading.Event()
         self.status = "Connecting while disarmed."
@@ -151,7 +151,7 @@ class Run:
 
     def prepare(self):
         if self.automatic is not None:
-            raise ValueError("Automatic runway control is already selected.")
+            raise ValueError("Automatic control is already selected.")
         if not self.ready.is_set() or self.prepared.is_set() or self.cancel.is_set() or self.done.is_set():
             raise ValueError("Finish the disarmed review first. Only one preparation is allowed.")
         self.prepared.set()
@@ -250,6 +250,8 @@ class Run:
                 self.camera.start()
                 port = stack.enter_context(serial.Serial(
                     self.port, 115200, timeout=.005, write_timeout=.18, exclusive=True))
+                # The 4.7 bridge protocol calls its extended health
+                # handshake "runway". Both automatic profiles need it.
                 channel = px4_bridge.Channel.spawn(self.bridge, self.system, runway=self.automatic is not None)
                 stack.callback(channel.close)
                 if self.automatic is None:
@@ -260,7 +262,7 @@ class Run:
                         from . import runway_link, runway_session
                     else:
                         import runway_link, runway_session
-                    pilot = runway_link.RunwayPilot(port, self.system, self.cancel, self.fence,
+                    pilot = runway_link.AutomaticPilot(port, self.system, self.cancel, self.fence,
                                                     self.config, self.automatic, channel)
                 proof = self._connect(pilot, channel)
                 log = (self.camera.folder / "guidance.jsonl").open("x", encoding="utf-8")

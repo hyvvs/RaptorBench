@@ -1,4 +1,4 @@
-> **4.7 experimental** · For the new aircraft controller see [Integrated survey](INTEGRATED.md). The 4.5 panels below remain available separately.
+> **4.8 experimental** · For the new aircraft controller see [Integrated survey](INTEGRATED.md). The 4.5 panels below remain available separately.
 
 # Raptor Bench 4.5
 

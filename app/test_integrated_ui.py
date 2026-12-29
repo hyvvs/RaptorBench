@@ -123,7 +123,8 @@ class Desktop(unittest.TestCase):
         mocks={"picker":stack.enter_context(patch.object(panel,"_picker")).return_value}
         for name in ("Tk","Frame","StringVar","BooleanVar","Checkbutton","Label","ttk.Style",
                      "ttk.Frame","ttk.Label","ttk.Combobox","ttk.Notebook","ttk.Entry",
-                     "ttk.Button","ttk.Radiobutton","filedialog.askopenfilename","messagebox.showwarning"):
+                     "ttk.Button","ttk.Radiobutton","filedialog.askopenfilename",
+                     "filedialog.asksaveasfilename","messagebox.showwarning","messagebox.showinfo"):
             mocks[name]=stack.enter_context(patch("tkinter."+name))
         mocks["StringVar"].side_effect=Variable
         mocks["BooleanVar"].side_effect=Variable
@@ -139,7 +140,12 @@ class Desktop(unittest.TestCase):
             for f in (run,create,ports,spawn,load):
                 f.assert_not_called()
 
-    def example_station(self):
+    def example_station(self,hand=False):
+        if hand:
+            if __package__:
+                from . import test_field_plan as sample
+            else:
+                import test_field_plan as sample
         setup=self.root/"camera.json"
         calibration=self.root/"calibration.json"
         calibration.write_text("{}")
@@ -151,7 +157,7 @@ class Desktop(unittest.TestCase):
                                 desired=60.,minimum=12.)
         station.save_profile(setup,camera)
         fence=self.root/"mission.plan"
-        fence.write_text(json.dumps(plan()))
+        fence.write_text(json.dumps(sample.document() if hand else plan()))
         bridge=self.root/"bridge"
         bridge.touch(mode=0o700)
         values=dict(camera=setup,fence=fence,bridge=bridge,output=self.root,
@@ -159,10 +165,10 @@ class Desktop(unittest.TestCase):
                     lidar_id="7",desired="58,5",minimum="12")
         files={k:file_digest(values[k]) for k in station_preset.FILES}
         files["calibration"]=file_digest(calibration)
-        site=example_site()
+        site=sample.site() if hand else example_site()
         path=self.root/"station.json"
         station_preset.save(path,values|dict(trusted=True,password="not persisted",mode="automatic"),
-                            files,selection,example_limits(),site)
+                            files,selection,example_limits(),**{"field" if hand else "runway":site})
         return path,values,files,camera,selection,site
 
     def test_templates_are_private_untrusted_and_bound_to_reviewed_files(self):
@@ -210,7 +216,7 @@ class Desktop(unittest.TestCase):
             panel.main()
             actions={kw["text"]:kw["command"] for _,kw in fake["ttk.Button"].call_args_list}
             poll=fake["Tk"].return_value.after.call_args.args[1]
-            auto=fake["ttk.Radiobutton"].call_args_list[-1].kwargs
+            auto=next(k for _,k in fake["ttk.Radiobutton"].call_args_list if k["value"]=="automatic")
             approvals=[args.kwargs["variable"] for args in fake["Checkbutton"].call_args_list]
             start=actions["Start  ·  Arm and fly"]
             finish=actions["Finish & land"]
@@ -232,7 +238,7 @@ class Desktop(unittest.TestCase):
                 var.set(True)
             start()
             create.assert_not_called()
-            for var in approvals:
+            for var in approvals[:3]:
                 var.set(True)
             actions["Connect while disarmed"]()
             create.assert_not_called()
@@ -258,6 +264,92 @@ class Desktop(unittest.TestCase):
             job.done.set()
             poll()
             self.assertEqual(auto["variable"].get(),"pilot")
+            self.assertFalse(any(v.get() for v in approvals))
+
+    def test_hand_template_is_unarmed_and_cannot_mix_workflows(self):
+        path,values,files,camera,bird,field=self.example_station(hand=True)
+        saved=station_preset.load(path)
+        self.assertEqual(saved.field,field)
+        self.assertIsNone(saved.runway)
+        payload=json.loads(path.read_text())
+        self.assertEqual(payload["format"],station_preset.FIELD_FORMAT)
+        self.assertNotIn("runway",payload)
+        self.assertNotIn("launch_ready",payload)
+        other=self.root/"invalid.json"
+        with self.assertRaises(ValueError):
+            station_preset.save(other,values,files,bird,example_limits(),example_site(),field=field)
+        for change in (dict(field=None),dict(format=station_preset.FORMAT),dict(field_clear=True),
+                       dict(runway=None),dict(field=asdict(example_site()))):
+            other.write_text(json.dumps(payload|change))
+            with self.assertRaises(ValueError):
+                station_preset.load(other)
+        raw={k:str(v) for k,v in asdict(field).items()}
+        with patch.object(panel,"_run") as create:
+            for clear,ready in ((True,False),(False,True),(False,False)):
+                with self.assertRaisesRegex(ValueError,"hand-launch"):
+                    panel.create_session(camera,values,self.raw,trusted=True,surveyed=True,
+                                         automatic=raw,hand=True,runway_clear=True,
+                                         field_clear=clear,launch_ready=ready)
+            create.assert_not_called()
+
+    def test_hand_launch_requires_own_approvals_and_finish(self):
+        fake=self.desktop()
+        path,v,files,camera,bird,field=self.example_station(hand=True)
+        fake["filedialog.askopenfilename"].return_value=str(path)
+        second=self.root/"reopened.json"
+        fake["filedialog.asksaveasfilename"].return_value=str(second)
+        fake["picker"].selection.return_value=bird
+        job=Mock(done=Event(),can_finish=Event())
+        job.poll.return_value="Survey"
+        with patch.object(panel,"_run",return_value=job) as create:
+            panel.main()
+            actions={kw["text"]:kw["command"] for _,kw in fake["ttk.Button"].call_args_list}
+            poll=fake["Tk"].return_value.after.call_args.args[1]
+            modes={kw["value"]:kw for _,kw in fake["ttk.Radiobutton"].call_args_list}
+            approvals=[args.kwargs["variable"] for args in fake["Checkbutton"].call_args_list]
+            hand=modes["hand"]
+            start=actions["Start  ·  Arm launch detection"]
+            actions["Open station…"]()
+            self.assertEqual(hand["variable"].get(),"pilot")
+            actions["Check local hand-launch plan"]()
+            fake["messagebox.showinfo"].assert_called_once()
+            actions["Save station as…"]()
+            self.assertEqual(station_preset.load(second).field,field)
+            start()
+            create.assert_not_called()
+            for var in approvals:
+                var.set(True)
+            hand["variable"].set("hand")
+            hand["command"]()
+            self.assertFalse(any(v.get() for v in approvals))
+            for var in approvals[:3]:
+                var.set(True)
+            start()
+            create.assert_not_called()
+            approvals[3].set(True)
+            actions["Start  ·  Arm and fly"]()
+            actions["Connect while disarmed"]()
+            create.assert_not_called()
+            start()
+            start()
+            fake["messagebox.showwarning"].assert_not_called()
+            create.assert_called_once()
+            self.assertEqual(create.call_args.kwargs,dict(trusted=True,surveyed=True,automatic=field))
+            job.start.assert_called_once()
+            actions["Prepare airborne control"]()
+            job.prepare.assert_not_called()
+            actions["Finish & land"]()
+            job.finish.assert_not_called()
+            job.can_finish.set()
+            poll()
+            actions["Finish & land"]()
+            actions["Finish & land"]()
+            job.finish.assert_called_once()
+            actions["Stop session"]()
+            job.stop.assert_called_once()
+            job.done.set()
+            poll()
+            self.assertEqual(hand["variable"].get(),"pilot")
             self.assertFalse(any(v.get() for v in approvals))
 
     def test_prepare_requires_readiness_only_once_stop_blocks_reentry(self):

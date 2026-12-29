@@ -35,6 +35,14 @@ def _runway():
     return runway_plan
 
 
+def _hand_launch():
+    if __package__:
+        from . import field_plan
+    else:
+        import field_plan
+    return field_plan
+
+
 def _guidance():
     if __package__:
         from . import local_guidance
@@ -117,17 +125,17 @@ def _checked_camera(reviewed, path, desired, minimum, selection=None):
                    minimum=_number(minimum,"minimum distance"))
 
 
-def _site(raw, fence, limits):
-    runway = _runway()
-    if set(raw)!={k for k,_ in runway.FIELDS}:
-        raise ValueError("Enter the tested runway parameters.")
-    site = runway.Site(**{k:_number(raw[k],title) for k,title in runway.FIELDS})
+def _site(raw, fence, limits, *, hand=False):
+    profile = _hand_launch() if hand else _runway()
+    if set(raw)!={k for k,_ in profile.FIELDS}:
+        raise ValueError("Enter the tested launch and landing parameters for this mode.")
+    site = profile.Site(**{k:_number(raw[k],title) for k,title in profile.FIELDS})
     site.check(limits)
-    plan = runway.load(fence,field_area.load_area(fence),limits,site)
+    plan = profile.load(fence,field_area.load_area(fence),limits,site)
     return site,plan
 
 
-def _inputs(camera, values, raw, selection, files, automatic):
+def _inputs(camera, values, raw, selection, files, automatic, *, hand=False):
     cfg = _checked_camera(camera, values["camera"], values["desired"], values["minimum"], selection)
     if not values["fence"] or not values["output"] or not values["bridge"]:
         raise ValueError("Choose a study fence, recording folder and installed PX4 bridge.")
@@ -141,7 +149,7 @@ def _inputs(camera, values, raw, selection, files, automatic):
     if files is not None:
         station_preset.verify(values,camera,files)
     limits = read_limits(raw)
-    site = _site(automatic,fence,limits)[0] if automatic is not None else None
+    site = _site(automatic,fence,limits,hand=hand)[0] if automatic is not None else None
     args = (limits, fence, cfg, output, values["port"].strip(),
             _identifier(values["sysid"],1,245,"PX4 system ID"),
             values["topic"].strip(),values["frame"].strip(),
@@ -150,12 +158,16 @@ def _inputs(camera, values, raw, selection, files, automatic):
 
 
 def create_session(camera, values, raw, *, trusted, surveyed, selection=None,
-                   files=None, automatic=None, runway_clear=False):
+                   files=None, automatic=None, runway_clear=False, hand=False,
+                   field_clear=False, launch_ready=False):
     if trusted is not True or surveyed is not True:
         raise ValueError("Confirm the selected bird, trusted files and surveyed area first.")
-    if automatic is not None and runway_clear is not True:
+    if hand:
+        if automatic is None or field_clear is not True or launch_ready is not True:
+            raise ValueError("Confirm the hand-launch hardware, RC pilot and surveyed recovery area.")
+    elif automatic is not None and runway_clear is not True:
         raise ValueError("Confirm the runway is clear and the recovery area has been surveyed.")
-    args,site = _inputs(camera, values, raw, selection, files, automatic)
+    args,site = _inputs(camera, values, raw, selection, files, automatic,hand=hand)
     if site is not None:
         return _run(*args,trusted=True,surveyed=True,automatic=site)
     return _run(*args,trusted=True,surveyed=True)
@@ -191,14 +203,17 @@ def main():
     footer.pack(side="bottom",fill="x")
     tabs = ttk.Notebook(main_area)
     tabs.pack(fill="both",expand=True)
-    field,hardware,limits,runway = [ttk.Frame(tabs,padding=13) for _ in range(4)]
-    for pane,title in ((field,"Field"),(hardware,"Equipment"),(limits,"Tested limits"),(runway,"Runway")):
+    field,hardware,limits,runway,hand_tab = [ttk.Frame(tabs,padding=13) for _ in range(5)]
+    for pane,title in ((field,"Field"),(hardware,"Equipment"),(limits,"Tested limits"),
+                       (runway,"Runway"),(hand_tab,"Hand launch")):
         tabs.add(pane,text=title)
     locked = []
     fields = _guidance().FIELDS
     site_fields = _runway().FIELDS
+    hand_fields = _hand_launch().FIELDS
     numeric = {k:tk.StringVar() for k,_ in fields}
     site = {k:tk.StringVar() for k,_ in site_fields}
+    hand_site = {k:tk.StringVar() for k,_ in hand_fields}
     values = {k:tk.StringVar() for k in station_preset.FIELDS}
     values["topic"].set("/livox/lidar")
     area = tk.StringVar(value="No study plan selected")
@@ -209,6 +224,7 @@ def main():
     trust = tk.BooleanVar(value=False)
     surveyed = tk.BooleanVar(value=False)
     clear = tk.BooleanVar(value=False)
+    launch_ready = tk.BooleanVar(value=False)
     camera = session = None
     prepared = finishing = stopping = closing = busy = False
     files = {}
@@ -260,12 +276,16 @@ def main():
         return {key:var.get() for key,var in group.items()}
 
     def automatic():
-        return mode.get()=="automatic"
+        return mode.get() in ("automatic","hand")
+
+    def by_hand():
+        return mode.get()=="hand"
 
     def reset_approvals(*_):
         trust.set(False)
         surveyed.set(False)
         clear.set(False)
+        launch_ready.set(False)
 
     def changed(*_):
         reset_approvals()
@@ -326,12 +346,13 @@ def main():
         except Exception as exc:
             warn(exc)
 
-    def preview():
+    def preview(hand=False):
         try:
             path=values["fence"].get()
             if not path or files.get("fence")!=station_preset.fingerprint(path):
                 raise ValueError("Select the current QGroundControl plan on Field.")
-            _,plan=_site(current(site),path,read_limits(current(numeric)))
+            _,plan=_site(current(hand_site if hand else site),path,
+                         read_limits(current(numeric)),hand=hand)
             messagebox.showinfo("Local plan check",plan.report,parent=root)
         except Exception as exc:
             warn(exc)
@@ -363,12 +384,20 @@ def main():
             if save:
                 bird=picker.selection()
                 v=current(values)
-                include_site=automatic() or any(s.strip() for s in current(site).values())
+                # When a saved station was opened into Pilot mode, retain
+                # its site data without selecting an automatic workflow.
+                runway_values=any(s.strip() for s in current(site).values())
+                hand_values=any(s.strip() for s in current(hand_site).values())
+                if not automatic() and runway_values and hand_values:
+                    raise ValueError("Choose Hand + belly or Automatic runway to save its settings.")
+                hand=by_hand() or (not automatic() and hand_values)
+                chosen=current(hand_site if hand else site) if automatic() or hand_values or runway_values else None
                 args,parameters=_inputs(camera,v,current(numeric),bird,files,
-                                        current(site) if include_site else None)
+                                        chosen,hand=hand)
                 path=filedialog.asksaveasfilename(defaultextension=".json",**opts)
                 if path:
-                    station_preset.save(path,v,files,bird,args[0],parameters)
+                    station_preset.save(path,v,files,bird,args[0],
+                                        **{"field" if hand else "runway":parameters})
                     status.set("Private station saved. Keep local paths private. Approvals and flight mode reset on load.")
                 return
             path=filedialog.askopenfilename(**opts)
@@ -384,13 +413,15 @@ def main():
             files.update(saved.files)
             serial.configure(values=[saved.settings["port"]])
             for group,data in ((values,saved.settings),(numeric,asdict(saved.limits)),
-                               (site,asdict(saved.runway) if saved.runway else {})):
+                               (site,asdict(saved.runway) if saved.runway else {}),
+                               (hand_site,asdict(saved.field) if saved.field else {})):
                 for key,var in group.items():
                     var.set(str(data.get(key,"")))
             area.set(description)
             change_mode()
             tabs.select(field)
-            status.set("Station opened. Check equipment, plan and bird. No devices connected.")
+            kind = "Hand launch" if saved.field else ("Runway" if saved.runway else "Pilot")
+            status.set(f"{kind} station opened. Review the equipment, plan and bird. Pilot mode selected.")
         except Exception as exc:
             warn(exc)
 
@@ -415,25 +446,30 @@ def main():
     display(left,overview)
     display(left,area)
 
-    label(right,"Who controls launch and landing?",heading=True)
+    label(right,"Launch and landing",heading=True)
     modes=ttk.Frame(right)
     modes.pack(fill="x",pady=3)
-    for name,key in (("Pilot","pilot"),("Automatic runway","automatic")):
+    for name,key in (("Pilot","pilot"),("Automatic runway","automatic"),("Hand + belly","hand")):
         option=ttk.Radiobutton(modes,text=name,value=key,variable=mode,command=lambda:change_mode())
-        option.pack(side="left",padx=(0,20))
+        option.pack(side="left",padx=(0,10))
         locked.append(option)
     display(right,instructions,colour=rust)
     label(right,"Confirm for this session",heading=True)
+    runway_text="The runway is clear. I surveyed the entire flight and recovery area, including departure, landing and go-around. All are clear."
+    hand_text="I surveyed the launch corridor, approach, belly-landing patch and go-around. All are clear."
+    approvals=[]
     for var,text in (
             (trust,"I verified the equipment, trusted model and bridge, and confirmed the selected label is a bird."),
             (surveyed,"I surveyed the full altitude band inside the fence. It is clear of fixed obstacles outside mapped exclusions."),
-            (clear,"The runway is clear. I surveyed the entire flight and recovery area, including departure, landing and go-around. All are clear.")):
+            (clear,runway_text),
+            (launch_ready,"The RC pilot is ready. This aircraft has tested propeller-safe hand-launch and belly-landing hardware.")):
         b=tk.Checkbutton(right,text=text,variable=var,justify="left",anchor="w",
                          wraplength=355,bg=paper,fg=ink,activebackground=paper,
                          font=("TkDefaultFont",10))
-        b.pack(fill="x",pady=3)
+        b.pack(fill="x",pady=2)
         locked.append(b)
-    runway_check=b
+        approvals.append(b)
+    site_check,hand_check=approvals[-2:]
 
     left,right=sides(hardware)
     label(left,"Camera and recording",heading=True)
@@ -473,7 +509,12 @@ def main():
     label(runway,"Choose the plan on Field. Set the return threshold above battery reserve. The active survey time excludes launch and recovery.",width=795)
     button(runway,"Check local runway plan",preview)
 
-    for var in (*values.values(),*numeric.values(),*site.values()):
+    label(hand_tab,"Hand launch and automatic belly landing",width=795,heading=True)
+    label(hand_tab,"Planned home marks the hand-launch point. Survey the landing patch separately. Check the measured launch trigger, motor delay and automatic disarm time against PX4.",width=795)
+    inputs(hand_tab,hand_fields,hand_site)
+    button(hand_tab,"Check local hand-launch plan",lambda:preview(True))
+
+    for var in (*values.values(),*numeric.values(),*site.values(),*hand_site.values()):
         var.trace_add("write",changed)
 
     banner=tk.Label(footer,textvariable=status,wraplength=834,anchor="w",justify="left",
@@ -497,11 +538,13 @@ def main():
         finish.configure(state="normal" if can_finish() else "disabled")
 
     def approved():
-        return all(var.get() is True for var in (trust,surveyed,clear))
+        return (all(var.get() is True for var in (trust,surveyed,clear)) and
+                (not by_hand() or launch_ready.get() is True))
 
     def refresh_launch(*_):
         enabled=session is None and not busy and automatic() and approved()
-        launch.configure(state="normal" if enabled else "disabled")
+        launch.configure(state="normal" if enabled and not by_hand() else "disabled")
+        arm_hand.configure(state="normal" if enabled and by_hand() else "disabled")
 
     def update():
         active=session is not None
@@ -517,29 +560,39 @@ def main():
 
     def change_mode():
         reset_approvals()
-        for item in (connect,prepare,launch,finish,halt):
+        for item in (connect,prepare,launch,arm_hand,finish,halt):
             item.pack_forget()
+        site_check.pack_forget()
+        hand_check.pack_forget()
         if automatic():
-            instructions.set("Start authorizes PX4 to arm, take off, survey and land automatically after checks. No further launch prompt. Finish & land requests early recovery.")
-            runway_check.pack(fill="x",pady=3)
-            row=(launch,finish,halt)
+            site_check.configure(text=hand_text if by_hand() else runway_text)
+            site_check.pack(fill="x",pady=2)
+            if by_hand():
+                instructions.set("Start arms PX4 for hand-launch detection after checks. Acceleration can start the motor. The survey and belly landing are automatic.")
+                hand_check.pack(fill="x",pady=2)
+                row=(arm_hand,finish,halt)
+            else:
+                instructions.set("Start authorizes PX4 to arm, take off, survey and land automatically after checks. No further launch prompt. Finish & land requests early recovery.")
+                row=(launch,finish,halt)
         else:
             instructions.set("Connect while disarmed. The pilot launches. Once airborne, prepare control and wait for readiness before selecting RaptorBench by RC. The pilot takes over to land.")
-            runway_check.pack_forget()
             row=(connect,prepare,halt)
         for item in row:
             item.pack(side="left",fill="x",expand=True,padx=3)
         update()
 
-    def start(auto=False):
+    def start(request="pilot"):
         nonlocal session,prepared,stopping,finishing
-        if session is not None or busy or automatic()!=auto or (auto and not approved()):
+        if session is not None or busy or mode.get()!=request or (automatic() and not approved()):
             return
         job=None
         try:
+            params=current(hand_site if by_hand() else site) if automatic() else None
             job=create_session(camera,current(values),current(numeric),selection=picker.selection(),
                                files=files,trusted=trust.get(),surveyed=surveyed.get(),
-                               automatic=current(site) if auto else None,runway_clear=clear.get())
+                               automatic=params,hand=by_hand(),launch_ready=launch_ready.get(),
+                               runway_clear=clear.get() and not by_hand(),
+                               field_clear=clear.get() and by_hand())
             job.start()
         except Exception as exc:
             if job is not None:
@@ -550,7 +603,8 @@ def main():
         session=job
         prepared=stopping=finishing=False
         banner.configure(bg="#e1efe9",fg=ink)
-        status.set("Automatic flight requested. Keep the runway clear." if auto else
+        status.set("Launch detection requested. Acceleration can start the motor." if by_hand() else
+                   "Automatic flight requested. Keep the runway clear." if automatic() else
                    "Connecting. Keep PX4 disarmed during checks.")
         update()
 
@@ -619,10 +673,11 @@ def main():
 
     connect=ttk.Button(commands,text="Connect while disarmed",command=start,style="Main.TButton")
     prepare=ttk.Button(commands,text="Prepare airborne control",command=authorize)
-    launch=ttk.Button(commands,text="Start  ·  Arm and fly",command=lambda:start(True),style="Main.TButton")
+    launch=ttk.Button(commands,text="Start  ·  Arm and fly",command=lambda:start("automatic"),style="Main.TButton")
+    arm_hand=ttk.Button(commands,text="Start  ·  Arm launch detection",command=lambda:start("hand"),style="Main.TButton")
     finish=ttk.Button(commands,text="Finish & land",command=recover)
     halt=ttk.Button(commands,text="Stop session",command=stop,style="Stop.TButton")
-    for var in (trust,surveyed,clear):
+    for var in (trust,surveyed,clear,launch_ready):
         var.trace_add("write",refresh_launch)
     root.protocol("WM_DELETE_WINDOW",close)
     changed()

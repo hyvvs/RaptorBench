@@ -1,6 +1,6 @@
 # RaptorBench PX4 external mode
 
-`raptor_px4_bridge` registers a **fixed-wing** mode named **RaptorBench** on PX4. The Python controller supplies desired ground course, altitude above mean sea level and equivalent airspeed. PX4 runs attitude, rate, control allocation and energy control. This C++ package never arms, launches, changes mode, writes parameters or sends servo commands. **Automatic runway** authorizes the separate Python controller to request mission start, mode entry and return over MAVLink.
+`raptor_px4_bridge` registers a **fixed-wing** mode named **RaptorBench** on PX4. The Python controller supplies desired ground course, altitude above mean sea level and equivalent airspeed. PX4 runs attitude, rate, control allocation and energy control. This C++ package never arms, launches, changes mode, writes parameters or sends servo commands. Both automatic workflows authorize the separate Python controller to request mission start, mode entry and return over MAVLink.
 
 This is unvalidated aircraft integration. The standalone tests exercise the local protocol and control interlocks. They cannot establish that the ROS node builds with your installation, the selected vehicle accepts the setpoints, steering achieves the requested course, or a particular recovery action is clear of obstacles. Validate those separately in PX4 SITL and a restrained hardware setup with propulsion disabled before any flight.
 
@@ -50,6 +50,10 @@ PX4 assigns one of eight external slots. For reported navigation state `n` in 23
 
 Connect while disarmed. Launch under independent pilot or PX4 control. Prepare control in **Mission** or **Position** after takeoff. Wait for **READY** and PX4 mode availability, then select **RaptorBench** with the RC mode switch.
 
+### Hand + belly
+
+See [hand-launch detector and belly-landing requirements](../../app/FIELD_PLAN.md). This option uses PX4's fixed-wing launch detection and an independently surveyed landing patch. The app checks the hand-launch parameters and sends one mission start request. PX4 owns motor timing and the entire approach. The external mode cannot become active until the airborne survey handover. This profile requires no wheels or runway.
+
 ### Automatic runway
 
 This option requires a configured runway aircraft with steerable wheels, calibrated airspeed, and a surveyed, uploaded mission and geofence. The five mission items are a runway-aligned takeoff, unlimited hold, landing-pattern marker, loiter to altitude and landing. Verify the return and landing geometry and the absence of rally points. [PX4's return selection](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/navigator/rtl.cpp) can choose an eligible rally point even with `RTL_TYPE=1`.
@@ -74,7 +78,7 @@ The parent launches `raptor_px4_bridge FD SYSTEM_ID` with `pass_fds=(FD,)`. FD i
 
 The bridge reports status every 100 ms. `n` is the assigned navigation state. `f=1` requires one advancing, recent PX4 `FailsafeFlags` source with `geofence_breached=false`. A stale, absent, invalid or breached report gives `0` during priming and inhibits control. This bit alone cannot demonstrate that the intended fence exists. The app independently checks the uploaded fence over MAVLink.
 
-**Automatic runway only** adds the literal argument `runway` after SYSTEM_ID and a fourth field to each periodic reply. The guidance and STOP formats stay unchanged. These observations require current RC, unique DDS endpoints, fence and mission health, a registered slot, matching actual and intended modes, and PX4 as the mode executor.
+Both automatic profiles use the extended status protocol introduced for runway operation. The literal argument `runway` after SYSTEM_ID selects that protocol and adds a fourth field to each periodic reply. It does not configure takeoff or landing gear. The guidance and STOP formats stay unchanged. These observations require current RC, unique DDS endpoints, fence and mission health, a registered slot, matching actual and intended modes, and PX4 as the mode executor.
 
 | Reply | Observation |
 | --- | --- |
