@@ -32,6 +32,11 @@ TOOLS = {
     "Digital framing": ("framing_export.py", CAM),
     "Corridor review": ("corridor_review.py", LINK+("shapely","numpy")),
     "Deployment check": ("deployment_check.py", ()),
+    "Session dashboard": ("session_dashboard.py", ()),
+    "Flock review": ("flock_review.py", ("numpy","cv2")),
+    "Compare encounters": ("encounter_review.py", ("numpy","cv2")),
+    "Environment review": ("environment_review.py", ("numpy",)),
+    "Flight review": ("guidance_review.py", ()),
     "Study report": ("study_report.py", ()),
     "Integrated survey": ("integrated.py", YOLO+LINK+("shapely",)),
     "Area search": ("search.py", LINK+("shapely","numpy")),
@@ -56,6 +61,13 @@ PANELS = (
         ("Deployment check","Check this computer, bridge and station files without connecting to a vehicle."),
         ("Corridor review","Compare a planned departure and landing with a surveyed obstacle file."),
         ("Secondary recorder","Preview live pointing requests for a separate camera. Requires a recorder adapter."),
+    )),
+    ("Analysis", (
+        ("Session dashboard","Check recording quality, multiple detections and movement changes."),
+        ("Flight review","Inspect distance control, visual loss, airspeed and battery trends."),
+        ("Flock review","Review simultaneous bird detections, crossings and gaps."),
+        ("Compare encounters","Compare candidate images across research sessions."),
+        ("Environment review","Inspect scanner coverage and measured points around the flight path."),
     )),
     ("Record & review", (
         ("Camera setup","Choose a camera, add a trusted detector, pick a label and save a setup."),
@@ -111,7 +123,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title("Raptor Bench 4.9 experimental")
+    root.title("Raptor Bench 5.0 experimental")
     root.minsize(720,550)
     ink,green,paper="#17363c","#04685a","#f2f6f3"
     root.configure(background=paper)
@@ -127,7 +139,7 @@ def main():
     head=tk.Frame(root,bg=ink,padx=22,pady=16)
     head.pack(fill="x")
     tk.Label(head,text="Raptor Bench",bg=ink,fg="white",font=("TkDefaultFont",19,"bold")).pack(side="left")
-    tk.Label(head,text="4.9     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
+    tk.Label(head,text="5.0     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
     main_area=ttk.Frame(root,padding=(20,15))
     main_area.pack(fill="both",expand=True)
     notebook=ttk.Notebook(main_area)

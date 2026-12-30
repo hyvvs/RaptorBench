@@ -2,13 +2,53 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, one rigid obstacle and a synthetic moving bird. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
-## Flight records
+## Flight records for 5.0
+
+The survey includes one burst of ambiguous camera observations around 2.2 seconds, a stationary point obstacle at five seconds and a small change of bird course and height after eight seconds. The survey segment lasts approximately 12 seconds. The other phases occupy most of each three-minute flight. The validation reads the controller log and independent PX4 ULog, including simulated ground truth for first contact.
+
+| Flight | Orbit | Altitude response requested / logged | Mean distance error | Follow resumed after | Peak sideways error | Touchdown error | Flight checks |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| [1 · Early tangent](weak50.json) | 22 m | 1.5 s / 5.0 s | 3.51 m | 0.920 s | 1.32 m | 32.64 m | Pass |
+| [2 · RTL candidate](rtl50.json) | 22 m | 1.5 s / 5.0 s | 3.51 m | 0.920 s | 2.57 m | 65.55 m | Missed touchdown radius |
+| [3 · Higher orbit](higher50.json) | 34 m | 1.5 s / 5.0 s | 3.71 m | 0.920 s | 1.20 m | 37.79 m | Missed touchdown radius |
+| [4 · Lower scale](scale50.json) | 34 m | 1.0 s / 5.0 s | 3.32 m | 0.900 s | 1.12 m | 44.60 m | Missed touchdown radius |
+| [5 · Both patches](final50.json) | 34 m | 1.0 s / 1.0 s | 3.21 m | 0.915 s | 1.89 m | 6.84 m | Pass |
+
+Flight five recorded 118 active requests. The controller withheld a track through 4 ambiguous observations. Reported ranges during FOLLOW were 57.49–59.68 m. There were 22 avoidance requests with the point obstacle in range. The time from the start request to observed landing and disarm was 196.85 seconds. The five tests used synthetic release forces, bird positions and lidar points. None measured wild birds or the intended airframe.
+
+![Range, speed and touchdown results](feedback50.svg)
+
+The error is averaged across FOLLOW requests only. It compares available synthetic distances with the 55 m goal. The airspeed trace includes all active requests and the reported VFR_HUD proxy. The controller checks separation, steering, position and velocity at each sweep. Passing the test does not certify range accuracy. The gap timer runs from the first ambiguous observation to the first resumed FOLLOW request, including acquisition and any intervening diversion.
+
+The first run used the earlier simulation-only Navigator change. The other runs used the [narrower candidate](../px4/README.md). The first two flights used an early 5.0 controller. They held the same track identifier through the simulated ambiguity gap, with no identity sent during the gap itself. Flights three through five reset the motion history on every ambiguous frame and supplied a compatible short-term appearance match on reacquisition. They used the revised battery and loss checks. Flights four and five included the new passive touchdown review. All five include the same 35 m touchdown radius, 65 m slide limit and 56 m lateral limit. These were different development configurations, so the results cannot establish a success probability.
+
+### What the autopilot actually applied
+
+On the first four flights the logged TECS altitude time constant remained 5.0 seconds on final, despite different low-height scales in the parameters. This invalidates an inference that simply changing that scale explained the touchdown differences, including in the earlier 4.9 comparisons. The [separate low-height change](../px4/README.md#low-height-control-candidate) forwards the mode manager’s request to the controller. Flight five uses both source changes. The independent response check reads every TECS sample from ten seconds after LAND selection to three seconds before contact, allowing time for entry and excluding flare. Missing or sparse data fails this audit. Use `--check-altitude-response` with the validator to additionally require agreement with the configured scale. The table shows the original flight checks and logged response separately. Flight five also passed the extra response check. All 197 samples in that window reported 1.0 s.
+
+### Repeating the 5.0 comparisons
+
+For the first configuration, follow the older comparison instructions below and use both `--weak-track` and `--descent-test`. For the other configurations follow the [candidate build](../px4/README.md). The current runner changes the synthetic track identifier after ambiguity. It stops on incomplete evidence and exits nonzero for a missed touchdown.
+
+- **--weak-track** exercises missing identity and range, no increase in requested airspeed during uncertainty, fresh acquisition, the recovered track and obstacle diversion. The camera fixture supplies stereo positions after detection. Synthetic appearance continuity is stipulated.
+- **--higher-approach** raises the approach orbit from 22 m to 34 m over the same level site with the same final line and contact point. It changes no acceptance limit.
+- **--descent-test** and **--tight-descent-test** set the simulator's low-height altitude time constant scale to 0.3 and 0.2 respectively. The default configuration leaves the scale at 1.0. Flight conditions vary between runs. A single flight cannot isolate the effect of this change.
+
+Open [mission50.html](mission50.html) locally for the final survey report. To regenerate the chart from the [reduced survey rows](survey50.json) and recorded audits, run the following in this folder.
+
+```bash
+python3 feedback_plot.py survey50.json weak50.json rtl50.json higher50.json scale50.json final50.json > feedback50.svg
+```
+
+For a new trial, pass its `sortie.jsonl` as the first argument and use `--extract new-survey.json` to save a new set of plotted columns. Use the matching result as the last audit. The original sensor and aircraft logs are kept out of the public tree.
+
+## Earlier 4.9 flight records
 
 [Baseline](baseline.json) uses the PX4 v1.17.0 navigator with its normal return logic. The simulated aircraft reached the patch and disarmed after 205.84 s. It failed the corridor check. The peak deviation from the planned final line was **204.34 m**, compared with a 56 m allowance after margins. The simulator used a fixed test objective of 55 m. The range in FOLLOW was 56.84 to 58.08 m. These values describe a brief synthetic encounter only.
 
 [Return comparison](comparison.json) used a simulation-only change in the navigator and the updated diversion preference in Raptor Bench. The peak deviation was 0.94 m. The simulated first ground sample was **65.04 m from the target**. This fails the same 35 m touchdown radius used in the baseline. A stop inside the larger landing patch and a successful disarm do not erase either failure.
 
-[Approach and descent comparison](descent.json) used the same revised navigator with a different simulated low-height response. It passed this one mission in **196.275 s** from the start request. PX4 logged Mission, external mode 23 and Return with no logged geofence breach or failsafe. The first ground sample was **31.36 m** from the target. Another 7.96 m of ground travel was recorded. The aircraft stopped inside the patch and disarmed. The small remaining touchdown margin makes repeated testing particularly important.
+[Approach and descent comparison](descent.json) used the same revised navigator with a different requested low-height scale. The active time constant was not checked in that experiment. It passed this one mission in **196.275 s** from the start request. PX4 logged Mission, external mode 23 and Return with no logged geofence breach or failsafe. The first ground sample was **31.36 m** from the target. Another 7.96 m of ground travel was recorded. The aircraft stopped inside the patch and disarmed. The small remaining touchdown margin makes repeated testing particularly important.
 
 The active survey lasted approximately 12 seconds. It included 10 search, 4 acquisition, 35 follow, 28 avoidance and 41 resumed follow requests. Airspeed requests during FOLLOW varied from 12.38 to 14.52 m/s. The reported range was 56.37 to 57.57 m against a 55 m goal. The validator checks for feedback and a minimum separation. A pass does not imply a specified distance accuracy. That requires an agreed error tolerance and independently measured target positions.
 
@@ -74,6 +114,6 @@ python3 sitl/plot.py path/to/baseline-trial path/to/comparison-trial path/to/des
 python3 -m unittest discover -s sitl -v
 ```
 
-The optional descent fixture changes only the SIH low-height altitude response parameter and the requested simulation speed. An earlier trial with a separate height-rate feedforward change had a flight envelope violation. The final descent fixture omits that change. The same survey limits, recovery patch and validation thresholds are used throughout the three flight records.
+The optional descent fixture changes only the SIH low-height altitude time constant scale parameter and the requested simulation speed. An earlier trial with a separate height-rate feedforward change had a flight envelope violation. The final descent fixture omits that change. The same survey limits, recovery patch and validation thresholds are used throughout the three flight records.
 
 The trial folders contain raw logs. The recorded summaries include hashes of the corresponding ULogs. For this build the PX4 source was obtained as versioned source archives, the build used a local copy of the Micro CDR dependency, and simulator-only daemon and lock paths were relocated to a writable directory. The baseline was captured before adding the desktop alert and with the earlier simulator pacing. Runs vary with estimator noise and host scheduling.

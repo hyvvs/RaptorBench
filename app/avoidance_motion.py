@@ -98,6 +98,7 @@ class MotionMap:
     """
     def __init__(self):
         self.stamp = None
+        self._now = None
         self._series = []
         self._active = {}
         self._orphaned = []
@@ -107,6 +108,8 @@ class MotionMap:
     def update(self, stamp, echoes, now, seconds):
         if (not all(math.isfinite(x) for x in (stamp, now, seconds))
                 or not 0 <= now-stamp <= .35 or seconds <= 0
+                or not math.isfinite(now+seconds)
+                or self._now is not None and now < self._now
                 or self.stamp is not None and stamp <= self.stamp):
             raise ValueError("Invalid moving-contact clock.")
         if len(echoes) > 72 or any(
@@ -122,16 +125,28 @@ class MotionMap:
             hist = [] if i is None else self._series[i]
             hist = [v for v in hist[-9:] if stamp-v[0] <= .85]
             hist.append((stamp, obs))
-            next_series.append(hist)
             shadow = _project(hist, now + seconds)
+            # A formerly stationary contact can start crossing, or a moving
+            # one can change course. When the *whole* series no longer fits,
+            # test successively shorter, uninterrupted tails. A tail still
+            # needs the full displacement, time and consistency checks.
+            # Keep the older forecast as well when the heading changes.
+            if shadow is None:
+                for start in range(1,len(hist)-3):
+                    tail = hist[start:]
+                    shadow = _project(tail, now + seconds)
+                    if shadow is not None:
+                        break
+            else:
+                replaced.add(i)
+            next_series.append(hist)
             if shadow is not None:
                 active[j] = shadow
-                replaced.add(i)
         # Keep a forecast for the rest of its screened time if it was lost,
         # became ambiguous, or the new sample contradicted linear motion.
         self._orphaned.extend(v for i, v in self._active.items() if i not in replaced)
         self._orphaned = [s for s in self._orphaned if now <= s.end]
-        self.stamp, self._series, self._active = stamp, next_series, active
+        self.stamp, self._now, self._series, self._active = stamp, now, next_series, active
         self.shadows = (*active.values(), *self._orphaned)
         if len(self.shadows) > 256:
             raise ValueError("Moving-contact capacity reached. Pilot take over.")

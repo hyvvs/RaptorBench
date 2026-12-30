@@ -4,6 +4,12 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Findings from 5.0
+
+The [simulation records](sitl/README.md) report lateral approach, touchdown, slide and stop separately. The optional [Navigator change](px4/README.md) retained the expected approach tangent in SIH. Three runs missed the target radius despite small lateral errors. Flight five used a second change that forwards the low-height request to PX4 energy control. Its 6.84 m touchdown error is one observation. Repeating an approach across different altitudes, noise and winds is still necessary. Do not copy simulator settings into an aircraft profile.
+
+The [flight review](app/INTEGRATED.md#records-and-verification) compares requested speed, reported speed and stereo distance. The comparison needs an independent distance reference to establish accuracy. Use the [session dashboard](app/RESEARCH.md) to review time gaps and appearance changes before trusting an annotation.
+
 ## Can be done before you have a drone
 
 | Need | Evidence to collect |

@@ -73,7 +73,7 @@ LAT,LON,ALT = 47.397742,8.545594,488.
 def coord(n,e,h):
     return [LAT+n/111180., LON+e/75490., h]
 
-def plan():
+def plan(higher_approach=False):
     def item(cmd,args,n,e,h):
         return dict(type='SimpleItem',autoContinue=True,command=cmd,frame=2 if cmd==189 else 3,
                     params=args+([0,0,0] if cmd==189 else coord(n,e,h)))
@@ -86,7 +86,7 @@ def plan():
                     item(22,[0.,0.,0.,None],259,0,42.),
                     item(17,[0.,0.,95.,None],389,0,42.),
                     item(189,[0.,0.,0.,0.],0,0,0),
-                    item(31,[1.,85.,0.,1.],-255,-325,22.),
+                    item(31,[1.,85.,0.,1.],-255,-325,34. if higher_approach else 22.),
                     item(21,[0.,0.,0.,0.],-170,180,0.)]))
 
 def profile():
@@ -193,7 +193,7 @@ def simulator(build,work,descent_test=False):
     # reference while leaving mission geometry and acceptance checks alone.
     params=dict(PARAMS)
     if descent_test:
-        params.update(FW_LND_THRTC_SC=0.3)
+        params.update(FW_LND_THRTC_SC=0.2 if descent_test=="tight" else 0.3)
     commands += [f'param set {k} {v}' for k,v in dict(params,SIH_LOC_LAT0=LAT,SIH_LOC_LON0=LON,
                                                    SIH_LOC_H0=ALT).items()]
     commands += [name+' start' for name in ('dataman','simulator_sih','sensor_baro_sim','sensor_gps_sim',
@@ -258,6 +258,8 @@ class Synthetic:
     def __init__(self,pilot,channel):
         self.pilot,self.channel=pilot,channel
         self.cfg=NS(selection=NS(digest='f'*64,class_id=1,label='synthetic bird'),desired=55.,minimum=12.)
+        self.weak_track=False
+        self.generation=1
         self.frame=0
         self.target=self.obstacle=None
         self.last=0.
@@ -276,7 +278,9 @@ class Synthetic:
         if self.channel.seq or self.pilot._before is not None:
             p=self.pilot._pose()
             roll,pitch=p.roll,p.pitch
-        base=(self.frame,now,'searching',1,'f'*64,1,'synthetic bird')
+        if self.weak_track and 2.2<=elapsed<2.55:
+            self.generation+=1
+        base=(self.frame,now,'searching',self.generation,'f'*64,1,'synthetic bird')
         self.image=bird_stream.Sample(*base)
         points=self.returns
         if elapsed>=1.:
@@ -287,12 +291,21 @@ class Synthetic:
                 self.target=(pos+58.*direction,12.5*direction+1.5*right,p.alt,elapsed)
             origin,velocity,height,epoch=self.target
             delta=origin+velocity*(elapsed-epoch)-pos
+            if self.weak_track:
+                # A shallow course change and vertical motion after the obstacle.
+                turn=max(0.,elapsed-8.)
+                delta+=np.array([velocity[1],-velocity[0]])*.012*turn*turn
+                height+=.7*math.sin(1.4*turn)
             vector=np.array([delta@direction,delta@right,p.alt-height])@rotate(roll,pitch)
             xyz=tuple(map(float,vector))
             dist=math.dist(xyz,(0,0,0))
             if xyz[0]>0 and abs(xyz[1]/xyz[0])<.7 and abs(xyz[2]/xyz[0])<.55:
                 self.image=bird_stream.Sample(*base[:2],'tracking',*base[3:],(1,1),
-                    tuple(a/dist for a in xyz),xyz,dist,dist-.7,dist+.7,.96)
+                    tuple(a/dist for a in xyz),xyz,dist,dist-.7,dist+.7,.96,encounter=1)
+            if self.weak_track and 2.2<=elapsed<2.55:
+                # The camera is still publishing, but cannot distinguish two
+                # birds. No synthetic range or direction during this interval.
+                self.image=bird_stream.Sample(*base[:2],"ambiguous",*base[3:])
             if elapsed>=5.:
                 if self.obstacle is None:
                     course=np.array([p.east_mps,p.north_mps])
@@ -346,9 +359,9 @@ class Exercise:
                 self.printed=now
                 print(row,self.status,flush=True)
 
-def fly(build,work,descent_test=False):
+def fly(build,work,descent_test=False,weak_track=False,higher_approach=False):
     p=work/'fixture.plan'
-    doc,site,config=plan(),profile(),limits()
+    doc,site,config=plan(higher_approach),profile(),limits()
     p.write_text(json.dumps(doc))
     field_plan.load(p,field_area.load_area(p),config,site)
     with clock(),simulator(build,work,descent_test) as (port,link):
@@ -361,6 +374,12 @@ def fly(build,work,descent_test=False):
             if time.monotonic()>until: raise TimeoutError("PX4 flight checks")
         print(pilot.inspect(),flush=True)
         job=Exercise(pilot,link,site,config)
+        job.camera.weak_track=weak_track
+        (work/'scenario.json').write_text(json.dumps(dict(version='5.0',weak_track=weak_track,
+              descent_test=bool(descent_test),higher_approach=higher_approach,
+              descent_scale=.2 if descent_test=="tight" else .3 if descent_test else 1.,
+              desired_m=job.camera.cfg.desired,minimum_m=job.camera.cfg.minimum,
+              speed_slew=config.slew,reset_generation_on_gap=True)))
         with (work/'sortie.jsonl').open('w') as log:
             sortie=runway_session.Sortie(job,pilot,link,log,integrated_session.Driver,integrated_session._write)
             try:
@@ -377,10 +396,15 @@ def fly(build,work,descent_test=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('build',type=Path)
-    parser.add_argument('--descent-test',action='store_true',help='Use the SIH descent comparison fixture.')
+    descent=parser.add_mutually_exclusive_group()
+    descent.add_argument('--tight-descent-test',action='store_true',help='Use 0.2 for the SIH low-height altitude time constant scale.')
+    descent.add_argument('--descent-test',action='store_true',help='Use the SIH descent comparison fixture.')
+    parser.add_argument('--weak-track',action='store_true',help='Add a brief ambiguous detection followed by a changing trajectory.')
+    parser.add_argument('--higher-approach',action='store_true',help='Use a 34 m rather than 22 m SIH approach orbit with identical touchdown point and limits.')
     args=parser.parse_args()
     dest=Path(tempfile.mkdtemp(dir='.',prefix='trial')).resolve()
     print(dest,flush=True)
-    fly(args.build.resolve(),dest,args.descent_test)
+    fly(args.build.resolve(),dest,"tight" if args.tight_descent_test else args.descent_test,
+        args.weak_track,args.higher_approach)
     from validate import inspect
     print(json.dumps(inspect(dest),indent=2))

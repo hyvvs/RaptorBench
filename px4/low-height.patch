@@ -1,0 +1,10 @@
+--- a/src/modules/fw_lateral_longitudinal_control/FwLateralLongitudinalControl.cpp
++++ b/src/modules/fw_lateral_longitudinal_control/FwLateralLongitudinalControl.cpp
+@@ -793,6 +793,7 @@
+ 
+ void FwLateralLongitudinalControl::updateLongitudinalControlConfiguration(const longitudinal_control_configuration_s &configuration_in) {
+ 	_long_configuration.timestamp = configuration_in.timestamp;
++	_long_configuration.enforce_low_height_condition = configuration_in.enforce_low_height_condition;
+ 
+ 	if (PX4_ISFINITE(configuration_in.pitch_min)) {
+ 		_long_configuration.pitch_min = math::constrain(configuration_in.pitch_min, radians(_param_fw_p_lim_min.get()), radians(_param_fw_p_lim_max.get()));

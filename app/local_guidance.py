@@ -15,9 +15,11 @@ from shapely import contains_properly, distance, points, prepare
 from shapely.geometry import MultiPoint, Polygon
 
 if __package__:
+    from .flight_dynamics import AirMotion, Lost, smoothed_course
     from .diversion import _allowed
     from .avoidance_motion import Echo, MotionMap
 else:
+    from flight_dynamics import AirMotion, Lost, smoothed_course
     from diversion import _allowed
     from avoidance_motion import Echo, MotionMap
 
@@ -118,6 +120,7 @@ class Fix:
     distance: float
     error: float
     key: tuple
+    encounter: int | None = None
 
 def world_fix(p, sample):
     """Rotate a synchronized stereo measurement from FRD to local ENU."""
@@ -197,12 +200,15 @@ class Track:
         if old and (s.frame<=old.frame or s.capture_s<=old.capture_s):
             raise ValueError("Camera clock or frame index reversed.")
         self.previous=s
-        if (s.state!="tracking" or not s.identity or not s.xyz_frd or
-                abs(p.stamp-s.capture_s)>.16):
+        if s.state not in ("searching","tracking","lost","uncertain","ambiguous"):
+            raise ValueError("Unrecognised visual state.")
+        if s.state!="tracking":
             self.history.clear()
             self.velocity=self.linear_velocity=None
             return
-        if (len(s.xyz_frd)!=3 or not all(finite(v) for v in
+        if abs(p.stamp-s.capture_s)>.16:
+            raise ValueError("Cannot align aircraft pose with the bird observation.")
+        if (not s.identity or not s.xyz_frd or len(s.xyz_frd)!=3 or not all(finite(v) for v in
             (*s.xyz_frd,s.range_m,s.near_m,s.far_m,s.confidence)) or
             not 0<s.near_m<=s.range_m<=s.far_m or not .8<=s.confidence<=1
             or s.xyz_frd[0]<=0 or abs(math.hypot(*s.xyz_frd)-s.range_m)>.02):
@@ -211,8 +217,9 @@ class Track:
             raise ValueError("Bird at or inside the configured minimum separation.")
         key=s.generation,*s.identity
         point=world_fix(p,s)
-        fix=Fix(s.capture_s,point,s.range_m,max(s.range_m-s.near_m,s.far_m-s.range_m),key)
-        if self.history and (key!=self.history[-1].key or fix.t-self.history[-1].t>.35):
+        fix=Fix(s.capture_s,point,s.range_m,max(s.range_m-s.near_m,s.far_m-s.range_m),key,s.encounter)
+        if self.history and (key!=self.history[-1].key or fix.t-self.history[-1].t>.35
+                             or self.history[-1].encounter!=fix.encounter):
             self.history.clear()
         self.history.append(fix)
         while fix.t-self.history[0].t>1.2:
@@ -295,6 +302,56 @@ class Planner:
         self.contacts={}
         self.motion=MotionMap()
         self.pose_history=deque(maxlen=80)
+        self.air=AirMotion()
+        self.pending=[]
+        self.feedback={}
+
+    def _continuity(self,old,velocities,now,p):
+        # A discontinuity includes a generation change between two sweeps
+        # even when the planner never received the intervening lost frame.
+        track=self.track
+        if old is not None and (not track.history or track.history[-1].key!=old.key
+                                or track.history[-1].t-old.t>.35
+                                or (len(track.history)==1 and track.history[0] is not old)):
+            self.pending.append(Lost(old,tuple(v for v in velocities if v is not None)))
+        if len(self.pending)>12:
+            raise ValueError("Too many unresolved bird positions. Pilot take over.")
+        # Expiry must not open a corridor through the last observation.
+        # Release only on consistent reacquisition, or when the entire
+        # horizon is clear of the stationary and moving possibilities.
+        keep=[]
+        for item in self.pending:
+            age=now-item.fix.t
+            if age<1.:
+                keep.append(item)
+                continue
+            e,n,_=item.fix.position
+            uncertainty=item.expanded(now,self.l)
+            if (track.velocity is not None and item.fix.encounter is not None
+                    and track.history[-1].encounter==item.fix.encounter):
+                current=track.history[-1]
+                gap=current.t-item.fix.t
+                if any(math.hypot(current.position[0]-e-ve*gap,current.position[1]-n-vn*gap)
+                       <=uncertainty+current.error for ve,vn,_ in item.velocities):
+                    continue
+            # Bound how long the slowest screened path can take. Reject
+            # the release if the projected segment could enter that disk.
+            base=self.last.eas if self.last else p.eas
+            speed=math.hypot(p.east_mps,p.north_mps)
+            slow=max(.1,min(speed,speed+base-self.l.slew*.25-p.eas))
+            transit=self.l.horizon_m/slow
+            gate=track.minimum+uncertainty+self.l.margin_m
+            hold=False
+            for ve,vn,_ in ((0.,0.,0.),*item.velocities):
+                x,y=p.east-e-ve*age,p.north-n-vn*age
+                if math.hypot(x,y)<=gate+self.l.lead:
+                    raise ValueError("Bird separation unresolved after visual loss. Pilot take over.")
+                t=clip((x*ve+y*vn)/max(1e-12,ve*ve+vn*vn),0.,transit)
+                if math.hypot(x-t*ve,y-t*vn)<=gate+self.l.horizon_m:
+                    hold=True
+            if hold:
+                keep.append(item)
+        self.pending=keep
 
     def _cell(self,x,y):
         step=self.l.horizon_m/2
@@ -375,7 +432,11 @@ class Planner:
             raise ValueError("Aircraft clock went backwards.")
         if not self.pose_history or p.stamp>self.pose_history[-1].stamp:
             self.pose_history.append(p)
+        self.air.observe(p)
+        old=self.track.history[-1] if self.track.history else None
+        estimates=(self.track.velocity,self.track.linear_velocity)
         self.track.update(self._fix_pose(p,sample.capture_s),sample,now)
+        self._continuity(old,estimates,now,p)
         visible=_envelope(p,scan,l)
         if not visible.is_valid:
             raise ValueError("Invalid scanner footprint.")
@@ -391,6 +452,16 @@ class Planner:
         target_alt=l.survey_amsl
         target_eas=l.cruise_eas
         preferred=course
+        previous=self.last
+        base_eas=previous.eas if previous else p.eas
+        base_alt=previous.altitude if previous else p.alt
+        pause=not active and (bool(self.pending) or
+                              sample.state in ("ambiguous","uncertain","lost"))
+        rate=None
+        if pause:
+            # Stay with measured ground course. No extrapolated steering.
+            target_eas=min(base_eas,p.eas)
+            target_alt=base_alt
         if active:
             e,n,z=fix.position
             ve,vn,vz=self.track.velocity
@@ -401,15 +472,9 @@ class Planner:
             n+=vn*age-p.north
             forward=math.hypot(ve,vn)
             line=math.atan2(e,n)
-            along=ve*math.sin(line)+vn*math.cos(line)
-            opening=along-(p.east_mps*math.sin(line)+p.north_mps*math.cos(line))
             gap=fix.distance-desired
             if abs(gap)<=fix.error:
                 gap=0.
-            target_eas=clip(p.eas+gap*.22+opening*.65,l.min_eas,l.max_eas)
-            # Do not speed up towards a bird that is already inside the goal.
-            if gap<0 or fix.distance-fix.error<desired:
-                target_eas=min(target_eas,p.eas)
             if forward>.5:
                 # Match parallel travel while retaining the bird in front.
                 offset=min(desired*.7,math.hypot(e,n)*.7)
@@ -418,9 +483,24 @@ class Planner:
                 preferred=line
             preferred=wrap(line+clip(wrap(preferred-line),-.35,.35))
             target_alt=z+vz*(age+lead)
-        previous=self.last
-        base_eas=previous.eas if previous else p.eas
-        base_alt=previous.altitude if previous else p.alt
+            target_eas,rate=self.air.airspeed(p,(e,n,z+vz*age-p.alt),(ve,vn,vz),
+                                              gap,fix.error,desired,preferred)
+            target_eas=clip(target_eas,l.min_eas,l.max_eas)
+            if fix.distance-fix.error<=desired or self.pending:
+                target_eas=min(target_eas,p.eas,base_eas)
+            # Apply smoothing before path tests. There is deliberately no
+            # interpolation of a course after testing it against obstacles.
+            if previous and previous.state=="FOLLOW":
+                proposed=smoothed_course(previous.course,preferred,dt,l.response_s)
+                preferred=wrap(line+clip(wrap(proposed-line),-.35,.35))
+                if target_eas>base_eas:
+                    target_eas=base_eas+(target_eas-base_eas)*(1.-math.exp(-dt/.16))
+        elif fix:
+            target_eas=min(p.eas,base_eas)
+        self.feedback=dict(**self.air.report(),range_rate_mps=rate,
+                           last_positions_held=len(self.pending),
+                           range_error_m=fix.distance-desired if fix else None,
+                           range_uncertainty_m=fix.error if fix else None)
         eas=clip(target_eas,base_eas-dt*l.slew,base_eas+dt*l.slew)
         altitude=clip(target_alt,base_alt-dt*l.max_climb,base_alt+dt*l.max_climb)
         altitude=clip(altitude,max(l.low_amsl+l.half_height_m,p.alt-l.half_height_m/2),
@@ -458,6 +538,11 @@ class Planner:
                 return None
             if fix and not self._separation(p,fix,tracks,now,speed,eas,base_eas):
                 return None
+            for lost in self.pending:
+                prior=replace(lost.fix,error=lost.expanded(now,l))
+                if not self._separation(p,prior,tracks,now,speed,eas,base_eas,
+                                        ((0.,0.,0.),*lost.velocities)):
+                    return None
             x,y,_=tracks[-1][-1]
             end=p.east+x,p.north+y
             # Require mapped room for a continuation turn near the boundary.
@@ -471,7 +556,7 @@ class Planner:
                 # turn radius trades this reserve against course error.
                 shortfall=max(0.,l.cell_m+l.uncertainty_m-room)
                 score+=2*math.atan2(shortfall,l.radius_m)
-            if not active:
+            if not active and not pause:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
                 score+=max(0.,2*l.radius_m+self.edge-self.area._clearance(end))/l.radius_m
             if previous:
@@ -482,7 +567,13 @@ class Planner:
         # finds no path, try the intervening angles with identical checks.
         ordered=sorted(options)
         midpoints=[(a+b)/2 for a,b in zip(ordered,ordered[1:]) if b-a>1e-6]
-        for candidates in (ordered,midpoints):
+        # A final, finer pass is reserved for potential dead ends. Keep
+        # the same geometry, response and transmission deadlines.
+        quarters=[a+f*(b-a) for a,b in zip(ordered,ordered[1:]) if b-a>1e-6
+                  for f in (.25,.75)]
+        self.feedback["candidates_checked"]=0
+        for depth,candidates in enumerate((ordered,midpoints,quarters)):
+            self.feedback["refinement"]=depth
             for delta in sorted(candidates,key=lambda d:(abs(d-want),abs(d),d)):
                 # Course error is a lower bound. All additional score terms
                 # are nonnegative, ties keep the earlier candidate, and the
@@ -491,6 +582,7 @@ class Planner:
                 if (best is not None and abs(delta-want)>=1e-8 and
                         abs(wrap(course+delta-preferred))>=best[0]):
                     continue
+                self.feedback["candidates_checked"]+=1
                 result=evaluate(delta)
                 if result is None:
                     continue
@@ -503,7 +595,9 @@ class Planner:
         if best is None:
             raise ValueError("No local path meets coverage, separation and turn checks. Pilot take over.")
         state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
-        detail="Local path checked"
+        if pause and not fix:
+            state="LOST"
+        detail=("Visual contact interrupted. Screening prior positions." if pause else "Local path checked")
         if not direct_ok:
             state="AVOID"
             detail=("Projected moving contact. Checked a local alternative." if blocked_by_motion
@@ -526,11 +620,11 @@ class Planner:
                 return True
         return False
 
-    def _separation(self,p,fix,paths,now,speed,eas,base_eas=None):
+    def _separation(self,p,fix,paths,now,speed,eas,base_eas=None,prior=None):
         """Continuous closest approach between linear segments of the model."""
         if base_eas is None:
             base_eas=p.eas
-        velocities={self.track.velocity or (0.,0.,0.),
+        velocities=prior or {self.track.velocity or (0.,0.,0.),
                     self.track.linear_velocity or (0.,0.,0.)}
         speeds={speed,clip(speed+eas-p.eas,.1,self.l.max_ground),self.l.max_ground,
                 clip(speed+min(eas,base_eas)-p.eas,.1,self.l.max_ground)}

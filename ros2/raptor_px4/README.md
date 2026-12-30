@@ -32,6 +32,18 @@ colcon test-result --verbose
 
 Keep the library's message compatibility check enabled. Verify that your board includes PX4 external mode support and publishes the [v1.17.0 DDS topics](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/uxrce_dds_client/dds_topics.yaml). PX4 builds that define `CONSTRAINED_FLASH` omit [external mode registration](https://github.com/PX4/PX4-Autopilot/blob/v1.17.0/src/modules/commander/ModeManagement.hpp). Use a dedicated ROS domain with one aircraft, the default root namespace and a trusted bridge. Setpoint messages have no system-ID field. Checking the incoming vehicle ID and endpoint counts cannot isolate multiple aircraft on a shared DDS bus.
 
+### Isolated bridge test for 5.0
+
+A separate Linux build used ROS 2 Humble from RoboStack, Python 3.11, EmPy 3.3.4 and the two pinned source revisions above. The message and interface packages used CMake unity builds. The bridge compiled and linked. Its colcon protocol and interlock test passed. The installed bridge rejected startup without a private socket. With the socket and no PX4 peer it returned `STOP no_unique_px4`. Network interface enumeration was blocked and Fast DDS reported no usable UDP interface. No live agent discovery, PX4 topic exchange or mode registration was demonstrated by this test.
+
+To repeat only that missing-peer check, use a dedicated Linux test environment with no running agent, PX4 process, aircraft or other local participants in ROS domain 92. Source the installed workspace. Run from the Raptor Bench root.
+
+```bash
+python3 ros2/raptor_px4/test/check_isolated.py "$(ros2 pkg prefix raptor_px4)/lib/raptor_px4/raptor_px4_bridge"
+```
+
+The test uses localhost discovery and the installed Fast DDS middleware. It sends no guidance over the socket. Allow around 15 seconds for the peer timeout. An operational link needs a separate end-to-end DDS test.
+
 ## Start the panel
 
 With the agent and aircraft link running, start the panel from the same sourced shell. For a new shell, first set `RAPTOR_ROOT` to the path to this checkout.

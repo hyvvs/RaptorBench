@@ -1,0 +1,155 @@
+{
+  "software": "PX4 v1.17.0, SIH airplane 10041, Raptor Bench 5.0",
+  "scope": "One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.",
+  "navigator": "RTL approach tangent candidate",
+  "validation": "FAIL_TOUCHDOWN",
+  "touchdown": {
+    "first_ground_sample_us": 204240000,
+    "offset_m_east_north": [
+      65.52,
+      -2.22
+    ],
+    "radial_error_m": 65.55,
+    "allowed_radius_m": 35.0,
+    "inside_touchdown_radius": false,
+    "post_contact_path_m": 8.42,
+    "allowed_slide_m": 65.0,
+    "inside_slide_limit": true
+  },
+  "sih_descent_experiment": true,
+  "approach": {
+    "ulog_samples": 6248,
+    "previous_point_error_from_tangent_m": 0.01,
+    "lateral_limit_after_margin_m": 56.0,
+    "peak_abs_cross_track_m": 2.57,
+    "inside_lateral_limit": true
+  },
+  "ulog_sha256": "62c743bd34b4e09ed8a0c3dcc912e2f53dd2723791563a76b0325eea0c812fe8",
+  "px4_external_slot": 23,
+  "px4_log_nav_states": [
+    2,
+    3,
+    23,
+    5
+  ],
+  "elapsed_from_start_s": {
+    "MISSION START REQUESTED": 0.0,
+    "HOLD": 31.145,
+    "AIRBORNE REVIEW": 31.15,
+    "SURVEY REQUESTED": 32.45,
+    "SURVEY CONFIRMED": 32.76,
+    "RETURN REQUESTED": 44.475,
+    "RETURN CONFIRMED": 44.69,
+    "LANDED AND DISARMED": 198.7
+  },
+  "active_requests": {
+    "SEARCH": 10,
+    "ACQUIRE": 7,
+    "FOLLOW": 71,
+    "LOST": 4,
+    "AVOID": 26
+  },
+  "consecutive_requests": [
+    [
+      "SEARCH",
+      10
+    ],
+    [
+      "ACQUIRE",
+      4
+    ],
+    [
+      "FOLLOW",
+      7
+    ],
+    [
+      "LOST",
+      4
+    ],
+    [
+      "ACQUIRE",
+      3
+    ],
+    [
+      "AVOID",
+      2
+    ],
+    [
+      "FOLLOW",
+      19
+    ],
+    [
+      "AVOID",
+      24
+    ],
+    [
+      "FOLLOW",
+      45
+    ]
+  ],
+  "airspeed_requests_while_following_mps": [
+    12.47,
+    14.22
+  ],
+  "synthetic_bird_range_m": [
+    57.29,
+    60.45
+  ],
+  "requested_range_m": 55.0,
+  "nearest_synthetic_scan_return_m": 13.26,
+  "px4_logged_survey_airspeed_setpoints_mps": [
+    12.31,
+    14.37
+  ],
+  "max_recorded_height_above_site_m": 45.85,
+  "final_fix_m_east_north": [
+    253.92,
+    -172.58
+  ],
+  "planned_contact_m_east_north": [
+    180,
+    -170
+  ],
+  "telemetry_landed": true,
+  "telemetry_disarmed": true,
+  "sih_altitude_time_constant_scale": 0.3,
+  "altitude_response": {
+    "samples": 219,
+    "base_time_constant_s": 5.0,
+    "expected_s": 1.5,
+    "min_s": 5.0,
+    "max_s": 5.0,
+    "matches_requested_scale": false
+  },
+  "passive_review": {
+    "status": "sampled",
+    "samples": 1451,
+    "peak_abs_cross_track_m": 2.464013199283292
+  },
+  "scenario": {
+    "version": "5.0",
+    "weak_track": true,
+    "descent_test": true,
+    "desired_m": 55.0,
+    "minimum_m": 12.0,
+    "speed_slew": 1.5
+  },
+  "feedback_metrics": {
+    "observed_follow_samples": 71,
+    "follow_mean_signed_error_m": 3.508,
+    "peak_absolute_follow_error_m": 5.449,
+    "interruption_to_follow_s": [
+      0.92
+    ],
+    "observed_survey_eas_proxy_mps": [
+      10.72,
+      12.87
+    ],
+    "mean_absolute_request_minus_observed_eas_mps": 0.685
+  },
+  "approach_orbit_height_m": 22.0,
+  "mean_absolute_follow_error_m": 3.508,
+  "ambiguous_observations": 4,
+  "peak_camera_age_ms": 50.0,
+  "stationary_obstacle_avoidance_requests": 24
+}

@@ -16,9 +16,9 @@ import time
 import serial
 
 if __package__:
-    from . import bird_stream, flight_input, horizon_scan, livox_input, local_guidance, px4_bridge
+    from . import flight_health, bird_stream, flight_input, horizon_scan, livox_input, local_guidance, px4_bridge
 else:
-    import bird_stream, flight_input, horizon_scan, livox_input, local_guidance, px4_bridge
+    import flight_health, bird_stream, flight_input, horizon_scan, livox_input, local_guidance, px4_bridge
 
 
 def _write(log, **event):
@@ -27,8 +27,9 @@ def _write(log, **event):
 
 
 def _same_view(first, current):
-    return (first.state, first.generation, first.identity, first.digest, first.class_id, first.label) == (
-        current.state, current.generation, current.identity, current.digest, current.class_id, current.label)
+    return (first.state, first.generation, first.identity, first.digest, first.class_id, first.label,
+            first.encounter) == (current.state, current.generation, current.identity, current.digest,
+                                 current.class_id, current.label, current.encounter)
 
 
 class NoSurveyCoverage(ValueError):
@@ -75,7 +76,16 @@ class Driver:
         # preview from measured airspeed/height. Only a transmitted solution
         # may be the previous command for active slew limiting.
         self.planner.last = self.sent if c.active else None
-        cmd = self.planner.step(p, scan, camera, time.monotonic())
+        try:
+            cmd = self.planner.step(p, scan, camera, time.monotonic())
+        except ValueError as exc:
+            # Keep the rejected sweep for diagnosis. No sequence number or
+            # ACTIVE marker, since the planner transmitted no request.
+            _write(self.log, rejected=str(exc), sweep=raw.ordinal, scan_mid_s=mid,
+                   pose=asdict(p), vision=camera.state, sampled_sectors=scan.known,
+                   nearest_m=scan.nearest_m,
+                   environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))
+            raise
         self._live()
         latest = self.pilot.check(c.mode_id, c.active)
         # Discard work superseded by newer evidence. Never silently skip an
@@ -105,8 +115,11 @@ class Driver:
         self.sent = cmd
         _write(self.log, seq=c.seq, bridge=c.state, mode=c.mode_id, sent_s=c.sent,
                frame=camera.frame, capture_s=camera.capture_s, generation=camera.generation,
-               vision=camera.state, pose=asdict(p), sweep=raw.ordinal, scan_mid_s=mid,
-               sampled_sectors=scan.known, nearest_m=scan.nearest_m, command=asdict(cmd))
+               vision=camera.state, encounter=camera.encounter, pose=asdict(p), sweep=raw.ordinal, scan_mid_s=mid,
+               sampled_sectors=scan.known, nearest_m=scan.nearest_m, command=asdict(cmd),
+               feedback=self.planner.feedback,
+               health=flight_health.diagnostics(self.pilot,c.sent,p,mid,camera.capture_s),
+               environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))
         return cmd
 
 

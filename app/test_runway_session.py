@@ -235,6 +235,16 @@ class SortieTests(Scenario,unittest.TestCase):
         self.assertEqual(self.fly(),[300,176,20],self.job.status)
         self.assertIn("Return battery threshold",self.log.read_text())
 
+    def test_high_charge_but_short_endurance(self):
+        emit=self.wire.emit
+        def short(msg):
+            if msg.get_type()=="BATTERY_STATUS":
+                msg.time_remaining=1
+            emit(msg)
+        self.wire.emit=short
+        self.assertEqual(self.fly(),[])
+        self.assertIn("battery time",self.job.status)
+
     def test_low_before_launch(self):
         self.wire.battery=37
         self.assertEqual(self.fly(),[])

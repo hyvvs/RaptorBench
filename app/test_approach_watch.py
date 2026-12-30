@@ -72,6 +72,15 @@ class WatchTests(unittest.TestCase):
         self.assertIsNone(self.watch.observe(self.pilot,11.))
         self.assertIn("unobserved",self.watch.message("At patch",finished=True))
 
+    def test_possible_overshoot_is_reviewed_even_when_ground_report_lags(self):
+        self.seen["GLOBAL_POSITION_INT"] = (11.,24,position(-250,211,55.6))
+        self.assertIsNone(self.watch.observe(self.pilot,11.))
+        info=self.watch.summary()
+        self.assertFalse(info["touchdown_verified"])
+        self.assertAlmostEqual(info["past_target_before_ground_report"]["along_track_m"],11.,delta=.1)
+        self.assertIn("Review touchdown",self.watch.message("Landed",finished=True))
+        self.assertIsNone(self.watch.alert)
+
     def test_on_axis_sample(self):
         self.seen["GLOBAL_POSITION_INT"] = (11.,24,position(-250,100,60))
         self.assertIsNone(self.watch.observe(self.pilot,11.))

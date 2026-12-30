@@ -1,4 +1,34 @@
-> **4.9 experimental** · For the new aircraft controller see [Integrated survey](INTEGRATED.md). The 4.5 panels below remain available separately.
+> **5.0 experimental** · See [Integrated survey](INTEGRATED.md) and [local avoidance](AVOIDANCE.md) for the aircraft controller. The older 4.5 panels remain separate.
+
+## Review a recorded environment
+
+1. In **Analysis → Environment review**, choose **guidance.jsonl** from a finished integrated camera session. The PX4 simulator's **sortie.jsonl** also works.
+2. Optionally add an independently measured terrain reference using the format below. Skip this step if the coordinate frames differ or heights are unknown.
+3. Open the local report. The red bars show how often the scanner fell short of the planning distance by direction relative to the nose. A zero return gives no clearance. Check the indicated sample count and gaps between logged sweeps.
+4. Choose north up or a side view and select a measured cell to see the range of recorded elevations. Compare the height, repeated observations and terrain layers. Orange cells contain tagged returns. Keep these records private along with their corresponding plan and calibration.
+
+Run the same [review tool](environment_review.py) from the app folder. Both flags are optional. The output folder must be new.
+
+```sh
+python3 environment_review.py /path/to/guidance.jsonl --terrain /path/to/terrain.csv --output /path/to/new_review
+```
+
+### Data and limits
+
+The optional terrain CSV header is `east_m,north_m,terrain_amsl_m`. Use one independently established elevation per 2 m by 2 m tile, in the same east and north reference frame as the logged aircraft poses and the same vertical datum. Tile edges are even multiples of two metres and each tile includes its lower coordinate boundaries. Unsurveyed tiles stay unknown. The displayed terrain difference subtracts the reference from the highest selected return in that 3D cell. This local format differs from the geodetic survey used for [launch and recovery review](CORRIDOR_REVIEW.md).
+
+| File | Contents |
+| --- | --- |
+| environment.html | Interactive portable report. No external servers, maps or scripts |
+| coverage.csv | Sweep index, aircraft position, number of sampled directions, nearest horizontal bound and sectors supported to the planning distance |
+| cells.csv | Occupied 2 m by 2 m by 1 m cells, centre, counts, sweep indices, observed height extrema and optional terrain comparison |
+| cells.ply | Local XYZ cell centres with sample and tag counts for 3D point viewers. Omitted for an empty map |
+
+Version 5.0 stores up to 216 samples in each guidance record. Each of 72 sectors contributes at most one nearest slant return below, inside and above the protected band, subject to the configured slant range. Tagged measurements remain visible. Distances are quantised in centimetres for storage. The nearest horizontal bound in the coverage log uses all valid returns and can exceed the mapping limit. Older recordings lack these directional profiles and show aggregate coverage only.
+
+The report includes preview as well as active guidance rows. Unsent and dropped frames may leave no evidence. The map uses the sweep attitude and a first-order translation to the estimated sweep midpoint. It cannot compensate individual beam motion, calibration errors, occlusions or moving surfaces. A single object can fill several cells and a single cell can contain several objects. A low echo can come from grass or foliage. This output cannot establish terrain clearance or identify obstacle types. Keep original scanner data separately for validation.
+
+Each review accepts a single log up to 512 MiB, 100,000 logged sweeps, 64 KiB per record and 100,000 measured cells. A terrain file can contain up to 100,000 references within 16 MB. Check storage and processing latency with both sensors enabled.
 
 # Raptor Bench 4.5 · Obstacle scanners
 

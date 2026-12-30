@@ -16,6 +16,35 @@ In the top folder, open **Open_Raptor_Bench.pyw** with Python and Tk. The **Setu
 - Choose **Field recorder**. Pick the saved setup, an existing local output folder and an optional duration. Only choose a forward warning distance for calibrated stereo. Confirm the trusted weights and record. Stop normally and let the recorder close the files. Do not have a second program using the same camera. A folder named field_… is created for each session.
 - For this camera workflow the Journal reads **observations.csv**. Keep the original **capture.avi** in the same folder. The journal matches this camera video by file name and frame index. It does not authenticate which camera made it. Never swap in an edited clip. The .behaviour.csv journal is saved separately and checked against the detection log when reopened.
 
+## Review a session in 5.0
+
+Open **Analysis → Session dashboard** and choose **observations.csv** from a finished camera session or **birds.csv** from a recording review. For a recording review keep **frames.csv** alongside it. Empty frames are essential for calculating coverage. You can also try the practice study above. The dashboard opens a local HTML file in your browser and leaves the original files unchanged.
+
+1. Check the first and last times, processing delays, long frame intervals and the largest number of simultaneous detections. No confirmed sightings is a valid result.
+2. Read the timeline from left to right. The strip shows the share of frames with a single track, several detections, uncertain evidence or no detection. Below it, the dots show median range and bars show the minimum and maximum of the measured ranges in that time bin. Empty bins remain blank. The goal is the recorded observation distance. A difference from this goal is distinct from camera measurement error.
+3. Filter the queue by source. **Observed** means a saved journal entry. **Movement** suggests visible turns, straight paths or changes in separation. **Group** identifies frames with several selected-label boxes. Use the original frame numbers in the journal to inspect and annotate the sequence. A box count does not establish a population or a unique individual count.
+4. **Proximity** marks the first clear transition from above to below the selected goal in each continuous track, plus any minimum-distance alerts from the appearance log. A crossing needs a near bound above the goal within the last two seconds and a current far bound below it. The comparison uses up to two seconds on either side. Each side needs at least ten frames spanning 1.5 seconds and at least 70% of its range intervals clearly on the expected side. A missing comparison remains unknown. Review observer labels, camera movement, occlusion and independent baseline footage. An observed change cannot establish that the aircraft caused it.
+
+The motion screen uses non-overlapping windows up to four seconds, with at least ten frames over 0.75 seconds. It stops at gaps over 350 ms, ambiguity, multiple detections and identity changes. Image motion uses the same five-window checks as the journal. Missing stereo evidence remains missing. Percentages describe recorded frames, so changing frame rates can affect them. Use elapsed timestamps for durations. Processing measures host time through image analysis and excludes later guidance and vehicle response.
+
+### Camera quality and highlights
+
+If the original **capture.avi** is present, you can optionally include camera checks and a short review reel. Only opt in for trusted recordings. Thumbnails can identify the site or people. Keep reports private. The companion timing, detection and appearance logs are checked when present. Frame count and decoding checks cannot authenticate which camera made the video.
+
+- Image checks sample up to 36 evenly spaced recorded frames. At 320 pixels wide, they measure dark and bright pixel percentages at grayscale values of 5 or below and 250 or above. The edge score measures Laplacian variance. A featureless sky, colour, compression, darkness and motion can all influence the score. Compare frames visually within a recording.
+- **highlights.avi** contains up to eight non-overlapping excerpts of up to three seconds, sampling the different event types. Cuts between events are discontinuous. The full view is scaled to fit 960 × 720 pixels and uses the source's nominal frame rate. **highlight_frames.csv** links each frame back to its original number, timestamp and excerpt. The original source remains the scientific record.
+- For a close-up from a calibrated integrated recording, open **Digital framing**. The optional gradual zoom widens during the half-second before a gap or change of identity and tightens after a new observation begins. It never fills in a missed observation. The actual crop is recorded for each frame in **framing.csv**.
+
+Each export creates a new **session_review_…** folder. **Session_review.html** displays up to 2,000 markers. **events.csv** contains the complete queue. **frame_checks.csv** includes counts, accepted ranges, timing and available appearance measurements. The camera correction in pixels is the magnitude of the image prediction adjustment. **sources.json** records input log file hashes. Free-text journal notes, absolute paths and geographic coordinates are excluded from the generated summary.
+
+From the app folder, these examples analyse a completed session, optionally check a camera recording and export a gradual close-up from an integrated survey.
+
+```sh
+python session_dashboard.py path/to/observations.csv
+python session_dashboard.py path/to/observations.csv --sample-video --highlights
+python framing_export.py path/to/survey_camera_session --ease --zoom 2
+```
+
 ## Suggest a behaviour
 
 Open **Behaviour journal** and mark a continuous interval with **Set start** and **Set end**. Select **Suggest…**. You can try it on either practice sighting. The circle gives a straight path and the triangle gives a turn.
@@ -30,6 +59,22 @@ The model uses up to 15 evenly spaced frames from the interval. At least 80% of 
 The journal requires at least ten frames spanning 0.75 seconds with no gap over 0.35 seconds. If the integrated survey includes `association.csv`, stay within a single visual encounter. For a classifier, open the matching recording first. Supported inputs include verified reviewed video, a single-camera field recording with its manifest or an integrated stereo survey with its manifest and original `stereo.json`. The classifier rectifies the left image before cropping stereo detections. If evidence is insufficient, the journal can decline to suggest a label.
 
 **Use draft** copies a suggestion into the editable form, appends the evidence to Notes, and resets observer confidence to Unrated. Species stays unchanged. Check the original video, edit the proposal, rate your own confidence and select **Save** or **Update**. The report counts saved annotations only.
+
+### Review longer flight patterns
+
+Select **6 to 24 seconds** from one uninterrupted sighting in the behaviour journal and choose **Suggest…**. The longer-pattern checks use only the estimated 3D ground track from paired stereo and aircraft poses. They run after the session. No proposal changes flight control or automatically becomes an observation.
+
+The paired record must cover at least 90% of the selected interval, span 6 to 24 seconds and have no gap over 350 ms. Each of 12 equal time windows needs at least three matched positions. The screen uses the median time, east, north and height of each window. It sets a distance threshold to the larger of 1 m and twice the widest one-sided stereo range error. Each horizontal step must exceed this threshold. Very steep near-vertical trajectories can therefore remain unclassified.
+
+| Candidate | What the trajectory must show |
+|---|---|
+| Sustained circling | At least 270° of net turning, accounting for at least 90% of total absolute turn. At least eight of ten turns reach 8° and none exceeds 90°. The first and last median positions are within a quarter of the horizontal path length. |
+| Climbing circle | The circling checks pass, every height step rises and total gain exceeds three distance thresholds. Compare with local wind and independent observations before interpreting possible thermal soaring. |
+| Steep descent | Height falls at every step by a combined total exceeding three distance thresholds. The overall descent angle is at least 30° below horizontal and each step descends at least 20°. |
+| Accelerating descent | The same sustained height loss, with a median descent of at least 25° over the final three steps. Downward speed increases by at least 4 m/s from the first to the last of three consecutive groups of four medians. Each group's speed exceeds the preceding speed after allowing one distance threshold divided by each group's duration on both estimates. |
+| Glide-like trajectory | The same sustained height loss over a shallow 2–15° descent. Each step stays within 5° of the overall slope and within 20% of median horizontal speed. No turn exceeds 12° and net horizontal displacement covers at least 98% of the path length. |
+
+These are screening criteria for reviewing footage. A descending path cannot establish hunting intent. Check for wingbeats before coding gliding. Sideslip, wind, pose error and camera alignment can distort apparent trajectories. No species-specific accuracy has been established.
 
 ## Train or validate a bird detector or behaviour classifier
 

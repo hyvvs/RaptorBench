@@ -3,6 +3,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 import csv
 import json
+import math
 from pathlib import Path
 import tempfile
 import unittest
@@ -89,6 +90,51 @@ class Suggestions(unittest.TestCase):
                     original.replace('"stamp": 10','"stamp": 11'), "invalid"):
             guidance.write_text(bad)
             self.assertEqual(labels(),[])
+
+    def test_sustained_ground_candidates_and_abstention(self):
+        def line(t,dz):
+            return (t*10,0,100+t*dz)
+        def circle(t,dz):
+            a=t*math.tau/8
+            return (16*math.cos(a),16*math.sin(a),100+t*dz)
+        def review(path,dz,scale=1.,indices=range(81)):
+            return motion._sustained([(i*.1,path(i*.1,dz)) for i in indices],scale)
+        self.assertIn("thermal",review(circle,1.)[0].evidence)
+        self.assertIn("Sustained circling",review(circle,0.)[0].label)
+        self.assertIn("Glide-like",review(line,-1.)[0].label)
+        self.assertIn("dive candidate",review(line,-8.)[0].label)
+        accelerating=lambda t,d:(t*10,0,100-.5*t*t)
+        self.assertIn("Accelerating descent",review(accelerating,0.)[0].label)
+        self.assertFalse(review(accelerating,0.,scale=3.))
+        self.assertFalse(review(line,0.))
+        self.assertFalse(review(line,-3.))
+        self.assertFalse(review(line,-1.,scale=3.))
+        self.assertFalse(review(circle,1.,scale=12.))
+        self.assertFalse(review(circle,1.,indices=range(50)))
+        self.assertFalse(review(line,-8.,indices=[i for i in range(81) if i not in range(30,40)]))
+        self.assertFalse(review(lambda t,d:circle(abs(4-t),d),0.))
+        self.assertFalse(review(lambda t,d:line(t if t<4 else 4+2*(t-4),d),-1.))
+
+    def test_long_survey_requires_paired_log_evidence(self):
+        samples=[s|dict(t=i*.2,range_m=10.,near_m=9.9) for i,s in enumerate(self.first.samples)]
+        data=replace(self.first,samples=samples,boxes={})
+        positions=self.log.with_name("stereo_positions.csv")
+        guidance=self.log.with_name("guidance.jsonl")
+        self.assertFalse(motion.suggest(self.book,data)[0])
+        with positions.open("x",newline="") as file, guidance.open("x") as guide:
+            out=csv.writer(file)
+            out.writerow("frame capture_s generation state segment track_id forward_m right_m down_m range_m near_m far_m".split())
+            print(json.dumps(dict(model_sha256=self.book.model,class_id=0)),file=guide)
+            for s in samples:
+                t=s["t"]
+                out.writerow((s["frame"],100+t,2,"tracking",1,1,10,0,0,10,9.9,10.1))
+                pose=dict(stamp=100+t,east=0,north=t*10,alt=120-t,roll=0,pitch=0,yaw=0)
+                print(json.dumps(dict(frame=s["frame"],capture_s=100+t,generation=2,
+                                      vision="tracking",pose=pose)),file=guide)
+        labels=[r.label for r in motion.suggest(self.book,data)[0]]
+        self.assertIn("Glide-like trajectory",labels)
+        guidance.write_text(guidance.read_text().replace('"generation": 2','"generation": 3',1))
+        self.assertFalse(motion.suggest(self.book,data)[0])
 
     def test_camera_manifest(self):
         with self.assertRaises(ValueError):

@@ -13,9 +13,9 @@ import time
 from pymavlink.dialects.v20 import common as c
 
 if __package__:
-    from . import field_plan, flight_input, hand_launch, runway_plan, survey_link
+    from . import flight_health, field_plan, flight_input, hand_launch, runway_plan, survey_link
 else:
-    import field_plan, flight_input, hand_launch, runway_plan, survey_link
+    import flight_health, field_plan, flight_input, hand_launch, runway_plan, survey_link
 
 MISSION = (survey_link.AUTO, survey_link.MISSION)
 RETURN = (survey_link.AUTO, survey_link.RTL)
@@ -102,6 +102,7 @@ class AutomaticPilot(flight_input.PilotLink):
         self.armed = self.in_air = self.external = self.returning = self.disarmed = False
         self.last_progress = 0
         self.return_due = False
+        self.budget = flight_health.Budget()
         super().__init__(port,system,cancel,fence_path,limits,fence_health=channel.fence_health)
         self.link.types = dict(self.profile.PARAMS)
         if self.hand:
@@ -249,6 +250,17 @@ class AutomaticPilot(flight_input.PilotLink):
             self._validate_packet(m,False)
             if m.battery_remaining <= self.site.return_pct:
                 self.return_due = True
+        reports=[self.link.seen[k] for k in ("BATTERY_STATUS","SYS_STATUS")]
+        pct=min(row[2].battery_remaining for row in reports)
+        prediction=getattr(reports[0][2],"time_remaining",None)
+        if not self.armed:
+            if (prediction is not None and prediction>0 and
+                    prediction*(pct-self.reserve)/pct<=self.site.recovery_timeout_s+self.site.launch_timeout_s):
+                raise ValueError("Reported battery time cannot cover launch, return and reserve.")
+        else:
+            if self.budget.update(min(row[0] for row in reports),pct,self.reserve,
+                                  self.site.return_pct,self.site.recovery_timeout_s,prediction):
+                self.return_due=True
         return self.return_due
 
     def inspect(self):

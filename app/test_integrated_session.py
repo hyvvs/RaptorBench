@@ -84,11 +84,11 @@ class Commands(unittest.TestCase):
         self.assertTrue(self.c.active)
         self.assertEqual(cmd.state,"FOLLOW")
         self.frame(15,status=b"ACTIVE 23 1")
-        self.assertEqual(self.driver.tick().state,"SEARCH")
+        self.assertEqual(self.driver.tick().state,"LOST")
         self.packet()
         logs = [json.loads(row) for row in self.log.getvalue().splitlines()]
         self.assertEqual([logs[j]["command"]["state"] for j in (0,7,14,15)],
-                         ["SEARCH","ACQUIRE","FOLLOW","SEARCH"])
+                         ["SEARCH","ACQUIRE","FOLLOW","LOST"])
         self.assertEqual(logs[14]["bridge"],"ACTIVE")
         self.peer.send(b"STOP deactivated")
         with self.assertRaisesRegex(ValueError,"deactivated"):

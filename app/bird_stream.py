@@ -52,6 +52,7 @@ class Sample:
     far_m: float | None = None
     confidence: float | None = None
     reason: str = ""
+    encounter: int | None = None  # short-lived appearance evidence only
 
 
 def load(path):
@@ -217,7 +218,9 @@ class BirdStream:
             if sample.identity is not None and not close:
                 check = guard.check(capture_s, sample.identity, left,
                                     tuple(row[k] for k in ("x1","y1","x2","y2")))
-                if check.encounter is None:
+                if check.encounter is not None:
+                    sample = replace(sample, encounter=check.encounter)
+                else:
                     sample = Sample(sample.frame, capture_s, "ambiguous", sample.generation,
                                     sample.digest, sample.class_id, sample.label,
                                     reason="Image continuity withheld. " + check.decision)
@@ -285,6 +288,7 @@ class BirdStream:
                             desired_m=self.cfg.desired, sightings=index.count,
                             calibration_sha256=sha256(self._calibration).hexdigest(),
                             processed_frames=index.frames, ranged_frames=index.ranged,
+                            detections="detections.csv holds passive boxes for the selected class.",
                             association="association.csv holds short visual matches only.",
                             association_memory_s=identity_guard.MEMORY_S,
                             coordinates="Forward, right, down in metres from the stereo midpoint.",

@@ -1,4 +1,4 @@
-# Integrated survey · 4.9 experimental
+# Integrated survey · 5.0 experimental
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -22,6 +22,7 @@
 | --- | --- |
 | SEARCH | Uses the measured direction of travel, nearby space, the fence and previously visited cells to choose the next course. The camera looks for the selected label. Search does not require survey waypoints. |
 | ACQUIRE | Collects consistent stereo positions of a single bird before estimating its velocity. |
+| LOST | Withholds bird-directed steering and speed increases after a weak sighting. Checks prior locations for separation while waiting for fresh evidence. |
 | FOLLOW | Estimates a trailing course, height and airspeed. The desired range and the rate at which the gap changes affect the speed request. |
 | AVOID | The preferred path is blocked. The controller chooses a feasible local turn, even if it loses the bird. It evaluates a new path on each sweep. |
 | Pilot takeover message | The app stops supplying guidance when it cannot check a path or a required input fails. The pilot must check the actual PX4 mode and take over. |
@@ -83,7 +84,15 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [local_guidance.py](local_guidance.py) | Search bias, target motion fit, distance feedback, local turn candidates, persistent static contacts, geofence and minimum-distance checks |
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
-PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting clears the velocity estimate and returns the planner to search. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.0
+
+- **Speed and turning**. [Flight dynamics](flight_dynamics.py) measures the change in 3D separation from the fitted bird velocity and aircraft ground velocity, including climb. A distance error inside the stereo uncertainty interval calls for no correction from distance alone. The opening rate still matters. Motion relative to the air is approximated from reported airspeed and attitude. A stable tailwind estimate on the next heading, gusts, uncertain range and turns can reduce acceleration. These estimates never enlarge the tested envelope. Course smoothing precedes obstacle checks. The independent airspeed and altitude rate limits apply on every step.
+- **Weak contact**. A missing measurement clears the motion fit. Camera and aircraft observations that cannot be aligned reject the request. The old location and its projected motion each constrain the next turns. After at least one second, release requires a compatible appearance encounter and fresh motion consistent with the earlier projection, or clearance beyond the local horizon. A lost contact that remains too close can require takeover. The model cannot bound arbitrary motion of an unseen animal. An uninterrupted new sighting needs at least four measurements spanning at least 0.35 seconds. If the aircraft must divert, AVOID takes precedence in the display.
+- **Route checks**. [Avoidance](AVOIDANCE.md) examines two finer sets of intermediate turns when all coarse options fail. An unknown corridor stays unavailable. Planner rejections retain scan evidence separately from transmitted requests.
+- **Battery**. [Flight health](flight_health.py) checks the lower reported battery percentage. A positive reported time estimate adjusted for reserve must cover the configured launch and recovery allowances before launch. In flight, recent and longer draw estimates can also shorten the survey. An unknown estimate leaves the original percentage checks in force. A return trigger stays latched. The time allowance cannot account for every wind or load change.
+- **Landing**. The passive watch records a late crossing when PX4 still reports flight beyond the expected contact radius on final. A delayed land detector can flag part of the slide. The watch can confirm neither the exact touchdown nor the cause. The independent simulator audit uses ground truth.
 
 ## Records and verification
 
@@ -91,4 +100,13 @@ In the chosen output folder, each camera session creates its own survey_camera f
 
 Run the [software checks](../README.md#run-the-software-checks). The [hand-launch regression](test_hand_launch.py) covers hand launch, a missed launch, detector mismatch, a separate patch and sliding after disarm. The [runway regression](test_runway_session.py) uses a scripted MAVLink 2 peer and local mode socket to test arming requests, mission transitions, early return, disarm and overrides. The geometry regression uses invented measurements and an idealised level-flight integrator. It exercises turns, speed feedback, range recovery, a static point obstacle, delayed response and search in a small fence. It cannot validate camera accuracy, Livox coverage, the flight dynamics or a working DDS connection.
 
-Before relying on the integration, build the node against the pinned dependencies and verify mode registration, command response, independent takeover and loss handling with PX4 software and hardware in the loop. Use an isolated test setup for simulation. The live sensor input rejects a simulated ROS clock. There is no bundled PX4 simulator adapter. Measure end-to-end delay, range accuracy and clearance against independently surveyed references, including blind spots, target loss, low battery, missed sweeps, sensor faults and fence edges. No aircraft-specific flight approval or measured performance comes with this branch.
+Before relying on the integration, build the node against the pinned dependencies and verify mode registration, command response, independent takeover and loss handling with PX4 software and hardware in the loop. Use an isolated test setup for simulation. The live sensor input rejects a simulated ROS clock. The separate [SIH adapter](../sitl/README.md) runs only inside the disposable PX4 simulator. Measure end-to-end delay, range accuracy and clearance against independently surveyed references, including blind spots, target loss, low battery, missed sweeps, sensor faults and fence edges. No aircraft-specific flight approval or measured performance comes with this branch.
+
+
+Choose **Analysis → Flight review** and open the completed **guidance.jsonl** to compare reported airspeed with active requests, range with goal, visual interruptions, sensor ages and the energy estimate. The report excludes geographic coordinates and free-text records. Optional vibration, GPS accuracy, reported wind, voltage, current and battery temperature depend on fresh telemetry. A missing value cannot confirm sensor health. Use **Analysis → Environment review** to check sector gaps and saved obstacle samples. These offline tools send no commands.
+
+For a simulator log, run this from the repository root with a new output filename.
+
+```sh
+python3 app/guidance_review.py path/to/trial/sortie.jsonl review.html --synthetic
+```

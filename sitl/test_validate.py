@@ -4,7 +4,49 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
-from validate import approach, contact
+from validate import approach, contact, tracking_metrics, altitude_response
+
+class Response(unittest.TestCase):
+    def setUp(self):
+        self.data={'position_setpoint_triplet':{'timestamp':[0],'current.valid':[True],'current.type':[4]},
+                   'tecs_status':{'timestamp':list(range(0,20000000,100000)),
+                                  'altitude_time_constant':[5.]*200}}
+        self.log=SimpleNamespace(initial_parameters={'FW_T_ALT_TC':5.,'FW_LND_THRTC_SC':.2},
+                                 get_dataset=lambda name:SimpleNamespace(data=self.data[name]))
+
+    def test_parameter_alone_is_insufficient(self):
+        self.assertFalse(altitude_response(self.log,20000000)['matches_requested_scale'])
+        self.data['tecs_status']['altitude_time_constant'][100:171]=[1.]*71
+        self.assertTrue(altitude_response(self.log,20000000)['matches_requested_scale'])
+
+    def test_incomplete_records_fail(self):
+        del self.data['tecs_status']['timestamp'][120:130]
+        with self.assertRaisesRegex(ValueError,'TECS'):
+            altitude_response(self.log,20000000)
+
+
+class Tracking(unittest.TestCase):
+    def row(self,t,state,d=None):
+        return dict(sent_s=t,vision="ambiguous" if state=="LOST" else "tracking",
+                    command=dict(state=state,track=[1] if d else None,distance=d,eas=12.),
+                    pose=dict(eas=11.))
+
+    def test_only_confirmed_observations_enter_range_error(self):
+        rows=[self.row(0,"FOLLOW",51.),self.row(.1,"LOST"),self.row(.3,"ACQUIRE",64.),
+              self.row(.8,"FOLLOW",57.)]
+        m=tracking_metrics(rows,55.)
+        self.assertEqual(m["observed_follow_samples"],2)
+        self.assertEqual(m["interruption_to_follow_s"],[.7])
+        self.assertEqual(m["follow_mean_signed_error_m"],-1)
+        self.assertEqual(m["peak_absolute_follow_error_m"],4)
+        self.assertEqual(m["mean_absolute_request_minus_observed_eas_mps"],1.)
+
+    def test_interruption_without_recovery_and_nonfinite_data_fail(self):
+        for rows in ([self.row(0,"FOLLOW",51.),self.row(.1,"LOST")],
+                     [self.row(0,"FOLLOW",float("nan"))]):
+            with self.assertRaises(ValueError):
+                tracking_metrics(rows,55.)
+
 
 class Audit(unittest.TestCase):
     def setUp(self):

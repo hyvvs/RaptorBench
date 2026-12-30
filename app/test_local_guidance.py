@@ -119,7 +119,7 @@ class Local(unittest.TestCase):
         for i,typ in enumerate(['ambiguous','lost','uncertain','searching'],7):
             p=pose(100+i*.1)
             cmd=self.planner.step(p,sweep(),replace(camera(i),state=typ),p.stamp)
-            self.assertEqual(cmd.state,'SEARCH')
+            self.assertEqual(cmd.state,'LOST')
             self.assertIsNone(self.planner.track.velocity)
         cmd=self.planner.step(pose(101.1),sweep(),camera(11,(70.,3.,1.)),101.1)
         self.assertEqual(cmd.state,'ACQUIRE')

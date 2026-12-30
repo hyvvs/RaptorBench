@@ -36,6 +36,16 @@ _MAX_RANGE = 45.
 
 
 @dataclass(frozen=True)
+class Review:
+    """Bounded samples for offline review, never a source of clear space."""
+    total: int
+    nulls: int
+    tagged: int
+    limit_m: float
+    points: tuple  # forward cm, right cm, up cm, tag
+
+
+@dataclass(frozen=True)
 class Evidence:
     ranges: tuple[float, ...]        # 0 = unknown or blocked
     nearest_m: float | None           # conservative horizontal distance
@@ -45,6 +55,40 @@ class Evidence:
     # motion veto. Adjacent copies in hits are not separate physical objects.
     echoes: tuple[tuple[float, float], ...] | None = None  # forward, right
     midpoint: float | None = None  # estimated host monotonic seconds
+    review: Review | None = None
+
+
+def _review(radius, height, bearing, lengths, tags, total, max_m, half_height):
+    """Keep the closest slant hit in three height bands per 5 degree sector.
+
+    The static and motion checks still consume all their original inputs.
+    Never extrapolate a ground plane from a below-band return.
+    """
+    inside = np.flatnonzero(lengths <= max_m)
+    samples = ()
+    if len(inside):
+        bands = np.where(height < -half_height, 0, np.where(height > half_height, 2, 1))
+        ids = bands * _BINS + bearing.astype(int)
+        closest = np.full(_BINS*3, np.inf)
+        np.minimum.at(closest, ids[inside], lengths[inside])
+        choices = inside[lengths[inside] == closest[ids[inside]]]
+        rows = choices[np.unique(ids[choices], return_index=True)[1]]
+        a = (bearing[rows]-.5)*_WIDTH
+        xyz = np.column_stack((radius[rows]*np.cos(a), radius[rows]*np.sin(a), height[rows]))
+        cm = np.rint(100.*xyz).astype(int)
+        samples = tuple(map(tuple, np.column_stack((cm,tags[rows])).tolist()))
+    return Review(total, total-len(radius), int(np.count_nonzero(tags)), max_m, samples)
+
+
+def log_fields(scan, horizon_m, half_height_m):
+    """Diagnostic payload for one guidance log row. Distances rounded down."""
+    if scan.review is None:
+        return None  # Older, manually constructed Evidence has no raw returns.
+    review = scan.review
+    return dict(schema=1, total=review.total, nulls=review.nulls, tagged=review.tagged,
+                limit_m=review.limit_m, half_height_m=half_height_m, horizon_m=horizon_m,
+                ranges_cm=tuple(math.floor(d*100) for d in scan.ranges),
+                samples_fru_cm_tag=review.points)
 
 
 def _finite(*values):
@@ -75,8 +119,13 @@ def continuity(previous: Cloud | None, current: Cloud) -> None:
         return
     _clock(previous)
     gap_ns = current.stamp_ns - previous.stamp_ns - round(previous.span_s * 1e9)
+    # A queue can deliver frames in order while transport delay causes the
+    # estimated midpoints to overlap or reverse. Never fuse this timing.
+    dt = (current.received-current.delivery_s-current.span_s/2 -
+          (previous.received-previous.delivery_s-previous.span_s/2))
     if (current.generation != previous.generation
             or current.ordinal != previous.ordinal + 1
+            or not 0 < dt <= MAX_AGE
             or not 0 < current.received - previous.received <= MAX_AGE
             or not 0 < gap_ns <= 25_000_000
             or (previous.sequence is not None and current.sequence != previous.sequence + 1)):
@@ -132,6 +181,33 @@ def _contacts(radius, bearing, uncertainty):
     return near - uncertainty
 
 
+def _spacing(heights, azimuths, col, row, subdivisions, layers, distance, cell_m):
+    """Screen gaps between neighbouring cells using actual witness positions.
+
+    Two occupied cells can still have a gap nearly twice their nominal size.
+    Empty cells have infinite low and negative infinite high, so either
+    missing neighbour also fails the test. Each inner cell's own extent is
+    already at most cell_m. Samples at different heights cannot fill a
+    missing azimuth within one layer.
+    """
+    index = col * layers + row
+    count = _BINS * subdivisions * layers
+
+    def edges(values):
+        low, high = np.full(count, np.inf), np.full(count, -np.inf)
+        np.minimum.at(low, index, values)
+        np.maximum.at(high, index, values)
+        return (a.reshape(_BINS, subdivisions, layers) for a in (low, high))
+
+    low, high = edges(heights)
+    covered = ((low[:,:,1:]-high[:,:,:-1]) <= cell_m).all(axis=(1,2))
+    if subdivisions > 1 and covered.any():
+        left, right = edges(azimuths)
+        gaps = (left[:,1:,:]-right[:,:-1,:])*_WIDTH*distance
+        covered &= (gaps <= cell_m).all(axis=(1,2))
+    return covered
+
+
 def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
              cell_m, uncertainty_m, start_m=0.) -> Evidence:
     """Compute one frame's ray-sampled bounds in metres. Angles in radians.
@@ -171,7 +247,8 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
     nearest = float(cap.min()) if valid.any() else None
     echoes = _echoes(radius, bearing, max_m)
     midpoint = cloud.received - cloud.delivery_s - cloud.span_s / 2
-    blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint)
+    review = _review(radius,height,bearing,length[valid],tags[valid],len(tags),max_m,half_height_m)
+    blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint, review)
 
     # A positive echo beyond the usable range may support a shorter ray,
     # but no station outside the tested slant limit may use it.
@@ -208,13 +285,13 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
                   & (np.abs(z) <= high + dz))
         if usable.sum() < subdivisions * layers:
             break
-        col = (a[usable] * subdivisions).astype(int) % columns
+        azimuths = a[usable]
+        col = (azimuths * subdivisions).astype(int) % columns
         heights = z[usable]
         row = np.clip(np.floor((heights + high) / dz).astype(int) + 1, 1, interior)
         row[heights <= -high] = 0
         row[heights >= high] = layers - 1
-        cells = np.bincount(col * layers + row, minlength=columns * layers)
-        active &= cells.reshape(_BINS, -1).all(axis=1)
+        active &= _spacing(heights,azimuths,col,row,subdivisions,layers,distance,cell_m)
         if not active.any():
             break
         # Roll or pitch can make a single native laser plane span several
@@ -226,4 +303,4 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
         if distance > start_m:
             supported[active] = distance
     return Evidence(tuple(map(float, supported)), nearest,
-                    int(np.count_nonzero(supported)), hits, echoes, midpoint)
+                    int(np.count_nonzero(supported)), hits, echoes, midpoint, review)

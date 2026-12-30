@@ -22,6 +22,23 @@ else:
 
 
 class SmoothTests(unittest.TestCase):
+    def test_eased_lookahead_widens_before_gap_and_identity_change(self):
+        keys=[1]*15+[None]+[2]*3+[3]*2
+        rows=[(i,i/10,i/10,k,None) for i,k in enumerate(keys)]
+        result=list(fe._ease(rows))
+        self.assertEqual([r for r,_ in result],rows)
+        weight=[w for _,w in result]
+        self.assertTrue(0<weight[1]<weight[2]<weight[5])
+        self.assertEqual(weight[6],1.)
+        self.assertGreater(weight[11],weight[12])
+        for i in [0,14,15,16,18,19,20]:
+            self.assertEqual(weight[i],0.)
+        self.assertEqual(fe._wide((3,4,35,38),64,64,0.),(0,0,64,64))
+        for i in range(101):
+            x,y,w,h=fe._wide((3,4,35,38),64,64,i/100)
+            self.assertTrue(0<=x<=3 and x+w>=38 and x+w<=64)
+            self.assertTrue(0<=y<=4 and y+h>=42 and y+h<=64)
+
     def test_smoothing_and_track_reset(self):
         f = fe.Framer(240,144,2)
         self.assertEqual(f.crop(0.,(48,58,72,86),(1,0)),(0,36,120,72))
@@ -48,6 +65,13 @@ class SmoothTests(unittest.TestCase):
 
 @unittest.skipUnless(cv2 is not None,"OpenCV required for encoding test")
 class ArchiveTests(unittest.TestCase):
+    def test_optional_eased_export_preserves_uncertain_frames(self):
+        directory=fe.export(self.root,ease=True)
+        with (directory/"framing.csv").open(newline="") as file:
+            rows=list(csv.DictReader(file))
+        self.assertEqual([r["width_px"] for r in rows],["240"]*3)
+        self.assertEqual([r["encounter"] for r in rows],["1","1",""])
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

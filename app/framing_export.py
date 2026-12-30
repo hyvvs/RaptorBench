@@ -6,6 +6,7 @@ No original file is modified. No camera, aircraft or gimbal commands are sent.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import csv
 from hashlib import sha256
 from itertools import zip_longest
@@ -96,7 +97,49 @@ def _records(folder):
             yield i,t,clock,key,box
 
 
-def _render(folder,destination,rig,count,zoom):
+def _ease(records,seconds=.5):
+    """Look ahead only within the same measured encounter.
+
+    Start and finish wide, including before evidence disappears. Never
+    extrapolate a position into an unobserved frame or across an ID change.
+    """
+    queue=deque()
+    start=last=None
+    def weight(row):
+        x=max(0.,min(1.,(row[1]-start)/seconds,(last-row[1])/seconds))
+        return x*x*(3-2*x)
+    for row in records:
+        _,t,_,key,_=row
+        if queue and (key!=queue[-1][3] or t-last>.35):
+            while queue:
+                old=queue.popleft()
+                yield old,weight(old)
+        if key is None:
+            yield row,0.
+            continue
+        if not queue:
+            start=t
+        last=t
+        queue.append(row)
+        while t-queue[0][1]>=seconds:
+            old=queue.popleft()
+            yield old,weight(old)
+    while queue:
+        old=queue.popleft()
+        yield old,weight(old)
+
+
+def _wide(rect,width,height,fraction):
+    """Expand toward the full frame. Round outwards to keep the full box."""
+    x,y,w,h=rect
+    l=math.floor(x*fraction)
+    t=math.floor(y*fraction)
+    r=width-math.floor((width-x-w)*fraction)
+    b=height-math.floor((height-y-h)*fraction)
+    return l,t,r-l,b-t
+
+
+def _render(folder,destination,rig,count,zoom,ease):
     import cv2 as cv
     framer = Framer(rig.width,rig.height,zoom)
     size = rig.width//2*2,rig.height//2*2
@@ -117,12 +160,13 @@ def _render(folder,destination,rig,count,zoom):
             log = csv.writer(out)
             log.writerow(("frame","elapsed_s","capture_s","encounter","generation",
                           "left_px","top_px","width_px","height_px"))
-            for i,t,clock,key,box in _records(folder):
+            frames=_records(folder)
+            for (i,t,clock,key,box),amount in (_ease(frames) if ease else ((r,1.) for r in frames)):
                 ok,bgr = source.read()
                 if not ok:
                     raise ValueError("Video ends before the recording logs.")
                 left,_ = rig.split(bgr)
-                x,y,w,h = framer.crop(t,box,key)
+                x,y,w,h = _wide(framer.crop(t,box,key),rig.width,rig.height,amount)
                 crop = left[y:y+h,x:x+w]
                 writer.write(cv.resize(crop,size,interpolation=cv.INTER_LINEAR))
                 log.writerow((i,t,clock,*(key or (None,None)),x,y,w,h))
@@ -145,13 +189,13 @@ def _render(folder,destination,rig,count,zoom):
         check.release()
 
 
-def export(folder, zoom=2., output_parent=None):
+def export(folder, zoom=2., output_parent=None, *, ease=False):
     """Make a unique review folder with a derivative video and coordinate map."""
     folder = Path(folder).expanduser().resolve()
     rig,count = _check_archive(folder)
     destination = Path(tempfile.mkdtemp(prefix="review_",dir=output_parent or folder))
     try:
-        _render(folder,destination,rig,count,zoom)
+        _render(folder,destination,rig,count,zoom,ease)
     except BaseException:
         shutil.rmtree(destination,ignore_errors=True)
         raise
@@ -167,12 +211,14 @@ def desktop():
         folder = filedialog.askdirectory(title="Choose a completed survey_camera_… folder")
         if not folder:
             return
+        ease=messagebox.askyesno("Digital framing","Ease the zoom in and out around each sighting?\n\n"
+            "The view widens before a gap or change of identity. Very short sightings stay wide.",parent=root)
         root.title("Raptor Bench · Digital framing")
         ttk.Label(root,text="Exporting the close-up and checking each frame…",padding=22).pack()
         root.protocol("WM_DELETE_WINDOW",lambda:None)
         root.deiconify()
         with ThreadPoolExecutor(max_workers=1) as pool:
-            result = pool.submit(export,folder)
+            result = pool.submit(export,folder,ease=ease)
 
             def done():
                 if result.done():
@@ -194,13 +240,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session",nargs="?",help="Integrated survey camera session directory")
     parser.add_argument("--zoom",type=float,default=2.,help="Maximum digital zoom, 1 to 4")
+    parser.add_argument("--ease",action="store_true",help="Gradually widen at the start and end of each sighting")
     parser.add_argument("--output-parent",type=Path,help="Existing parent folder for a new review")
     args = parser.parse_args()
     if args.session is None:
         desktop()
     else:
         try:
-            print(export(args.session,args.zoom,args.output_parent))
+            print(export(args.session,args.zoom,args.output_parent,ease=args.ease))
         except Exception as exc:
             parser.error(str(exc))
 

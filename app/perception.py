@@ -65,6 +65,7 @@ class Analyzer:
     def reset(self):
         """Begin a new observation, clearing all evidence used for the previous bird."""
         self._lock = self._halt = self._shape = None
+        self.detections = ()
         self._history = deque(maxlen=64)
         self._previous = {}
         self._votes = Votes(self._classifier)
@@ -78,6 +79,9 @@ class Analyzer:
         return self._halt
 
     def process(self, frame, time_s):
+        # A passive archive of individual selected-class boxes. Clear it even
+        # during a latched halt so a stale detection is never reported twice.
+        self.detections = ()
         if self._halt is not None:
             # Counts describe the stop frame. No inference resumes without operator review.
             return self._halt
@@ -96,6 +100,7 @@ class Analyzer:
         result = self._detector.track(frame, persist=True, tracker="botsort.yaml",
                                       classes=[self.class_id], conf=0.1, verbose=False, save=False)[0]
         birds = _detections(result, self.class_id, w, h)
+        self.detections = tuple(birds)
         if self._lock is None:
             candidates = [bird for bird in birds if bird.track is not None]
             if not candidates:

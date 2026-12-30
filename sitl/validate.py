@@ -90,6 +90,52 @@ def approach(log,review,work):
                 lateral_limit_after_margin_m=round(limit,2),peak_abs_cross_track_m=round(peak,2),
                 inside_lateral_limit=peak<limit)
 
+def altitude_response(log,contact_us):
+    """Check the actual TECS state on final, independently of parameter values."""
+    frames=log.get_dataset('position_setpoint_triplet').data
+    selection=next(int(t) for t,v,ok in zip(frames['timestamp'],frames['current.type'],
+                                             frames['current.valid']) if ok and v==4)
+    tecs=log.get_dataset('tecs_status').data
+    # This fixture has a long approach. Exclude entry slew and flare.
+    samples=[(int(t),float(x)) for t,x in zip(tecs['timestamp'],tecs['altitude_time_constant'])
+             if selection+10_000_000<=t<=contact_us-3_000_000]
+    base=float(log.initial_parameters['FW_T_ALT_TC'])
+    scale=float(log.initial_parameters['FW_LND_THRTC_SC'])
+    require(len(samples)>=10 and samples[0][0]-selection<10_500_000
+            and contact_us-samples[-1][0]<3_500_000
+            and all(0<b[0]-a[0]<500000 for a,b in zip(samples,samples[1:]))
+            and all(0<x<math.inf for t,x in samples) and 0<base<math.inf and 0<scale<=1.,
+            'Incomplete TECS final approach evidence')
+    values=[v for t,v in samples]
+    return dict(samples=len(values),base_time_constant_s=round(base,3),expected_s=round(base*scale,3),
+                min_s=round(min(values),3),max_s=round(max(values),3),
+                matches_requested_scale=all(math.isclose(v,base*scale,abs_tol=.01) for v in values))
+
+
+def tracking_metrics(rows,goal):
+    """Time-series quality. Keep missing observations out of all range statistics."""
+    follow=[r for r in rows if r["command"]["state"]=="FOLLOW"]
+    require(follow and all(r['vision']=='tracking' and
+            r['command']['track'] is not None and
+            math.isfinite(r['command']['distance']) for r in follow),'Invalid follow evidence')
+    err=[r["command"]["distance"]-goal for r in follow]
+    speeds=[r["pose"]["eas"] for r in rows]
+    request_error=[abs(r["command"]["eas"]-v) for r,v in zip(rows,speeds)]
+    require(all(math.isfinite(v) and v>0 for v in speeds),'Missing measured equivalent airspeed')
+    interruptions=[]
+    for i,r in enumerate(rows):
+        if r["vision"]=="ambiguous" and (not i or rows[i-1]["vision"]!="ambiguous"):
+            found=next((v for v in rows[i+1:] if v["command"]["state"]=="FOLLOW"),None)
+            require(found is not None,'No follow after interruption')
+            interruptions.append(round(found["sent_s"]-r["sent_s"],3))
+    return dict(observed_follow_samples=len(err),
+                follow_mean_signed_error_m=round(sum(err)/len(err),3),
+                peak_absolute_follow_error_m=round(max(map(abs,err)),3),
+                interruption_to_follow_s=interruptions,
+                observed_survey_eas_proxy_mps=[round(v,2) for v in (min(speeds),max(speeds))],
+                mean_absolute_request_minus_observed_eas_mps=round(sum(request_error)/len(request_error),3))
+
+
 def inspect(work):
     from pyulog import ULog
     events=[json.loads(line) for line in (work/'sortie.jsonl').read_text().splitlines()]
@@ -101,7 +147,37 @@ def inspect(work):
     require([r['seq'] for r in packets]==list(range(1,1+len(packets))),'Guidance sequence gap')
     accepted=[r for r in packets if r['bridge']=='ACTIVE']
     counts=Counter(r['command']['state'] for r in accepted)
-    require(set(counts)=={'SEARCH','ACQUIRE','FOLLOW','AVOID'},f'Incomplete guidance coverage {counts}')
+    scenario=work/'scenario.json'
+    fixture=json.loads(scenario.read_text()) if scenario.is_file() else {}
+    expected={'SEARCH','ACQUIRE','FOLLOW','AVOID'}
+    if fixture.get('weak_track'):
+        expected.add('LOST')
+        lost=[i for i,r in enumerate(accepted) if r['vision']=='ambiguous']
+        require(len(lost)>=2 and lost[0]>0,'Missing visual interruption')
+        require(all(accepted[i]['command']['distance'] is None and
+                    accepted[i]['command']['track'] is None and
+                    accepted[i]['feedback']['last_positions_held']>0 and
+                    accepted[i]['command']['eas']<=accepted[i-1]['command']['eas']+1e-6
+                    for i in lost),'Range, identity or acceleration during visual loss')
+        if fixture.get('reset_generation_on_gap'):
+            earlier=accepted[lost[0]-1]
+            require(earlier['command']['state']=='FOLLOW','No prior follow before visual loss')
+            require(all(r['generation']>earlier['generation'] and r['encounter'] is None
+                        for r in (accepted[i] for i in lost)), 'Stale track carried through loss')
+            require(any(r['generation']>earlier['generation'] and
+                        r['command']['state']=='FOLLOW' and
+                        r['feedback']['last_positions_held']==0 and r['encounter']==earlier['encounter']
+                        for r in accepted[lost[-1]+1:]),'No fresh motion after the track reset')
+        after=[r['command']['state'] for r in accepted[lost[-1]+1:]]
+        require('ACQUIRE' in after and 'FOLLOW' in after and
+                after.index('ACQUIRE')<after.index('FOLLOW'),'No fresh reacquisition after loss')
+    require(set(counts)==expected,f'Incomplete guidance coverage {counts}')
+    if fixture:
+        require(all(r['environment'] and r['health']['camera_age_ms']>=0 for r in accepted),
+                'Missing sensor audit')
+        require(all(abs(b['command']['eas']-a['command']['eas'])<=
+                    fixture['speed_slew']*(b['sent_s']-a['sent_s']+.05)+1e-6
+                    for a,b in zip(accepted,accepted[1:])), 'Airspeed request slope')
     runs=[(state,len(list(group))) for state,group in groupby(accepted,key=lambda r:r['command']['state'])]
     require([state for state,_ in runs[:3]]==['SEARCH','ACQUIRE','FOLLOW'] and runs[-1][0]=='FOLLOW',
             'No completed search, acquisition and follow after diversion')
@@ -145,15 +221,19 @@ def inspect(work):
     failed=[name for name,ok in (('APPROACH_CORRIDOR',path['inside_lateral_limit']),
                                   ('TOUCHDOWN',ground['inside_touchdown_radius']),
                                   ('SLIDE',ground['inside_slide_limit'])) if not ok]
-    changed='RB_SIH_USE_FINAL_TANGENT' in (work/'px4.log').read_text(errors='replace')
+    log_messages=(work/'px4.log').read_text(errors='replace')
+    changed='RB_SIH_USE_FINAL_TANGENT' in log_messages
+    candidate='RB_RTL_APPROACH_TANGENT' in log_messages
     start=phases[1]['monotonic_s']
-    output=dict(software='PX4 v1.17.0, SIH airplane 10041, Raptor Bench 4.9',
+    version=fixture.get('version','4.9')
+    output=dict(software=f'PX4 v1.17.0, SIH airplane 10041, Raptor Bench {version}',
                 scope='One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.',
-                navigator='SIH-only tangent experiment' if changed else 'unmodified PX4 v1.17.0 navigator',
+                navigator=('RTL approach tangent candidate' if candidate else
+                           'SIH-only tangent experiment' if changed else 'No tangent correction observed'),
                 validation='FAIL_'+'_'.join(failed) if failed else 'PASS',
                 touchdown=ground,
-                sih_descent_experiment=math.isclose(
-                    log.initial_parameters['FW_LND_THRTC_SC'],.3,abs_tol=1e-5),
+                sih_descent_experiment=not math.isclose(
+                    log.initial_parameters['FW_LND_THRTC_SC'],1.,abs_tol=1e-5),
                 approach=path,ulog_sha256=hashlib.sha256(logs[0].read_bytes()).hexdigest(),
                 px4_external_slot=mode,px4_log_nav_states=list(dict.fromkeys(nav)),
                 elapsed_from_start_s={r['phase']:round(r['monotonic_s']-start,3) for r in phases[1:]},
@@ -165,9 +245,36 @@ def inspect(work):
                 max_recorded_height_above_site_m=max(p['height'] for p in trace),
                 final_fix_m_east_north=[trace[-1]['x'],trace[-1]['y']],
                 planned_contact_m_east_north=[180,-170],telemetry_landed=True,telemetry_disarmed=True)
+    if fixture:
+        scale=log.initial_parameters['FW_LND_THRTC_SC']
+        require(math.isclose(scale,fixture.get('descent_scale',.3 if fixture['descent_test'] else 1.),
+                             abs_tol=1e-5),'Unexpected low-height control scale')
+        output['sih_altitude_time_constant_scale']=round(float(scale),3)
+        output['altitude_response']=altitude_response(log,ground['first_ground_sample_us'])
+        output['passive_review']=phases[-1].get('approach_review')
+        output['scenario']=fixture
+        output['feedback_metrics']=tracking_metrics(accepted,fixture['desired_m'])
+        output['approach_orbit_height_m']=round(phases[0]['plan']['approach'][2]-
+                                                phases[0]['site']['landing_height_m'],2)
+        output['mean_absolute_follow_error_m']=round(sum(abs(x-55.) for x in ranges)/len(ranges),3)
+        output['ambiguous_observations']=sum(r['vision']=='ambiguous' for r in accepted)
+        output['peak_camera_age_ms']=max(r['health']['camera_age_ms'] for r in accepted)
+        output['stationary_obstacle_avoidance_requests']=sum(
+            r['command']['state']=='AVOID' and r['nearest_m']<45 for r in accepted)
+        require(output['stationary_obstacle_avoidance_requests']>0,'Missing avoidance with observed obstacle')
     (work/'result.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
     require(not failed,f"Failed {failed}. See {work/'result.json'}")
     return output
 
 if __name__=='__main__':
-    print(json.dumps(inspect(Path(sys.argv[1])),indent=2))
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('work',type=Path)
+    parser.add_argument('--check-altitude-response',action='store_true',
+                        help='Also require the logged TECS response to match the low-height scale.')
+    args=parser.parse_args()
+    result=inspect(args.work)
+    if args.check_altitude_response:
+        require(result.get('altitude_response',{}).get('matches_requested_scale') is True,
+                'The requested low-height altitude response was not observed on final')
+    print(json.dumps(result,indent=2))

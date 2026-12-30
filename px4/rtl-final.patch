@@ -1,0 +1,58 @@
+--- a/src/modules/navigator/rtl_direct_mission_land.cpp
++++ b/src/modules/navigator/rtl_direct_mission_land.cpp
+@@ -90,6 +90,7 @@
+ 
+ void RtlDirectMissionLand::on_activation()
+ {
++	_approach_loiter = false;
+ 	_land_detected_sub.update();
+ 	_global_pos_sub.update();
+ 
+@@ -122,6 +123,9 @@
+ {
+ 	WorkItemType new_work_item_type{WorkItemType::WORK_ITEM_TYPE_DEFAULT};
+ 	position_setpoint_triplet_s *pos_sp_triplet = _navigator->get_position_setpoint_triplet();
++
++	const bool leaving_approach = _approach_loiter;
++	_approach_loiter = false;
+ 
+ 	// Climb to altitude
+ 	if (_needs_climbing && _work_item_type == WorkItemType::WORK_ITEM_TYPE_DEFAULT) {
+@@ -193,6 +197,18 @@
+ 
+ 		if (_mission_item.nav_cmd == NAV_CMD_LAND ||
+ 		    _mission_item.nav_cmd == NAV_CMD_VTOL_LAND) {
++			// MissionBlock replaces the approach loiter with a POSITION at
++			// the tangent exit. Start the final segment at that exit.
++			if (leaving_approach && _mission_item.nav_cmd == NAV_CMD_LAND &&
++			    _vehicle_status_sub.get().vehicle_type == vehicle_status_s::VEHICLE_TYPE_FIXED_WING &&
++			    !_vehicle_status_sub.get().is_vtol && pos_sp_triplet->current.valid &&
++			    pos_sp_triplet->current.type == position_setpoint_s::SETPOINT_TYPE_POSITION &&
++			    pos_sp_triplet->next.valid && pos_sp_triplet->next.type == position_setpoint_s::SETPOINT_TYPE_LAND &&
++			    fabs(pos_sp_triplet->next.lat - _mission_item.lat) < 1e-8 && fabs(pos_sp_triplet->next.lon - _mission_item.lon) < 1e-8) {
++				pos_sp_triplet->previous = pos_sp_triplet->current;
++				PX4_INFO("RB_RTL_APPROACH_TANGENT");
++			}
++
+ 			handleLanding(new_work_item_type, next_mission_items, num_found_items);
+ 
+ 		} else {
+@@ -204,6 +220,8 @@
+ 			_mission_item.autocontinue = true;
+ 			_mission_item.time_inside = 0.0f;
+ 
++			_approach_loiter = _mission_item.nav_cmd == NAV_CMD_LOITER_TO_ALT && _mission_item.loiter_exit_xtrack &&
++					   num_found_items > 0 && next_mission_items[0].nav_cmd == NAV_CMD_LAND;
+ 			pos_sp_triplet->previous = pos_sp_triplet->current;
+ 		}
+ 
+--- a/src/modules/navigator/rtl_direct_mission_land.h
++++ b/src/modules/navigator/rtl_direct_mission_land.h
+@@ -72,6 +72,7 @@
+ 	bool checkNeedsToClimb();
+ 
+ 	bool _needs_climbing{false}; 	//< Flag if climbing is required at the start
++	bool _approach_loiter{false};
+ 	bool _enforce_rtl_alt{false};
+ 	float _rtl_alt{0.0f};	///< AMSL altitude at which the vehicle should return to the land position
+ 

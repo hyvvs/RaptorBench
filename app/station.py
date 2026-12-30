@@ -31,6 +31,8 @@ FIELDS = ("frame", "elapsed_s", "segment", "state", "track_id", "count", "detect
           "range_trend", "relative_range_rate_mps", "verified_species", "behaviour_notes",
           "detector_model", "detector_sha256", "detector_class_id", "detector_label",
           "desired_m", "gap_minus_goal_m", *px4_monitor.FIELDS)
+DETECTION_FIELDS = ("frame", "elapsed_s", "segment", "track_id", "count", "detection_score",
+                    "x1", "y1", "x2", "y2", "detector_class_id", "detector_label")
 
 
 @dataclass(frozen=True)
@@ -196,7 +198,7 @@ def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=
     request = dict(width=2*rig.width, height=rig.height) if rig else {}
     history = RangeHistory()
     segment = 1
-    log = scene_log = None
+    log = scene_log = detections_log = None
     count = 0
     if stop.is_set():
         return 0
@@ -206,6 +208,10 @@ def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=
                 log = (options.output / "observations.csv").open("x", encoding="utf-8", newline="")
                 writer = csv.DictWriter(log, fieldnames=FIELDS)
                 writer.writeheader()
+                if options.detector:
+                    detections_log = (options.output / "detections.csv").open("x", encoding="utf-8", newline="")
+                    detections = csv.writer(detections_log)
+                    detections.writerow(DETECTION_FIELDS)
                 if check_scene is not None:
                     scene_log = (options.output / "forward.csv").open("x", encoding="utf-8", newline="")
                     forward_rows = csv.writer(scene_log)
@@ -239,6 +245,10 @@ def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=
                         if count % 20 == 0:
                             scene_log.flush()
                 obs = vision.process(left, frame.time_s)
+                if obs.state in ("lost","ambiguous") and not vision.detections:
+                    # The review-only station can latch a stop for several
+                    # frames. Its old count is not evidence in later frames.
+                    obs = replace(obs,bird_count=0)
                 depth = None
                 if rig and obs.state == "tracking" and obs.bbox:
                     depth = rig.estimate(left, right, obs.bbox)
@@ -251,17 +261,30 @@ def process_stream(options, stop, reset, publish, receiver=None, *, live_sample=
                     writer.writerow(row)
                     if count % 20 == 0:
                         log.flush()
-                if cam.is_live and live_sample is not None:
-                    args = frame.capture_s, left.shape[1], left.shape[0], row.copy()
-                    if isinstance(live_sample, PixelReceiver):
-                        live_sample(*args, left)
-                    else:
-                        live_sample(*args)
+                try:
+                    if cam.is_live and live_sample is not None:
+                        args = frame.capture_s, left.shape[1], left.shape[0], row.copy()
+                        if isinstance(live_sample, PixelReceiver):
+                            live_sample(*args, left)
+                        else:
+                            live_sample(*args)
+                finally:
+                    # Preserve the last simultaneous boxes even if the
+                    # measurement callback latched a minimum crossing.
+                    if detections_log:
+                        for bird in vision.detections:
+                            detections.writerow((frame.index,frame.time_s,segment,bird.track,
+                                                 len(vision.detections),bird.confidence,*bird.box,
+                                                 *detector_info[-2:]))
+                        if count % 20 == 0:
+                            detections_log.flush()
                 publish(left, row)
                 count += 1
                 if not cam.is_live:
                     stop.wait(max(0, 1/cam.fps - (time.monotonic()-frame.capture_s)))
         finally:
+            if detections_log:
+                detections_log.close()
             if scene_log:
                 scene_log.close()
             if log:

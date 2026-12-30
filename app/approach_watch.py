@@ -21,6 +21,7 @@ class ApproachWatch:
         self.peak = None
         self.alert = None
         self._last = None
+        self.past_target = None
 
     def observe(self, pilot, now):
         """Return the first deviation once. Missing optional evidence abstains."""
@@ -57,6 +58,13 @@ class ApproachWatch:
             self._last = gps.time_boot_ms
             self.samples += 1
             self.peak = max(self.peak or 0.,abs(cross))
+            # The landed flag can lag contact through part of a slide.
+            # Flag the first late sample for review without labelling it
+            # ground contact or using it to issue a recovery command.
+            if self.past_target is None and along>site.scatter_m:
+                self.past_target=dict(boot_ms=gps.time_boot_ms,along_track_m=along,
+                                      height_over_site_m=height-site.landing_height_m,
+                                      allowed_radius_m=site.scatter_m)
             if abs(cross)>=limit and self.alert is None:
                 self.alert = dict(boot_ms=gps.time_boot_ms,height_amsl_m=height,along_track_m=along,
                                   cross_track_m=cross,limit_m=limit)
@@ -69,9 +77,14 @@ class ApproachWatch:
 
     def summary(self):
         outcome = "deviation" if self.alert else "sampled" if self.samples else "unobserved"
-        return dict(status=outcome,samples=self.samples,peak_abs_cross_track_m=self.peak)
+        return dict(status=outcome,samples=self.samples,peak_abs_cross_track_m=self.peak,
+                    past_target_before_ground_report=self.past_target,touchdown_verified=False)
 
     def message(self, normal, *, finished=False):
+        if self.past_target:
+            normal+=" Review touchdown. Passed the target radius before a ground report."
+        elif finished:
+            normal+=" Touchdown location unverified."
         if self.alert:
             return (f"APPROACH DEVIATION · Peak cross-track {self.peak:.1f} m, "
                     f"limit {self.alert['limit_m']:.1f} m. "+normal)

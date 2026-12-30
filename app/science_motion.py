@@ -143,6 +143,67 @@ def _range(samples):
                        f"{distances[-1]:.1f} m. Both bird and camera can move.")]
 
 
+def _sustained(timed, scale):
+    """Conservative review prompts for long, paired ground trajectories only."""
+    if len(timed)<36 or not 6<=timed[-1][0]-timed[0][0]<=24:
+        return []
+    if any(not 0<b[0]-a[0]<=.35 for a,b in zip(timed,timed[1:])):
+        return []
+    start,span=timed[0][0],timed[-1][0]-timed[0][0]
+    bins=[[] for _ in range(12)]
+    for t,xyz in timed:
+        bins[min(11,int(12*(t-start)/span))].append((t,*xyz))
+    if min(map(len,bins))<3:
+        return []
+    pts=[tuple(map(median,zip(*group))) for group in bins]
+    steps=[tuple(y-x for x,y in zip(a,b)) for a,b in zip(pts,pts[1:])]
+    horizontal=[math.hypot(e,n) for _,e,n,_ in steps]
+    if min(horizontal)<=scale:
+        return []
+    length=sum(horizontal)
+    ratio=math.dist(pts[0][1:3],pts[-1][1:3])/length
+    turns=[math.degrees(math.atan2(e*v-n*u,e*u+n*v))
+           for (_,e,n,_),(_,u,v,_) in zip(steps,steps[1:])]
+    net=abs(sum(turns))
+    dz=pts[-1][3]-pts[0][3]
+    slope=math.degrees(math.atan2(dz,length))
+    speeds=[d/s[0] for d,s in zip(horizontal,steps)]
+    speed=median(speeds)
+    detail=(f"Twelve ground position medians over {span:.1f} s. "
+            f"{net:.0f}° net turn, height change {dz:+.1f} m, "
+            f"mean path angle {slope:+.1f}°. ")
+    if (net>=270 and net>=.9*sum(map(abs,turns)) and ratio<=.25
+            and max(map(abs,turns))<=90 and sum(abs(a)>=8 for a in turns)>=8):
+        if dz>3*scale and all(s[3]>0 for s in steps):
+            return [Suggestion("Climbing circle candidate",detail+
+                "Possible thermal soaring. The path alone cannot establish lift or its cause.")]
+        return [Suggestion("Sustained circling candidate",detail+"Check the loop against the recording.")]
+    if dz>=-3*scale or any(s[3]>=0 for s in steps):
+        return []
+    angles=[math.degrees(math.atan2(s[3],d)) for d,s in zip(horizontal,steps)]
+    if slope<=-30 and max(angles)<=-20:
+        return [Suggestion("Steep descent (dive candidate)",detail+
+            "Check the video for posture. A descent cannot establish intent.")]
+    # Compare disjoint parts of the descent. Require each speed interval
+    # to clear the previous one even after allowing for stereo range error.
+    parts=[]
+    for i in (0,4,8):
+        dt=pts[i+3][0]-pts[i][0]
+        drop=pts[i][3]-pts[i+3][3]
+        parts.append((drop/dt,scale/dt))
+    if (median(angles[-3:])<=-25 and parts[-1][0]-parts[0][0]>=4 and
+            all(a+ea<b-eb for (a,ea),(b,eb) in zip(parts,parts[1:]))):
+        return [Suggestion("Accelerating descent (dive candidate)",detail+
+            f"Downward speed rose from {parts[0][0]:.1f} to {parts[-1][0]:.1f} m/s. "
+            "Check posture and camera alignment on video.")]
+    if (-15<=slope<=-2 and ratio>=.98 and max(map(abs,turns))<=12
+            and max(abs(x-speed) for x in speeds)<=.2*speed
+            and max(abs(x-slope) for x in angles)<=5):
+        return [Suggestion("Glide-like trajectory",detail+
+            "Steady shallow descent. Check wingbeats on video before labelling gliding.")]
+    return []
+
+
 def _world(book, data):
     """Pair only logged stereo sightings and *actual poses* from the same frame."""
     guidance = book.path.with_name("guidance.jsonl")
@@ -214,6 +275,7 @@ def _world(book, data):
         if abs(dz)>3*scale and all((b-a)*dz>0 for a,b in zip(heights,heights[1:])):
             results.append(Suggestion("Estimated ascent" if dz>0 else "Estimated descent",
                 f"Five ordered height medians, change {dz:+.1f} m."))
+    results.extend(_sustained(timed,scale))
     return [Suggestion(r.label, r.evidence+f" {len(points)} paired stereo and pose records. "
                        "Timing and pose error can affect this estimate.") for r in results]
 

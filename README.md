@@ -1,12 +1,24 @@
-# Raptor Bench 4.9 · Fixed-wing bird study
+# Raptor Bench 5.0 · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
 
-The unmodified PX4 v1.17.0 navigator completed a simulated hand release, climb, survey, recovery and disarm. The flight **failed the approach check**. The aircraft deviated 204.34 m from the planned final line with a 56 m lateral allowance. It still stopped inside the patch. A new monitor retains approach alerts through disarm. This is a release blocker for automatic recovery. See the [baseline flight record](sitl/baseline.json).
+## What changed in 5.0
 
-The [simulator-only approach change](sitl/comparison.json) corrected the sideways deviation but missed the touchdown radius. A [further descent experiment](sitl/descent.json) passed one full mission. See the [flight comparison](sitl/approaches.svg). Neither experiment changes installed firmware. Some earlier runs stopped for takeover after telemetry or obstacle checks failed.
+| Area | How it works |
+| --- | --- |
+| [Visual tracking](app/TRACKING.md) | Checks texture, lighting changes and background motion. Weak or competing observations suspend bird-directed steering. A new motion fit is required after a gap. |
+| [Flight behaviour](app/INTEGRATED.md#flight-behaviour-in-50) | Uses 3D range rate, wind and uncertainty estimates, smoother course and airspeed changes, checks of the last known position during loss, and additional turn candidates. |
+| [Obstacle checks](app/AVOIDANCE.md) | Rejects gaps between scanner samples and checks shorter motion histories for a contact that changes direction. Survey diversions remain horizontal. |
+| [Power and recovery](app/flight_health.py) | Checks the battery time estimate before launch. Monitors recent draw and can request an earlier return. Landing review flags possible overshoots. |
+| [Analysis](app/RESEARCH.md) | Review range, requests, battery, sensor timing, group detections, possible repeat encounters, 3D scanner samples and behaviour suggestions. Save a highlight reel or a smoother digital crop. |
+
+**Simulation results** · The fifth flight passed the original checks and the new check of the actual PX4 altitude response. The aircraft touched down 6.84 m from the goal. All five flights returned and disarmed, but three earlier flights missed the 35 m touchdown radius. Only flight five used both proposed PX4 changes. The [flight records](sitl/README.md) include failures, configuration differences and a chart of measured airspeed and distance. Automatic recovery remains a release blocker. Two [PX4 source changes](px4/README.md) are supplied separately. Both have only been exercised in simulation.
+
+![Simulated distance, airspeed and ground contact across the five development flights](sitl/feedback50.svg)
+
+## Operating modes
 
 Open **Map & aircraft → Integrated survey → Field**. Choose the saved station, bird, viewing distance and surveyed site plan. **Hand + belly** uses PX4's fixed-wing launch detector for a manual release and a separate landing patch for automatic recovery. It requires no runway or wheels. The landing direction and elevation can differ from launch. **Pilot** and **Automatic runway** remain available.
 
@@ -14,9 +26,9 @@ This is experimental software with real PX4 flight commands. **Start · Arm laun
 
 A technician must prepare a compatible airframe and surveyed mission and install the matching fence and mission on PX4. Raptor Bench uses stereo and Livox to choose local paths during the airborne survey. PX4 controls takeoff and recovery on the prepared mission. The independent RC pilot remains responsible for intervention.
 
-The [software-in-the-loop test](sitl/README.md) uses actual PX4 fixed-wing controllers, a native simulator adapter and synthetic measurements. Hardware, ROS 2 node compilation and DDS transport, real aircraft dynamics and landing performance remain unverified. No aircraft-specific flight settings, field data or detector weights are included.
+The [software-in-the-loop test](sitl/README.md) uses actual PX4 fixed-wing controllers, a native simulator adapter and synthetic measurements. A separate ROS 2 Humble build passed its local checks. DDS communication with PX4, the installed sensors, flight dynamics and landing performance remain unverified. No aircraft-specific flight settings, field data or detector weights are included.
 
-## New in 4.9
+## Earlier work in 4.9
 
 | Where | What changed |
 | --- | --- |
@@ -34,7 +46,7 @@ Use Python 3.10 or later with Tk. From the repository root, run
 python3 Open_Raptor_Bench.pyw
 ```
 
-Choose **Setup → Install desktop** for camera, calibration and planning tools or **Install full** to add YOLO and flight-log support. **Start here → Practice study** creates synthetic sightings without an aircraft or model. The two local HTML guides describe the earlier 4.5 panels.
+Choose **Setup → Install desktop** for camera, calibration and planning tools or **Install full** to add YOLO and flight-log support. **Start here → Practice study** creates synthetic sightings without an aircraft or model. Choose **Analysis** for the new offline tools. The two local HTML guides describe the earlier 4.5 panels.
 
 - [Project guide](RaptorBench_Guide.html)
 - [Capability review and interactive range comparison](RaptorBench_4_5_Capabilities.html)
@@ -55,9 +67,11 @@ Choose **Setup → Install desktop** for camera, calibration and planning tools 
 
 ## Testing this revision
 
-The local run passed 693 Python application tests, six landing audit tests, two Python/C++ channel tests and the standalone C++ guidance tests. The JavaScript exercise checked 41,939 frames in 216 trials. Detector loading and inference used an untrained local model. Training and validation smoke tests used synthetic shapes. These are engineering checks. Species accuracy, identity across long interruptions and biological behaviour classification still require labelled footage.
+The local run passed 774 Python application tests, thirteen simulator audit and reporting tests, two Python/C++ channel tests and the standalone C++ guidance tests. The JavaScript exercise checked 41,939 frames in 216 trials. Detector loading and inference used an untrained local model. The training tests check dataset preparation and label handling. No biological data were used for training or validation. These are engineering checks. Species accuracy, identity across long interruptions and biological behaviour classification still require labelled footage.
 
-The [separate PX4 simulation](sitl/README.md) records each mode transition, command history and approach. The ROS 2 node still requires a host with the specified dependencies. The simulated sensor path starts at synthetic stereo measurements and synthetic lidar points, so this test cannot assess perception or the field sensor drivers.
+The [separate PX4 simulation](sitl/README.md) records each mode transition, command history and approach. The [ROS 2 bridge](ros2/raptor_px4/README.md) compiled with pinned dependencies, passed its colcon test and stopped as expected without a PX4 peer. The test environment blocked network interface discovery. The simulated sensor path starts at synthetic stereo measurements and synthetic lidar points, so this test cannot assess perception or the field sensor drivers.
+
+Two 15-second scenarios within those application tests used a turning reference trajectory, delayed response, opposite crosswinds, stereo jitter and two gaps per flight. These idealised tests are separate from PX4. They check bounds, reacquisition and minimum-distance vetoes. They cannot establish wind performance on real hardware.
 
 ## Earlier flight panels
 

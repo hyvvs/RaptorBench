@@ -31,6 +31,44 @@ class Limits:
             raise ValueError("Check yaw, pitch bounds containing zero, and positive slew rate.")
 
 
+@dataclass(frozen=True)
+class AutoZoom:
+    """Relative to the separate camera's widest lens setting."""
+    reference_m: float
+    max_x: float
+    rate_x_s: float
+
+    def __post_init__(self):
+        if not (0 < self.reference_m < math.inf and 1 < self.max_x <= 4
+                and 0 < self.rate_x_s < math.inf):
+            raise ValueError("Enter a positive reference range and zoom rate, and a maximum above 1× up to 4×.")
+
+
+class _Lens:
+    def __init__(self,limits,now):
+        self.limits = limits
+        self.last = now
+        self.zoom = 1.
+        self.stable = 0
+
+    def update(self,now,near):
+        """Open up on uncertainty. Require three centred samples to narrow."""
+        self.stable = self.stable+1 if near is not None else 0
+        target = 1.
+        if self.stable >= 3:
+            target = min(self.limits.max_x,max(1.,near/self.limits.reference_m))
+            if 1 < target < self.limits.max_x and abs(target-self.zoom) < .02:
+                target = self.zoom
+        elapsed = max(0.,now-self.last)
+        # A long pause allows a return to wide but never a jump into zoom.
+        if target > self.zoom:
+            elapsed = min(.1,elapsed)
+        step = self.limits.rate_x_s*elapsed
+        self.zoom += max(-step,min(step,target-self.zoom))
+        self.last = now
+        return self.zoom
+
+
 def _latest(path):
     """Read only the newest complete line of the bounded, single-line survey CSVs."""
     if not path.is_file():
@@ -52,7 +90,7 @@ def _latest(path):
 
 class Recorder:
     """Emit each measurement at most once. Timestamped silence is explicit."""
-    def __init__(self,folder,limits,*,separate=False):
+    def __init__(self,folder,limits,*,separate=False,auto_zoom=None):
         if separate is not True:
             raise ValueError("Confirm that the secondary camera is physically separate.")
         self.folder = Path(folder).expanduser().resolve(strict=True)
@@ -65,19 +103,28 @@ class Recorder:
         self.began = self.deadline = self.last_set = time.monotonic()
         self.previous = None
         self.yaw = self.pitch = 0.
+        self.filtered = None
+        self.lens = None if auto_zoom is None else _Lens(auto_zoom,self.began)
         self.output = tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=self.folder,
                                                    prefix="recorder_aim_",suffix=".jsonl",delete=False)
         self.path = Path(self.output.name)
 
-    def _emit(self,now,reason,frame=None,stamp=None,encounter=None,angles=None):
+    def _emit(self,now,reason,frame=None,stamp=None,encounter=None,angles=None,zoom_range=None):
         self.sequence += 1
         self.deadline = (stamp if angles is not None else now)+MAX_AGE
-        if angles is None and reason != "acquiring":
-            self.previous = None
+        if angles is None:
+            self.filtered = None
+            if reason != "acquiring":
+                self.previous = None
         yaw,pitch = angles if angles is not None else (None,None)
         packet = dict(format=SCOPE,seq=self.sequence,emitted_s=now,frame=frame,capture_s=stamp,
                       encounter=encounter,valid_until_s=stamp+MAX_AGE if angles else now,
                       valid=angles is not None,reason=reason,yaw_deg=yaw,pitch_deg=pitch)
+        if self.lens is not None:
+            value = self.lens.update(now,zoom_range)
+            packet.update(zoom_x=value if angles else None,
+                          return_wide_x=None if angles else value,
+                          zoom_rate_x_s=self.lens.limits.rate_x_s)
         self.output.write(json.dumps(packet,allow_nan=False)+"\n")
         self.output.flush()
         return packet
@@ -129,15 +176,33 @@ class Recorder:
         lim = self.limits
         yaw = math.degrees(math.atan2(right,forward))
         pitch = math.degrees(math.atan2(-down,math.hypot(forward,right)))
-        dy = min(lim.yaw_limit,max(-lim.yaw_limit,yaw)) - self.yaw
-        dp = min(lim.pitch_high,max(lim.pitch_low,pitch)) - self.pitch
+        # Smooth small frame-to-frame changes at the image cadence. Reduce
+        # lag on larger movements, but always enforce the combined slew cap.
+        if self.filtered is None:
+            self.filtered = yaw,pitch
+        else:
+            y0,p0 = self.filtered
+            delta = math.hypot(yaw-y0,pitch-p0)
+            tau = .12/max(1.,delta/2.)
+            alpha = -math.expm1(-(stamp-prior[2])/tau)
+            self.filtered = y0+alpha*(yaw-y0),p0+alpha*(pitch-p0)
+        fy,fp = self.filtered
+        dy = min(lim.yaw_limit,max(-lim.yaw_limit,fy)) - self.yaw
+        dp = min(lim.pitch_high,max(lim.pitch_low,fp)) - self.pitch
         # A long observation gap never buys an unbounded step.
         allowance = lim.rate*min(.1,max(0.,now-self.last_set))
         fraction = min(1.,allowance/max(1e-12,math.hypot(dy,dp)))
         self.last_set = now
         self.yaw += fraction*dy
         self.pitch += fraction*dp
-        return self._emit(now,"measured",frame,stamp,identity[0],(self.yaw,self.pitch))
+        # Range is a framing proxy only after alignment. Widen during turns,
+        # at a mechanical stop, or if the interval is too broad.
+        centred = (now-prior[2] < MAX_AGE
+                   and abs(yaw) <= lim.yaw_limit and lim.pitch_low <= pitch <= lim.pitch_high
+                   and math.hypot(yaw-self.yaw,pitch-self.pitch) <= 1.
+                   and far-near <= .15*distance)
+        return self._emit(now,"measured",frame,stamp,identity[0],(self.yaw,self.pitch),
+                          near if centred else None)
 
     def close(self,reason="stopped"):
         if not self.output.closed:
@@ -156,14 +221,28 @@ def desktop():
     panel.pack(fill="both",expand=True)
     ttk.Label(panel,text="Local JSONL output only. Leave the calibrated stereo pair fixed.",
               wraplength=480).pack(anchor="w")
-    fields = []
-    for label in ("Symmetric yaw limit (°)","Lowest pitch (°)","Highest pitch (°)","Maximum slew (°/s)"):
+    def field(label):
         row = ttk.Frame(panel)
         row.pack(fill="x",pady=4)
         ttk.Label(row,text=label).pack(side="left")
         entry = ttk.Entry(row,width=12)
         entry.pack(side="right")
-        fields.append(entry)
+        return entry
+
+    fields = [field(label) for label in ("Symmetric yaw limit (°)","Lowest pitch (°)",
+                                         "Highest pitch (°)","Maximum slew (°/s)")]
+    zoom = tk.BooleanVar(value=False)
+
+    def toggle_zoom():
+        for widget in zoom_fields:
+            widget.configure(state="normal" if zoom.get() else "disabled")
+
+    enable = ttk.Checkbutton(panel,variable=zoom,text="Suggest zoom for this recorder",
+                             command=toggle_zoom)
+    enable.pack(anchor="w",pady=(8,0))
+    zoom_fields = [field(label) for label in ("Range for framing at 1× (m)","Maximum zoom (up to 4×)",
+                                              "Maximum zoom change (×/s)")]
+    toggle_zoom()
     separate = tk.BooleanVar(value=False)
     confirm = ttk.Checkbutton(panel,variable=separate,text="I have a separate secondary recording camera.")
     confirm.pack(anchor="w")
@@ -185,8 +264,9 @@ def desktop():
                 message = str(error)
             active = None
         stop.configure(state="disabled")
-        for widget in (*fields,confirm,start):
+        for widget in (*fields,enable,confirm,start):
             widget.configure(state="normal")
+        toggle_zoom()
         status.set(message)
 
     def tick(feed):
@@ -198,8 +278,12 @@ def desktop():
                 finish()
                 return
             if packet:
-                status.set((f"Yaw {feed.yaw:.1f}°   Pitch {feed.pitch:.1f}°" if packet["valid"] else
-                            "No angle issued · "+packet["reason"].replace("_"," ")))
+                message = (f"Yaw {feed.yaw:.1f}°   Pitch {feed.pitch:.1f}°" if packet["valid"] else
+                           "No angle issued · "+packet["reason"].replace("_"," "))
+                if feed.lens:
+                    message += (f"   Zoom {feed.lens.zoom:.2f}×"
+                                if packet["valid"] else " · Return to wide")
+                status.set(message)
         except Exception as error:
             finish()
             status.set(str(error))
@@ -212,14 +296,15 @@ def desktop():
             if not separate.get():
                 raise ValueError("Confirm use of a separate secondary recorder.")
             limits = Limits(*(float(field.get().strip().replace(",",".")) for field in fields))
+            lens = AutoZoom(*(float(f.get().strip().replace(",",".")) for f in zoom_fields)) if zoom.get() else None
             folder = filedialog.askdirectory(title="Choose the active survey_camera_… folder")
             if not folder:
                 return
-            active = Recorder(folder,limits,separate=True)
+            active = Recorder(folder,limits,separate=True,auto_zoom=lens)
         except Exception as error:
             status.set(str(error))
             return
-        for widget in (*fields,confirm,start):
+        for widget in (*fields,*zoom_fields,enable,confirm,start):
             widget.configure(state="disabled")
         stop.configure(state="normal")
         path.set(str(active.path))
@@ -242,15 +327,22 @@ def main(argv=None):
     parser.add_argument("--separate-recorder",action="store_true")
     for option in ("yaw-limit","pitch-low","pitch-high","rate"):
         parser.add_argument("--"+option,type=float)
+    parser.add_argument("--zoom-reference-m",type=float,help="Range giving the desired composition at 1×")
+    parser.add_argument("--zoom-max",type=float,help="Maximum magnification above 1× up to 4×")
+    parser.add_argument("--zoom-rate",type=float,help="Maximum magnification change per second")
     args = parser.parse_args(argv)
     if not args.session:
         desktop()
         return
     if None in (args.yaw_limit,args.pitch_low,args.pitch_high,args.rate):
         parser.error("Supply yaw limit, both pitch limits and maximum slew rate.")
+    zoom = args.zoom_reference_m,args.zoom_max,args.zoom_rate
+    if 0 < zoom.count(None) < 3:
+        parser.error("Supply all three zoom options together.")
     try:
+        lens = AutoZoom(*zoom) if zoom[0] is not None else None
         feed = Recorder(args.session,Limits(args.yaw_limit,args.pitch_low,args.pitch_high,args.rate),
-                        separate=args.separate_recorder)
+                        separate=args.separate_recorder,auto_zoom=lens)
     except (OSError,ValueError) as error:
         parser.error(str(error))
     print(feed.path,flush=True)

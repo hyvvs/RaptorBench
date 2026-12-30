@@ -105,7 +105,7 @@ class Sortie:
                 if r.finish_requested.is_set():
                     return self.return_to_site("Finish and land")
                 if p.battery():
-                    return self.return_to_site("Return battery threshold")
+                    return self.return_to_site("Return battery threshold or recovery budget")
                 if now-channel.activated >= r.config.duration_s:
                     return self.return_to_site("Survey complete")
             elif entry is None and p.battery():
@@ -128,6 +128,12 @@ class Sortie:
                     r.can_finish.set()
                 remaining = max(0,math.ceil(r.config.duration_s-(time.monotonic()-channel.activated)))
                 bird = "" if cmd.distance is None else f" · Bird {cmd.distance:.1f} m · Goal {r.camera.cfg.desired:g} m"
+                budget=getattr(getattr(p,"budget",None),"report",{})
+                left=budget.get("survey_budget_s")
+                if left is not None:
+                    bird+=f" · Energy budget {int(left)} s"
+                if cmd.state=="LOST":
+                    bird+=" · Visual lost, screening last position"
                 r.status = f"{cmd.state} · {cmd.eas:.1f} m/s EAS{bird} · Returning in {remaining} s"
             elif entry is None and channel.state == "READY":
                 p.enter(self.inputs)
@@ -143,7 +149,7 @@ class Sortie:
         p.recover(self.inputs)
         start = time.monotonic()
         r.status = "Return requested. Waiting for PX4 confirmation."
-        self.event(phase="RETURN REQUESTED",reason=reason)
+        self.event(phase="RETURN REQUESTED",reason=reason,energy=getattr(getattr(p,"budget",None),"report",None))
         confirmed = False
         watch = ApproachWatch() if p.hand else None
         while True:
