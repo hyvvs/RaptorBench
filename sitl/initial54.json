@@ -1,0 +1,1639 @@
+{
+  "attempts": 9,
+  "mission_passes": 8,
+  "armed_observed": 9,
+  "reported_landed_and_disarmed": 8,
+  "attempted": {
+    "weak_track / calm": 1,
+    "vertical / calm": 1,
+    "blocked_return / calm": 1,
+    "weak_track / head": 1,
+    "vertical / head": 1,
+    "blocked_return / head": 1,
+    "weak_track / cross": 1,
+    "vertical / cross": 1,
+    "weak_track / gust": 1
+  },
+  "passed": {
+    "weak_track / calm": 1,
+    "vertical / calm": 1,
+    "blocked_return / calm": 1,
+    "weak_track / head": 1,
+    "blocked_return / head": 1,
+    "weak_track / cross": 1,
+    "vertical / cross": 1,
+    "weak_track / gust": 1
+  },
+  "all_passed": false,
+  "landing_summary": {
+    "scope": "PX4 SIH. Radial errors from the same planned point. Precision applies to first contact.",
+    "trials": 8,
+    "by_scenario": {
+      "weak_track": 4,
+      "vertical": 2,
+      "blocked_return": 2
+    },
+    "missions_passed": 8,
+    "series_passed": true,
+    "mission_radius_m": 35.0,
+    "precision_m": 10.0,
+    "within_precision": 8,
+    "all_within_precision": true,
+    "contact": {
+      "mean_m": 2.266,
+      "median_m": 2.357,
+      "worst_m": 2.958,
+      "mean_offset_m_east_north": [
+        -1.835,
+        -0.116
+      ]
+    },
+    "stop": {
+      "mean_m": 6.368,
+      "median_m": 6.296,
+      "worst_m": 7.972,
+      "mean_offset_m_east_north": [
+        6.185,
+        -0.458
+      ]
+    }
+  },
+  "down_at_10cm_mps": {
+    "mean": 0.74,
+    "median": 0.759,
+    "worst": 0.858
+  },
+  "total_simulated_s": 1844.225,
+  "attempt_records": [
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "weak_track",
+      "wind": "calm",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 1,
+      "ulog_sha256": "5d6250ca9bea00fb1d8c2caf904a8c36a8a938dad1d3af8e0438405913b1ef9b",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 47.31,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 10.871,
+      "minimum_requested_eas_mps": 11.297,
+      "slowdown_limited_requests": 0,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.51,
+          "acquire_requests": 3,
+          "avoid_requests": 2
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 2,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.63,
+          "acquire_requests": 2,
+          "avoid_requests": 4
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 486,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 210,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.51,
+          "acquire_requests": 3,
+          "avoid_requests": 2,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.405,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 2,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.41,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.63,
+          "acquire_requests": 2,
+          "avoid_requests": 4,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.425,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "calm",
+        "survey": {
+          "samples": 2393,
+          "pitot_rmse_mps": 0.2017,
+          "still_air_rmse_mps": 0.2017,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        },
+        "final": {
+          "samples": 1015,
+          "pitot_rmse_mps": 0.2027,
+          "still_air_rmse_mps": 0.2027,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1090,
+        "min_m": 54.281,
+        "max_m": 57.383,
+        "signed_error_m": 0.783,
+        "mae_m": 0.853,
+        "rmse_m": 1.019,
+        "p95_abs_error_m": 1.987,
+        "max_abs_error_m": 2.383
+      },
+      "minimum_at_capture_m": 54.281,
+      "launch_checks": {
+        "arm_s": 12.235,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 135,
+            "max_gap_ms": 95.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 99,
+            "max_gap_ms": 120.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 130.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.065,
+        "observed_approach_scans": 25,
+        "requests_before_pass": 22,
+        "first_request_delay_s": 0.11,
+        "matched_course_requests": 18,
+        "peak_course_change_deg": 18.858,
+        "left_at_pass_m": 1.214,
+        "left_after_request_m": 1.283,
+        "seconds_to_pass": 2.986,
+        "horizontal_at_pass_m": 6.865,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 6.865
+      },
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.92
+      },
+      "flare_height_m": 0.4638,
+      "flare_before_contact_s": 0.705,
+      "landing": {
+        "ulog_sha256": "5d6250ca9bea00fb1d8c2caf904a8c36a8a938dad1d3af8e0438405913b1ef9b",
+        "scenario": "weak_track",
+        "mission_validation": "PASS",
+        "survey_s": 119.92,
+        "start_to_disarm_s": 223.32,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 7.41,
+          "down_mps": 0.78
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0002,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0031
+        },
+        "slide_m": 8.06,
+        "run": 1,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -2.688,
+          0.633
+        ],
+        "contact_error_m": 2.762,
+        "stop_offset_m_east_north": [
+          5.371,
+          0.562
+        ],
+        "stop_error_m": 5.4
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "vertical",
+      "wind": "calm",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 2,
+      "ulog_sha256": "c4fda0f6f85af7b17023b0caf59de939293d6ba6bf88247acd1c9be878fbebc5",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.95,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 10.96,
+      "minimum_requested_eas_mps": 11.38,
+      "slowdown_limited_requests": 0,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.615,
+          "acquire_requests": 4,
+          "avoid_requests": 2
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 2,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 2,
+          "avoid_requests": 4
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 460,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 206,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.615,
+          "acquire_requests": 4,
+          "avoid_requests": 2,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.41,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 2,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.415,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 2,
+          "avoid_requests": 4,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.415,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "calm",
+        "survey": {
+          "samples": 2400,
+          "pitot_rmse_mps": 0.1988,
+          "still_air_rmse_mps": 0.1988,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        },
+        "final": {
+          "samples": 998,
+          "pitot_rmse_mps": 0.2039,
+          "still_air_rmse_mps": 0.2039,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1020,
+        "min_m": 54.708,
+        "max_m": 58.011,
+        "signed_error_m": 0.89,
+        "mae_m": 0.898,
+        "rmse_m": 1.154,
+        "p95_abs_error_m": 2.266,
+        "max_abs_error_m": 3.011
+      },
+      "minimum_at_capture_m": 54.708,
+      "launch_checks": {
+        "arm_s": 12.23,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 138,
+            "max_gap_ms": 95.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 99,
+            "max_gap_ms": 135.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 130.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 115.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.035,
+        "observed_approach_scans": 26,
+        "requests_before_pass": 22,
+        "first_request_delay_s": 0.11,
+        "matched_course_requests": 20,
+        "peak_course_change_deg": 19.661,
+        "left_at_pass_m": 4.255,
+        "left_after_request_m": 4.243,
+        "seconds_to_pass": 2.988,
+        "horizontal_at_pass_m": 10.253,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 10.253
+      },
+      "vertical_actions": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.95
+      },
+      "flare_height_m": 0.4898,
+      "flare_before_contact_s": 0.765,
+      "landing": {
+        "ulog_sha256": "c4fda0f6f85af7b17023b0caf59de939293d6ba6bf88247acd1c9be878fbebc5",
+        "scenario": "vertical",
+        "mission_validation": "PASS",
+        "survey_s": 119.95,
+        "start_to_disarm_s": 223.89,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 6.611,
+          "down_mps": 0.665
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0002,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0024
+        },
+        "slide_m": 7.65,
+        "run": 2,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -1.913,
+          1.304
+        ],
+        "contact_error_m": 2.315,
+        "stop_offset_m_east_north": [
+          5.731,
+          1.434
+        ],
+        "stop_error_m": 5.908
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "blocked_return",
+      "wind": "calm",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 3,
+      "ulog_sha256": "9a095aba506e74cc386e5acf4d921d4e303d6828cba2da32ce76e986ed57cf0a",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 45.63,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 11.532,
+      "minimum_requested_eas_mps": 12.094,
+      "slowdown_limited_requests": 0,
+      "gain_evidence": {
+        "survey": {
+          "samples": 41,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 207,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "calm",
+        "survey": {
+          "samples": 900,
+          "pitot_rmse_mps": 0.2025,
+          "still_air_rmse_mps": 0.2025,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        },
+        "final": {
+          "samples": 1005,
+          "pitot_rmse_mps": 0.1962,
+          "still_air_rmse_mps": 0.1962,
+          "expected_tas_change_rms_mps": 0.0,
+          "wind_speed_range_mps": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "tracking": null,
+      "minimum_at_capture_m": null,
+      "launch_checks": {
+        "arm_s": 12.24,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 134,
+            "max_gap_ms": 100.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 100,
+            "max_gap_ms": 135.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 130.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": null,
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 0,
+      "recovery": {
+        "reason": "No local route during survey",
+        "first_active_send_to_return_s": 45.0,
+        "supported_sectors_at_rejection": 7,
+        "rejected_sweep": 796,
+        "no_guidance_after_rejection": true,
+        "scheduled_limit_s": 55.0,
+        "return_confirmation_s": 0.475
+      },
+      "flare_height_m": 0.4798,
+      "flare_before_contact_s": 0.945,
+      "landing": {
+        "ulog_sha256": "9a095aba506e74cc386e5acf4d921d4e303d6828cba2da32ce76e986ed57cf0a",
+        "scenario": "blocked_return",
+        "mission_validation": "PASS",
+        "survey_s": 45.0,
+        "start_to_disarm_s": 245.335,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 6.319,
+          "down_mps": 0.589
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0019,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0049
+        },
+        "slide_m": 6.96,
+        "run": 3,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -0.43,
+          1.596
+        ],
+        "contact_error_m": 1.653,
+        "stop_offset_m_east_north": [
+          6.524,
+          1.79
+        ],
+        "stop_error_m": 6.765
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "weak_track",
+      "wind": "head",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 4,
+      "ulog_sha256": "ec237c0919151b217cbeabea3166893d2d6ec7ab4ff2b2de4a9a952f4371c94f",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.64,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 9.821,
+      "minimum_requested_eas_mps": 10.15,
+      "slowdown_limited_requests": 367,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.51,
+          "acquire_requests": 2,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.52,
+          "acquire_requests": 0,
+          "avoid_requests": 5
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.525,
+          "acquire_requests": 4,
+          "avoid_requests": 1
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 462,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 239,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.51,
+          "acquire_requests": 2,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.405,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.52,
+          "acquire_requests": 0,
+          "avoid_requests": 5,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": true
+        },
+        {
+          "fresh_samples": 6,
+          "span_s": 0.525,
+          "acquire_requests": 4,
+          "avoid_requests": 1,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "head",
+        "survey": {
+          "samples": 2395,
+          "pitot_rmse_mps": 0.1993,
+          "still_air_rmse_mps": 1.1265,
+          "expected_tas_change_rms_mps": 1.1061,
+          "wind_speed_range_mps": [
+            1.5,
+            1.5
+          ]
+        },
+        "final": {
+          "samples": 1130,
+          "pitot_rmse_mps": 0.2064,
+          "still_air_rmse_mps": 1.4873,
+          "expected_tas_change_rms_mps": 1.473,
+          "wind_speed_range_mps": [
+            0.011,
+            1.5
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1095,
+        "min_m": 45.017,
+        "max_m": 64.808,
+        "signed_error_m": 0.543,
+        "mae_m": 5.329,
+        "rmse_m": 6.19,
+        "p95_abs_error_m": 9.449,
+        "max_abs_error_m": 9.983
+      },
+      "minimum_at_capture_m": 45.017,
+      "launch_checks": {
+        "arm_s": 12.44,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 139,
+            "max_gap_ms": 90.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 98,
+            "max_gap_ms": 135.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 125.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.065,
+        "observed_approach_scans": 29,
+        "requests_before_pass": 22,
+        "first_request_delay_s": 0.015,
+        "matched_course_requests": 21,
+        "peak_course_change_deg": 17.792,
+        "left_at_pass_m": 3.456,
+        "left_after_request_m": 3.453,
+        "seconds_to_pass": 3.01,
+        "horizontal_at_pass_m": 9.327,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 9.327
+      },
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.925
+      },
+      "flare_height_m": 0.4559,
+      "flare_before_contact_s": 0.63,
+      "landing": {
+        "ulog_sha256": "ec237c0919151b217cbeabea3166893d2d6ec7ab4ff2b2de4a9a952f4371c94f",
+        "scenario": "weak_track",
+        "mission_validation": "PASS",
+        "survey_s": 119.925,
+        "start_to_disarm_s": 229.12,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 7.513,
+          "down_mps": 0.793
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0002,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0031
+        },
+        "slide_m": 8.51,
+        "run": 4,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -2.4,
+          -0.003
+        ],
+        "contact_error_m": 2.4,
+        "stop_offset_m_east_north": [
+          6.099,
+          -0.45
+        ],
+        "stop_error_m": 6.115
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "vertical",
+      "wind": "head",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 1,
+      "id": 5,
+      "error": "ValueError: Cannot align aircraft pose with the bird observation.",
+      "ulog_sha256": "5a4520cfd2a28db226363263f03a7be05031dac92e518e51a6f2d2cc4c2e8680",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 47.11,
+      "last_phase": "SURVEY CONFIRMED",
+      "minimum_survey_eas_mps": 10.308,
+      "minimum_requested_eas_mps": 10.202,
+      "slowdown_limited_requests": 1,
+      "end_of_survey": {
+        "last_request_s": 63.26,
+        "minimum_calibrated_mps": 10.8,
+        "minimum_time_from_request_s": 0.09,
+        "ground_range_mps": [
+          12.617,
+          13.375
+        ],
+        "peak_abs_vertical_mps": 0.649
+      },
+      "outcome": "INCOMPLETE"
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "blocked_return",
+      "wind": "head",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 6,
+      "ulog_sha256": "02de2dff1021f9cf0cd48aa62c29d6fadf24ea79df0c794ff586371cad0057b5",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.61,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 11.92,
+      "minimum_requested_eas_mps": 11.985,
+      "slowdown_limited_requests": 0,
+      "gain_evidence": {
+        "survey": {
+          "samples": 97,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 243,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "head",
+        "survey": {
+          "samples": 893,
+          "pitot_rmse_mps": 0.1955,
+          "still_air_rmse_mps": 1.1819,
+          "expected_tas_change_rms_mps": 1.162,
+          "wind_speed_range_mps": [
+            1.5,
+            1.5
+          ]
+        },
+        "final": {
+          "samples": 1150,
+          "pitot_rmse_mps": 0.2,
+          "still_air_rmse_mps": 1.4901,
+          "expected_tas_change_rms_mps": 1.4719,
+          "wind_speed_range_mps": [
+            0.013,
+            1.5
+          ]
+        }
+      },
+      "tracking": null,
+      "minimum_at_capture_m": null,
+      "launch_checks": {
+        "arm_s": 12.51,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 137,
+            "max_gap_ms": 95.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 100,
+            "max_gap_ms": 100.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 130.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": null,
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 0,
+      "recovery": {
+        "reason": "No local route during survey",
+        "first_active_send_to_return_s": 44.955,
+        "supported_sectors_at_rejection": 7,
+        "rejected_sweep": 799,
+        "no_guidance_after_rejection": true,
+        "scheduled_limit_s": 55.0,
+        "return_confirmation_s": 0.36
+      },
+      "flare_height_m": 0.497,
+      "flare_before_contact_s": 0.75,
+      "landing": {
+        "ulog_sha256": "02de2dff1021f9cf0cd48aa62c29d6fadf24ea79df0c794ff586371cad0057b5",
+        "scenario": "blocked_return",
+        "mission_validation": "PASS",
+        "survey_s": 44.955,
+        "start_to_disarm_s": 264.545,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 6.622,
+          "down_mps": 0.738
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0002,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0029
+        },
+        "slide_m": 7.65,
+        "run": 5,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -2.834,
+          -0.847
+        ],
+        "contact_error_m": 2.958,
+        "stop_offset_m_east_north": [
+          4.782,
+          -1.532
+        ],
+        "stop_error_m": 5.022
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "weak_track",
+      "wind": "cross",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 7,
+      "ulog_sha256": "6d50a5787d8c7fbf387f6faee406cbe0cca34eacb36a53ae4b0332bbf6a341fd",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.5,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 10.147,
+      "minimum_requested_eas_mps": 10.15,
+      "slowdown_limited_requests": 1,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.61,
+          "acquire_requests": 3,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 4,
+          "avoid_requests": 2
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.42,
+          "acquire_requests": 4,
+          "avoid_requests": 0
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 370,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 196,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.61,
+          "acquire_requests": 3,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.41,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 4,
+          "avoid_requests": 2,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.42,
+          "acquire_requests": 4,
+          "avoid_requests": 0,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "cross",
+        "survey": {
+          "samples": 2397,
+          "pitot_rmse_mps": 0.1978,
+          "still_air_rmse_mps": 1.0101,
+          "expected_tas_change_rms_mps": 0.9907,
+          "wind_speed_range_mps": [
+            1.5,
+            1.5
+          ]
+        },
+        "final": {
+          "samples": 963,
+          "pitot_rmse_mps": 0.1998,
+          "still_air_rmse_mps": 0.237,
+          "expected_tas_change_rms_mps": 0.1205,
+          "wind_speed_range_mps": [
+            0.01,
+            1.5
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1093,
+        "min_m": 52.741,
+        "max_m": 64.44,
+        "signed_error_m": 4.794,
+        "mae_m": 5.055,
+        "rmse_m": 6.134,
+        "p95_abs_error_m": 9.284,
+        "max_abs_error_m": 9.44
+      },
+      "minimum_at_capture_m": 52.741,
+      "launch_checks": {
+        "arm_s": 12.185,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 139,
+            "max_gap_ms": 95.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 99,
+            "max_gap_ms": 100.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 145.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 34,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.04,
+        "observed_approach_scans": 26,
+        "requests_before_pass": 22,
+        "first_request_delay_s": 0.22,
+        "matched_course_requests": 21,
+        "peak_course_change_deg": 13.925,
+        "left_at_pass_m": 2.084,
+        "left_after_request_m": 2.171,
+        "seconds_to_pass": 3.004,
+        "horizontal_at_pass_m": 7.827,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 7.827
+      },
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.955
+      },
+      "flare_height_m": 0.4639,
+      "flare_before_contact_s": 0.615,
+      "landing": {
+        "ulog_sha256": "6d50a5787d8c7fbf387f6faee406cbe0cca34eacb36a53ae4b0332bbf6a341fd",
+        "scenario": "weak_track",
+        "mission_validation": "PASS",
+        "survey_s": 119.955,
+        "start_to_disarm_s": 214.86,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 7.711,
+          "down_mps": 0.839
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0542,
+          "stop_within_1cm": false,
+          "deepest_below_plane_m": 0.0578
+        },
+        "slide_m": 8.71,
+        "run": 6,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -2.576,
+          -1.29
+        ],
+        "contact_error_m": 2.881,
+        "stop_offset_m_east_north": [
+          6.081,
+          -2.233
+        ],
+        "stop_error_m": 6.478
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "vertical",
+      "wind": "cross",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 8,
+      "ulog_sha256": "1bc66542ce58713e90fd52f2247ae3837f72a6ee3c48a0a43cd7514f71e9ec9d",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.12,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 9.707,
+      "minimum_requested_eas_mps": 10.15,
+      "slowdown_limited_requests": 32,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 1,
+          "avoid_requests": 4
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 4,
+          "avoid_requests": 2
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.42,
+          "acquire_requests": 4,
+          "avoid_requests": 0
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 421,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 198,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 6,
+          "span_s": 0.515,
+          "acquire_requests": 1,
+          "avoid_requests": 4,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.415,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.625,
+          "acquire_requests": 4,
+          "avoid_requests": 2,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.415,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.42,
+          "acquire_requests": 4,
+          "avoid_requests": 0,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "cross",
+        "survey": {
+          "samples": 2391,
+          "pitot_rmse_mps": 0.2034,
+          "still_air_rmse_mps": 1.0379,
+          "expected_tas_change_rms_mps": 1.0198,
+          "wind_speed_range_mps": [
+            1.5,
+            1.5
+          ]
+        },
+        "final": {
+          "samples": 970,
+          "pitot_rmse_mps": 0.2017,
+          "still_air_rmse_mps": 0.2343,
+          "expected_tas_change_rms_mps": 0.1147,
+          "wind_speed_range_mps": [
+            0.01,
+            1.5
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1019,
+        "min_m": 51.631,
+        "max_m": 65.712,
+        "signed_error_m": 5.393,
+        "mae_m": 6.006,
+        "rmse_m": 6.948,
+        "p95_abs_error_m": 10.59,
+        "max_abs_error_m": 10.712
+      },
+      "minimum_at_capture_m": 51.631,
+      "launch_checks": {
+        "arm_s": 12.295,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 136,
+            "max_gap_ms": 100.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 99,
+            "max_gap_ms": 120.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 125.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 105.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.005,
+        "observed_approach_scans": 26,
+        "requests_before_pass": 20,
+        "first_request_delay_s": 0.11,
+        "matched_course_requests": 19,
+        "peak_course_change_deg": 18.491,
+        "left_at_pass_m": 2.77,
+        "left_after_request_m": 2.765,
+        "seconds_to_pass": 2.887,
+        "horizontal_at_pass_m": 8.987,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 8.987
+      },
+      "vertical_actions": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.94
+      },
+      "flare_height_m": 0.4268,
+      "flare_before_contact_s": 0.52,
+      "landing": {
+        "ulog_sha256": "1bc66542ce58713e90fd52f2247ae3837f72a6ee3c48a0a43cd7514f71e9ec9d",
+        "scenario": "vertical",
+        "mission_validation": "PASS",
+        "survey_s": 119.94,
+        "start_to_disarm_s": 219.08,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 8.309,
+          "down_mps": 0.858
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.1524,
+          "stop_within_1cm": false,
+          "deepest_below_plane_m": 0.1559
+        },
+        "slide_m": 9.32,
+        "run": 7,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -1.447,
+          -0.946
+        ],
+        "contact_error_m": 1.728,
+        "stop_offset_m_east_north": [
+          7.865,
+          -1.301
+        ],
+        "stop_error_m": 7.972
+      }
+    },
+    {
+      "version": "5.4",
+      "repetition": 1,
+      "mode": "weak_track",
+      "wind": "gust",
+      "flare_time": 0.3,
+      "flare_height": 0.6,
+      "flare_pitch": 4.0,
+      "sim_speed": 2.25,
+      "speed_weight": 0.4,
+      "slowdown_intervals": 0,
+      "exit_code": 0,
+      "id": 13,
+      "ulog_sha256": "77406f32531ee56e7021bae67065897f3349bf02a9379902a9ea704ce0da5b5e",
+      "slowdown_reserve": false,
+      "reference_floor_mps": 10.149999999999999,
+      "preflight_health_samples": 3,
+      "armed": true,
+      "max_height_m": 46.87,
+      "last_phase": "LANDED AND DISARMED",
+      "minimum_survey_eas_mps": 9.9,
+      "minimum_requested_eas_mps": 10.15,
+      "slowdown_limited_requests": 33,
+      "fresh_tracks": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.62,
+          "acquire_requests": 3,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.62,
+          "acquire_requests": 3,
+          "avoid_requests": 3
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.415,
+          "acquire_requests": 4,
+          "avoid_requests": 0
+        }
+      ],
+      "gain_evidence": {
+        "survey": {
+          "samples": 436,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "final": {
+          "samples": 213,
+          "median_gain": 0.3,
+          "agreement": 1.0
+        },
+        "prelanding_phase": "survey"
+      },
+      "verified_reacquisitions": [
+        {
+          "fresh_samples": 7,
+          "span_s": 0.62,
+          "acquire_requests": 3,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.42,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 7,
+          "span_s": 0.62,
+          "acquire_requests": 3,
+          "avoid_requests": 3,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.41,
+          "avoidance_masked_acquisition": false
+        },
+        {
+          "fresh_samples": 5,
+          "span_s": 0.415,
+          "acquire_requests": 4,
+          "avoid_requests": 0,
+          "samples_to_fit": 5,
+          "fit_span_s": 0.415,
+          "avoidance_masked_acquisition": false
+        }
+      ],
+      "outcome": "PASS",
+      "wind_test": {
+        "profile": "gust",
+        "survey": {
+          "samples": 2395,
+          "pitot_rmse_mps": 0.2015,
+          "still_air_rmse_mps": 0.9915,
+          "expected_tas_change_rms_mps": 0.9685,
+          "wind_speed_range_mps": [
+            0.2,
+            2.056
+          ]
+        },
+        "final": {
+          "samples": 1030,
+          "pitot_rmse_mps": 0.2026,
+          "still_air_rmse_mps": 0.6775,
+          "expected_tas_change_rms_mps": 0.6479,
+          "wind_speed_range_mps": [
+            0.003,
+            2.059
+          ]
+        }
+      },
+      "tracking": {
+        "samples": 1092,
+        "min_m": 51.93,
+        "max_m": 62.946,
+        "signed_error_m": 2.783,
+        "mae_m": 3.182,
+        "rmse_m": 3.921,
+        "p95_abs_error_m": 7.116,
+        "max_abs_error_m": 7.946
+      },
+      "minimum_at_capture_m": 51.93,
+      "launch_checks": {
+        "arm_s": 12.475,
+        "from_arm_s": [
+          -2,
+          5
+        ],
+        "streams": {
+          "vehicle_air_data": {
+            "samples": 136,
+            "max_gap_ms": 95.0
+          },
+          "vehicle_magnetometer": {
+            "samples": 98,
+            "max_gap_ms": 135.0
+          },
+          "vehicle_gps_position": {
+            "samples": 56,
+            "max_gap_ms": 130.0
+          },
+          "airspeed_validated": {
+            "samples": 70,
+            "max_gap_ms": 100.0
+          },
+          "manual_control_setpoint": {
+            "samples": 35,
+            "max_gap_ms": 225.0
+          }
+        }
+      },
+      "worst_startup_gap_ms": 225.0,
+      "lateral_avoidance": {
+        "forward_m": 39.0,
+        "right_m": 6.0,
+        "appearance_s": 5.055,
+        "observed_approach_scans": 30,
+        "requests_before_pass": 26,
+        "first_request_delay_s": 0.005,
+        "matched_course_requests": 23,
+        "peak_course_change_deg": 24.952,
+        "left_at_pass_m": 4.927,
+        "left_after_request_m": 4.928,
+        "seconds_to_pass": 2.989,
+        "horizontal_at_pass_m": 10.917,
+        "padded_horizontal_m": 4.0,
+        "minimum_horizontal_m": 10.917
+      },
+      "vertical_actions": [],
+      "interrupted_tracks_reacquired": 3,
+      "recovery": {
+        "reason": "Survey complete",
+        "first_active_send_to_return_s": 119.955
+      },
+      "flare_height_m": 0.4952,
+      "flare_before_contact_s": 0.83,
+      "landing": {
+        "ulog_sha256": "77406f32531ee56e7021bae67065897f3349bf02a9379902a9ea704ce0da5b5e",
+        "scenario": "weak_track",
+        "mission_validation": "PASS",
+        "survey_s": 119.955,
+        "start_to_disarm_s": 224.075,
+        "speed_before_contact": {
+          "height_m": 0.1,
+          "horizontal_mps": 6.687,
+          "down_mps": 0.655
+        },
+        "sih_plane": {
+          "stop_above_plane_m": -0.0002,
+          "stop_within_1cm": true,
+          "deepest_below_plane_m": 0.0026
+        },
+        "slide_m": 7.44,
+        "run": 8,
+        "within_precision": true,
+        "contact_offset_m_east_north": [
+          -0.395,
+          -1.375
+        ],
+        "contact_error_m": 1.431,
+        "stop_offset_m_east_north": [
+          7.025,
+          -1.936
+        ],
+        "stop_error_m": 7.286
+      }
+    }
+  ],
+  "measured_landings": {
+    "count": 8,
+    "contact_m": {
+      "mean": 2.266,
+      "median": 2.357,
+      "worst": 2.958
+    },
+    "stop_m": {
+      "mean": 6.368,
+      "median": 6.296,
+      "worst": 7.972
+    },
+    "down_at_10cm_mps": {
+      "mean": 0.74,
+      "median": 0.759,
+      "worst": 0.858
+    },
+    "slide_m": {
+      "mean": 8.037,
+      "median": 7.855,
+      "worst": 9.32
+    }
+  },
+  "scope": "Interrupted launch series. All 9 started attempts before adding bounded pose alignment. New launches were stopped after case 5. All active processes were allowed to finish."
+}

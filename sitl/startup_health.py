@@ -13,6 +13,40 @@ def _require(test,reason):
         raise ValueError(reason)
 
 
+def await_standby(pilot,link,monotonic,deadline):
+    """Wait only for a disarmed SIH boot heartbeat to become STANDBY.
+
+    The private uORB link can report GROUND before PX4 preflight checks
+    pass. Do not start the one-shot launch review in that interval.
+    """
+    from pymavlink.dialects.v20 import common as c
+    start=monotonic()
+    initial=None
+    while True:
+        now=monotonic()
+        _require(start<=now<=min(deadline,start+5.),'PX4 still initializing before launch review')
+        _require(link.vehicle=='GROUND','PX4 left ground before launch review')
+        hb=pilot.link.fresh('HEARTBEAT',1.5)
+        received,seq,_=pilot.link.seen['HEARTBEAT']
+        _require(0<=now-received<=1.5 and hb.get_msgbuf()[0]==0xfd and
+                 hb.base_mode & c.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED and
+                 not hb.base_mode & c.MAV_MODE_FLAG_SAFETY_ARMED and
+                 (hb.custom_mode >> 16 & 255) in (1,2,3,7),
+                 'Unexpected PX4 mode or arming before launch review')
+        _require(initial is None or (hb.custom_mode==initial[1] and seq>=initial[0]),
+                 'PX4 mode or sequence changed during initialization')
+        if hb.system_status==c.MAV_STATE_STANDBY:
+            _require(initial is None or (seq>initial[0] and received>=start),
+                     'Missing fresh PX4 standby heartbeat')
+            return round(now-start,4)
+        _require(hb.system_status==c.MAV_STATE_UNINIT,
+                 'Unexpected PX4 state before launch review')
+        if initial is None:
+            initial=(seq,hb.custom_mode)
+        pilot.pump()
+        link.poll()
+
+
 def prepare(work,pilot,link,monotonic):
     """Require one live ULog and multiple fresh health reports before countdown."""
     start=monotonic()

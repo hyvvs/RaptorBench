@@ -59,6 +59,10 @@ _INITIAL = ((3, 0), (survey_link.AUTO, survey_link.MISSION))
 _MODE_GRACE = 1.5
 
 
+class _PoseSkew(ValueError):
+    """Both packets are fresh individually but cannot be used together."""
+
+
 class PilotLink:
     wire_type = _Readback
 
@@ -278,7 +282,7 @@ class PilotLink:
         gps, att, hud = (self.link.seen[k][2] for k in ("GLOBAL_POSITION_INT", "ATTITUDE", "VFR_HUD"))
         pos_time, att_time = (self.link.seen[k][0] for k in ("GLOBAL_POSITION_INT", "ATTITUDE"))
         if abs(gps.time_boot_ms - att.time_boot_ms) > 200 or abs(pos_time - att_time) > .20:
-            raise ValueError("PX4 attitude and position times disagree.")
+            raise _PoseSkew("PX4 attitude and position times disagree.")
         ground = math.hypot(gps.vy, gps.vx) / 100.
         if (abs(hud.groundspeed - ground) > max(.5, .1 * ground)
                 or abs(hud.climb + gps.vz / 100.) > 1.):
@@ -299,50 +303,89 @@ class PilotLink:
         if self._watch is not True:
             raise ValueError("Airborne review incomplete.")
         try:
-            if (type(mode_id) is not int or not 23 <= mode_id <= 30 or type(active) is not bool
-                    or self._mode not in (None, mode_id)):
-                raise ValueError("Missing or changed PX4 external mode identity.")
-            self._mode = mode_id
-            mode = self._status(True)
-            now = time.monotonic()
-            if active and self._active_at is None:
-                self._active_at = now
-            if not active and self._active_at is not None:
-                raise ValueError("Pilot override or external mode loss.")
-            # A requested transition can reach the MAVLink reader before
-            # ROS. Only the runway subclass has an outstanding mode request.
-            early = (not active and self._mode_request_in_progress()
-                     and mode == (survey_link.AUTO, mode_id - 12))
-            if early:
-                pass
-            elif active and mode == (survey_link.AUTO, mode_id - 12):
-                if not self._confirmed and now - self._active_at > _MODE_GRACE:
-                    raise ValueError("External mode heartbeat arrived too late.")
-                self._confirmed = True
-            elif (self._confirmed or mode != self._before
-                  or active and now - self._active_at > _MODE_GRACE):
-                raise ValueError("Pilot override, unexpected mode or missing external heartbeat.")
-            # Link._interrupt invalidates AreaGuard once on the one expected
-            # heartbeat change. Any additional interruption revokes review.
-            allowed = tuple(value + int(self._confirmed or early) for value in self._baseline)
-            if self._generation() != allowed:
-                raise ValueError("Pilot control, health or fence changed during the session.")
-            self.guard.require(self.link, allowed[1])
-            return self._pose()
+            start = time.monotonic()
+            for attempt in range(16):
+                try:
+                    pose = self._review_pose(mode_id, active)
+                except _PoseSkew:
+                    # Only a transient mismatch between two individually
+                    # valid streams can wait. Recheck all interlocks and
+                    # deadlines after every read. No extrapolation.
+                    if attempt == 15 or not 0 <= time.monotonic()-start < .020:
+                        raise
+                    self.pump()
+                    continue
+                if attempt and not 0 <= time.monotonic()-start <= .020:
+                    raise ValueError("PX4 attitude and position pair arrived too late.")
+                return pose
+            raise ValueError("Missing synchronized PX4 pose.")
         except Exception as exc:
             self._fault = str(exc) or "Telemetry check failed."
             raise
 
-    def check(self, mode_id, active: bool) -> Pose:
-        """Final check. Allow a short bounded interval to finish a split packet."""
-        deadline = time.monotonic() + .020
+    def _review_pose(self, mode_id, active):
+        if (type(mode_id) is not int or not 23 <= mode_id <= 30 or type(active) is not bool
+                or self._mode not in (None, mode_id)):
+            raise ValueError("Missing or changed PX4 external mode identity.")
+        self._mode = mode_id
+        mode = self._status(True)
+        now = time.monotonic()
+        if active and self._active_at is None:
+            self._active_at = now
+        if not active and self._active_at is not None:
+            raise ValueError("Pilot override or external mode loss.")
+        # A requested transition can reach the MAVLink reader before
+        # ROS. Only the runway subclass has an outstanding mode request.
+        early = (not active and self._mode_request_in_progress()
+                 and mode == (survey_link.AUTO, mode_id - 12))
+        if early:
+            pass
+        elif active and mode == (survey_link.AUTO, mode_id - 12):
+            if not self._confirmed and now - self._active_at > _MODE_GRACE:
+                raise ValueError("External mode heartbeat arrived too late.")
+            self._confirmed = True
+        elif (self._confirmed or mode != self._before
+              or active and now - self._active_at > _MODE_GRACE):
+            raise ValueError("Pilot override, unexpected mode or missing external heartbeat.")
+        # Link._interrupt invalidates AreaGuard once on the one expected
+        # heartbeat change. Any additional interruption revokes review.
+        allowed = tuple(value + int(self._confirmed or early) for value in self._baseline)
+        if self._generation() != allowed:
+            raise ValueError("Pilot control, health or fence changed during the session.")
+        self.guard.require(self.link, allowed[1])
+        return self._pose()
+
+    def _waiting(self):
+        return self.link.port.in_waiting or self.link.codec.buf_len()
+
+    def _settle(self, review, budget=.020):
+        """Review one stable input generation before sending anything.
+
+        Drain through the normal decoder so a transient veto in the middle
+        of a burst cannot disappear. A guard may itself read another frame.
+        Only repeat unsent checks, never the command or its acknowledgement.
+        """
+        start = time.monotonic()
         for _ in range(8):
-            result = self.snapshot(mode_id, active)
             self._require_open()
-            if time.monotonic() > deadline:
+            if not 0 <= time.monotonic()-start <= budget:
                 break
-            if not self.link.port.in_waiting and not self.link.codec.buf_len():
+            if self._waiting():
+                self.pump()
+                if self._waiting():
+                    continue
+            counter = self.link.counter
+            result = review()
+            self._require_open()
+            if self.link.counter != counter or self._waiting():
+                continue
+            self._require_open()
+            if 0 <= time.monotonic()-start <= budget:
                 return result
-            self.pump()
-        self._fault = "Queued or partial PX4 data at transmission."
+            break
+        self._fault = "PX4 telemetry did not settle in time. No transmission."
         raise ValueError(self._fault)
+
+    def check(self, mode_id, active: bool) -> Pose:
+        """Finish a fragmented frame and review the latest complete sample."""
+        return self._settle(lambda: self.snapshot(mode_id, active))

@@ -4,11 +4,60 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 
 import startup_health as startup
+
+
+class Standby(unittest.TestCase):
+    def setUp(self):
+        self.t=6.
+        self.link=SimpleNamespace(vehicle='GROUND',poll=Mock())
+        self.state=SimpleNamespace(system_status=0,base_mode=1,custom_mode=3<<16,
+                                   get_msgbuf=lambda:bytes([0xfd]))
+        self.seen={'HEARTBEAT':(5.9,42,self.state)}
+        self.pilot=SimpleNamespace(link=SimpleNamespace(seen=self.seen,fresh=lambda *_:self.state),
+                                   pump=self.pump)
+
+    def pump(self):
+        self.t+=.5
+        self.state.system_status=3
+        self.seen['HEARTBEAT']=(self.t,43,self.state)
+
+    def wait(self,deadline=35.):
+        return startup.await_standby(self.pilot,self.link,lambda:self.t,deadline)
+
+    def test_waits_for_standby_only_when_pending(self):
+        self.assertEqual(self.wait(),.5)
+        self.assertEqual(self.wait(),0.)
+        self.link.poll.assert_called_once()
+
+    def test_wait_cannot_extend_existing_deadline(self):
+        with self.assertRaisesRegex(ValueError,'still initializing'):
+            self.wait(6.4)
+
+    def test_heartbeat_timeout_or_reused_sequence(self):
+        self.pilot.pump=lambda:setattr(self.state,'system_status',3)
+        with self.assertRaisesRegex(ValueError,'fresh'):
+            self.wait()
+        self.state.system_status=0
+        def stuck():
+            self.t+=.5
+            self.seen['HEARTBEAT']=(self.t,43,self.state)
+        self.pilot.pump=stuck
+        with self.assertRaisesRegex(ValueError,'still initializing'):
+            self.wait()
+
+    def test_rejects_arming_unexpected_state_or_lost_ground(self):
+        for attr,value in (('system_status',5),('base_mode',129),('custom_mode',4<<16)):
+            with self.subTest(attr=attr),patch.object(self.state,attr,value),self.assertRaises(ValueError):
+                self.wait()
+        self.link.vehicle='MISSION'
+        with self.assertRaises(ValueError):
+            self.wait()
+        self.link.poll.assert_not_called()
 
 
 class Prepare(unittest.TestCase):

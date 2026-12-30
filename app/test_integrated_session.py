@@ -159,6 +159,97 @@ class Commands(unittest.TestCase):
             self.driver.tick()
         self.silent()
 
+    def test_superseded_preview_is_not_replaced_in_the_same_clock_tick(self):
+        self.frame(0)
+        self.now=100.1
+        self.here=pose(self.now)
+        def advance(*a):
+            self.cloud=replace(self.background,received=100.1,ordinal=2,stamp_ns=1100000000)
+            self.image=camera(1)
+            self.pilot.check=lambda *args: self.here
+            return self.here
+        self.pilot.check=advance
+        self.assertIsNone(self.driver.tick())
+        self.assertIsNone(self.driver.tick())
+        self.assertEqual(self.driver.cloud.ordinal,1)
+        self.silent()
+        self.now+=.005
+        self.assertEqual(self.driver.tick().state,'SEARCH')
+        self.assertEqual(self.driver.cloud.ordinal,2)
+        self.packet()
+        self.silent()
+
+    def test_deferred_preview_cannot_hide_a_missed_or_expired_sweep(self):
+        self.frame(0)
+        self.now=100.1
+        self.here=pose(self.now)
+        self.driver.tick()
+        self.packet()
+        self.frame(1)
+        self.now=100.1
+        self.assertIsNone(self.driver.tick())
+        self.silent()
+        self.frame(2)
+        with self.assertRaisesRegex(ValueError,'Interrupted'):
+            self.driver.tick()
+        self.silent()
+
+    def test_alignment_waits_for_real_pose_and_sends_only_once(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def delayed():
+            self.silent()
+            self.now+=.015
+            self.here=pose(100.02)
+        self.pilot.pump=delayed
+        self.assertEqual(self.driver.tick().state,'ACQUIRE')
+        self.packet()
+        self.silent()
+        record=json.loads(self.log.getvalue())
+        self.assertEqual(record['pose']['stamp'],100.02)
+        self.assertEqual(record['capture_s'],100.)
+        self.assertAlmostEqual(record['alignment_wait_s'],.015)
+
+    def test_delayed_pose_cannot_mask_pilot_intervention(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def override():
+            self.here=pose(100.)
+            self.peer.send(b"STOP pilot_override")
+        self.pilot.pump=override
+        with self.assertRaisesRegex(ValueError,'pilot_override'):
+            self.driver.tick()
+        self.silent()
+
+    def test_alignment_rejects_late_or_missing_telemetry(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def late():
+            self.now+=.051
+            self.here=pose(self.now)
+        self.pilot.pump=late
+        with self.assertRaisesRegex(ValueError,'catch up'):
+            self.driver.tick()
+        self.silent()
+        self.assertIsNone(self.driver.planner.last_t)
+
+    def test_frozen_clock_does_not_spin_on_unsynchronized_pose(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        with patch.object(self.pilot,'pump',create=True) as pump:
+            with self.assertRaisesRegex(ValueError,'catch up'):
+                self.driver.tick()
+            self.assertEqual(pump.call_count,32)
+        self.silent()
+
+    def test_cannot_wait_for_a_future_frame_to_become_valid(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        self.image=replace(self.image,capture_s=100.02)
+        with self.assertRaisesRegex(ValueError,'clock'):
+            self.driver.tick()
+        self.silent()
+
     def test_no_clearance_or_sky_inference(self):
         self.frame(0,background=fixture([]))
         with self.assertRaisesRegex(ValueError,"coverage"):

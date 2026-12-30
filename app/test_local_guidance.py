@@ -56,6 +56,24 @@ class Local(unittest.TestCase):
             cmd=self.planner.step(p,obs or sweep(),camera(i,xyz(i)),p.stamp)
         return cmd
 
+    def test_crosswind_view_offset_and_heading_wrap(self):
+        # Recorded geometry before the missed crosswind diversion.
+        for direction in (1.,-1.):
+            for rotation in (0.,math.pi,-math.pi,4.35):
+                def angle(deg):
+                    return g.wrap(rotation+direction*math.radians(deg))
+                args=angle(-66.),angle(-61.4),angle(-67.7),angle(-77.2)
+                self.assertAlmostEqual(g.wrap(g.center_visible_course(*args,False)-args[0]),0.)
+                wanted=g.center_visible_course(*args,True)
+                self.assertAlmostEqual(g.wrap(wanted-args[0]),direction*math.radians(5.44))
+                self.assertLessEqual(abs(g.wrap(wanted-args[1])),.35)
+
+    def test_crosswind_correction_only_when_nose_points_away(self):
+        self.assertAlmostEqual(g.center_visible_course(0.,.3,-.25,0.,True),0.)
+        self.assertAlmostEqual(g.center_visible_course(0.,.1,.2,0.,True),0.)
+        self.assertAlmostEqual(g.center_visible_course(.94,.6,.4,0.,True),.95)
+        self.assertAlmostEqual(g.center_visible_course(.5,.6,.4,0.,True),.5+math.radians(8))
+
     def test_change_in_course_and_speed(self):
         cmd=self.seq(lambda i:(70+.1*i,8+.25*i,-3.))
         self.assertEqual(cmd.state,'FOLLOW')

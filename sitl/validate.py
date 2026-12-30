@@ -136,6 +136,88 @@ def tracking_metrics(rows,goal):
                 mean_absolute_request_minus_observed_eas_mps=round(sum(request_error)/len(request_error),3))
 
 
+def reacquisition(rows,*,strict=True):
+    """Distinguish a fresh visual fit from an obstacle override of ACQUIRE.
+
+    The planner publishes a range rate only after a fit on new observations.
+    AVOID can replace the displayed guidance state before or after that fit.
+    Strict checks apply to 5.4. The compact 5.3 campaign summary is retained
+    for old archives, which had a separate explicit-state validation.
+    """
+    gaps=[]
+    for i,r in enumerate(rows):
+        if r['vision']!='ambiguous' or not i or rows[i-1]['vision']=='ambiguous':
+            continue
+        old=rows[i-1]
+        j=i
+        while j<len(rows) and rows[j]['vision']=='ambiguous':
+            require(rows[j]['generation']>old['generation'] and rows[j]['encounter'] is None,
+                    'Old identity carried through an interruption')
+            if strict:
+                require(rows[j]['feedback']['range_rate_mps'] is None,
+                        'Motion estimate during visual interruption')
+            j+=1
+        k=next((k for k in range(j,len(rows)) if rows[k]['command']['state']=='FOLLOW'),None)
+        require(k is not None,'Missing return to FOLLOW')
+        new=rows[j:k+1]
+        span=new[-1]['capture_s']-new[0]['capture_s']
+        require(len(new)>=4 and span>=.35 and old['encounter'] is not None and
+                all(x['vision']=='tracking' and x['encounter']==old['encounter'] and
+                    x['generation']==new[0]['generation']>old['generation'] and
+                    x['command']['track']==new[0]['command']['track'] is not None for x in new)
+                and all(0<b['capture_s']-a['capture_s']<=.35 for a,b in zip(new,new[1:])),
+                'Missing fresh continuous tracking evidence')
+        gap=dict(fresh_samples=len(new),span_s=round(span,3),
+                 acquire_requests=sum(x['command']['state']=='ACQUIRE' for x in new),
+                 avoid_requests=sum(x['command']['state']=='AVOID' for x in new))
+        if strict:
+            gap.update(_motion_evidence(rows,i,j,k))
+        gaps.append(gap)
+    return gaps
+
+
+def _motion_evidence(rows,i,j,k):
+    old=rows[i-1]
+    new=rows[j:k+1]
+    key=new[0]['command']['track']
+    require(old['vision']=='tracking' and old['command']['track'] and key and
+            key[0]==new[0]['generation'] and key[1:]==old['command']['track'][1:] and
+            all(a['frame']<b['frame'] and a['capture_s']<b['capture_s']
+                for a,b in zip(rows[i-1:k],rows[i:k+1])) and
+            all(0<=x['sent_s']-x['capture_s']<=.35 for x in new),
+            'Stale or changed reacquisition frames')
+    first_fit=None
+    for index,x in enumerate(new):
+        state=x['command']['state']
+        f=x['feedback']
+        rate=f['range_rate_mps']
+        if rate is None:
+            require(first_fit is None and state in ('ACQUIRE','AVOID')
+                    and f['last_positions_held']>0,
+                    'Reacquisition lost its fit or previous position')
+        else:
+            require(math.isfinite(rate) and state in ('AVOID','FOLLOW'),
+                    'Invalid post-loss motion evidence')
+            if first_fit is None:
+                first_fit=index
+        if state=='AVOID':
+            require(f['candidates_checked']>1 or f['vertical_action'] in ('CLIMB','DESCEND'),
+                    'Unverified avoidance during reacquisition')
+    require(first_fit is not None and first_fit>=3 and
+            .35<=new[first_fit]['capture_s']-new[0]['capture_s']<=1.2,
+            'No independent post-loss motion fit')
+    for x in rows[k:]:
+        if (x['vision']!='tracking' or x['encounter']!=old['encounter']
+                or x['command']['track']!=key):
+            break
+        if x['command']['state']=='FOLLOW' and x['feedback']['last_positions_held']==0:
+            return dict(samples_to_fit=first_fit+1,
+                        fit_span_s=round(new[first_fit]['capture_s']-new[0]['capture_s'],3),
+                        avoidance_masked_acquisition=all(x['command']['state']=='AVOID'
+                                                         for x in new[:first_fit]))
+    raise ValueError('Unresolved previous position after track reset')
+
+
 def review_return(events, phases, rows, fixture):
     blocked=fixture.get('blocked_return',False)
     reason='No local route during survey' if blocked else 'Survey complete'
@@ -163,6 +245,28 @@ def review_return(events, phases, rows, fixture):
     return audit
 
 
+def home_height(log,review):
+    """Check all home changes from takeoff through disarm, plus the value at takeoff."""
+    home=log.get_dataset('home_position').data
+    status=log.get_dataset('vehicle_status').data
+    stamps={int(v) for v in status['takeoff_time'] if v}
+    require(len(stamps)==1 and min(stamps)>0,'Missing or ambiguous takeoff time')
+    takeoff,=stamps
+    times=list(map(int,home['timestamp']))
+    require(times and times[0]<=takeoff and all(b>=a for a,b in zip(times,times[1:]))
+            and len(times)==len(home['alt'])==len(home['valid_alt']),'Invalid home chronology')
+    first=max(i for i,t in enumerate(times) if t<=takeoff)
+    heights=list(map(float,home['alt'][first:]))
+    start=review['plan']['start'][2]
+    tol=review['site']['height_error_m']
+    require(all(home['valid_alt'][first:]) and start==488. and tol==3.
+            and log.initial_parameters['COM_HOME_EN']==1,'Invalid home height reference')
+    errors=[abs(v-start) for v in heights]
+    require(all(v<=tol for v in errors),'Logged home elevation outside the reviewed band')
+    return dict(launch_amsl_m=start,tolerance_m=tol,peak_error_m=round(max(errors),4),
+                changes=sum(a!=b for a,b in zip(heights,heights[1:])))
+
+
 def inspect(work,*,baseline_50=False):
     from pyulog import ULog
     events=[json.loads(line) for line in (work/'sortie.jsonl').read_text().splitlines()]
@@ -177,6 +281,8 @@ def inspect(work,*,baseline_50=False):
     scenario=work/'scenario.json'
     fixture=json.loads(scenario.read_text()) if scenario.is_file() else {}
     blocked=fixture.get('blocked_return',False)
+    current=fixture.get('version')=='5.4'
+    gaps54=None
     expected={'SEARCH'} if blocked else {'SEARCH','ACQUIRE','FOLLOW','AVOID'}
     if fixture.get('weak_track'):
         expected.add('LOST')
@@ -196,9 +302,13 @@ def inspect(work,*,baseline_50=False):
                         r['command']['state']=='FOLLOW' and
                         r['feedback']['last_positions_held']==0 and r['encounter']==earlier['encounter']
                         for r in accepted[lost[-1]+1:]),'No fresh motion after the track reset')
-        after=[r['command']['state'] for r in accepted[lost[-1]+1:]]
-        require('ACQUIRE' in after and 'FOLLOW' in after and
-                after.index('ACQUIRE')<after.index('FOLLOW'),'No fresh reacquisition after loss')
+        if current:
+            require(fixture.get('reset_generation_on_gap') is True,'Missing track reset policy')
+            gaps54=reacquisition(accepted)
+        else:
+            after=[r['command']['state'] for r in accepted[lost[-1]+1:]]
+            require('ACQUIRE' in after and 'FOLLOW' in after and
+                    after.index('ACQUIRE')<after.index('FOLLOW'),'No fresh reacquisition after loss')
     require(set(counts)==expected,f'Incomplete guidance coverage {counts}')
     if fixture:
         require(all(r['environment'] and r['health']['camera_age_ms']>=0 for r in accepted),
@@ -297,7 +407,10 @@ def inspect(work,*,baseline_50=False):
             contact_us=ground['first_ground_sample_us']
             output['terrain']=terrain_audit(log,phases[0],contact_us,bounded_lead=True)
             output['glide_feedback']=check_glide(log,phases[0],survey_start,survey_end,
-                                                 contact_us)
+                                                 contact_us,blocked_return=current and blocked)
+            if current:
+                feedback=output['glide_feedback']
+                feedback['prelanding_phase']='return' if 'return' in feedback else 'survey'
         output['passive_review']=phases[-1].get('approach_review')
         output['scenario']=fixture
         output['approach_orbit_height_m']=round(phases[0]['plan']['approach'][2]-
@@ -323,12 +436,18 @@ def inspect(work,*,baseline_50=False):
         if fixture.get('vertical_test'):
             from vertical_report import report
             output['vertical_avoidance']=report(work,log)
-        if fixture.get('version')=='5.3':
+        if gaps54 is not None:
+            output['reacquisition']=gaps54
+        if fixture.get('version') in ('5.3','5.4'):
             import lateral_exercise
             import startup_health
             import wind_report
-            require(fixture.get('precision') is True,'Incomplete 5.3 landing fixture')
+            require(fixture.get('precision') is True,'Incomplete wind landing fixture')
             output['startup_health']=startup_health.verify(log,fixture['startup'])
+            if fixture.get('home_filter'):
+                require('RB_SIH_HOME_FILTER' in (work/'px4.log').read_text(errors='replace'),
+                        'Missing simulator home filter marker')
+                output['home_height']=home_height(log,events[0])
             if fixture.get('release_check'):
                 require(log_messages.count('RB_SIH_RELEASE READY')==1
                         and 'RB_SIH_RELEASE WITHHELD' not in log_messages,

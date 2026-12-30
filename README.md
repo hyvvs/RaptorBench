@@ -1,8 +1,20 @@
-# Raptor Bench 5.3 experimental · Fixed-wing bird study
+# Raptor Bench 5.4 experimental · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight tests in 5.4
+
+**[44 of 45 PX4 missions passed](sitl/README.md#flight-tests-in-54).** Every mission that launched landed and disarmed. One tailwind attempt stopped before arming. The simulator now waits for a fresh standby heartbeat when PX4 is still initializing. All [three separate tailwind repeats](sitl/tail54.json) passed. The full grid has not been repeated since that startup change.
+
+- **Speed and timing** · All nine headwind missions passed. The lowest [logged survey airspeed](sitl/speed54.json) was 9.128 m/s, only 0.028 m/s above the simulated limit. Steering requests stayed within the 250 ms deadline. The longest interval was 120 ms.
+- **Tracking and avoidance** · All 87 visual interruptions ended in a verified recovery. With a 55 m goal, mean absolute distance error was 3.35 m. All 15 vertical avoidance missions and all 15 blocked-route returns passed.
+- **Landing** · [Matched tests](sitl/slide54.json) showed 12.3% less slide. Across the two full sets of measured landings, average stop error fell from 8.76 to 6.87 m. First contact moved farther from the aim point on average, from 1.16 to 1.74 m.
+
+These results apply to the patched PX4 simulator, a generic fixed-wing model, synthetic observations and mild wind. The actual V-tail airframe, sensors and ROS 2 transport still need [hardware validation](FIELD_VALIDATION.md).
+
+**[View the 45 missions](sitl/wind54.svg)** · **[Flight controller test plan](sitl/TEST_PLAN.md)** · **[Reproduce the campaign](sitl/README.md#repeat-the-wind-campaign)** · **[Controller changes](app/INTEGRATED.md#flight-behaviour-in-54)**
 
 ## Wind, obstacle and landing tests in 5.3
 
@@ -15,7 +27,7 @@ In the first [15-flight grid](sitl/wind53.json), 12 missions landed and disarmed
 - **Avoidance** now requires the simulator to show an actual turn away from a specific post and a measured clearance. The earlier post could be passed without a diversion. The test geometry and the evidence checks changed.
 - **Sensor health** is checked across arming and again at simulated release. Four independent post-arm sensor dropouts withheld the simulated throw and ended in confirmed automatic disarm.
 - **Landing** uses revised flare timing in the PX4 simulator. The station reads the configured flare and speed priority during terrain-relative review. It does not install firmware or write these parameters.
-- **Open issues** include low airspeed in headwind, pending telemetry, tracking under simultaneous avoidance and incomplete altitude-response evidence. Experimental speed margins did not resolve the headwind problem. The [hardware checklist](FIELD_VALIDATION.md) remains open.
+- **Issues found in 5.3** included low airspeed in headwind, pending telemetry, tracking under simultaneous avoidance and incomplete altitude-response evidence. The [5.4 tests](sitl/README.md#flight-tests-in-54) revisit those cases. The [hardware checklist](FIELD_VALIDATION.md) remains open.
 
 ![PX4 wind tests showing the verified and incomplete flights](sitl/wind53.svg)
 

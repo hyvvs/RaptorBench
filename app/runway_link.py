@@ -206,6 +206,18 @@ class AutomaticPilot(flight_input.PilotLink):
                 if (kind=="EXTENDED_SYS_STATE" and m.landed_state!=GROUND or
                         kind=="GLOBAL_POSITION_INT" and max(math.hypot(m.vx,m.vy),abs(m.vz))>50):
                     self.hand.reset_stop()
+            # Once the site is approved, a later stationary sample must
+            # never conceal motion or misalignment earlier in the burst.
+            # Check each component independently. _ground still requires
+            # a synchronized position and heading pair before launch.
+            if self.phase=="GROUND" and self.plan is not None:
+                if kind=="GLOBAL_POSITION_INT":
+                    if max(abs(m.vz),math.hypot(m.vx,m.vy))>50:
+                        raise ValueError("Require a stationary aircraft before launch.")
+                    self.profile.verify_start(self.plan,self.site,(m.lat/1e7,m.lon/1e7,m.alt/1000),
+                                              math.remainder(math.radians(self.site.heading_deg),math.tau))
+                elif kind=="ATTITUDE":
+                    self.profile.verify_start(self.plan,self.site,self.plan.start,m.yaw)
             if kind == "HEARTBEAT":
                 self._heartbeat(m)
             elif kind == "MISSION_CURRENT":
@@ -297,10 +309,7 @@ class AutomaticPilot(flight_input.PilotLink):
         if not self.channel.fence_health() or self.channel.vehicle != "GROUND":
             raise ValueError("PX4 must confirm ground, RC, fence and preflight readiness.")
 
-    def _waiting(self):
-        return self.link.port.in_waiting or self.link.codec.buf_len()
-
-    def _request(self,command,guard):
+    def _review_request(self,command,guard):
         if self.pending is not None:
             raise ValueError("Another flight request is pending.")
         channel = self.channel
@@ -334,8 +343,17 @@ class AutomaticPilot(flight_input.PilotLink):
         data = packet.pack(wire.codec)
         guard()
         self._require_open()
-        if not channel.fence_health() or channel.vehicle != expected or self._waiting():
-            raise ValueError("PX4 state changed or telemetry pending at transmission.")
+        if not channel.fence_health() or channel.vehicle != expected:
+            raise ValueError("PX4 state changed at transmission.")
+        return data, phase
+
+    def _request(self,command,guard):
+        # If telemetry arrived while checking the camera, scan or bridge,
+        # repeat all command-specific checks against the new aircraft state.
+        # Keep the existing ground and airborne drain deadlines.
+        wire = self.link
+        data, phase = self._settle(lambda: self._review_request(command,guard),
+                                   .100 if command == START else .020)
         # Commit before the write so a partial send can never be retried.
         self.phase, self.pending, self.last_ack = phase,command,None
         self.deadline = time.monotonic()+2.
@@ -354,10 +372,6 @@ class AutomaticPilot(flight_input.PilotLink):
             raise IOError("Flight request stopped or incomplete. Verify PX4 independently.")
 
     def launch(self,guard):
-        # Wait a bounded interval for an in-progress telemetry frame.
-        end = time.monotonic()+.1
-        while self._waiting() and time.monotonic() < end:
-            self.pump()
         self._request(START,guard)
 
     def at_anchor(self):
@@ -378,8 +392,12 @@ class AutomaticPilot(flight_input.PilotLink):
                 progress.seq==1 and progress.mission_state==c.MISSION_STATE_ACTIVE and
                 land.landed_state == AIR):
             return False
-        if abs((g.alt-g.relative_alt)/1000-self.plan.start[2]) > self.site.height_error_m:
-            raise ValueError("Airborne PX4 home elevation disagrees with the surveyed launch point.")
+        implied_home = (g.alt-g.relative_alt)/1000
+        if abs(implied_home-self.plan.start[2]) > self.site.height_error_m:
+            raise ValueError("Airborne PX4 home elevation disagrees with the surveyed launch point. "
+                             f"At {g.time_boot_ms} ms, AMSL {g.alt/1000:.3f} m minus relative "
+                             f"{g.relative_alt/1000:.3f} m implies {implied_home:.3f} m. "
+                             f"Surveyed {self.plan.start[2]:.3f} m, tolerance {self.site.height_error_m:.3f} m.")
         lat,lon,alt = self.plan.anchor
         xy = self.area._project((g.lat/1e7,g.lon/1e7),"Aircraft")
         distance = math.dist(xy,self.area._project((lat,lon),"Hold"))

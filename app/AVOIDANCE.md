@@ -13,6 +13,14 @@
 - When the preferred path is blocked, the alternative score favours leaving an extra map cell plus measurement uncertainty beside recorded contacts. This is a preference among already feasible turns. It does not change the required margin or force a turn through a blocked sector. A later sweep may still leave no route.
 - The bird velocity estimate gives less weight to imprecise measurements. A damped curve tangent can respond to turns and dives when a curve fitted to earlier observations predicts two held-out fixes better than the straight path. Both velocity estimates must pass separation screening. A lost observation stops steering from that sighting. The planner retains an expanding exclusion around uncertain prior locations and can request takeover when separation remains unresolved.
 
+## Close contacts in the 3D map
+
+An occupied grid cell can overlap the current aircraft position after rounding even when its returns are farther away. Every proposed route starts at that same position. In [one tailwind test](../sitl/prerelease54.json) the planner rejected every route near a post. The separate Return check also rejected the request.
+
+Version 5.4 stores the extreme east, west, north and south coordinates of every return in each height column. When a rounded column overlaps the aircraft, the planner can test the circle enclosing those recorded extents. It retains the largest sensor and timing allowance seen in that column and the original aircraft margin. It can only substitute a smaller circle that clears the aircraft. A later sweep cannot shrink the stored extents. Tagged returns, unbounded columns and flat scans keep the coarse exclusion.
+
+This case uses AVOID, prefers the measured course, prohibits increasing the airspeed request and still requires the ordinary scan, path, height, separation and fence checks. The independent Return check keeps the original coarse map. The log records the number of adjusted columns in `feedback.refined_columns`. This calculation bounds the observations. It cannot determine the unobserved shape of a real obstacle.
+
 ## How a change of height works
 
 1. [Scan processing](horizon_scan.py) retains levelled returns, including points above and below the present band. [The height map](vertical_guidance.py) combines all returns in each horizontal cell into one persistent interval. Position error and timing enlarge the occupied space. Tagged or out-of-range points can block the whole column. Missing data cannot erase a contact.

@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="920" viewBox="0 0 1090 920" role="img" aria-labelledby="title detail">
+<title id="title">PX4 mission checks and landing measurements by wind</title>
+<desc id="detail">Each row shows three independent flights and mean measurements over all recorded landings for that combination.</desc>
+<rect width="1090" height="920" fill="#ffffff"/><g font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="1090" height="118" rx="0" fill="#172e3b"/>
+<text x="32" y="34" text-anchor="start" font-size="15" fill="#99dacf" font-weight="700">RAPTOR BENCH   /   5.4       •       PX4 SIH AIRPLANE</text>
+<text x="32" y="77" text-anchor="start" font-size="32" fill="#ffffff" font-weight="700">Wind and landing results</text>
+<text x="1056" y="55" text-anchor="end" font-size="28" fill="#ffffff" font-weight="700">44 / 45 passed</text>
+<text x="1056" y="85" text-anchor="end" font-size="17" fill="#bfe5dd" font-weight="400">44 landed and disarmed</text>
+<text x="32" y="150" text-anchor="start" font-size="15" fill="#465e6a" font-weight="700">Wind on final</text>
+<text x="184" y="150" text-anchor="start" font-size="15" fill="#465e6a" font-weight="700">Mission</text>
+<text x="393" y="150" text-anchor="middle" font-size="15" fill="#465e6a" font-weight="700">Run 1</text>
+<text x="474" y="150" text-anchor="middle" font-size="15" fill="#465e6a" font-weight="700">Run 2</text>
+<text x="555" y="150" text-anchor="middle" font-size="15" fill="#465e6a" font-weight="700">Run 3</text>
+<text x="705" y="150" text-anchor="end" font-size="15" fill="#465e6a" font-weight="700">Contact</text>
+<text x="808" y="150" text-anchor="end" font-size="15" fill="#465e6a" font-weight="700">Slide</text>
+<text x="917" y="150" text-anchor="end" font-size="15" fill="#465e6a" font-weight="700">Stop</text>
+<text x="1051" y="150" text-anchor="end" font-size="15" fill="#465e6a" font-weight="700">Down</text>
+<rect x="18" y="165" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<rect x="18" y="165" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="231" text-anchor="start" font-size="17" fill="#172e3b" font-weight="700">Calm</text>
+<text x="184" y="191" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Tracking</text>
+<rect x="360" y="171" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="191" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="171" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="191" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="171" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="191" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="191" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.76 m</text>
+<text x="808" y="191" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.41 m</text>
+<text x="917" y="191" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.01 m</text>
+<text x="1051" y="191" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.70 m/s</text>
+<rect x="18" y="205" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="231" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Vertical avoidance</text>
+<rect x="360" y="211" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="231" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="211" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="231" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="211" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="231" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="231" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.20 m</text>
+<text x="808" y="231" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.72 m</text>
+<text x="917" y="231" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">6.97 m</text>
+<text x="1051" y="231" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.73 m/s</text>
+<rect x="18" y="245" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="271" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Blocked route</text>
+<rect x="360" y="251" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="271" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="251" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="271" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="251" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="271" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="271" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.93 m</text>
+<text x="808" y="271" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.71 m</text>
+<text x="917" y="271" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">8.23 m</text>
+<text x="1051" y="271" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.66 m/s</text>
+<rect x="18" y="285" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="351" text-anchor="start" font-size="17" fill="#172e3b" font-weight="700">Headwind</text>
+<text x="184" y="311" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Tracking</text>
+<rect x="360" y="291" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="311" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="291" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="311" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="291" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="311" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="311" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">2.79 m</text>
+<text x="808" y="311" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.88 m</text>
+<text x="917" y="311" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">5.19 m</text>
+<text x="1051" y="311" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.73 m/s</text>
+<text x="184" y="351" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Vertical avoidance</text>
+<rect x="360" y="331" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="351" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="331" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="351" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="331" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="351" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="351" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">2.21 m</text>
+<text x="808" y="351" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.58 m</text>
+<text x="917" y="351" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">5.99 m</text>
+<text x="1051" y="351" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.72 m/s</text>
+<text x="184" y="391" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Blocked route</text>
+<rect x="360" y="371" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="391" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="371" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="391" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="371" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="391" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="391" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">3.17 m</text>
+<text x="808" y="391" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.12 m</text>
+<text x="917" y="391" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">5.18 m</text>
+<text x="1051" y="391" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.79 m/s</text>
+<rect x="18" y="405" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<rect x="18" y="405" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="471" text-anchor="start" font-size="17" fill="#172e3b" font-weight="700">Crosswind</text>
+<text x="184" y="431" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Tracking</text>
+<rect x="360" y="411" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="431" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="411" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="431" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="411" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="431" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="431" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.11 m</text>
+<text x="808" y="431" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.21 m</text>
+<text x="917" y="431" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.73 m</text>
+<text x="1051" y="431" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.69 m/s</text>
+<rect x="18" y="445" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="471" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Vertical avoidance</text>
+<rect x="360" y="451" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="471" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="451" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="471" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="451" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="471" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="471" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.63 m</text>
+<text x="808" y="471" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.79 m</text>
+<text x="917" y="471" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">6.94 m</text>
+<text x="1051" y="471" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.69 m/s</text>
+<rect x="18" y="485" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="511" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Blocked route</text>
+<rect x="360" y="491" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="511" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="491" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="511" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="491" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="511" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="511" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.83 m</text>
+<text x="808" y="511" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.82 m</text>
+<text x="917" y="511" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.47 m</text>
+<text x="1051" y="511" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.73 m/s</text>
+<rect x="18" y="525" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="591" text-anchor="start" font-size="17" fill="#172e3b" font-weight="700">Tailwind</text>
+<text x="184" y="551" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Tracking</text>
+<rect x="360" y="531" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="551" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="531" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="551" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="531" width="66" height="28" rx="6" fill="#ffe3d7"/>
+<text x="555" y="551" text-anchor="middle" font-size="15" fill="#953617" font-weight="700">Stop</text>
+<text x="705" y="551" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.56 m</text>
+<text x="808" y="551" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.27 m</text>
+<text x="917" y="551" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.82 m</text>
+<text x="1051" y="551" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.73 m/s</text>
+<text x="184" y="591" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Vertical avoidance</text>
+<rect x="360" y="571" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="591" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="571" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="591" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="571" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="591" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="591" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">2.11 m</text>
+<text x="808" y="591" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.95 m</text>
+<text x="917" y="591" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">6.10 m</text>
+<text x="1051" y="591" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.75 m/s</text>
+<text x="184" y="631" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Blocked route</text>
+<rect x="360" y="611" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="631" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="611" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="631" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="611" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="631" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="631" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.04 m</text>
+<text x="808" y="631" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.25 m</text>
+<text x="917" y="631" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.65 m</text>
+<text x="1051" y="631" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.76 m/s</text>
+<rect x="18" y="645" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<rect x="18" y="645" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="711" text-anchor="start" font-size="17" fill="#172e3b" font-weight="700">Varying</text>
+<text x="184" y="671" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Tracking</text>
+<rect x="360" y="651" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="671" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="651" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="671" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="651" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="671" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="671" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.61 m</text>
+<text x="808" y="671" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">7.86 m</text>
+<text x="917" y="671" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.71 m</text>
+<text x="1051" y="671" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.70 m/s</text>
+<rect x="18" y="685" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="711" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Vertical avoidance</text>
+<rect x="360" y="691" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="711" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="691" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="711" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="691" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="711" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="711" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">1.56 m</text>
+<text x="808" y="711" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.17 m</text>
+<text x="917" y="711" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">7.80 m</text>
+<text x="1051" y="711" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.73 m/s</text>
+<rect x="18" y="725" width="1054" height="40" rx="0" fill="#f1f6f7"/>
+<text x="184" y="751" text-anchor="start" font-size="16" fill="#172e3b" font-weight="400">Blocked route</text>
+<rect x="360" y="731" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="393" y="751" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="441" y="731" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="474" y="751" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<rect x="522" y="731" width="66" height="28" rx="6" fill="#d7f0e9"/>
+<text x="555" y="751" text-anchor="middle" font-size="15" fill="#006453" font-weight="700">Pass</text>
+<text x="705" y="751" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">3.13 m</text>
+<text x="808" y="751" text-anchor="end" font-size="16" fill="#172e3b" font-weight="700">8.16 m</text>
+<text x="917" y="751" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">5.57 m</text>
+<text x="1051" y="751" text-anchor="end" font-size="16" fill="#172e3b" font-weight="400">0.69 m/s</text>
+<rect x="18" y="765" width="1054" height="1" rx="0" fill="#c7d7dc"/>
+<text x="32" y="798" text-anchor="start" font-size="16" fill="#172e3b" font-weight="700">Columns show means for measured landings. Contact and stop are distances from the same aim point.</text>
+<text x="32" y="827" text-anchor="start" font-size="16" fill="#465e6a" font-weight="400">Slide measures travel after contact. Down is vertical speed at 10 cm. Wind directions refer to final approach.</text>
+<text x="32" y="856" text-anchor="start" font-size="15" fill="#465e6a" font-weight="400">Audit = failed check     •     Stop = incomplete or failed process     •     Goal = contact beyond 10 m</text>
+<text x="32" y="888" text-anchor="start" font-size="15" fill="#465e6a" font-weight="400">Synthetic observations and a level ground model. Actual airframe, sensor and surface performance remain untested.</text>
+</g></svg>

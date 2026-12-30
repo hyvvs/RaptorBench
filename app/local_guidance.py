@@ -48,6 +48,44 @@ def wrap(x):
 def clip(x,low,high):
     return max(low,min(x,high))
 
+def reference_floor(previous,limits):
+    """Bound a further reduction, without ever raising the last request.
+
+    Unlike clipping to instantaneous speed, the floor does not ratchet down
+    with pitot dips while altitude and speed are exchanging energy.
+    """
+    reserve=min(2.*limits.response_s*limits.slew,.35*(limits.cruise_eas-limits.min_eas))
+    return min(previous,limits.min_eas+reserve)
+
+
+def closing_floor(floor,measured,gap,error,desired,limits):
+    """Give back at most half a response interval on a sustained close track.
+
+    Only reduce a request while measured speed has extra headroom. There
+    is still an absolute lower bound independent of any previous pitot dip.
+    """
+    reserve=min(2.*limits.response_s*limits.slew,.35*(limits.cruise_eas-limits.min_eas))
+    strength=clip((-gap-error)/(.10*desired),0.,1.)
+    room=clip((measured-limits.min_eas-reserve)/(.5*reserve),0.,1.)
+    return min(floor,limits.min_eas+reserve*(1.-.25*strength*room))
+
+
+def center_visible_course(preferred,line,course,yaw,trusted):
+    """Reduce camera offset when crosswind turns the nose away from a fix.
+
+    Only compensate the measured part of the offset due to crab. Leave
+    small offsets alone and keep the normal sightline cone. This is a
+    preference before path validation, never a post-validation change.
+    """
+    crab=wrap(course-yaw)
+    bearing=wrap(line-yaw)
+    if trusted and crab*bearing>0 and abs(crab)>math.radians(7):
+        correction=min(abs(crab),math.radians(8),
+                       .8*max(0.,abs(bearing)-math.radians(9)))
+        preferred+=math.copysign(correction,bearing)
+    return wrap(line+clip(wrap(preferred-line),-.35,.35))
+
+
 def limit_slowdown(requested,measured,last,limits,intervals):
     """Reserve up to four response intervals between a tracking request and the
     measured-speed trip. Never request acceleration to obtain this margin.
@@ -478,6 +516,7 @@ class Planner:
         pause=not active and (bool(self.pending) or
                               sample.state in ("ambiguous","uncertain","lost"))
         rate=None
+        view_adjustment=0.
         if pause:
             # Stay with measured ground course. No extrapolated steering.
             target_eas=min(base_eas,p.eas)
@@ -501,8 +540,15 @@ class Planner:
                 preferred=math.atan2(e+ve*(lead-offset/forward),n+vn*(lead-offset/forward))
             else:
                 preferred=line
-            preferred=wrap(line+clip(wrap(preferred-line),-.35,.35))
-            target_alt=z+vz*(age+lead)
+            unadjusted=wrap(line+clip(wrap(preferred-line),-.35,.35))
+            preferred=center_visible_course(preferred,line,course,p.yaw,
+                                            self.air.trust and not self.pending)
+            view_adjustment=wrap(preferred-unadjusted)
+            # Filter bird elevation only. The vertical collision planner
+            # below still sees the unfiltered aircraft and scan geometry.
+            altitude_goal=z+vz*(age+lead)
+            tau=max(.8,3*l.response_s)
+            target_alt=base_alt+(altitude_goal-base_alt)*(-math.expm1(-dt/tau))
             target_eas,rate=self.air.airspeed(p,(e,n,z+vz*age-p.alt),(ve,vn,vz),
                                               gap,fix.error,desired,preferred,
                                               previous=previous if not self.pending else None,
@@ -522,7 +568,14 @@ class Planner:
         before_reserve=target_eas
         if active and not pause and self.slowdown_intervals:
             target_eas=limit_slowdown(target_eas,p.eas,base_eas,l,self.slowdown_intervals)
+        elif active or pause or fix:
+            floor=reference_floor(base_eas,l)
+            if (active and previous and previous.state=="FOLLOW" and previous.track==fix.key
+                    and not self.pending and self.vertical.goal is None):
+                floor=closing_floor(floor,p.eas,gap,fix.error,desired,l)
+            target_eas=max(target_eas,floor)
         self.feedback=dict(**self.air.report(),range_rate_mps=rate,
+                           view_adjustment_rad=view_adjustment,
                            slowdown_limited=target_eas>before_reserve,
                            last_positions_held=len(self.pending),
                            range_error_m=fix.distance-desired if fix else None,
@@ -537,12 +590,16 @@ class Planner:
         altitude,band,contacts,action,goal=self.vertical.plan(
             p,at,course,scan,self.contacts,contacts,base_alt,altitude,dt)
         self.feedback.update(vertical_action=action,vertical_goal_amsl_m=goal,
-                             screened_sectors=band.known)
+                             screened_sectors=band.known,refined_columns=self.vertical.refined)
         visible=_envelope(p,band,l)
         if not visible.is_valid:
             raise ValueError("Invalid scanner footprint.")
         prepare(visible)
-        if action:
+        if self.vertical.refined:
+            # Keep the measured track while clearing a close column.
+            # The normal visibility, path and separation tests still apply.
+            preferred=course
+        if action or self.vertical.refined:
             eas=min(eas,base_eas)
         # Follow commands never bypass the local geometry or bird exclusion.
         turn_cap=min(math.radians(80),(l.horizon_m-l.lead)/l.radius_m)
@@ -640,6 +697,10 @@ class Planner:
             detail=("Projected moving contact. Checked a local alternative." if blocked_by_motion
                     else "Preferred course blocked. Checked a local alternative.")
             # Do not accelerate while the preferred path is obstructed.
+            eas=min(eas,base_eas)
+        if self.vertical.refined:
+            state="AVOID"
+            detail="Checked stored obstacle extents. "+detail
             eas=min(eas,base_eas)
         if action:
             state="AVOID"

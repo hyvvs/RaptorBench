@@ -1,0 +1,53 @@
+[
+  {
+    "scope": "SIH boot with one injected UNINIT status, no countdown or arm request",
+    "injected_heartbeat_s": 6.035,
+    "ground_s": 6.35,
+    "standby_received_s": 6.535,
+    "wait_s": 0.185,
+    "startup": {
+      "health_samples": 3,
+      "window_s": 1.0,
+      "ready_s": 7.57,
+      "logged_bytes": 215009
+    },
+    "armed": false,
+    "review": "PASS",
+    "px4_sha256": "38349173eabecf2bf844b62265772d753e99416a26b3aca40fbba93c3578afde",
+    "ulog_sha256": "f3c7987a70c2442ed5a5c5e2efe7ef3cd9bc4be2aca2fb1f240a1b59d225f5c4"
+  },
+  {
+    "scope": "SIH boot with one injected UNINIT status, no countdown or arm request",
+    "injected_heartbeat_s": 6.035,
+    "ground_s": 6.105,
+    "standby_received_s": 6.53,
+    "wait_s": 0.425,
+    "startup": {
+      "health_samples": 3,
+      "window_s": 1.0,
+      "ready_s": 7.595,
+      "logged_bytes": 213341
+    },
+    "armed": false,
+    "review": "PASS",
+    "px4_sha256": "38349173eabecf2bf844b62265772d753e99416a26b3aca40fbba93c3578afde",
+    "ulog_sha256": "48941d96897cc8e6edf57848e93da89f8c14a30067f25f56739cb534d8196255"
+  },
+  {
+    "scope": "SIH boot with one injected UNINIT status, no countdown or arm request",
+    "injected_heartbeat_s": 6.04,
+    "ground_s": 6.35,
+    "standby_received_s": 6.54,
+    "wait_s": 0.19,
+    "startup": {
+      "health_samples": 3,
+      "window_s": 1.0,
+      "ready_s": 7.55,
+      "logged_bytes": 213084
+    },
+    "armed": false,
+    "review": "PASS",
+    "px4_sha256": "38349173eabecf2bf844b62265772d753e99416a26b3aca40fbba93c3578afde",
+    "ulog_sha256": "1d8ce33a41573030326c6ad8b2d0ab9f36c5e92017ba818f01aba3aadb3f09ad"
+  }
+]

@@ -1,0 +1,18 @@
+--- a/src/modules/airspeed_selector/AirspeedValidator.cpp
++++ b/src/modules/airspeed_selector/AirspeedValidator.cpp
+@@ -123,7 +123,14 @@
+ 	}
+ 
+ 	const float course_over_ground_rad = matrix::wrap_2pi(atan2f(vI(0), vI(1)));
+-	const int segment_index = int(SCALE_CHECK_SAMPLES * course_over_ground_rad / (2.f * M_PI_F));
++	// A tiny negative angle can round to exactly 2*pi in float.
++	// Keep the scale sample in the circular array and skip invalid data.
++	if (!PX4_ISFINITE(course_over_ground_rad) || course_over_ground_rad < 0.f
++	    || course_over_ground_rad > 2.f * M_PI_F) {
++		return;
++	}
++
++	const int segment_index = int(SCALE_CHECK_SAMPLES * course_over_ground_rad / (2.f * M_PI_F)) % SCALE_CHECK_SAMPLES;
+ 
+ 	_scale_check_groundspeed(segment_index) = vI.norm();
+ 	_scale_check_TAS(segment_index) = airspeed_true_raw;

@@ -1,0 +1,180 @@
+[
+  {
+    "validation": "PASS",
+    "scope": "PX4 SIH post-arm dropout, no release or flight",
+    "sensor": "baro",
+    "instance": 82,
+    "injected_s": 12.545,
+    "disarmed_heartbeat_s": 26.045,
+    "arm_s": 12.15,
+    "release": "WITHHELD",
+    "release_check_s": 15.165,
+    "missing_topic": "vehicle_air_data",
+    "last_publication_s": 12.51,
+    "stale_at_release_s": 2.655,
+    "before_loss": {
+      "samples": 48,
+      "max_gap_ms": 50.0
+    },
+    "other_streams": {
+      "vehicle_magnetometer": {
+        "samples": 78,
+        "max_gap_ms": 135.0
+      },
+      "vehicle_gps_position": {
+        "samples": 44,
+        "max_gap_ms": 125.0
+      },
+      "airspeed_validated": {
+        "samples": 55,
+        "max_gap_ms": 100.0
+      },
+      "manual_control_setpoint": {
+        "samples": 28,
+        "max_gap_ms": 225.0
+      }
+    },
+    "disarm_s": 25.16,
+    "armed_duration_s": 13.01,
+    "first_failsafe_s": null,
+    "disarm_reason": "auto_disarm_preflight",
+    "takeoff": false,
+    "max_speed_mps": 2.489001893479781e-08,
+    "max_abs_height_m": 0.000244140625,
+    "ulog_sha256": "5464741f469635f93232734f60f2bec22579d4c424eab07336457544d53944b1"
+  },
+  {
+    "validation": "PASS",
+    "scope": "PX4 SIH post-arm dropout, no release or flight",
+    "sensor": "gps",
+    "instance": 82,
+    "injected_s": 12.55,
+    "companion_error": "PX4 bridge stopped. px4_unhealthy",
+    "disarmed_heartbeat_s": 25.55,
+    "arm_s": 12.225,
+    "release": "WITHHELD",
+    "release_check_s": 15.24,
+    "missing_topic": "vehicle_gps_position",
+    "last_publication_s": 12.51,
+    "stale_at_release_s": 2.73,
+    "before_loss": {
+      "samples": 19,
+      "max_gap_ms": 125.0
+    },
+    "other_streams": {
+      "vehicle_air_data": {
+        "samples": 106,
+        "max_gap_ms": 95.0
+      },
+      "vehicle_magnetometer": {
+        "samples": 79,
+        "max_gap_ms": 100.0
+      },
+      "airspeed_validated": {
+        "samples": 55,
+        "max_gap_ms": 105.0
+      },
+      "manual_control_setpoint": {
+        "samples": 27,
+        "max_gap_ms": 225.0
+      }
+    },
+    "disarm_s": 25.235,
+    "armed_duration_s": 13.01,
+    "first_failsafe_s": 17.765,
+    "disarm_reason": "auto_disarm_preflight",
+    "takeoff": false,
+    "max_speed_mps": 2.489001893479781e-08,
+    "max_abs_height_m": 0.000244140625,
+    "ulog_sha256": "b1e75b77701696ed8961fc05083a60b71346f3b632f2cd6ba0f8bb979d21c620"
+  },
+  {
+    "validation": "PASS",
+    "scope": "PX4 SIH post-arm dropout, no release or flight",
+    "sensor": "mag",
+    "instance": 82,
+    "injected_s": 12.525,
+    "disarmed_heartbeat_s": 26.025,
+    "arm_s": 12.29,
+    "release": "WITHHELD",
+    "release_check_s": 15.305,
+    "missing_topic": "vehicle_magnetometer",
+    "last_publication_s": 12.485,
+    "stale_at_release_s": 2.82,
+    "before_loss": {
+      "samples": 32,
+      "max_gap_ms": 80.0
+    },
+    "other_streams": {
+      "vehicle_air_data": {
+        "samples": 111,
+        "max_gap_ms": 50.0
+      },
+      "vehicle_gps_position": {
+        "samples": 44,
+        "max_gap_ms": 125.0
+      },
+      "airspeed_validated": {
+        "samples": 55,
+        "max_gap_ms": 100.0
+      },
+      "manual_control_setpoint": {
+        "samples": 28,
+        "max_gap_ms": 225.0
+      }
+    },
+    "disarm_s": 25.3,
+    "armed_duration_s": 13.01,
+    "first_failsafe_s": null,
+    "disarm_reason": "auto_disarm_preflight",
+    "takeoff": false,
+    "max_speed_mps": 2.4890020711154648e-08,
+    "max_abs_height_m": 0.000244140625,
+    "ulog_sha256": "943471829bb94068c91ec47486efd2a2b082e2824a5a23b9fd72ba27ed9a20d1"
+  },
+  {
+    "validation": "PASS",
+    "scope": "PX4 SIH post-arm dropout, no release or flight",
+    "sensor": "airspeed",
+    "instance": 82,
+    "injected_s": 12.53,
+    "companion_error": "GPS, airspeed and independent RC must report present, active and healthy.",
+    "disarmed_heartbeat_s": 25.525,
+    "arm_s": 12.185,
+    "release": "WITHHELD",
+    "release_check_s": 15.2,
+    "missing_topic": "airspeed_validated",
+    "last_publication_s": 12.435,
+    "stale_at_release_s": 2.765,
+    "before_loss": {
+      "samples": 23,
+      "max_gap_ms": 100.0
+    },
+    "other_streams": {
+      "vehicle_air_data": {
+        "samples": 110,
+        "max_gap_ms": 50.0
+      },
+      "vehicle_magnetometer": {
+        "samples": 78,
+        "max_gap_ms": 120.0
+      },
+      "vehicle_gps_position": {
+        "samples": 44,
+        "max_gap_ms": 125.0
+      },
+      "manual_control_setpoint": {
+        "samples": 28,
+        "max_gap_ms": 225.0
+      }
+    },
+    "disarm_s": 25.2,
+    "armed_duration_s": 13.015,
+    "first_failsafe_s": null,
+    "disarm_reason": "auto_disarm_preflight",
+    "takeoff": false,
+    "max_speed_mps": 2.489001893479781e-08,
+    "max_abs_height_m": 0.000244140625,
+    "ulog_sha256": "f196a618ca672881087bc2c1261b20879fd5b0fc7619e4697f684d9e6fda1a1d"
+  }
+]

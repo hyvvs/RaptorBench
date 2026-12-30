@@ -336,10 +336,49 @@ void lifecycle() {
   deactivate.session.stop("deactivated");
   deactivate.stopped("deactivated");
 }
+Time receipt{};
+Time received_at() { return receipt; }
+
+void receive_clock() {
+  const Time before = 4000 * ms;
+  // The controller sends after the executor samples "before", but before
+  // the executor reads the packet. Its timestamp is already valid at recv.
+  Pair peer;
+  Session session(peer.fd[1], false, received_at);
+  receipt = before + 20 * ms;
+  peer.send_packet("RB1 1 4010000000 1 100 9");
+  CHECK(session.poll(before) == receipt);
+  CHECK(!session.failure() && session.guidance().seq == 1);
+
+  // The sender timestamp is still in the future at receipt.
+  peer.send_packet("RB1 2 4020000001 1 100 9");
+  session.poll(receipt);
+  CHECK(peer.reply() == "STOP timestamp_error");
+
+  // A fresh replacement must not hide a missed deadline while the
+  // executor was stopped immediately before recv.
+  Pair stall;
+  Session delayed(stall.fd[1], false, received_at);
+  stall.send_packet("RB1 1 4020000000 1 100 9");
+  delayed.poll(receipt);
+  const auto previous = receipt;
+  receipt += max_gap + 1;
+  stall.send_packet("RB1 2 4240000000 1 100 9");
+  delayed.poll(previous);
+  CHECK(stall.reply() == "STOP guidance_timeout");
+  CHECK(delayed.guidance().seq == 1);
+
+  Pair reverse;
+  Session invalid(reverse.fd[1], false, received_at);
+  reverse.send_packet("RB1 1 4020000000 1 100 9");
+  invalid.poll(receipt + 1);
+  CHECK(reverse.reply() == "STOP timestamp_error");
+}
 }  // namespace
 
 int main() {
   protocol();
+  receive_clock();
   interlocks();
   fence();
   lifecycle();

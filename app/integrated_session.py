@@ -21,6 +21,9 @@ else:
     import flight_health, bird_stream, flight_input, horizon_scan, livox_input, local_guidance, px4_bridge
 
 
+POSE_WAIT_S = .050
+
+
 def _write(log, **event):
     log.write(json.dumps(dict(monotonic_s=time.monotonic(), **event), allow_nan=False) + "\n")
     log.flush()
@@ -53,6 +56,35 @@ class Driver:
         if not self.automatic and channel.active and time.monotonic()-channel.activated >= self.limits.duration_s:
             raise ValueError("Study time limit reached. Pilot take over.")
 
+    def _aligned_pose(self, mid, camera):
+        """Bound the wait for telemetry newer than the two alignment cutoffs.
+
+        A sweep can arrive between position and attitude updates. Keep the
+        original sweep and frame. No planner state or request is produced
+        while waiting, and a delayed reader cannot extend either deadline.
+        """
+        channel = self.channel
+        p = self.pilot.snapshot(channel.mode_id, channel.active)
+        def late():
+            return (mid-p.stamp > .15 or
+                    (camera.state == "tracking" and camera.capture_s-p.stamp > .16))
+        if not late():
+            return p, 0.
+        start = time.monotonic()
+        for _ in range(32):
+            self._live()
+            if not 0 <= time.monotonic()-start < POSE_WAIT_S:
+                break
+            self.pilot.pump()
+            self._live()
+            p = self.pilot.snapshot(channel.mode_id, channel.active)
+            elapsed = time.monotonic()-start
+            if not 0 <= elapsed <= POSE_WAIT_S:
+                break
+            if not late():
+                return p, elapsed
+        raise ValueError("PX4 pose did not catch up with the scan and camera in time.")
+
     def tick(self):
         self._live()
         c, l = self.channel, self.limits
@@ -60,12 +92,20 @@ class Driver:
         horizon_scan.continuity(self.cloud, raw)
         if raw is self.cloud:
             return None
+        if self.planner.last_t == time.monotonic():
+            # A newer sweep arrived while the previous plan was being
+            # checked. Leave it unconsumed until a positive control tick.
+            # The next read must still pass continuity and all age checks.
+            return None
         self.cloud = raw
-        p = self.pilot.snapshot(c.mode_id, c.active)
         mid = raw.received - raw.delivery_s - raw.span_s/2
+        camera = self.camera.snapshot()
+        now = time.monotonic()
+        if not (raw.received <= now and 0 <= now-camera.capture_s <= .35):
+            raise ValueError("Invalid scan clock or stale camera frame.")
+        p, alignment_wait = self._aligned_pose(mid, camera)
         if abs(p.stamp-mid) > .15:
             raise ValueError("Livox and aircraft timing disagree.")
-        camera = self.camera.snapshot()
         scan = horizon_scan.evidence(raw, roll=p.roll, pitch=p.pitch, now=time.monotonic(),
                                      max_m=l.scan_range_m, half_height_m=l.half_height_m,
                                      cell_m=l.cell_m, uncertainty_m=l.uncertainty_m, start_m=l.mapped_m)
@@ -83,7 +123,8 @@ class Driver:
             # Keep the rejected sweep for diagnosis. No sequence number or
             # ACTIVE marker, since the planner transmitted no request.
             _write(self.log, rejected=str(exc), sweep=raw.ordinal, scan_mid_s=mid,
-                   pose=asdict(p), vision=camera.state, sampled_sectors=scan.known,
+                   pose=asdict(p), vision=camera.state, capture_s=camera.capture_s,
+                   alignment_wait_s=alignment_wait, sampled_sectors=scan.known,
                    nearest_m=scan.nearest_m,
                    environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))
             if not isinstance(exc, local_guidance.NoLocalRoute):
@@ -123,7 +164,8 @@ class Driver:
         _write(self.log, seq=c.seq, bridge=c.state, mode=c.mode_id, sent_s=c.sent,
                frame=camera.frame, capture_s=camera.capture_s, generation=camera.generation,
                vision=camera.state, encounter=camera.encounter, pose=asdict(p), sweep=raw.ordinal, scan_mid_s=mid,
-               sampled_sectors=scan.known, nearest_m=scan.nearest_m, command=asdict(cmd),
+               alignment_wait_s=alignment_wait, sampled_sectors=scan.known,
+               nearest_m=scan.nearest_m, command=asdict(cmd),
                feedback=self.planner.feedback,
                health=flight_health.diagnostics(self.pilot,c.sent,p,mid,camera.capture_s),
                environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))

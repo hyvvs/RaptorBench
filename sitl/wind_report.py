@@ -71,6 +71,8 @@ def report(log,scenario,survey_start,survey_end,touchdown):
     params=log.initial_parameters
     require(math.isclose(params['FW_LND_FL_TIME'],scenario['flare_time'],abs_tol=.0001)
             and math.isclose(params['FW_T_SPDWEIGHT'],scenario.get('speed_weight',1.),abs_tol=.0001)
-            and math.isclose(params['FW_LND_FLALT'],.5,abs_tol=.0001)
+            and math.isclose(params['FW_LND_FLALT'],scenario.get('flare_height',.5),abs_tol=.0001)
+            and ('flare_pitch' not in scenario or
+                 math.isclose(params['FW_LND_FL_PMIN'],scenario['flare_pitch'],abs_tol=.0001))
             and math.isclose(params['FW_LND_FL_SINK'],.25,abs_tol=.0001),'Unexpected simulated flare setup')
     return dict(profile=profile,survey=survey,final=final)

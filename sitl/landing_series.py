@@ -121,11 +121,20 @@ def read(directory,*,require_precision=False):
                 and cfg['survey_seconds']==(45. if cfg.get('blocked_return') else 120.),
                 'Expected a full precision flight with matching approach and survey duration')
     if cfg.get('precision'):
+        feedback=audit['glide_feedback']
+        phase=feedback['prelanding_phase'] if cfg.get('version')=='5.4' else 'survey'
+        if phase=='return':
+            level=feedback['survey']
+            require(cfg.get('blocked_return') and level['median_gain'] is None
+                    and 0<=level['samples']<10 and level['level_samples']>10
+                    and 0<=level['max_residual_mps']<.01,
+                    'Unverified level-search response')
+        require(phase in ('survey','return'),'Unknown prelanding gain interval')
         require(cfg.get('bounded_glide_lead') and audit['terrain']['terrain_mode']==2
                 and audit['terrain']['glide_reference_distinguished']
                 and 0<audit['terrain']['max_glide_lead_m']<=.5
-                and abs(audit['glide_feedback']['final']['median_gain']-.3)<.025
-                and abs(audit['glide_feedback']['survey']['median_gain']-.3)<.025,
+                and abs(feedback['final']['median_gain']-.3)<.025
+                and abs(feedback[phase]['median_gain']-.3)<.025,
                 'Unverified terrain-relative landing or gain response')
     scenario = ('blocked_return' if cfg.get('blocked_return') else
                 'vertical' if cfg.get('vertical_test') else

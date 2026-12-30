@@ -123,7 +123,7 @@ def main():
     import tkinter as tk
     from tkinter import ttk,messagebox
     root=tk.Tk()
-    root.title("Raptor Bench 5.3 experimental")
+    root.title("Raptor Bench 5.4 experimental")
     root.minsize(720,550)
     ink,green,paper="#17363c","#04685a","#f2f6f3"
     root.configure(background=paper)
@@ -139,7 +139,7 @@ def main():
     head=tk.Frame(root,bg=ink,padx=22,pady=16)
     head.pack(fill="x")
     tk.Label(head,text="Raptor Bench",bg=ink,fg="white",font=("TkDefaultFont",19,"bold")).pack(side="left")
-    tk.Label(head,text="5.3     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
+    tk.Label(head,text="5.4     /     EXPERIMENTAL",bg=ink,fg="#bde3d5",font=("TkDefaultFont",10,"bold")).pack(side="right")
     main_area=ttk.Frame(root,padding=(20,15))
     main_area.pack(fill="both",expand=True)
     notebook=ttk.Notebook(main_area)

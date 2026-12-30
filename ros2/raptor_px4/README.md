@@ -4,6 +4,10 @@
 
 This is unvalidated aircraft integration. The standalone tests exercise the local protocol and control interlocks. They cannot establish that the ROS node builds with your installation, the selected vehicle accepts the setpoints, steering achieves the requested course, or a particular recovery action is clear of obstacles. Validate those separately in PX4 SITL and a restrained hardware setup with propulsion disabled before any flight.
 
+## Timing in 5.4
+
+The ROS 2 node and standalone socket peer use the host monotonic clock after a successful receive. A command created after polling started can be legitimate at receipt. The previous request must still be fresh at that instant. A future timestamp, a repeated timestamp, a backwards clock or a missed 250 ms deadline still stops the session. The [native tests](test/test_guidance.cpp) exercise these cases with a controlled receive clock. The lockstep SIH fixture retains a fixed time per step. The standalone socket test does not run the ROS 2 transport or connect to a vehicle.
+
 ## Build on the Linux companion
 
 The [deployment helper](../../app/DEPLOYMENT.md) can create a fresh pinned workspace. The node additionally checks the unversioned FailsafeFlags definition before registering. The [PX4 simulator test](../../sitl/README.md) uses this package's guidance header with a native uORB fixture. It does not compile or exercise this ROS 2 node, its message checks, the agent or the DDS endpoints.

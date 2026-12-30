@@ -335,11 +335,82 @@ class PilotTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.pilot.check(23, True)
 
+    def test_unpaired_position_waits_for_matching_attitude(self):
+        self.activate()
+        self.position(1280)
+        self.pilot.pump()
+        original=self.pilot.pump
+        def second_half():
+            self.attitude(1280,.15)
+            original()
+        with patch.object(self.pilot,'pump',side_effect=second_half):
+            pose=self.pilot.snapshot(23,True)
+        self.assertAlmostEqual(pose.roll,.15)
+
+    def test_missing_partner_still_stops(self):
+        self.activate()
+        self.position(1280)
+        with self.assertRaisesRegex(ValueError,'times disagree'):
+            self.pilot.snapshot(23,True)
+
+    def test_unpaired_position_cannot_mask_a_veto(self):
+        self.activate()
+        self.position(1280)
+        self.pilot.pump()
+        original=self.pilot.pump
+        def bad_burst():
+            self.hud(99.)
+            self.hud()
+            self.attitude(1280,.15)
+            original()
+        with patch.object(self.pilot,'pump',side_effect=bad_burst),self.assertRaisesRegex(ValueError,'Airspeed'):
+            self.pilot.snapshot(23,True)
+
     def test_attitude_clock_stopped(self):
         self.activate()
         self.attitude(1050)
         with self.assertRaises(ValueError):
             self.pilot.check(23, True)
+
+    def test_new_speed_during_proof_is_revalidated(self):
+        self.activate()
+        snapshot=self.pilot.snapshot
+        calls=[]
+        def race(*args):
+            pose=snapshot(*args)
+            calls.append(pose.eas)
+            if len(calls)==1:
+                self.hud(16.)
+            return pose
+        with patch.object(self.pilot,"snapshot",race):
+            latest=self.pilot.check(23,True)
+        self.assertEqual(calls,[15.,16.])
+        self.assertEqual(latest.eas,16.)
+
+    def test_cancel_during_final_telemetry_check(self):
+        self.activate()
+        def stopped():
+            self.cancel.set()
+            return False
+        with patch.object(self.pilot,"_waiting",side_effect=[False,False]) as waiting:
+            snapshot=self.pilot.snapshot
+            def race(*args):
+                pose=snapshot(*args)
+                waiting.side_effect=stopped
+                return pose
+            with patch.object(self.pilot,"snapshot",race),self.assertRaisesRegex(ValueError,"stopped"):
+                self.pilot.check(23,True)
+
+    def test_slow_review_cannot_publish_stale_evidence(self):
+        self.activate()
+        now=time.monotonic()
+        def slow():
+            nonlocal now
+            now+=.021
+        with patch.object(time,"monotonic",lambda:now),self.assertRaisesRegex(ValueError,"did not settle"):
+            self.pilot._settle(slow)
+        with self.assertRaisesRegex(ValueError,"did not settle"):
+            self.pilot.check(23,True)
 
     def test_partial_frame(self):
         self.activate()

@@ -18,6 +18,26 @@ def example(i):
 
 
 class Campaign(unittest.TestCase):
+    def test_recheck_preserves_original_log_identity(self):
+        import hashlib
+        case=dict(wind='head',mode='vertical')
+        record=dict(case,ulog_sha256=hashlib.sha256(b'flight').hexdigest())
+        report=dict(attempts=1,attempt_records=[record])
+        with TemporaryDirectory() as work:
+            base=Path(work)
+            path=base/'case-01/trial1/log/day/test.ulg'
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b'flight')
+            campaign.verify_archive(base,[case],report)
+            with self.assertRaises(ValueError):
+                campaign.verify_archive(base,[dict(case,wind='tail')],report)
+            path.write_bytes(b'changed')
+            with self.assertRaises(ValueError):
+                campaign.verify_archive(base,[case],report)
+            path.unlink()
+            with self.assertRaises(ValueError):
+                campaign.verify_archive(base,[case],report)
+
     def test_duplicates_and_empty_batches_are_never_passes(self):
         for rows in ([],[example(1),example(1)]):
             with self.assertRaises(ValueError):
@@ -77,6 +97,62 @@ class Campaign(unittest.TestCase):
                                       blocked_return=False,wind='head',flare_time=.3,speed_weight=.4)))
             case=dict(wind='tail',mode='vertical',flare_time=.3,speed_weight=.4)
             self.assertEqual(campaign.evaluate(root,case)['outcome'],'AUDIT_FAILED')
+
+    def test_isolated_workers_keep_each_case_and_its_flight_settings(self):
+        cases=[dict(version='5.4',mode='weak_track',wind=wind,flare_time=.3,
+                    speed_weight=.4,flare_height=.6,flare_pitch=4.,sim_speed=2.25)
+               for wind in campaign.PROFILES]
+        with TemporaryDirectory() as tmp,patch.object(campaign.subprocess,'run') as sim:
+            root=Path(tmp)
+            sim.return_value.returncode=0
+            with patch('builtins.print'):
+                campaign.launch(root,root,cases,20,jobs=2)
+            self.assertEqual(sim.call_count,len(cases))
+            for call in sim.call_args_list:
+                args=call.args[0]
+                folder=call.kwargs['cwd']
+                index=int(folder.name.split('-')[1])-1
+                expected=cases[index]
+                self.assertEqual(json.loads((folder/'run.json').read_text()),dict(expected,exit_code=0))
+                self.assertEqual(args[args.index('--instance')+1],str(20+index%2))
+                for param in ('wind','flare_height','flare_pitch','sim_speed','speed_weight'):
+                    self.assertEqual(args[args.index('--'+param.replace('_','-'))+1],str(expected[param]))
+            with self.assertRaises(ValueError):
+                campaign.launch(root,root,cases,99,jobs=2)
+
+    def test_alignment_is_audited_on_original_frame_and_pose_times(self):
+        def sample(t):
+            return dict(alignment_wait_s=.025,pose=dict(stamp=t-.01),scan_mid_s=t-.05,
+                        vision='tracking',capture_s=t-.02,sent_s=t)
+        rows=[sample(10.),sample(10.1)]
+        stats=campaign.guidance_timing(rows)
+        self.assertEqual(stats['max_request_interval_ms'],100.)
+        self.assertEqual(stats['max_wait_ms'],25.)
+        self.assertEqual(stats['max_pose_age_ms'],10.)
+        self.assertEqual(stats['max_scan_skew_ms'],40.)
+        self.assertEqual(stats['max_frame_age_ms'],20.)
+        self.assertEqual(stats['max_scan_mid_age_ms'],50.)
+        for change in (dict(alignment_wait_s=.0501),dict(scan_mid_s=9.9),dict(sent_s=10.26),
+                       dict(capture_s=9.74),dict(capture_s=10.101),dict(vision='searching',capture_s=9.74),
+                       dict(scan_mid_s=10.101),dict(scan_mid_s=9.74,pose=dict(stamp=9.85)),
+                       dict(pose=dict(stamp=9.91),scan_mid_s=9.9),dict(alignment_wait_s=float('nan'))):
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                campaign.guidance_timing([rows[0],dict(rows[1],**change)])
+
+    def test_obstacle_refinement_cannot_authorize_acceleration(self):
+        def row(n,state,speed):
+            return dict(feedback=dict(refined_columns=n),pose=dict(eas=12.),
+                        command=dict(state=state,eas=speed))
+        first=row(0,'FOLLOW',11.)
+        self.assertEqual(campaign.check_refinement([first,row(1,'AVOID',11.)]),1)
+        for last in (row(1,'AVOID',11.1),row(1,'FOLLOW',10.9),row(-1,'AVOID',11.)):
+            with self.assertRaises(ValueError):
+                campaign.check_refinement([first,last])
+
+    def test_slide_and_stop_are_different_measurements(self):
+        result=campaign.aggregate([example(3),example(4)])
+        self.assertEqual(result['measured_landings']['slide_m']['mean'],7.)
+        self.assertEqual(result['measured_landings']['stop_m']['mean'],9.055)
 
     def test_independent_landing_never_passes_failed_audit(self):
         failed=dict(mode='vertical',wind='cross',outcome='AUDIT_FAILED',

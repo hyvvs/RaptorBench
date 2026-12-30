@@ -2,6 +2,91 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight tests in 5.4
+
+[Flight controller test plan](TEST_PLAN.md) · [Reproduce the campaign](#repeat-the-wind-campaign) · [PX4 build](../px4/README.md#build-the-landing-comparison) · [Hardware checks](../FIELD_VALIDATION.md)
+
+**44 of 45 missions passed.** The [full report](wind54.json) records every scheduled attempt, including case 40, which stopped before arming. Every flight that launched landed and disarmed. All 44 contacts were within the additional 10 m goal. Three [separate repeats](tail54.json) passed after the [startup change](#startup-follow-up). The full grid predates that final change. The campaign and speed audit both return a nonzero exit code for the incomplete original grid.
+
+The campaign ran each combination of three missions and five wind profiles three times. Each process started independently. PX4 v1.17.0 ran the estimator, flight control, Return and landing. A simulator-only uORB adapter carried steering requests. The synthetic release, bird positions and lidar points bypass the real launch mechanism, camera inference and scanner hardware. These are experiments on SIH airplane 10041, a generic aircraft on a level plane. The mild horizontal winds taper to zero below 2 m. The runs do not establish flight limits for the proposed V-tail aircraft.
+
+![Results for all three attempts in each wind and mission, with landing measurements](wind54.svg)
+
+### Flight measurements
+
+There were 45 distinct PX4 logs with the same executable SHA-256, `38349173eabecf2bf844b62265772d753e99416a26b3aca40fbba93c3578afde`. The 44 completed flights totalled 10,299.475 simulated seconds from start through disarm. Rechecking the raw logs with the additional frame and scan age checks preserved every original score and measurement.
+
+| Wind relative to final | Full passes | Lowest logged survey airspeed | Mean absolute distance error in FOLLOW |
+| --- | ---: | ---: | ---: |
+| Calm | 9/9 | 10.77 m/s | 0.92 m |
+| Headwind | 9/9 | 9.13 m/s | 3.75 m |
+| Crosswind | 9/9 | 9.99 m/s | 5.33 m |
+| Tailwind | 8/9 | 10.12 m/s | 3.21 m |
+| Varying | 9/9 | 9.43 m/s | 3.52 m |
+
+**Speed.** The [independent airspeed audit](speed54.json) found 41,426 logged calibrated airspeed samples from survey confirmation to Return request, all within 9.1–20 m/s. Case 35 reached **9.12839 m/s** during the headwind vertical exercise, just 0.02839 m/s above the lower limit. The lowest airspeed in the poses used at steering requests was 9.337 m/s. Inspecting only command records would miss the deeper dip. The reserve limited 1,257 requests in 21 flights. These results leave little margin in the tested headwind and cannot establish speed between samples.
+
+**Tracking.** The 29 missions with synthetic sightings verified 87 of 87 reacquisitions. Eight included obstacle avoidance throughout acquisition. The longest interval from the first new frame to a verified motion fit was 0.430 s, and to FOLLOW was 0.640 s. Those durations exclude the blackout. The course preference changed on 1,033 requests across 17 flights. Across 30,724 FOLLOW samples, simulated separation ranged from 47.13 to 66.55 m for a 55 m goal. The sample-weighted mean absolute error was 3.35 m. Crosswind was the least accurate profile. Search-only returns have no bird range score.
+
+**Avoidance.** All 29 tracking flights demonstrated a lateral diversion. The closest recorded horizontal distance from the test post was 6.19 m against the fixture's 4 m padded radius. All 15 vertical flights demonstrated both climb and descent. All 15 blocked-route flights returned early. No flight in this grid needed the new close-column calculation. [Dedicated tests](../app/test_vertical_guidance.py) exercise the overlap, retained history, uncertainty and veto cases. The campaign cannot establish performance in an arbitrary obstacle field.
+
+**Timing.** Across 40,288 active requests, the longest command interval was 120 ms against a 250 ms deadline. Maximum pose age was 125 ms, camera age 15 ms, sweep midpoint age 64 ms and pose-to-sweep skew 66 ms. The 50 ms pose wait did not activate in this grid. [Application tests](../app/test_integrated_session.py) exercise delayed poses and timeouts. Separately, the PX4 airspeed stream had two gaps over 150 ms, 180 ms in case 8 and 165 ms in case 11. Both were within the existing 350 ms limit for that stream. Peak logged home-height error was 0.642 m. Two level searches needed the additional altitude-response evidence during Return.
+
+### First contact, slide and stop
+
+| Metric | 5.3 wind grid, 12 landings | 5.4 full grid, 44 landings | 5.4 worst |
+| --- | ---: | ---: | ---: |
+| First contact from aim point | 1.16 m | 1.74 m | 5.05 m |
+| Travel after contact | 9.05 m | 7.92 m | 8.91 m |
+| Stopped position from aim point | 8.76 m | 6.87 m | 8.46 m |
+| Downward speed at 10 cm | 0.77 m/s | 0.72 m/s | 0.84 m/s |
+
+The first two columns are means over every measured landing in each grid, including earlier landings with unrelated failed checks. The plane slid less and stopped closer, but touched down farther from the original point on average. Slide measures horizontal path length after first contact. The two aim-point errors are straight-line distances.
+
+The [matched comparison](slide54.json) gives equal weight to each of 12 mission and wind combinations with landings in both grids. Mean slide fell from 9.045 m to 7.932 m, **1.113 m shorter (12.3%)**. An independent interpolation through the local ground plane measured 9.259 m and 8.136 m. Both measures improved in all 12 matched combinations on average. [The comparison script](slide_comparison.py) verifies the original logs by digest and checks the local path against integrated velocity. SIH's simplified contact response does not model real belly friction or airframe loads. Several settings changed between versions, so the comparison cannot isolate the effect of flare pitch alone.
+
+### Changes tested
+
+- **Headwind speed control.** The previous airspeed reserve followed short drops in the measurement downwards. The [new reference](../app/local_guidance.py) limits the next reduction relative to the previous request. In this fixture the normal threshold is 10.15 m/s, 1.05 m/s above the unchanged 9.1 m/s minimum. The controller can give back at most a quarter of that margin with a continuous close track and spare measured speed. It also smooths the bird height request independently of obstacle clearance. A minimum on requests cannot guarantee a minimum on actual speed.
+- **Tracking recovery.** When a trusted track is visible, the controller can compensate for up to 8° of the difference between aircraft heading and ground course before checking any path. It stops steering from the bird during visual loss. The [independent audit](validate.py) now verifies a new track generation, matching encounter, increasing frame timestamps, no motion estimate during the interruption and a fresh motion fit before FOLLOW. It requires at least four new observations over at least 0.35 s. This corrects a separate test error where a verified AVOID maneuver hid the ACQUIRE label. The old reports keep their original scores.
+- **Telemetry.** [The survey loop](../app/integrated_session.py) can retain the original camera frame and scanner sweep for up to 50 ms while waiting for aircraft data. It defers a second sweep in the same planning interval. [Command review](../app/runway_link.py) rechecks new packets before sending. A command already written is never retried. The C++ socket bridge samples its clock again after receipt. The simulator uses a separate uORB adapter. The live socket tests cover timing and packet handling independently.
+- **Altitude.** The [SIH home filter](home_filter.hpp) pairs GPS and pressure samples and removes common vertical movement before smoothing. It preserves the 3 m home-height check. The [altitude response audit](glide_feedback.py) now handles an almost level blocked-route search. When there is too little change to measure the gain, it checks the level residuals and requires an independent changing interval during confirmed Return before LAND. Descent still needs its own gain evidence.
+- **Clearance.** The [3D obstacle map](../app/AVOIDANCE.md#close-contacts-in-the-3d-map) retains all observed horizontal extents within each height column to resolve false overlaps from rounding. It preserves the largest timing and measurement allowances, prohibits acceleration during the check and keeps the full map for Return.
+- **PX4 process stability.** A [bounds check](../px4/airspeed-sector.patch) handles a course angle that rounds up to a full turn. The [native regression](test_airspeed_sector.py) reproduces the old invalid index and checks the boundary, 200,001 angles and invalid inputs. A PX4 assertion in the third campaign was consistent with this defect. The exact triggering sample was absent from the log.
+- **Belly landing.** The simulator starts the flare with a 0.6 m minimum height and 4° minimum pitch, previously 0.5 m and 2.5°. Flare time stays at 0.3 s and the speed weight stays at 0.4. The aim point, 35 m touchdown radius, 10 m precision goal and 65 m slide limit are unchanged. The application does not write these simulator parameters to a flight board.
+
+### Development record
+
+Each row represents a different trial series. The cases below include failed and unscored attempts. Software, settings and host load changed between series, so a pooled success rate would be misleading. A mission pass requires both the flight and its evidence checks. Interrupted runs have no presumed landing.
+
+| Series | Attempts | Landed and disarmed | Passed | Result or change for the next test |
+| --- | ---: | ---: | ---: | --- |
+| [Speed and flare experiments](development54.json) | 8 | 6 | Unscored | The first two headwind attempts lost a viable path near a visual interruption. Compared lower speed reserves and flare settings. |
+| [Initial trials](initial54.json) | 9 | 8 | 8 | Paused new launches after a pose and frame timing mismatch. |
+| [First full campaign](stress54.json) | 45 | 40 | 40 | At 2.25× requested pace, two home altitude mismatches, one pose alignment error, one planning interval error and a loss of separation evidence in headwind. |
+| [Headwind checks](confirmation54.json) | 2 | 2 | 2 | Repeated tracking and vertical avoidance with revised timing, home filter and speed reserve. |
+| [Second full campaign](revision54.json) | 45 | 44 | 37 | One crosswind loss during avoidance. Seven other flights landed but had gaps in the PX4 log. Increased the logger buffer from 800 to 4,096 KiB. |
+| [Crosswind checks](cross54.json) | 3 | 3 | 3 | Three vertical missions with the new course preference. |
+| [Third full campaign](prerelease54.json) | 45 | 43 | 43 | Tailwind case 11 stopped near a post. Crosswind case 37 ended on a PX4 assertion on approach. |
+
+The [fourth full campaign](wind54.json) added the map and PX4 corrections and passed 44 of 45. The [three tailwind repeats](tail54.json) that followed added the preflight wait. That brings the record to 205 development and mission attempts across all series, separate from the ground tests.
+
+The second, third and final full campaigns each used seven isolated instances at 1.25× requested pace. Elapsed host time varies with the available CPU. The repository includes summary files and log digests. Retain the original ULogs and app events for independent replay.
+
+### Startup follow-up
+
+Case 40 stopped **before arming**. Its last logged vehicle status was disarmed in position mode with preflight checks pending. A later PX4 console message showed readiness. The internal ground indication and MAVLink status travel independently. The final offending heartbeat was not recorded. The [startup check](startup_health.py) now waits only when the simulator reports GROUND and the disarmed heartbeat is still initializing. It requires the same mode, a new STANDBY heartbeat within five seconds and the original overall deadline. An armed, stale, unexpected or missing state still prevents review. No launch request is repeated.
+
+In [three separate ground probes](standby54.json), a [test injection](standby_probe.py) placed UNINIT in one cached heartbeat before review without changing the original PX4 stream or timestamp. The ground validator rejected that message in all three tests. Review then proceeded after a genuine STANDBY heartbeat 185, 425 and 190 ms later respectively. The ULogs confirmed that all three aircraft stayed disarmed. The probes reproduce a plausible timing sequence. They do not prove the missing packet's contents.
+
+All [three independent repeat missions](tail54.json) for the interrupted tailwind tracking case landed, disarmed and passed all checks. The aircraft reacquired the synthetic bird after nine interruptions. [All 3,591 logged airspeed samples](tail_speed54.json) were in range. The ground state and heartbeat already agreed at review in each repeat. These are new attempts after the startup correction, separate from the 45-case score.
+
+### Sensor dropouts and software checks
+
+Each of three separate ground series stopped the pressure, GPS, magnetometer and validated airspeed streams in turn after arming. All four tests in the [first series](dropouts54.json), [second series](release54.json) and [final build](verified_dropouts54.json) withheld the simulated throw and confirmed automatic preflight disarm. The final four remained armed for 13.010–13.020 seconds. The GPS loss also raised a failsafe. These checks cover release before flight. They do not establish recovery from an in-flight sensor failure.
+
+The 5.4 software checks included 854 Python application tests, 140 simulation and audit tests with the PX4 source checks enabled, two socket integration tests, the standalone C++ guidance test and 216 JavaScript trials over 41,939 frames. See the [test plan](TEST_PLAN.md) for the commands. A ROS 2 installation and physical sensor feeds were outside this test.
+
 ## Wind and sensor tests in 5.3
 
 **Status is experimental.** The new [flight controller test plan](TEST_PLAN.md) links the software checks, wind campaign, sensor faults and remaining equipment tests. PX4 runs its estimator, fixed-wing control, mode changes, Return and landing in a local process. SIH supplies the simulated airplane. A private uORB adapter substitutes for the field bridge. A synthetic force represents a throw. Simulated bird positions and points stand in for camera and scanner observations.
@@ -65,7 +150,7 @@ A [further comparison](candidate53.json) tested four response intervals, up to 2
 
 Trial 58 passed the gust tracking exercise. Trial 59 landed without enough height change to confirm the gain. Trial 60 completed the full tailwind vertical exercise, including both height changes, and trials 65 and 66 passed crosswind vertical and calm tracking respectively. These four passes do not resolve the failures in other profiles.
 
-**Decision.** Neither margin resolved the headwind problem. Both remain optional SIH comparisons using `--slowdown-intervals 2` or `--slowdown-intervals 4`. The app and default simulator use zero, preserving the original field speed law. The [telemetry guard](../app/flight_input.py) now names the failing quantity, the measurement and the approved bound. No numerical flight limits were relaxed. The guarded stops ended simulated missions without confirmed recovery. Separate low-speed, control-transfer and recovery tests remain necessary.
+**5.3 decision.** Neither margin resolved the headwind problem. Both remain optional SIH comparisons using `--slowdown-intervals 2` or `--slowdown-intervals 4`. In 5.3 the app and default simulator used zero to preserve the original speed law. In 5.4 zero selects the new feedback controller. The [telemetry guard](../app/flight_input.py) now names the failing quantity, the measurement and the approved bound. No numerical flight limits were relaxed. The guarded stops ended simulated missions without confirmed recovery. Separate low-speed, control-transfer and recovery tests remain necessary.
 
 ### How the tests changed
 
@@ -95,16 +180,26 @@ Directions refer to the eastbound final. SIH has no static friction at rest. Eac
 
 ### Repeat the wind campaign
 
-Build the [three-patch PX4 v1.17.0 simulator](../px4/README.md#build-the-landing-comparison) using the current preparation script. Set `PX4_SIM` to the prepared source tree and use the repository root as the working directory. Choose a new output directory for each series. Keep the raw logs locally. The repository publishes summaries with ULog digests.
+Build the [patched PX4 v1.17.0 simulator](../px4/README.md#build-the-landing-comparison) using the current preparation script. Set `PX4_SIM` to the prepared source tree and use the repository root as the working directory. Choose a new output directory for each series. Keep the raw logs locally. The repository publishes summaries with ULog digests.
 
 ```bash
 build="$PX4_SIM/build/px4_sitl_default"
-python3 sitl/campaign.py runs53 --build "$build" --repeat 3
-python3 sitl/campaign.py runs53 --recheck
-python3 sitl/wind_plot.py runs53/report.json > runs53/wind.svg
+python3 sitl/campaign.py runs54 --build "$build" --repeat 3 --jobs 7 --instance 30 --sim-speed 1.25
+python3 sitl/campaign.py runs54 --recheck
+python3 sitl/wind_matrix.py runs54/report.json > runs54/wind.svg
+python3 sitl/speed_audit.py runs54 > runs54/airspeed.json
 ```
 
-The example schedules **45 attempts**, three fresh PX4 processes for each combination. The launcher runs sequentially. Use `--winds cross gust --modes vertical` for a smaller selection. The campaign exits unsuccessfully if any case is incomplete, fails an audit or misses the 10 m precision goal. Use the report even when the command fails. The directory must exist for a recheck. Supply a new directory only for another flight series. A recheck reads the original logs and starts no aircraft process. The plot requires at least one full pass. The [test plan](TEST_PLAN.md) covers fault injection and remaining hardware work.
+The example schedules **45 attempts**, three fresh PX4 processes for each combination. The default is one worker. This example uses seven isolated instances. Each instance runs one mission at a time. Use `--winds cross gust --modes vertical` for a smaller selection. The campaign exits unsuccessfully if any case is incomplete, fails an audit or misses the 10 m precision goal. Use the report even when the command fails. The directory must exist for a recheck. Supply a new directory only for another flight series. A recheck reads the original logs and starts no aircraft process. The matrix needs the complete 45-case manifest. A failed or missing attempt is shown separately. The [test plan](TEST_PLAN.md) covers fault injection and remaining hardware work.
+
+Allow about 2.4 GB of working space per 45-flight series on this configuration. Archive the original files first. A recheck compares the manifest and previous ULog digests if a report exists, then regenerates each trial result and the report in place. The hash comparison detects a changed log relative to that report. Keep a separate trusted copy of the report for external comparison. The [speed audit](speed_audit.py) reads every logged airspeed sample between survey confirmation and the Return request. It checks the simulated source and the same 350 ms publication bound used at startup. It counts gaps above 150 ms separately.
+
+To reproduce the separate ground probe and tailwind follow-up, use the same local build.
+
+```bash
+python3 sitl/standby_probe.py "$build" --instance 78
+python3 sitl/campaign.py tail54 --build "$build" --winds tail --modes weak_track --repeat 3 --jobs 3 --instance 61 --sim-speed 1.25
+```
 
 For a quick check, run the final default cases one at a time. These commands create two new output directories.
 
@@ -113,7 +208,7 @@ python3 sitl/campaign.py confirm-cross --build "$build" --modes vertical --winds
 python3 sitl/campaign.py confirm-calm --build "$build" --modes weak_track --winds calm
 ```
 
-`landing_summary` and `down_at_10cm_mps` include full passes. `measured_landings` also includes independent landing evidence after a separate audit failure. Check `attempt_records` and `all_passed` before using any aggregate. An incomplete flight is never a successful landing. The published attempts were staggered across isolated instances on one host, which can increase scheduling contention. Some telemetry interlocks stopped the run. The repeatable runner uses one instance at a time to reduce that risk.
+`landing_summary` and `down_at_10cm_mps` include full passes. `measured_landings` also includes independent landing evidence after a separate audit failure. Check `attempt_records` and `all_passed` before using any aggregate. An incomplete flight is never a successful landing. The published attempts were staggered across isolated instances on one host, which can increase scheduling contention. Some telemetry interlocks stopped the run. For a sequential timing comparison, omit `--jobs`.
 
 ## Repeated landings in 5.2
 
@@ -173,7 +268,7 @@ The final build keeps the original gains. [The PX4 change](../px4/README.md#terr
 
 ### Repeating the landing tests
 
-Build the [three-patch simulator](../px4/README.md#build-the-landing-comparison) first. Run the following as a Bash script from the repository root with `PX4_SIM` set as in the build instructions. The following commands run the flights sequentially in separate trial folders. Keep all attempts, including failed ones.
+Build the [patched simulator](../px4/README.md#build-the-landing-comparison) first. Run the following as a Bash script from the repository root with `PX4_SIM` set as in the build instructions. The following commands run the flights sequentially in separate trial folders. Keep all attempts, including failed ones.
 
 ```bash
 set -eo pipefail

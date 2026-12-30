@@ -29,6 +29,45 @@ class Vertical(unittest.TestCase):
         p=pose(100.+.1*i,eas=12.,north_mps=12.,**kw)
         return self.planner.step(p,obs,camera(i),p.stamp)
 
+    def test_position_overlaps_only_the_rounded_edge_of_a_cell(self):
+        # The coarse cell is 6.09 m away. A radius of 3/sqrt(2) plus
+        # sensor uncertainty and the aircraft margin needs 6.12 m.
+        # The original measured point remains clearly outside that disk.
+        obs=self.evidence((0.,-7.3,0.))
+        p=pose(t=obs.midpoint,east=-.09,north=0.,eas=12.,north_mps=12.)
+        cmd=self.planner.step(p,obs,camera(),100.)
+        self.assertEqual(self.planner.feedback['refined_columns'],1)
+        self.assertEqual(cmd.state,'AVOID')
+        self.assertLessEqual(cmd.eas,p.eas)
+        self.assertGreaterEqual(self.planner.contacts[(2,0)],3./np.sqrt(2)+1.)
+        points,r=self.planner.vertical._contacts(p,100.,100.)
+        self.assertAlmostEqual(points[0].x,7.21,places=5)
+        self.assertGreaterEqual(r[0],self.l.uncertainty_m)
+        self.assertLessEqual(abs(points[0].x-7.21)+self.l.uncertainty_m,r[0])
+
+    def test_refined_column_covers_earlier_points_and_keeps_worst_timing_error(self):
+        obs=self.evidence((0.,-7.35,0.),(.3,-7.2,0.))
+        p=pose(t=obs.midpoint,east=-.09,north=0.,eas=12.,north_mps=12.)
+        m=self.planner.vertical
+        m._remember(obs,p,self.planner.contacts)
+        m._remember(self.evidence((0.,-6.75,0.),i=1),replace(p,stamp=p.stamp+.09),self.planner.contacts)
+        points,r=m._contacts(p,100.,100.)
+        self.assertEqual(m.refined,1)
+        for x,y in [(7.35,0.),(7.2,.3),(6.75,0.)]:
+            self.assertLessEqual(np.hypot(points[0].x-(x-.09),points[0].y-y)
+                                 +1.+.01*self.l.max_ground,r[0])
+        m._remember(self.evidence(i=2),replace(p,stamp=p.stamp+.2),self.planner.contacts)
+        self.assertAlmostEqual(m._contacts(p,100.,100.)[1][0],r[0])
+
+    def test_refinement_never_erases_real_contact_unknown_or_tagged_data(self):
+        for x,tag in [(3.9,0),(7.3,5)]:
+            self.setUp()
+            obs=self.evidence((0.,-x,0.),tag=tag)
+            p=pose(t=obs.midpoint,east=-.09,north=0.,eas=12.,north_mps=12.)
+            with self.assertRaises(ValueError):
+                self.planner.step(p,obs,camera(),100.)
+            self.assertEqual(self.planner.vertical.refined,0)
+
     def test_climb_and_keep_a_lateral_alternative(self):
         cmd=self.step(self.evidence((32.,0.,-4.5)))
         self.assertEqual(self.planner.feedback["vertical_action"],"CLIMB")

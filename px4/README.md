@@ -62,6 +62,16 @@ The optional patch changes the PX4 fixed-wing mode manager. The conditions apply
 
 **Rejected alternatives** · An early experiment changing the height-rate gain across the whole mission exceeded flight limits. Limiting full feedforward to final still produced severe undershoots in six SIH flights. The final candidate excludes both gain changes. See [the development record](../sitl/README.md#development-record).
 
+### Simulator changes in 5.4
+
+The [repeated campaign](../sitl/README.md#flight-tests-in-54) retains the pinned PX4 source and three landing patches. It adds one [airspeed validator patch](airspeed-sector.patch) and the simulator preparation step below. The [mission fixture](../sitl/mission.py) starts each SIH process with its own parameter storage. The new comparison uses a 0.6 m minimum flare height and a 4° minimum flare pitch. The [wind audit](../sitl/wind_report.py) verifies both values from the actual ULog along with the flare time, requested sink and speed weight. These values apply to the simulated airplane only. The app does not install firmware or upload these settings.
+
+The simulator [installer](../sitl/home_filter.py) verifies the two pinned Commander source files before applying a build-guarded [home elevation filter](../sitl/home_filter.hpp). It uses fresh paired pressure and GPS samples, subtracts common vertical travel and smooths both residuals using seconds. This avoids applying an unsmoothed pressure sample against one noisy GPS fix, or lagging only the pressure channel through a climb. The PX4 correction threshold, sensor validity gate, 120 s correction window and mission guards remain in force. The new comparison is compiled only in this POSIX SITL build with SIH enabled. It affects Commander in that disposable build. Rebuild before repeating the 5.4 campaign. The earlier series retain their original evidence.
+
+**Airspeed scale sampling.** One PX4 process stopped on a 12-element vector assertion during final approach. The compiled airspeed validator uses two such vectors for course sectors. A tiny negative angle can wrap to exactly 2π in float arithmetic. The previous index expression then returns 12 for a vector indexed from 0 to 11. The patch checks for invalid angles and maps the rounded endpoint back to sector zero. It preserves the scale checks, flight limits and debug assertions. This patch changes any firmware built from the patched source. Keep it confined to the disposable test build.
+
+The [native regression](../sitl/test_airspeed_sector.py) compiles the pinned angle wrapper and installed sector calculation. It reproduces index 12 with the original calculation, checks the boundary, rejects invalid angles and compares 200,001 directions with the nominal sector mapping. The interrupted log does not include the exact offending input. The test demonstrates a concrete defect and correction, with the original stop retained in the flight records.
+
 ### Simulator changes in 5.3
 
 The wind campaign reuses the same three landing patches. Rebuild the simulator using the current [preparation script](../sitl/prepare.py). It adds fixed-wing air-relative velocity to the SIH model and simulated airspeed, installs a one-shot release check and keeps the POSIX SITL gyro work interval stable across arming. This is a disposable test build. The timer change is guarded for POSIX SITL and preserves the armed reset and calibration lockout.
@@ -74,7 +84,7 @@ Use a fresh disposable PX4 checkout at the pinned revision above with submodules
 
 ```bash
 test "$(git -C "$PX4_SIM" rev-parse HEAD)" = d6f12ad1c4f70ad3230afd7d86e971421e02fef4 || exit 1
-for change in rtl-final low-height terrain-final
+for change in rtl-final low-height terrain-final airspeed-sector
 do
     git -C "$PX4_SIM" apply --check --whitespace=error-all "$PWD/px4/$change.patch" || exit 1
     git -C "$PX4_SIM" apply --whitespace=error-all "$PWD/px4/$change.patch" || exit 1

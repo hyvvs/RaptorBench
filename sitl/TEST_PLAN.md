@@ -11,18 +11,18 @@ From the repository root on Linux, use the [application dependencies](../app/REA
 ```bash
 (cd app && python3 -m unittest discover -v)
 (cd app && node test_exercise.js)
-RAPTOR_TIMER_TEST_ROOT="$PX4_SIM" python3 -m unittest discover -s sitl -v
+RAPTOR_TIMER_TEST_ROOT="$PX4_SIM" RAPTOR_HOME_TEST_ROOT="$PX4_SIM" python3 -m unittest discover -s sitl -v
 (cd ros2/raptor_px4 && python3 test/test_channel.py)
 (cd ros2/raptor_px4 && out=$(mktemp -d) &&
     g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror -O2 test/test_guidance.cpp -o "$out/check" &&
     "$out/check")
 ```
 
-Set `PX4_SIM` to the [prepared and compiled PX4 source tree](../px4/README.md#build-the-landing-comparison) for the native timer test. If the variable is omitted the native test is skipped. These commands exercise application logic, data checks, simulator audits and the private bridge protocol. The [ROS 2 build and transport checks](../ros2/raptor_px4/README.md) are separate.
+Set `PX4_SIM` to the [prepared and compiled PX4 source tree](../px4/README.md#build-the-landing-comparison) for the native timing, altitude and airspeed-sector tests. Omitting either test root skips its corresponding integration check. These commands exercise application logic, data checks, simulator audits and the private bridge protocol. The [ROS 2 build and transport checks](../ros2/raptor_px4/README.md) are separate.
 
 ## 2. Repeat complete PX4 missions
 
-Use the **wind launcher and matching simulator build** in the [simulation guide](README.md). Keep this setup isolated from aircraft. A proposed starting series is three independent starts per combination below, or **45 attempts**. This sample can reveal regressions but cannot establish field reliability. The default order is fixed for reproducibility. For an order comparison, use separate directories and vary the lists supplied to `--winds` and `--modes` between rounds. Keep the same landing point, acceptance criteria and firmware throughout a comparison.
+Use the **wind launcher and matching simulator build** in the [simulation guide](README.md). Keep this setup isolated from aircraft. The [5.4 campaign](README.md#flight-tests-in-54) uses three independent starts per combination below, or **45 attempts**. This sample can reveal regressions but cannot establish field reliability. The default order is fixed for reproducibility. For an order comparison, use separate directories and vary the lists supplied to `--winds` and `--modes` between rounds. Keep the same landing point, acceptance criteria and firmware throughout a comparison.
 
 | Mission | Wind profiles for each mission | Required demonstration |
 | --- | --- | --- |
@@ -31,6 +31,23 @@ Use the **wind launcher and matching simulator build** in the [simulation guide]
 | Blocked route | Same five profiles | Search until forward coverage is lost. Verify the last accepted sweep, early Return, landing and disarm. |
 
 Head, tail and cross refer to the eastbound final. Their direction relative to the aircraft changes during turns. The [wind model](sih_wind.hpp) uses horizontal flow that fades to zero over the lowest two metres. The gust profile is deterministic. Real surface gusts, turbulence, downdrafts and wind shear need additional models or measurements.
+
+### Reproduce the 5.4 run
+
+```bash
+build="$PX4_SIM/build/px4_sitl_default"
+python3 sitl/campaign.py runs54 --build "$build" --repeat 3 --jobs 7 --instance 30 \
+  --sim-speed 1.25 --flare-time .3 --flare-height .6 --flare-pitch 4 --speed-weight .4
+python3 sitl/campaign.py runs54 --recheck
+python3 sitl/wind_matrix.py runs54/report.json > runs54/matrix.svg
+python3 sitl/speed_audit.py runs54 > runs54/airspeed.json
+```
+
+The launcher runs a fresh process for every mission and records its requested settings and exit code. The simulated clock is separate from the host clock. A speed factor is a pacing request, so the elapsed host time also depends on CPU load. One worker per instance prevents overlapping launches on the same instance. Each attempt keeps its own console, raw events, PX4 recording and trace. The round completes even after a failed launch. A failed result returns a nonzero exit code. Retain the report and the trial directory.
+
+The recheck verifies existing ULog hashes and rewrites the results. Archive the original reports first. Keep the [speed audit](speed_audit.py) separate from the flight score. Review the minimum and maximum across the entire confirmed survey, including samples between requests. A gap in this stream leaves the speed between its endpoints unknown.
+
+Check the worst gap between active requests, source timestamps, pose age at send, sweep skew and camera lead. The 50 ms wait bound cannot extend the separate 250 ms guidance deadline. Test the Python-to-C++ socket under load independently. Its live monotonic clock can advance while a call to receive a packet is in progress. SIH holds time constant inside a simulator step.
 
 ### What to inspect in every trial
 
@@ -84,11 +101,11 @@ Progress only when the evidence for the preceding stage is complete. Repeat affe
 
 ## 5. Interpret the result before changing any limits
 
-In [the 5.3 attempts](README.md#all-53-attempts), host scheduling and measurement gaps affected some results. The application tests use simulated serial ports. Under competing simulation load, a firmware readback test timed out and a scanner rejoin test saw changing telemetry. Both passed on a fresh full run with unchanged assertions. Keep timing faults visible. Run campaign processes sequentially on an isolated host, then introduce load deliberately as a separate test.
+In [the 5.3 attempts](README.md#all-53-attempts), host scheduling and measurement gaps affected some results. The application tests use simulated serial ports. Under competing simulation load, a firmware readback test timed out and a scanner rejoin test saw changing telemetry. Both passed on a fresh full run with unchanged assertions. Keep timing faults visible. Use a single worker to isolate timing issues. Use several isolated instances to exercise the same checks under host load. Preserve the worker count and speed factor alongside the reports.
 
 - Compare airspeed at the last accepted request with the independently logged speed near withdrawal. A positive margin at the previous request does not prove that the following sample stayed in bounds.
 - Check every interruption for a fresh observation history, then check whether the guidance state explicitly returned through ACQUIRE. AVOID can take precedence in the display while a track is being rebuilt. Preserve both facts.
-- Confirm the gain on a flight with adequate reference variation. If a level segment does not supply enough samples, mark the gain unverified.
+- Confirm the gain on a flight with adequate reference variation. A level segment alone cannot prove the gain. Verify the level response separately and require sufficient altitude variation during ordinary Return before LAND, or leave the gain unverified.
 - Treat a terminated PX4 process as an interrupted flight until landing and disarm can be proven. Log the full recovery separately in a subsequent fault exercise.
 
 When the wind grid runs consistently, repeat with measured airframe dynamics and a second simulation model. Compare synchronized pose, onboard sensor estimates, command receipt, control-surface deflections, available thrust, battery state and descent through contact. Evaluate conditions beyond the current fixture independently. This includes surface wind, terrain changes, launch variability, moving objects and degraded communications.

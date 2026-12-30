@@ -5,6 +5,7 @@ import long_survey
 import lateral_exercise
 import startup_health
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -180,7 +181,8 @@ class Loopback:
                 if ack: break
 
 @contextmanager
-def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.):
+def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.,
+              flare_height=.6,flare_pitch=4.,sim_speed=1.25):
     binary=build/'bin/px4'
     if not (build/'etc/init.d-posix/airframes/10041_sihsim_airplane').is_file():
         raise ValueError('Use a v1.17.0 PX4 SITL build with SIH.')
@@ -207,7 +209,8 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
         # checks configuration and never uploads these simulator settings.
         params.update(FW_LND_USETER=2,FW_T_HRATE_FF=.3)
     if wind is not None:
-        params.update(FW_LND_FL_TIME=flare_time,FW_T_SPDWEIGHT=speed_weight)
+        params.update(FW_LND_FL_TIME=flare_time,FW_T_SPDWEIGHT=speed_weight,
+                      FW_LND_FLALT=flare_height,FW_LND_FL_PMIN=flare_pitch)
     if descent_test:
         params.update(FW_LND_THRTC_SC=0.2 if descent_test=="tight" else 0.3)
     commands += [f'param set {k} {v}' for k,v in dict(params,SIH_LOC_LAT0=LAT,SIH_LOC_LON0=LON,
@@ -228,7 +231,7 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
     parent,child=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
     env={k:v for k,v in os.environ.items() if not k.startswith(('PX4_', 'RAPTOR_', 'SIH_'))}
     env.update(PX4_SIM_MODEL='sihsim_airplane',PX4_SIMULATOR='sihsim',RAPTOR_SIH_FD=str(child.fileno()),
-               RAPTOR_SIM_CLOCK=str(time.fd),PX4_SIM_SPEED_FACTOR='1.25' if descent_test else '0.95',
+               RAPTOR_SIM_CLOCK=str(time.fd),PX4_SIM_SPEED_FACTOR=str(sim_speed) if descent_test else '0.95',
                PX4_HOME_LAT=str(LAT),PX4_HOME_LON=str(LON),PX4_HOME_ALT=str(ALT))
     if wind is not None:
         env.update(RAPTOR_SIH_WIND=wind)
@@ -238,7 +241,9 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
                               stderr=subprocess.STDOUT,pass_fds=(child.fileno(),time.fd),start_new_session=True)
     commands += (etc/'init.d-posix/px4-rc.mavlink').read_text().splitlines()
     logger = 'logger start -e' if wind is not None else 'logger start'
-    commands += [logger+' -b 800 -p ekf2_timestamps', 'mavlink boot_complete']
+    # Keep a larger SIH log queue during parallel runs. Storage can stall
+    # for several simulated seconds. Every recorded dropout still fails.
+    commands += [logger+' -b 4096 -p ekf2_timestamps', 'mavlink boot_complete']
     proc.stdin.write(('\n'.join(commands)+'\n').encode())
     proc.stdin.flush()
     port.child=proc
@@ -406,7 +411,7 @@ class Exercise:
 
 def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,survey_seconds=12.,
         *,vertical_test=False,blocked_return=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.,
-        slowdown_intervals=0):
+        slowdown_intervals=0,flare_height=.6,flare_pitch=4.,sim_speed=1.25):
     p=work/'fixture.plan'
     doc,site,config=plan(higher_approach),profile(),limits()
     if precision:
@@ -427,7 +432,9 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
     config=replace(config,duration_s=survey_seconds+(10. if blocked_return else 0.))
     p.write_text(json.dumps(doc))
     field_plan.load(p,field_area.load_area(p),config,site)
-    with clock(slowdown_intervals),simulator(build,work,descent_test,instance,precision,wind,flare_time,speed_weight) as (port,link):
+    binary_hash=hashlib.sha256((build/'bin/px4').read_bytes()).hexdigest() if wind is not None else None
+    with clock(slowdown_intervals),simulator(build,work,descent_test,instance,precision,wind,flare_time,speed_weight,
+                                                      flare_height,flare_pitch,sim_speed) as (port,link):
         port.upload(doc)
         pilot=runway_link.AutomaticPilot(port,1,threading.Event(),p,config,site,link)
         until=time.monotonic()+35
@@ -435,10 +442,16 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
             pilot.pump()
             link.poll()
             if time.monotonic()>until: raise TimeoutError("PX4 flight checks")
+        if wind is not None:
+            standby_wait=startup_health.await_standby(pilot,link,time.monotonic,until)
         print(pilot.inspect(),flush=True)
         extra={}
         if wind is not None:
-            extra.update(wind=wind,speed_weight=speed_weight,release_check=True,
+            extra.update(wind=wind,speed_weight=speed_weight,release_check=True,standby_wait_s=standby_wait,
+                         flare_height=flare_height,flare_pitch=flare_pitch,sim_speed=sim_speed,
+                         pose_wait_s=integrated_session.POSE_WAIT_S,home_filter=True,view_compensation=True,
+                         retain_point_extents=True,px4_sha256=binary_hash,
+                         reference_floor_mps=round(local_guidance.reference_floor(config.cruise_eas,config),4),
                          slowdown_reserve=bool(slowdown_intervals),slowdown_intervals=slowdown_intervals,
                          flare_time=flare_time,startup=startup_health.prepare(work,pilot,link,time.monotonic))
         job=Exercise(pilot,link,site,config,vertical_test=vertical_test,
@@ -446,7 +459,7 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
         job.camera.weak_track=weak_track
         job.camera.extended=extended
         job.camera.lateral_test=wind is not None
-        (work/'scenario.json').write_text(json.dumps(dict(extra,version='5.3' if extra else '5.2',precision=precision,weak_track=weak_track,
+        (work/'scenario.json').write_text(json.dumps(dict(extra,version='5.4' if extra else '5.2',precision=precision,weak_track=weak_track,
               bounded_glide_lead=precision,survey_seconds=survey_seconds,
               vertical_test=vertical_test,blocked_return=blocked_return,duration_s=config.duration_s,
               descent_test=bool(descent_test),higher_approach=higher_approach,
@@ -484,13 +497,17 @@ if __name__=='__main__':
     parser.add_argument('--higher-approach',action='store_true',help='Use a 34 m rather than 22 m SIH approach orbit with identical touchdown point and limits.')
     parser.add_argument('--precision',action='store_true',help='Test a terrain-relative final and bounded descent lead with the 34 m approach and 0.2 scale.')
     parser.add_argument('--wind',choices=('calm','head','cross','tail','gust'),
-                        help='Run the 5.3 SIH wind and landing comparison. Directions refer to the eastbound final.')
+                        help='Run the 5.4 SIH wind and landing comparison. Directions refer to the eastbound final.')
     parser.add_argument('--flare-time',type=float,choices=(.3,.5,1.),
                         help='Simulator comparison only, seconds. Requires --wind.')
     parser.add_argument('--speed-weight',type=float,choices=(.4,1.),
                         help='SIH-only comparison of PX4 altitude and speed priority.')
     parser.add_argument('--slowdown-intervals',type=int,choices=(0,2,4),default=0,
                         help='SIH-only comparison. Zero keeps the unmodified station behavior.')
+    parser.add_argument('--flare-height',type=float,choices=(.5,.6,.7,.75),default=.6)
+    parser.add_argument('--flare-pitch',type=float,choices=(2.5,4.),default=4.)
+    parser.add_argument('--sim-speed',type=float,choices=(1.,1.25,2.25),default=1.25,
+                        help='SIH wall-clock speed factor, independent of simulated airspeed.')
     scenario=parser.add_mutually_exclusive_group()
     scenario.add_argument('--vertical-test',action='store_true',help='Long weak-track flight with fixed low and high reflectors (default 120 s).')
     scenario.add_argument('--blocked-return',action='store_true',help='Search only, then remove forward coverage to test automatic Return (default 45 s).')
@@ -513,6 +530,7 @@ if __name__=='__main__':
         args.weak_track,args.higher_approach,args.survey_seconds,
         vertical_test=args.vertical_test,blocked_return=args.blocked_return,instance=args.instance,precision=args.precision,
         wind=args.wind,flare_time=args.flare_time or .3,speed_weight=args.speed_weight or .4,
-        slowdown_intervals=args.slowdown_intervals)
+        slowdown_intervals=args.slowdown_intervals,flare_height=args.flare_height,
+        flare_pitch=args.flare_pitch,sim_speed=args.sim_speed)
     from validate import inspect
     print(json.dumps(inspect(dest),indent=2))

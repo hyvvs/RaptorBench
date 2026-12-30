@@ -204,6 +204,87 @@ class Scenario:
 
 @unittest.skipUnless(sys.platform.startswith("linux"),"Linux companion socket")
 class SortieTests(Scenario,unittest.TestCase):
+    def _during_request(self,inject):
+        # The real guard checks camera, bridge and cancellation. Simulate
+        # input arriving after it returns but before the serial commit.
+        review=rl.AutomaticPilot._review_request
+        self.guards=[]
+        def intercept(pilot,command,guard):
+            def race():
+                guard()
+                self.guards.append(command)
+                inject(pilot,command,self.guards.count(command))
+            return review(pilot,command,race)
+        with patch.object(rl.AutomaticPilot,"_review_request",intercept):
+            return self.fly()
+
+    def test_new_data_rechecks_start_enter_and_return_without_resending(self):
+        def healthy(pilot,command,n):
+            if n==1:
+                self.wire.emit(c.MAVLink_vfr_hud_message(9.,9.,0,20,100.,0.))
+        self.assertEqual(self._during_request(healthy),[300,176,20],self.job.status)
+        self.assertEqual(self.guards,[300,300,176,176,20,20])
+
+    def test_guard_draining_valid_telemetry_still_requires_a_new_review(self):
+        def consume(pilot,command,n):
+            if command==rl.START and n==1:
+                self.wire.heartbeat()
+                pilot.pump()
+        self.assertEqual(self._during_request(consume),[300,176,20],self.job.status)
+        self.assertEqual(self.guards,[300,300,176,20])
+
+    def test_transient_ground_motion_during_guard_blocks_launch(self):
+        def moving(pilot,command,n):
+            if command==rl.START and n==1:
+                self.wire.emit(c.MAVLink_global_position_int_message(
+                    self.wire.tick*100+10,410000000,20000000,50000,0,100,0,0,0))
+                self.wire.emit(c.MAVLink_global_position_int_message(
+                    self.wire.tick*100+20,410000000,20000000,50000,0,0,0,0,0))
+        self.assertEqual(self._during_request(moving),[],self.job.status)
+        self.assertIn("stationary",self.job.status)
+
+    def test_transient_bad_heading_during_guard_blocks_launch(self):
+        def heading(pilot,command,n):
+            if command==rl.START and n==1:
+                for offset,yaw in ((10,.9),(20,0.)):
+                    self.wire.emit(c.MAVLink_attitude_message(
+                        self.wire.tick*100+offset,0.,0.,yaw,0.,0.,0.))
+        self.assertEqual(self._during_request(heading),[],self.job.status)
+        self.assertIn("heading",self.job.status)
+
+    def test_transient_override_before_return_is_not_lost_in_burst(self):
+        def override(pilot,command,n):
+            if command==rl.RECOVER and n==1:
+                self.wire.main,self.wire.sub = 3,0
+                self.wire.heartbeat()
+                self.wire.main,self.wire.sub = 4,11
+                self.wire.heartbeat()
+        self.assertEqual(self._during_request(override),[300,176],self.job.status)
+        self.assertIn("Pilot",self.job.status)
+
+    def test_stop_while_settling_prevents_command(self):
+        def cancel(pilot,command,n):
+            if command==rl.ENTER:
+                self.wire.heartbeat()
+                pilot.link.cancel.set()
+        self.assertEqual(self._during_request(cancel),[300],self.job.status)
+
+    def test_perpetually_changing_data_fails_closed_even_with_frozen_clock(self):
+        def burst(pilot,command,n):
+            self.wire.heartbeat()
+        self.assertEqual(self._during_request(burst),[])
+        self.assertIn("did not settle",self.job.status)
+        self.assertEqual(len(self.guards),8)
+
+    def test_queued_ack_cannot_authorize_an_unsent_request(self):
+        self.wire.ack=False
+        def early(pilot,command,n):
+            if n==1:
+                self.wire.emit(c.MAVLink_command_ack_message(command,0,
+                                   target_system=246,target_component=190))
+        self.assertEqual(self._during_request(early),[300],self.job.status)
+        self.assertIn("acknowledgement",self.job.status)
+
     def test_from_ground_to_disarm(self):
         self.assertEqual(self.fly(),[300,176,20],self.job.status)
         self.assertIn("landing and disarm confirmed",self.job.status)

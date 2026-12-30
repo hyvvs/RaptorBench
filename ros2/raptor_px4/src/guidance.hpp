@@ -16,6 +16,7 @@
 namespace raptor {
 
 using Time = std::uint64_t;
+using ReadClock = Time (*)();
 constexpr Time ms = 1000000;
 constexpr Time max_gap = 250 * ms;
 constexpr Time prestream = 1000 * ms;
@@ -97,7 +98,7 @@ class Stream {
 
   // Check for a gap BEFORE replacing the last sample. Queued packets cannot
   // revive a session after a stalled executor or suspended controller.
-  const char *poll(int fd, Time now) {
+  const char *poll(int fd, Time &now, ReadClock clock) {
     if (expired(now)) return "guidance_timeout";
     for (unsigned count = 0; count < 8; ++count) {
       char buffer[256];
@@ -107,6 +108,15 @@ class Stream {
       if (n < 0 && errno == EWOULDBLOCK) return nullptr;
 #endif
       if (n <= 0) return "controller_disconnected";
+      // The executor can be descheduled before recv. A packet stamped
+      // during that pause must be checked at actual receipt. Recheck
+      // the previous deadline first so queued data cannot hide a stall.
+      if (clock) {
+        const auto received = clock();
+        if (received < now) return "timestamp_error";
+        now = received;
+        if (expired(now)) return "guidance_timeout";
+      }
       Guidance next;
       if (n > static_cast<ssize_t>(sizeof(buffer)) ||
           !parse({buffer, static_cast<std::size_t>(n)}, next)) return "bad_packet";
@@ -213,7 +223,10 @@ struct Interlocks {
 
 class Session {
  public:
-  explicit Session(int fd, bool runway = false) : fd_(fd), runway_(runway) {}
+  // SIH and deterministic tests hold their supplied timestamp constant
+  // throughout one simulation step. Live sockets use CLOCK_MONOTONIC.
+  explicit Session(int fd, bool runway = false, ReadClock clock = nullptr)
+      : fd_(fd), runway_(runway), clock_(clock) {}
   Interlocks checks;
   unsigned mode_id{};
   const char *failure() const { return failure_; }
@@ -242,10 +255,12 @@ class Session {
     return true;
   }
 
-  void poll(Time now) {
-    if (failure_) return;
-    if (const char *error = stream_.poll(fd_, now)) return stop(error);
-    interlocks_changed(now);
+  Time poll(Time now) {
+    if (!failure_) {
+      if (const char *error = stream_.poll(fd_, now, clock_)) stop(error);
+      interlocks_changed(now);
+    }
+    return now;
   }
 
   void interlocks_changed(Time now) {
@@ -255,7 +270,7 @@ class Session {
   }
 
   void report(Time now) {
-    poll(now);
+    now = poll(now);
     if (failure_) return;
     const bool acknowledged = passed_at_flags_stamp_ && checks.flags_stamp > passed_at_flags_stamp_ &&
                               checks.external_allowed(mode_id);
@@ -279,7 +294,7 @@ class Session {
     if (!ready_sent_ || active_) return stop("unexpected_activation");
     active_ = true;
     report(now);
-    if (!available(now)) stop("activation_inhibited");
+    if (!available(clock_ ? clock_() : now)) stop("activation_inhibited");
   }
 
  private:
@@ -290,6 +305,7 @@ class Session {
 
   const int fd_;
   const bool runway_;
+  const ReadClock clock_;
   Stream stream_;
   const char *failure_{};
   bool ready_sent_{}, active_{}, saw_ground_{};

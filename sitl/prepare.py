@@ -4,13 +4,16 @@ import sys
 import shutil
 if __package__:
     from .stable_timer import install
+    from . import home_filter
 else:
     from stable_timer import install
+    import home_filter
 
 HERE = Path(__file__).resolve().parent
 
 def prepare(root):
     install(root)
+    home_filter.install(root)
     folder = root/'src/modules/simulation/simulator_sih'
     source,cmake = folder/'sih.cpp',folder/'CMakeLists.txt'
     original = source.read_text()

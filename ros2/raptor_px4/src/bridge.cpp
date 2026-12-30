@@ -57,8 +57,7 @@ class RaptorMode final : public px4_ros2::ModeBase {
   void onDeactivate() override { session_.stop("deactivated"); }
 
   void updateSetpoint(float) override {
-    const auto now = now_ns();
-    session_.poll(now);
+    const auto now = session_.poll(now_ns());
     if (!isActive() || !isArmed() || !session_.active() || !session_.available(now)) {
       return session_.stop("control_inhibited");
     }
@@ -182,7 +181,7 @@ int main(int argc, char **argv) {
     std::fprintf(stderr, "Expected inherited Unix SEQPACKET fd, PX4 system ID 1..245 and optional runway\n");
     return 2;
   }
-  Session session(fd, runway);
+  Session session(fd, runway, now_ns);
   try {
     rclcpp::init(1, argv);
     run(session, system_id);

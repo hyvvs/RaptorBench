@@ -1,0 +1,53 @@
+{
+  "scope": "Simulated PX4 calibrated airspeed from survey confirmation through Return request.",
+  "limits_mps": [
+    9.1,
+    20.0
+  ],
+  "samples": 3591,
+  "all_in_bounds": true,
+  "cases": [
+    {
+      "case": 1,
+      "wind": "tail",
+      "mode": "weak_track",
+      "outcome": "PASS",
+      "ulog_sha256": "5e707981d828a96b23157d83d52c1d90cf1c2597c181adecfff13c768eb25f50",
+      "count": 1198,
+      "max_gap_ms": 115.0,
+      "gaps_over_150ms": 0,
+      "min_mps": 10.34966,
+      "max_mps": 14.30616,
+      "below": 0,
+      "above": 0
+    },
+    {
+      "case": 2,
+      "wind": "tail",
+      "mode": "weak_track",
+      "outcome": "PASS",
+      "ulog_sha256": "280fa771e804b187d0f12d60523c64eb592bc1f6cedc76ce8dc18ab8c24babf9",
+      "count": 1196,
+      "max_gap_ms": 110.0,
+      "gaps_over_150ms": 0,
+      "min_mps": 10.22717,
+      "max_mps": 14.20952,
+      "below": 0,
+      "above": 0
+    },
+    {
+      "case": 3,
+      "wind": "tail",
+      "mode": "weak_track",
+      "outcome": "PASS",
+      "ulog_sha256": "5eda8de87a5068b54e78baa457d9a3af2241f5f84731eaac51f4381a8eaf9dba",
+      "count": 1197,
+      "max_gap_ms": 110.0,
+      "gaps_over_150ms": 0,
+      "min_mps": 10.15374,
+      "max_mps": 14.0572,
+      "below": 0,
+      "above": 0
+    }
+  ]
+}

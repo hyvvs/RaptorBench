@@ -21,6 +21,11 @@ class VerticalMap:
     def __init__(self, limits):
         self.l = limits
         self.columns = {}
+        # A second bound on the same points prevents a rounding artifact
+        # at the aircraft itself. These extents only grow, including when
+        # a later sweep loses sight of the contact.
+        self.extents = {}
+        self.refined = 0
         self.flat = False
         self.goal = self.key = self.sign = None
 
@@ -35,16 +40,21 @@ class VerticalMap:
             return
         f,r,h,veto = hits.T
         c,s = math.cos(at.yaw), math.sin(at.yaw)
-        x = np.rint((at.east+f*s+r*c)/size)
-        y = np.rint((at.north+f*c-r*s)/size)
+        east, north = at.east+f*s+r*c, at.north+f*c-r*s
+        x, y = np.rint(east/size), np.rint(north/size)
         # Reduce all returns, including multiple heights within one sector.
         cells, index = np.unique(np.column_stack([x,y]),axis=0,return_inverse=True)
         index = index.reshape(-1)
         low, high = np.full(len(cells),math.inf), np.full(len(cells),-math.inf)
         np.minimum.at(low,index,np.where(veto,-math.inf,at.alt+h-error))
         np.maximum.at(high,index,np.where(veto,math.inf,at.alt+h+error))
-        for (i,j),a,b in zip(cells,low,high):
+        bounds = np.full((len(cells),4),math.inf)
+        for k,axis in enumerate((east,north,-east,-north)):
+            np.minimum.at(bounds[:,k],index,axis)
+        for (i,j),a,b,box in zip(cells,low,high,bounds):
             key = int(i),int(j)
+            self.extents[key] = (np.minimum(self.extents[key],box)
+                                 if key in self.extents else box.copy())
             lower,upper,old = self.columns.get(key,(math.inf,-math.inf,0.))
             self.columns[key] = min(lower,float(a)),max(upper,float(b)),max(old,radius)
             contacts[key] = max(contacts.get(key,0.),radius)
@@ -83,9 +93,30 @@ class VerticalMap:
 
     def _contacts(self,p,bottom,top):
         l = self.l
-        near = [(i*l.cell_m,j*l.cell_m,r) for (i,j),(lo,hi,r) in self.columns.items()
-                if hi>=bottom-l.half_height_m and lo<=top+l.half_height_m and
-                math.hypot(i*l.cell_m-p.east,j*l.cell_m-p.north)<=l.horizon_m+l.margin_m+r+1]
+        self.refined = 0
+        near = []
+        for key,(lo,hi,r) in self.columns.items():
+            x,y = key[0]*l.cell_m,key[1]*l.cell_m
+            d = math.hypot(x-p.east,y-p.north)
+            if (hi<bottom-l.half_height_m or lo>top+l.half_height_m
+                    or d>l.horizon_m+l.margin_m+r+1):
+                continue
+            # Every candidate includes the present position. If the coarse
+            # disk already touches it, check the bounding box of ALL stored
+            # endpoints in the same column. Only replace the quantization
+            # term. Keep the largest sensor and time uncertainty ever seen.
+            # Untrusted returns still veto the full column at every height.
+            if (d<=l.margin_m+r+.012 and math.isfinite(lo) and math.isfinite(hi)
+                    and key in self.extents and not self.flat):
+                west,south,neg_east,neg_north = self.extents[key]
+                cx,cy = (west-neg_east)/2,(south-neg_north)/2
+                half_diagonal = math.hypot(west+neg_east,south+neg_north)/2
+                padding = max(l.uncertainty_m,r-l.cell_m/math.sqrt(2))
+                radius = half_diagonal+padding+1.e-6
+                if radius<r and math.hypot(cx-p.east,cy-p.north)>l.margin_m+radius+.012:
+                    x,y,r = cx,cy,radius
+                    self.refined += 1
+            near.append((x,y,r))
         if not near:
             return None
         a = np.array(near)
@@ -93,6 +124,7 @@ class VerticalMap:
 
     def plan(self, p, at, course, scan, remembered, horizontal, base, nominal, dt):
         l = self.l
+        self.refined = 0
         if scan.vertical is None:
             # Never lose the height-independent veto of an older flat scan.
             self.flat |= bool(remembered)

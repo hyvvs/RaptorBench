@@ -146,3 +146,74 @@ class NoRoute(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+class Reacquisition(unittest.TestCase):
+    def setUp(self):
+        from validate import reacquisition
+        self.check=reacquisition
+        def row(i,g,state):
+            lost=state=='LOST'
+            return dict(frame=i,capture_s=i*.1,sent_s=i*.1+.01,
+                        vision='ambiguous' if lost else 'tracking',generation=g,
+                        encounter=None if lost else 1,
+                        command=dict(state=state,track=None if lost else [g,1,1]),
+                        feedback=dict(range_rate_mps=0. if state=='FOLLOW' else None,
+                                      candidates_checked=5 if state=='AVOID' else 1,
+                                      vertical_action=None,last_positions_held=int(state!='FOLLOW')))
+        self.rows=[row(0,1,'FOLLOW'),row(1,2,'LOST')]
+        self.rows.extend(row(i,2,'AVOID') for i in range(2,7))
+        self.rows[6]['feedback']['range_rate_mps']=.3
+        self.rows.extend([row(7,2,'FOLLOW'),row(8,3,'LOST')])
+        self.rows.extend(row(i,3,'ACQUIRE') for i in range(9,13))
+        self.rows.append(row(13,3,'FOLLOW'))
+
+    def test_motion_can_recover_during_override(self):
+        first,second=self.check(self.rows)
+        self.assertTrue(first['avoidance_masked_acquisition'])
+        self.assertEqual(first['samples_to_fit'],5)
+        self.assertEqual(first['fit_span_s'],.4)
+        self.assertEqual(first['fresh_samples'],6)
+        self.assertFalse(second['avoidance_masked_acquisition'])
+
+    def test_every_gap_requires_a_fresh_motion_fit(self):
+        for i,k,v in [(3,'range_rate_mps',0.),(1,'range_rate_mps',.5),
+                      (5,'candidates_checked',1),(3,'last_positions_held',0),
+                      (7,'range_rate_mps',None),(7,'last_positions_held',1),
+                      (13,'range_rate_mps',float('nan')),(13,'range_rate_mps',None)]:
+            with self.subTest(i=i,key=k),self.assertRaises(ValueError):
+                rows=list(self.rows)
+                rows[i]=dict(rows[i],feedback=dict(rows[i]['feedback'],**{k:v}))
+                self.check(rows)
+
+    def test_repeated_frame_stale_timestamp_or_identity_rejected(self):
+        for i,k,v in [(3,'frame',2),(4,'capture_s',.9),(5,'sent_s',1.),
+                      (13,'generation',2),(12,'encounter',3)]:
+            with self.subTest(i=i,key=k),self.assertRaises(ValueError):
+                rows=list(self.rows)
+                rows[i]=dict(rows[i],**{k:v})
+                self.check(rows)
+        for row in self.rows[2:8]:
+            row['command']['track']=[2,10,9]
+        with self.assertRaisesRegex(ValueError,'changed reacquisition'):
+            self.check(self.rows)
+
+
+class HomeHeight(unittest.TestCase):
+    def test_includes_takeoff_baseline_and_transient_errors(self):
+        from validate import home_height
+        home=dict(timestamp=[1,2,4,5],alt=[470.,488.1,488.2,488.1],valid_alt=[0,1,1,1])
+        data=dict(home_position=home,vehicle_status=dict(takeoff_time=[0,3,3,0]))
+        log=SimpleNamespace(initial_parameters={'COM_HOME_EN':1},
+                            get_dataset=lambda name:SimpleNamespace(data=data[name]))
+        review=dict(plan=dict(start=[0.,0.,488.]),site=dict(height_error_m=3.))
+        summary=home_height(log,review)
+        self.assertEqual(summary['peak_error_m'],.2)
+        self.assertEqual(summary['changes'],2)
+        for key,idx,v in (('alt',1,491.1),('alt',2,484.),('valid_alt',3,0),
+                          ('timestamp',2,1),('alt',3,float('nan'))):
+            original=home[key][idx]
+            home[key][idx]=v
+            with self.subTest(key=key,index=idx),self.assertRaises(ValueError):
+                home_height(log,review)
+            home[key][idx]=original

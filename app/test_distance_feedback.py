@@ -14,6 +14,63 @@ else:
 
 
 class DistanceFeedback(unittest.TestCase):
+    def test_floor_respects_response_time_cruise_cap_and_last_request(self):
+        l=limits()
+        self.assertAlmostEqual(g.reference_floor(9.,l),7.7)
+        self.assertAlmostEqual(g.reference_floor(9.,replace(l,slew=.5)),7.4)
+        self.assertEqual(g.reference_floor(7.2,l),7.2)
+        self.assertAlmostEqual(g.reference_floor(9.,replace(l,cruise_eas=7.1)),7.035)
+        sim=g.Limits(9.1,15.,20.,23.,1.5,65.,6.,495.,530.,573.,22.,.35,3.,4.,34.,45.,14.,3.,1.,12.,20.)
+        self.assertAlmostEqual(g.reference_floor(15.,sim),10.15)
+
+    def test_further_slowdown_requires_range_deficit_and_speed_headroom(self):
+        l=limits()
+        reference=g.reference_floor(9.,l)
+        def relax(measured,gap,floor=reference):
+            return g.closing_floor(floor,measured,gap,.5,55.,l)
+        self.assertEqual(relax(7.7,-9.),reference)
+        self.assertEqual(relax(9.,-.5),reference)
+        self.assertEqual(relax(9.,9.),reference)
+        self.assertAlmostEqual(relax(9.,-10.),7.+.75*(reference-7.))
+        value=reference
+        for measured in [9.,7.1,8.5,7.05]*20:
+            next_value=relax(measured,-10.,value)
+            self.assertLessEqual(next_value,value)
+            self.assertGreaterEqual(next_value,7.+.75*(reference-7.))
+            value=next_value
+        self.assertEqual(relax(9.,-12.,7.2),7.2)
+
+    def test_pitot_dips_during_interruption_do_not_lower_speed_floor(self):
+        l=limits()
+        planner=g.Planner(area(),l,cfg())
+        first=pose(eas=8.)
+        prev=planner.step(first,sweep(),camera(0,(55.,0.,0.)),first.stamp)
+        for i,v in enumerate((7.3,7.2,7.1,7.6,7.2,8.5),1):
+            p=pose(t=100.+.1*i,eas=v)
+            sample=replace(camera(i),state='ambiguous')
+            cmd=planner.step(p,sweep(),sample,p.stamp)
+            self.assertLessEqual(cmd.eas,prev.eas)
+            self.assertLessEqual(prev.eas-cmd.eas,.1*l.slew+1.e-8)
+            self.assertGreaterEqual(cmd.eas,7.7-1.e-8)
+            if v<7.7:
+                self.assertTrue(planner.feedback['slowdown_limited'])
+            self.assertIsNone(planner.feedback['range_rate_mps'])
+            prev=cmd
+        self.assertAlmostEqual(prev.eas,7.7)
+        with self.assertRaisesRegex(ValueError,'outside the tested flight envelope'):
+            planner.step(pose(t=100.7,eas=6.99),sweep(),camera(7),100.7)
+
+    def test_bird_height_is_filtered_before_climb_rate_limit(self):
+        planner=g.Planner(area(),limits(),cfg())
+        for i in range(7):
+            p=pose(t=100.+.1*i)
+            cmd=planner.step(p,sweep(),camera(i,(55.,0.,-1.)),p.stamp)
+            if cmd.state=='FOLLOW':
+                self.assertAlmostEqual(cmd.altitude,100.-math.expm1(-.1/1.2))
+                break
+        else:
+            self.fail('No independent motion fit')
+
     def test_slowdown_reserve_cannot_request_acceleration(self):
         l=limits()
         self.assertAlmostEqual(g.limit_slowdown(7.,9.,9.,l,4),8.)

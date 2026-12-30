@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
   const bool runway = argc == 4 && std::string_view(argv[3]) == "runway";
   if ((argc != 3 && !runway) || !number(argv[1], fd) || !connected_socket(fd) ||
       std::string_view(argv[2]) != "7") return 2;
-  Session s(fd, runway);
+  Session s(fd, runway, now_ns);
   s.mode_id = 24;
   auto &i = s.checks;
   i.dds_ready = i.mode_registered = i.mission_healthy = true;
@@ -22,7 +22,7 @@ int main(int argc, char **argv) {
   unsigned active_ticks = 0;
   while (!s.failure() && now_ns() - start < 5000 * ms) {
     usleep(10000);
-    const auto now = now_ns();
+    auto now = now_ns();
     i.pilot_ground = runway && now - start < 300 * ms;
     i.armed_airborne = !i.pilot_ground;
     i.prior_mode = i.mission_mode = i.armed_airborne && !s.active();
@@ -31,7 +31,7 @@ int main(int argc, char **argv) {
     i.landed_rx = i.pilot_ground ? now : 0;
     i.status_stamp = now / 1000;
     i.fence(i.status_stamp, false, now);
-    s.poll(now);
+    now = s.poll(now);
     if (runway) i.blocked_modes = s.answer_health_check(now) ? 0 : (1U << 24);
     if (now - last < 100 * ms) continue;
     last = now;

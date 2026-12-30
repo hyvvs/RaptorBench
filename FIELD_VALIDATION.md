@@ -4,6 +4,13 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Checks added for 5.4
+
+- Measure time from exposure, scan and aircraft sampling through inference, transport, command receipt and measured response. Exercise late, bursty and frozen packets with the actual flight controller. Confirm that pilot override during a wait prevents further requests.
+- Verify the speed margin with the installed pitot, payload and measured speed envelope. Check both the slowest measured speed during a vertical maneuver and the closest approach to an inanimate moving reference. Repeat with wind from different directions.
+- Record every interruption through the first correct motion estimate, including simultaneous avoidance. Confirm the identity independently with a labelled sequence. The PX4 simulation uses synthetic observations and cannot establish re-identification accuracy.
+- Measure contact, slide and stop on representative surfaces. SIH's ground model cannot determine the required length of a real landing patch. Measure airframe loads and propeller clearance separately.
+
 ## Checks added for 5.3
 
 Use the [flight controller test plan](sitl/TEST_PLAN.md) and resolve all unexplained stops before flight trials. Passing the software tests does not establish a field wind limit.
