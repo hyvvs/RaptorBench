@@ -110,5 +110,39 @@ class Audit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ground contact'):
             contact(self.log,self.review)
 
+
+class NoRoute(unittest.TestCase):
+    def setUp(self):
+        self.events=[dict(seq=1,sent_s=10.),dict(seq=2,sent_s=10.1),
+                     dict(monotonic_s=10.2,rejected="No local path meets test",sampled_sectors=7,
+                          nearest_m=56.,sweep=3)]
+        self.phases=[dict(reason='No local route during survey',monotonic_s=10.22),
+                     dict(monotonic_s=10.5),dict(monotonic_s=62.)]
+        self.fixture=dict(blocked_return=True,survey_seconds=.2,duration_s=10.2)
+
+    def verify(self):
+        from validate import review_return
+        return review_return(self.events,self.phases,self.events[:2],self.fixture)
+
+    def test_return_requires_evidence(self):
+        self.assertEqual(self.verify()['return_confirmation_s'],.28)
+        for key,value in [('sampled_sectors',0),('nearest_m',40.),('rejected','clock failure')]:
+            before=self.events[2][key]
+            self.events[2][key]=value
+            with self.assertRaises(ValueError):
+                self.verify()
+            self.events[2][key]=before
+
+    def test_no_new_sequence_after_rejection(self):
+        self.events.append(dict(seq=3,sent_s=10.21))
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_time_limit_is_not_a_recovery_test(self):
+        self.phases[0]['reason']='Survey complete'
+        with self.assertRaises(ValueError):
+            self.verify()
+
+
 if __name__=='__main__':
     unittest.main()

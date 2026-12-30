@@ -17,6 +17,7 @@ def numeric(x):
 def read(path):
     rows=[]
     goal=None
+    origin=None
     with Path(path).open(encoding='utf-8') as f:
         for i,line in enumerate(f,1):
             event=json.loads(line)
@@ -41,7 +42,16 @@ def read(path):
                 raise ValueError(f'Invalid range at line {i}.')
             if d is not None and numeric(feedback.get('range_error_m')) and goal is None:
                 goal=d-feedback['range_error_m']
-            rows.append(dict(t=t,state=state,d=d,requested=c['eas'],actual=event['pose']['eas'],
+            height=event['pose'].get('alt')
+            if origin is None and numeric(height):
+                origin=height
+            def relative(z):
+                return z-origin if numeric(z) and origin is not None else None
+            vertical=feedback.get('vertical_action')
+            if vertical not in (None,'CLIMB','DESCEND','HOLD'):
+                raise ValueError(f'Unrecognised vertical action at line {i}.')
+            rows.append(dict(vertical=vertical,height=relative(height),
+                             requested_height=relative(c.get('altitude')),t=t,state=state,d=d,requested=c['eas'],actual=event['pose']['eas'],
                              battery=h.get('battery_pct'),budget=energy.get('survey_budget_s'),
                              age=h.get('camera_age_ms'),scan=h.get('scan_age_ms'),
                              bank=h.get('bank_deg'),spread=feedback.get('drift_spread_mps'),
@@ -103,6 +113,7 @@ def render(rows,goal,synthetic=False):
     duration=rows[-1]['t']-first
     counts=Counter(r['state'] for r in rows)
     timeline=''.join(f'<span title="{r["t"]-first:.2f} seconds · {r["state"]}" style="background:{COLOURS[r["state"]]}"></span>' for r in rows)
+    actions=Counter(r.get('vertical') for r in rows)
     legend=' '.join(f'<b style="color:{c}">{s.title()} {counts[s]}</b>' for s,c in COLOURS.items())
     distance=[r['d'] for r in rows if r['state']=='FOLLOW' and numeric(r['d'])]
     error='No matched follow samples'
@@ -130,7 +141,7 @@ h1{{font-size:clamp(28px,5vw,44px);margin:10px 0}}h2,p{{margin:.4em 0}}small{{fo
 b{{display:inline-block;margin-right:14px}}article{{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin:15px 0}}
 strong{{display:block;font-size:1.2em}}aside{{display:flex;height:24px;margin:16px 0;border-radius:6px;overflow:hidden}}
 span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media print{{body{{padding:0}}*{{print-color-adjust:exact}}}}
-</style><header><small>RAPTOR BENCH 5.0 · {label}</small><h1>Flight review</h1>
+</style><header><small>RAPTOR BENCH 5.1 · {label}</small><h1>Flight review</h1>
 {len(rows)} active requests over {duration:.2f} seconds · {sum(r['weak'] for r in rows)} weak observations</header>
 <section><h2>How guidance changed</h2><aside>{timeline}</aside>{legend}
 <p>Each strip represents one request in order. A diversion can override another state. The charts below use seconds from the first active request.</p></section>
@@ -140,6 +151,10 @@ span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media 
 <section><h2>Equivalent airspeed · m/s</h2>
 {plot(rows,[('requested','#7d49a5','Requested'),('actual','#147361','Reported by aircraft')])}
 <p>Measured airspeed can lag a request. This chart excludes the launch, return and landing phases.</p></section>
+<section><h2>Height change · metres</h2>
+<strong>{actions['CLIMB']} climb · {actions['DESCEND']} descent · {actions['HOLD']} hold requests for avoidance</strong>
+{plot(rows,[('requested_height','#7d49a5','Requested'),('height','#147361','Reported by aircraft')])}
+<p>Relative to the first reported survey height. A height request alone cannot establish obstacle clearance.</p></section>
 <section><h2>Sensor timing · milliseconds</h2>
 {plot(rows,[('age','#147361','Camera'),('scan','#7d49a5','Scanner')])}
 <p>Camera age starts when the host read finishes. It excludes time buffered inside the camera.</p></section>

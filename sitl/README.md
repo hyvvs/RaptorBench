@@ -1,6 +1,43 @@
 # Fixed-wing PX4 software-in-the-loop test
 
-This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, one rigid obstacle and a synthetic moving bird. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
+This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
+
+## Extended PX4 flights for 5.1
+
+The two matched missions used a 120-second survey, a 55 m distance setting and a 12 m minimum in this synthetic fixture. The bird followed an analytic turn with vertical motion. The camera reported ambiguity at 2.2, 45 and 86 seconds. The scanner included a stationary point at five seconds. Each mission started with simulated hand release. The return and landing checks retained the 35 m touchdown radius, 65 m slide limit and original approach corridor. All these flights used the [two PX4 candidate changes](../px4/README.md), 34 m approach orbit and low-height scale of 0.2.
+
+| Flight audit | Active survey | Start through disarm | Camera mean error | SIH mean error | Touchdown error | Checks |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [5.0 baseline](baseline51.json) | 119.95 s | 221.35 s | 2.512 m | 2.199 m | 7.32 m | Pass |
+| [5.1 matched](matched51.json) | 119.94 s | 234.90 s | 1.575 m | 1.359 m | 7.68 m | Pass |
+| [5.1 vertical](vertical51.json) | 119.94 s | 234.12 s | 1.367 m | 1.073 m | 2.68 m | Pass |
+| [5.1 blocked route](blocked51.json) | 45.06 s | 259.35 s | Search only | Search only | 32.73 m | Pass |
+
+Survey times run from first ACTIVE send to Return request. Start times begin at the launch request. The speed and trajectory limits here belong to the simulator configuration.
+
+**What the errors mean** · The [range audit](range_report.py) compares the selected distance with each available FOLLOW sample. The camera column uses the synthetic observation derived from the navigation estimate. The SIH column uses the trajectory of the synthetic bird and independently logged simulator aircraft position at that instant. The comparison flight used the original [5.0 controller](https://github.com/hyvvs/RaptorBench/commit/3d547cace79f91600d464c3ad67d66533770f329) with the long fixture. Its initial path was reconstructed and checked against the recorded observations. Later runs record the synthetic target parameters directly. The audits include sample counts, errors during other states, per-third results and intervals without observations.
+
+- The matched runs produced 1,094 and 1,119 FOLLOW requests respectively. The 95th percentile of absolute SIH error fell from 3.766 to 2.599 m. Both returned to FOLLOW within 0.935 s of each interruption. The first second of search, diversions and interruptions are excluded from the FOLLOW mean. These are individual runs with differing initial conditions and timings.
+- In the vertical exercise two additional points appeared at 20 and 65 seconds, 4.5 m below and above the estimated aircraft height. The [vertical audit](vertical_report.py) matched altitude requests to PX4 setpoints and checked the aircraft’s simulated position. At closest horizontal approach the aircraft had climbed 0.917 m and descended 1.730 m respectively. It also kept 10.106 m and 9.094 m of horizontal separation. No measured sample entered both the padded 4 m horizontal and 5 m vertical limits. These passes retained lateral clearance throughout. They do not establish that the aircraft can clear an obstruction solely by climbing or descending.
+- The separate search flight retained only seven rear sectors after 45 seconds. The planner rejected sweep 804, sent no further survey requests and requested Return before the 55-second survey limit. PX4 confirmed the change 0.475 s later and landed. Touchdown was 32.73 m from the aim point, only 2.27 m inside the test limit. The aircraft then slid 10.43 m. A completely blind sensor, conflicting obstacles or unresolved separation can still veto automatic recovery. See [return conditions](../app/ROUTE_RECOVERY.md).
+
+![Three two-minute surveys showing sensor distance, changes of altitude and interruptions](extended51.svg)
+
+### Repeating the extended flights
+
+Build the [PX4 candidate](../px4/README.md) with the native SIH fixture and both patches. Run each command separately from the repository root. The optional `--instance` number selects a local PX4 process. Each run prints the trial directory on its first line.
+
+```bash
+build=../px4-rb-sim/build/px4_sitl_default
+python3 sitl/mission.py "$build" --tight-descent-test --higher-approach --weak-track --survey-seconds 120
+python3 sitl/mission.py "$build" --tight-descent-test --higher-approach --vertical-test
+python3 sitl/mission.py "$build" --tight-descent-test --higher-approach --blocked-return
+python3 sitl/validate.py path/to/trial --check-altitude-response
+```
+
+For a comparison, use a separate checkout with the current `sitl` directory and the original 5.0 `app` directory. Run the first command and pass `--baseline-50` to the validator when reviewing that trial. To regenerate the chart, run `python3 sitl/extended_plot.py path/to/baseline path/to/matched path/to/vertical > extended51.svg`. The point fixtures use synthetic rays. They cannot establish the true scanner coverage, real flight dynamics or the response to a wall with no lateral route.
+
+**Development runs** · An early baseline stopped when a simulated echo kept following a receding point beyond the valid coordinate range. The fixture now stops emitting that echo at 95 m. One launch check rejected pending telemetry. Two trials stopped before completion when a previous height request lay beyond the following sweep. Normal tracking now leaves room for movement between scans. The [first vertical flight](early_vertical51.json) used the earlier height controller. It passed with a touchdown 33.4 m from the target, near the 35 m limit. The three 5.1 rows in the table use the revised controller. No earlier rejection was counted as a pass.
 
 ## Flight records for 5.0
 
@@ -69,7 +106,7 @@ The [operator alert](../app/approach_watch.py) checks available measurements aft
 - The Python application uses the same [automatic pilot](../app/runway_link.py), [sortie](../app/runway_session.py), [survey driver](../app/integrated_session.py), [guidance](../app/local_guidance.py), [scan checks](../app/horizon_scan.py) and [C++ protocol and interlocks](../ros2/raptor_px4/src/guidance.hpp) as the integrated panel. The simulated radio feeds the manual input topic. An in-process, simulator-only uORB adapter registers the external mode and publishes requested setpoints when active.
 - Synthetic stereo positions enter the driver downstream of the detector. The synthetic scan has idealised rays around the aircraft and a point obstacle. Neither represents actual sensor performance. The controller does not receive a precomputed bird route. It gets measurements relative to the simulated plane's evolving pose.
 - The controller and simulator use PX4 time. A shared test clock keeps simulation time from advancing indefinitely while Python is descheduled. This exercises logic and timeouts in simulation time. It does not benchmark real-time latency.
-- The timer triggers Return. The controller requires a landed and disarmed observation on the test patch. The separate validator checks ordered phases and guidance states, the recorded trajectory, and the PX4 ULog for the active modes and failsafe flags.
+- The timer normally triggers Return. The blocked-route scenario checks an earlier, planner-triggered Return. The controller requires a landed and disarmed observation on the test patch. The separate validator checks ordered phases and guidance states, the recorded trajectory, and the PX4 ULog for the active modes and failsafe flags.
 
 This test omits the Tk operator, live YOLO imagery, real scanner driver, ROS 2 transport, DDS discovery, hardware, a second camera, wind, payload effects, actual throwing mechanics and the real landing surface. The SIH airplane uses simplified ground contact. See [field validation](../FIELD_VALIDATION.md).
 

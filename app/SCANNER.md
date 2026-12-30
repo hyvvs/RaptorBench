@@ -1,4 +1,4 @@
-> **5.0 experimental** · See [Integrated survey](INTEGRATED.md) and [local avoidance](AVOIDANCE.md) for the aircraft controller. The older 4.5 panels remain separate.
+> **5.1 experimental** · See [Integrated survey](INTEGRATED.md) and [local avoidance](AVOIDANCE.md) for the aircraft controller. The older 4.5 panels remain separate.
 
 ## Review a recorded environment
 

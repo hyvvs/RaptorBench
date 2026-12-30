@@ -1,5 +1,7 @@
 """Private, headless PX4 SITL regression. No serial or remote aircraft option."""
 from contextlib import contextmanager
+from dataclasses import replace
+import long_survey
 import argparse
 import json
 import math
@@ -170,7 +172,7 @@ class Loopback:
                 if ack: break
 
 @contextmanager
-def simulator(build,work,descent_test=False):
+def simulator(build,work,descent_test=False,instance=0):
     binary=build/'bin/px4'
     if not (build/'etc/init.d-posix/airframes/10041_sihsim_airplane').is_file():
         raise ValueError('Use a v1.17.0 PX4 SITL build with SIH.')
@@ -216,7 +218,7 @@ def simulator(build,work,descent_test=False):
                PX4_HOME_LAT=str(LAT),PX4_HOME_LON=str(LON),PX4_HOME_ALT=str(ALT))
     env.update({'PX4_PARAM_'+k:str(v) for k,v in params.items()})
     with child,(work/'px4.log').open('w') as log:
-        proc=subprocess.Popen([str(binary),'-s','init.sh','-w',str(work)],stdin=subprocess.PIPE,cwd=work,env=env,stdout=log,
+        proc=subprocess.Popen([str(binary),'-i',str(instance),'-s','init.sh','-w',str(work)],stdin=subprocess.PIPE,cwd=work,env=env,stdout=log,
                               stderr=subprocess.STDOUT,pass_fds=(child.fileno(),time.fd),start_new_session=True)
     commands += (etc/'init.d-posix/px4-rc.mavlink').read_text().splitlines()
     commands += ['logger start -b 800 -p ekf2_timestamps', 'mavlink boot_complete']
@@ -255,17 +257,25 @@ def rotate(roll,pitch):
 
 class Synthetic:
     """Idealised range returns and stereo samples. Neither is sensor validation."""
-    def __init__(self,pilot,channel):
+    def __init__(self,pilot,channel,*,vertical_test=False,block_at=None):
         self.pilot,self.channel=pilot,channel
         self.cfg=NS(selection=NS(digest='f'*64,class_id=1,label='synthetic bird'),desired=55.,minimum=12.)
         self.weak_track=False
+        self.extended=False
+        self.vertical_test,self.block_at=vertical_test,block_at
+        self.obstacles=[]
         self.generation=1
         self.frame=0
         self.target=self.obstacle=None
         self.last=0.
-        angles=np.radians(np.arange(0.,360.,1.25)+.625)
-        a,z=np.meshgrid(angles,np.arange(-.50,.501,.025))
+        # Provide actual synthetic rays above and below each shifted band
+        # at the inner sampling station. Two azimuth columns per 5° sector
+        # still meet the 3 m spacing limit throughout the 45 m test range.
+        step,slope=(2.5,.75) if vertical_test else (1.25,.50)
+        angles=np.radians(np.arange(0.,360.,step)+step/2)
+        a,z=np.meshgrid(angles,np.arange(-slope,slope+.001,.025))
         self.returns=np.column_stack([np.cos(a).ravel(),np.sin(a).ravel(),z.ravel()])*57.
+        self.rear=self.returns[self.returns[:,0]<-55.]
         self.update()
 
     def update(self):
@@ -278,12 +288,18 @@ class Synthetic:
         if self.channel.seq or self.pilot._before is not None:
             p=self.pilot._pose()
             roll,pitch=p.roll,p.pitch
-        if self.weak_track and 2.2<=elapsed<2.55:
+        if self.weak_track and (long_survey.ambiguous(elapsed) if self.extended else 2.2<=elapsed<2.55):
             self.generation+=1
         base=(self.frame,now,'searching',self.generation,'f'*64,1,'synthetic bird')
         self.image=bird_stream.Sample(*base)
         points=self.returns
-        if elapsed>=1.:
+        if self.block_at is not None:
+            # A search-only flight. Remove forward coverage without inventing
+            # a nearby contact or erasing an earlier observation. Rear rays
+            # still support some sectors, none large enough for a forward turn.
+            if elapsed>=self.block_at:
+                points=self.rear
+        elif elapsed>=1.:
             direction=np.array([math.sin(p.yaw),math.cos(p.yaw)])
             right=np.array([direction[1],-direction[0]])
             pos=np.array([p.east,p.north])
@@ -294,7 +310,10 @@ class Synthetic:
             if self.weak_track:
                 # A shallow course change and vertical motion after the obstacle.
                 turn=max(0.,elapsed-8.)
-                delta+=np.array([velocity[1],-velocity[0]])*.012*turn*turn
+                if self.extended:
+                    delta=origin+long_survey.displacement(velocity,elapsed,elapsed-epoch)-pos
+                else:
+                    delta+=np.array([velocity[1],-velocity[0]])*.012*turn*turn
                 height+=.7*math.sin(1.4*turn)
             vector=np.array([delta@direction,delta@right,p.alt-height])@rotate(roll,pitch)
             xyz=tuple(map(float,vector))
@@ -302,7 +321,7 @@ class Synthetic:
             if xyz[0]>0 and abs(xyz[1]/xyz[0])<.7 and abs(xyz[2]/xyz[0])<.55:
                 self.image=bird_stream.Sample(*base[:2],'tracking',*base[3:],(1,1),
                     tuple(a/dist for a in xyz),xyz,dist,dist-.7,dist+.7,.96,encounter=1)
-            if self.weak_track and 2.2<=elapsed<2.55:
+            if self.weak_track and (long_survey.ambiguous(elapsed) if self.extended else 2.2<=elapsed<2.55):
                 # The camera is still publishing, but cannot distinguish two
                 # birds. No synthetic range or direction during this interval.
                 self.image=bird_stream.Sample(*base[:2],"ambiguous",*base[3:])
@@ -314,7 +333,12 @@ class Synthetic:
                 # Echo at the sweep midpoint, transformed into the estimated
                 # aircraft body frame for this idealized sensor.
                 away=self.obstacle-pos+.049*np.array([p.east_mps,p.north_mps])
-                points=np.vstack([self.returns,[away@direction,away@right,0.]])
+                if np.linalg.norm(away)<=95.:
+                    points=np.vstack([self.returns,[away@direction,away@right,0.]])
+                if self.vertical_test:
+                    hits=list(long_survey.vertical_echoes(self.obstacles,p,elapsed,now,direction,right))
+                    if hits:
+                        points=np.vstack([points,hits])
         flu=(points@rotate(roll,pitch))*[1.,-1.,-1.]
         self.cloud=livox_input.Cloud(flu,np.zeros(len(flu),np.uint8),now,self.frame*100_000_000,.098,self.frame,0)
 
@@ -326,14 +350,14 @@ class Synthetic:
         return self.image
 
 class Exercise:
-    def __init__(self,pilot,link,site,config):
+    def __init__(self,pilot,link,site,config,*,vertical_test=False,block_at=None):
         self.cancel=threading.Event()
         self.finish_requested=threading.Event()
         self.can_finish=threading.Event()
         self.automatic,self.config=site,config
         self.status=''
         self.pilot=pilot
-        self.camera=Synthetic(pilot,link)
+        self.camera=Synthetic(pilot,link,vertical_test=vertical_test,block_at=block_at)
         self.scanner=NS(snapshot=self.camera.scan)
         self.printed=self.last=0.
         self.trace=[]
@@ -359,12 +383,23 @@ class Exercise:
                 self.printed=now
                 print(row,self.status,flush=True)
 
-def fly(build,work,descent_test=False,weak_track=False,higher_approach=False):
+def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,survey_seconds=12.,
+        *,vertical_test=False,blocked_return=False,instance=0):
     p=work/'fixture.plan'
     doc,site,config=plan(higher_approach),profile(),limits()
+    if vertical_test and blocked_return:
+        raise ValueError('The vertical and blocked-return scenarios are separate flights.')
+    weak_track=(weak_track or vertical_test) and not blocked_return
+    extended=survey_seconds>12.
+    if not (survey_seconds==12. or 30<=survey_seconds<=180 and (weak_track or blocked_return)):
+        raise ValueError('Choose a long survey scenario with 30 to 180 survey seconds, or use 12 seconds.')
+    if vertical_test and survey_seconds<70.:
+        raise ValueError('Choose at least 70 survey seconds for both vertical test points.')
+    # Give the blocked survey time to request Return before the normal timeout.
+    config=replace(config,duration_s=survey_seconds+(10. if blocked_return else 0.))
     p.write_text(json.dumps(doc))
     field_plan.load(p,field_area.load_area(p),config,site)
-    with clock(),simulator(build,work,descent_test) as (port,link):
+    with clock(),simulator(build,work,descent_test,instance) as (port,link):
         port.upload(doc)
         pilot=runway_link.AutomaticPilot(port,1,threading.Event(),p,config,site,link)
         until=time.monotonic()+35
@@ -373,9 +408,12 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False):
             link.poll()
             if time.monotonic()>until: raise TimeoutError("PX4 flight checks")
         print(pilot.inspect(),flush=True)
-        job=Exercise(pilot,link,site,config)
+        job=Exercise(pilot,link,site,config,vertical_test=vertical_test,
+                     block_at=survey_seconds if blocked_return else None)
         job.camera.weak_track=weak_track
-        (work/'scenario.json').write_text(json.dumps(dict(version='5.0',weak_track=weak_track,
+        job.camera.extended=extended
+        (work/'scenario.json').write_text(json.dumps(dict(version='5.1',weak_track=weak_track,survey_seconds=survey_seconds,
+              vertical_test=vertical_test,blocked_return=blocked_return,duration_s=config.duration_s,
               descent_test=bool(descent_test),higher_approach=higher_approach,
               descent_scale=.2 if descent_test=="tight" else .3 if descent_test else 1.,
               desired_m=job.camera.cfg.desired,minimum_m=job.camera.cfg.minimum,
@@ -391,6 +429,12 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False):
             finally:
                 print(job.status,flush=True)
                 (work/'trace.json').write_text(json.dumps(job.trace))
+                if job.camera.target is not None:
+                    origin,velocity,height,epoch=job.camera.target
+                    (work/'target.json').write_text(json.dumps(dict(origin_en_m=list(origin),
+                        velocity_en_mps=list(velocity),alt_m=height,epoch_s=epoch,activated_s=link.activated)))
+                if vertical_test:
+                    (work/'obstacles.json').write_text(json.dumps(job.camera.obstacles,indent=2))
             print('Result',job.status)
 
 if __name__=='__main__':
@@ -401,10 +445,20 @@ if __name__=='__main__':
     descent.add_argument('--descent-test',action='store_true',help='Use the SIH descent comparison fixture.')
     parser.add_argument('--weak-track',action='store_true',help='Add a brief ambiguous detection followed by a changing trajectory.')
     parser.add_argument('--higher-approach',action='store_true',help='Use a 34 m rather than 22 m SIH approach orbit with identical touchdown point and limits.')
+    scenario=parser.add_mutually_exclusive_group()
+    scenario.add_argument('--vertical-test',action='store_true',help='Long weak-track flight with fixed low and high reflectors (default 120 s).')
+    scenario.add_argument('--blocked-return',action='store_true',help='Search only, then remove forward coverage to test automatic Return (default 45 s).')
+    parser.add_argument('--survey-seconds',type=float,help='Survey duration or time until coverage loss in the blocked-return test.')
+    parser.add_argument('--instance',type=int,default=0,help='PX4 instance number for isolated local test runs.')
     args=parser.parse_args()
+    if not 0<=args.instance<=99:
+        parser.error('Choose an instance between 0 and 99.')
+    if args.survey_seconds is None:
+        args.survey_seconds=120. if args.vertical_test else 45. if args.blocked_return else 12.
     dest=Path(tempfile.mkdtemp(dir='.',prefix='trial')).resolve()
     print(dest,flush=True)
     fly(args.build.resolve(),dest,"tight" if args.tight_descent_test else args.descent_test,
-        args.weak_track,args.higher_approach)
+        args.weak_track,args.higher_approach,args.survey_seconds,
+        vertical_test=args.vertical_test,blocked_return=args.blocked_return,instance=args.instance)
     from validate import inspect
     print(json.dumps(inspect(dest),indent=2))

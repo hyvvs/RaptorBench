@@ -1,16 +1,30 @@
-# Raptor Bench 5.0 · Fixed-wing bird study
+# Raptor Bench 5.1 · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
 
-## What changed in 5.0
+## What changed in 5.1
+
+| Feature | What the aircraft can request |
+| --- | --- |
+| [Vertical avoidance](app/AVOIDANCE.md) | A bounded climb over a low obstacle or descent below a high one, combined with a checked turn. No credit for a height the aircraft has yet to reach. |
+| [No local route](app/ROUTE_RECOVERY.md) | End an automatic survey and ask PX4 to return once the reviewed recovery path passes a separate check. An unsafe or uncertain return still requires independent control. |
+| [Distance control](app/INTEGRATED.md#flight-behaviour-in-51) | Adjust airspeed using the opening rate, uncertainty and measured response. Clear the extra correction during interruptions. View requested and measured height changes in Flight review. |
+
+**[Extended PX4 exercises](sitl/README.md)** · Two matched 120-second surveys used the same 55 m goal, a turning synthetic bird and three visual interruptions. Mean absolute error against simulated aircraft truth during FOLLOW fell from **2.199 m to 1.359 m** in this comparison. With the new controller the measured separation still ranged from 53.42 to 58.34 m. These results cover simulated flight control. Camera calibration and accuracy remain unmeasured.
+
+The two 120-second surveys with the new controller and the 45-second blocked-route search all landed and disarmed. The vertical test used two synthetic points with room to turn. In the blocked-route test PX4 confirmed Return after 0.475 s. Touchdown was 32.73 m from the aim point against a 35 m limit. This variation remains a concern for field use. See the [run-by-run evidence and limits](sitl/README.md).
+
+![Range and altitude from three PX4 SIH surveys](sitl/extended51.svg)
+
+## Earlier work in 5.0
 
 | Area | How it works |
 | --- | --- |
 | [Visual tracking](app/TRACKING.md) | Checks texture, lighting changes and background motion. Weak or competing observations suspend bird-directed steering. A new motion fit is required after a gap. |
 | [Flight behaviour](app/INTEGRATED.md#flight-behaviour-in-50) | Uses 3D range rate, wind and uncertainty estimates, smoother course and airspeed changes, checks of the last known position during loss, and additional turn candidates. |
-| [Obstacle checks](app/AVOIDANCE.md) | Rejects gaps between scanner samples and checks shorter motion histories for a contact that changes direction. Survey diversions remain horizontal. |
+| [Obstacle checks](app/AVOIDANCE.md) | Rejects gaps between scanner samples and checks shorter motion histories for a contact that changes direction. In this earlier version survey diversions were horizontal. |
 | [Power and recovery](app/flight_health.py) | Checks the battery time estimate before launch. Monitors recent draw and can request an earlier return. Landing review flags possible overshoots. |
 | [Analysis](app/RESEARCH.md) | Review range, requests, battery, sensor timing, group detections, possible repeat encounters, 3D scanner samples and behaviour suggestions. Save a highlight reel or a smoother digital crop. |
 

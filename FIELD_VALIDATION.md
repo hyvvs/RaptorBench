@@ -4,6 +4,12 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Checks added for 5.1
+
+- Compare measured stereo distances against independently surveyed positions at multiple depths, angles, light levels and motion speeds. Report camera error separately from the controller’s ability to maintain distance. Test wind, latency and prolonged loss of the selected bird on a controlled substitute.
+- Measure the installed scanner’s coverage through pitch and bank. Verify the vertical transform, blind areas, sensor timing and sample spacing with measured obstacles above and below. Verify actual climb, sink, overshoot, speed response and minimum clearance in the intended flight envelope.
+- Check every return volume, including intermediate turns, return altitude, approach and slide. Test the reviewed PX4 and ROS 2 configuration on the bench, including pilot override, missing coverage, stale data and conflicting obstacles. Check the true landing footprint over repeated trials. [Simulation](sitl/README.md) cannot measure these properties on the airframe.
+
 ## Findings from 5.0
 
 The [simulation records](sitl/README.md) report lateral approach, touchdown, slide and stop separately. The optional [Navigator change](px4/README.md) retained the expected approach tangent in SIH. Three runs missed the target radius despite small lateral errors. Flight five used a second change that forwards the low-height request to PX4 energy control. Its 6.84 m touchdown error is one observation. Repeating an approach across different altitudes, noise and winds is still necessary. Do not copy simulator settings into an aircraft profile.

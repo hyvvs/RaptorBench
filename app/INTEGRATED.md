@@ -1,4 +1,4 @@
-# Integrated survey · 5.0 experimental
+# Integrated survey · 5.1 experimental
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -24,7 +24,8 @@
 | ACQUIRE | Collects consistent stereo positions of a single bird before estimating its velocity. |
 | LOST | Withholds bird-directed steering and speed increases after a weak sighting. Checks prior locations for separation while waiting for fresh evidence. |
 | FOLLOW | Estimates a trailing course, height and airspeed. The desired range and the rate at which the gap changes affect the speed request. |
-| AVOID | The preferred path is blocked. The controller chooses a feasible local turn, even if it loses the bird. It evaluates a new path on each sweep. |
+| AVOID | Checks a new path on every sweep. It can turn, climb, descend or hold height to keep clearance, even if that loses the bird. |
+| Return requested | The automatic session ends the survey. If no local path remains, a separate [recovery check](ROUTE_RECOVERY.md) must pass before requesting PX4 Return. Check the confirmation. |
 | Pilot takeover message | The app stops supplying guidance when it cannot check a path or a required input fails. The pilot must check the actual PX4 mode and take over. |
 
 With **Pilot** selected, the pilot controls launch, selects the mode once and handles landing. Both automatic modes use PX4 for takeoff and recovery. Hand launch uses a surveyed release corridor, a level landing patch and a verified terrain height source for flare. The runway option needs a wheeled fixed wing with steering. The Livox planner only steers during the external survey mode. It cannot certify clear departure or landing paths. If no sectors are supported at the first hold check and there are no measured contacts within range, the controller can skip the survey and request the reviewed return from the hold. New obstacles or a failure to verify the aircraft state can require takeover.
@@ -64,7 +65,7 @@ Check the dedicated telemetry stream before a session. It must include fresh HEA
 | Scan geometry | Horizontal clearance includes aircraft size, tracking error and position uncertainty. Account for mounting, timestamp errors and motion during scans in the error allowance. The spacing limits the sampling grid. Small objects can fall between samples. A current independent survey must cover the inner radius throughout the whole study area. A real hit still blocks that space. |
 | End conditions | Both automatic modes start recovery on the active time limit, Finish & land or the return threshold above reserve. Reaching the hard battery reserve, a minimum distance crossing or an input fault stops guidance and requires a pilot check. In Pilot mode the timer ends guidance for pilot takeover. |
 
-The 213 m figure in the older guide concerns the next waypoint of one example mission. This panel instead checks a short path repeatedly. Each sweep supplies 72 sectors. Positive returns must support samples across the protected height band along a candidate path beyond the surveyed inner radius. Missing returns do not establish free space. **Open sky, banked turns or a sparse scan may leave no usable path**, even with no visible obstacle. Treat that as a failed sensor or aircraft fit. The [motion screen](AVOIDANCE.md) adds projected exclusion areas for consistent moving returns. The planner uses horizontal avoidance during the active survey. It cannot certify wire detection, climb past an obstacle, or prove that a clear continuation exists beyond the measured horizon.
+The 213 m figure in the older guide concerns the next waypoint of one example mission. This panel instead checks a short path repeatedly. Each sweep supplies 72 sectors. Positive returns must support samples across the protected height band along a candidate path beyond the surveyed inner radius. Missing returns do not establish free space. **Open sky, banked turns or a sparse scan may leave no usable path**, even with no visible obstacle. Treat that as a failed sensor or aircraft fit. The [motion screen](AVOIDANCE.md) adds projected exclusion areas for consistent moving returns. The planner can adjust both course and altitude. It cannot certify wire detection or prove that a clear continuation exists beyond the measured horizon.
 
 ## How the flight software fits together
 
@@ -85,6 +86,13 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.1
+
+- **Holding the selected distance**. Once tracking is continuous, [flight dynamics](flight_dynamics.py) corrects persistent disagreement between requested and measured airspeed. It increases the response to a widening gap outside the range uncertainty. The controller discards this correction on interrupted tracks and after diversions. Minimum separation, speed, turn and rate limits still take priority. A fixed wing can lose distance control in a turn or when the bird flies outside its speed envelope.
+- **Vertical avoidance**. The [height map](vertical_guidance.py) retains obstacle heights in metres above mean sea level. The [planner](local_guidance.py) screens the volume between measured, previous, projected and requested heights. It withholds acceleration and still requires a usable horizontal route until the measured altitude clears the obstruction. [Read what the scanner must observe](AVOIDANCE.md).
+- **Exhausted routes**. If the automatic survey loses every local route, the [return guard](route_recovery.py) checks for conflicting contacts, unresolved bird positions and stale evidence before the single PX4 Return request. This closes the survey. The independent pilot stays responsible if those checks fail. Pilot mode never makes this request.
+- **Flight review**. The height chart compares requested and reported changes relative to the first recorded survey altitude. The counts show how many requests asked for climb, descent or hold during avoidance. They do not count distinct obstacles.
 
 ## Flight behaviour in 5.0
 

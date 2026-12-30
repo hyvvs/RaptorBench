@@ -76,6 +76,7 @@ class Driver:
         # preview from measured airspeed/height. Only a transmitted solution
         # may be the previous command for active slew limiting.
         self.planner.last = self.sent if c.active else None
+        blocked = None
         try:
             cmd = self.planner.step(p, scan, camera, time.monotonic())
         except ValueError as exc:
@@ -85,7 +86,9 @@ class Driver:
                    pose=asdict(p), vision=camera.state, sampled_sectors=scan.known,
                    nearest_m=scan.nearest_m,
                    environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))
-            raise
+            if not isinstance(exc, local_guidance.NoLocalRoute):
+                raise
+            blocked = exc
         self._live()
         latest = self.pilot.check(c.mode_id, c.active)
         # Discard work superseded by newer evidence. Never silently skip an
@@ -111,6 +114,10 @@ class Driver:
         oldest = min(p.stamp, mid-raw.span_s/2, camera.capture_s)
         if not 0 <= time.monotonic()-oldest <= min(.35, l.response_s):
             raise ValueError("Sensor evidence expired before guidance transmission.")
+        if blocked is not None:
+            blocked.scan, blocked.pose = scan, p
+            blocked.camera, blocked.cloud = camera, raw
+            raise blocked
         c.send(cmd)
         self.sent = cmd
         _write(self.log, seq=c.seq, bridge=c.state, mode=c.mode_id, sent_s=c.sent,

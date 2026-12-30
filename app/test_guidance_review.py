@@ -39,6 +39,23 @@ class Report(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             review.export(self.log,self.out)
 
+    def test_vertical_counts_and_relative_heights(self):
+        for i,event in enumerate(self.rows[2:]):
+            event['pose']['alt']=15382.+i*.25
+            event['command']['altitude']=15383.+i*.25
+            event['feedback']['vertical_action']=('CLIMB','HOLD','DESCEND')[i]
+        self.save()
+        rows,goal=review.read(self.log)
+        self.assertEqual(rows[-1]['height'],.5)
+        self.assertEqual(rows[-1]['requested_height'],1.5)
+        page=review.render(rows,goal)
+        self.assertIn('1 climb · 1 descent · 1 hold',page)
+        self.assertNotIn('15382',page)
+        self.rows[-1]['feedback']['vertical_action']='<img>'
+        self.save()
+        with self.assertRaises(ValueError):
+            review.read(self.log)
+
     def test_discontinuous_line(self):
         self.save()
         rows,goal=review.read(self.log)

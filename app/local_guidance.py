@@ -15,10 +15,12 @@ from shapely import contains_properly, distance, points, prepare
 from shapely.geometry import MultiPoint, Polygon
 
 if __package__:
+    from .vertical_guidance import VerticalMap
     from .flight_dynamics import AirMotion, Lost, smoothed_course
     from .diversion import _allowed
     from .avoidance_motion import Echo, MotionMap
 else:
+    from vertical_guidance import VerticalMap
     from flight_dynamics import AirMotion, Lost, smoothed_course
     from diversion import _allowed
     from avoidance_motion import Echo, MotionMap
@@ -281,6 +283,10 @@ def _envelope(p,scan,l):
         polygon.append((p.east+dist*math.sin(angle),p.north+dist*math.cos(angle)))
     return Polygon(polygon)
 
+class NoLocalRoute(ValueError):
+    """No screened candidate survived. Only a separate return review can act."""
+
+
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
     def __init__(self,area,limits,cfg,*,return_margin=None):
@@ -300,6 +306,7 @@ class Planner:
         self.visits={}
         self.last=self.last_t=None
         self.contacts={}
+        self.vertical=VerticalMap(limits)
         self.motion=MotionMap()
         self.pose_history=deque(maxlen=80)
         self.air=AirMotion()
@@ -437,10 +444,10 @@ class Planner:
         estimates=(self.track.velocity,self.track.linear_velocity)
         self.track.update(self._fix_pose(p,sample.capture_s),sample,now)
         self._continuity(old,estimates,now,p)
-        visible=_envelope(p,scan,l)
-        if not visible.is_valid:
-            raise ValueError("Invalid scanner footprint.")
-        prepare(visible)
+        # Only the full 3D scan can distinguish a return above or below
+        # the aircraft. Flat scans must pass their original clearance veto.
+        if scan.vertical is None:
+            _envelope(p,scan,l)
         contacts=self._remember(p,scan)
         self._motion(p,scan,now,speed)
         course=math.atan2(p.east_mps,p.north_mps)
@@ -484,7 +491,9 @@ class Planner:
             preferred=wrap(line+clip(wrap(preferred-line),-.35,.35))
             target_alt=z+vz*(age+lead)
             target_eas,rate=self.air.airspeed(p,(e,n,z+vz*age-p.alt),(ve,vn,vz),
-                                              gap,fix.error,desired,preferred)
+                                              gap,fix.error,desired,preferred,
+                                              previous=previous if not self.pending else None,
+                                              fix=fix,limits=l)
             target_eas=clip(target_eas,l.min_eas,l.max_eas)
             if fix.distance-fix.error<=desired or self.pending:
                 target_eas=min(target_eas,p.eas,base_eas)
@@ -507,6 +516,17 @@ class Planner:
                       min(l.high_amsl-l.half_height_m,p.alt+l.half_height_m/2))
         if abs(altitude-base_alt)>dt*l.max_climb+.001:
             raise ValueError("Altitude tracking outside the screened band.")
+        at=self._fix_pose(p,scan.midpoint) if scan.midpoint is not None else p
+        altitude,band,contacts,action,goal=self.vertical.plan(
+            p,at,course,scan,self.contacts,contacts,base_alt,altitude,dt)
+        self.feedback.update(vertical_action=action,vertical_goal_amsl_m=goal,
+                             screened_sectors=band.known)
+        visible=_envelope(p,band,l)
+        if not visible.is_valid:
+            raise ValueError("Invalid scanner footprint.")
+        prepare(visible)
+        if action:
+            eas=min(eas,base_eas)
         # Follow commands never bypass the local geometry or bird exclusion.
         turn_cap=min(math.radians(80),(l.horizon_m-l.lead)/l.radius_m)
         want=clip(wrap(preferred-course),-turn_cap,turn_cap)
@@ -593,7 +613,7 @@ class Planner:
             if best is not None:
                 break
         if best is None:
-            raise ValueError("No local path meets coverage, separation and turn checks. Pilot take over.")
+            raise NoLocalRoute("No local path meets coverage, separation and turn checks. Pilot take over.")
         state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
         if pause and not fix:
             state="LOST"
@@ -604,6 +624,9 @@ class Planner:
                     else "Preferred course blocked. Checked a local alternative.")
             # Do not accelerate while the preferred path is obstructed.
             eas=min(eas,base_eas)
+        if action:
+            state="AVOID"
+            detail="Checked vertical clearance ("+action.lower()+"). "+detail
         self.last_t=now
         self.last=Command(best[1],altitude,eas,state,fix.distance if fix else None,
                           fix.key if fix else None,detail)

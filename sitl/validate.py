@@ -132,11 +132,38 @@ def tracking_metrics(rows,goal):
                 follow_mean_signed_error_m=round(sum(err)/len(err),3),
                 peak_absolute_follow_error_m=round(max(map(abs,err)),3),
                 interruption_to_follow_s=interruptions,
-                observed_survey_eas_proxy_mps=[round(v,2) for v in (min(speeds),max(speeds))],
+                observed_survey_eas_proxy_mps=[round(v,2) for v in (min(speeds),max(speeds))] if speeds else None,
                 mean_absolute_request_minus_observed_eas_mps=round(sum(request_error)/len(request_error),3))
 
 
-def inspect(work):
+def review_return(events, phases, rows, fixture):
+    blocked=fixture.get('blocked_return',False)
+    reason='No local route during survey' if blocked else 'Survey complete'
+    require(phases[-3]['reason']==reason,'Unexpected return trigger')
+    duration=phases[-3]['monotonic_s']-rows[0]['sent_s']
+    if 'survey_seconds' in fixture:
+        require(abs(duration-fixture['survey_seconds'])<.4,'Return outside the test window')
+    require(all(0<b['sent_s']-a['sent_s']<=.25 for a,b in zip(rows,rows[1:])),
+            'Missing or out-of-order survey requests')
+    audit=dict(reason=reason,first_active_send_to_return_s=round(duration,3))
+    if blocked:
+        rejected=[r for r in events if 'rejected' in r]
+        require(len(rejected)==1 and rejected[0]['rejected'].startswith('No local path meets'),
+                'Missing local-route exhaustion')
+        failure=rejected[0]
+        require(0<failure['sampled_sectors']<72 and failure['nearest_m']>45. and
+                rows[-1]['sent_s']<failure['monotonic_s']<=phases[-3]['monotonic_s'] and
+                not any('seq' in r for r in events[events.index(failure)+1:]) and
+                duration<fixture['duration_s']-5.,'Unverified blocked-route handover')
+        audit.update(supported_sectors_at_rejection=failure['sampled_sectors'],
+                     rejected_sweep=failure['sweep'],
+                     no_guidance_after_rejection=True,
+                     scheduled_limit_s=fixture['duration_s'],
+                     return_confirmation_s=round(phases[-2]['monotonic_s']-phases[-3]['monotonic_s'],3))
+    return audit
+
+
+def inspect(work,*,baseline_50=False):
     from pyulog import ULog
     events=[json.loads(line) for line in (work/'sortie.jsonl').read_text().splitlines()]
     phases=[r for r in events if 'phase' in r and r['phase']!='LAUNCH EVENT']
@@ -149,7 +176,8 @@ def inspect(work):
     counts=Counter(r['command']['state'] for r in accepted)
     scenario=work/'scenario.json'
     fixture=json.loads(scenario.read_text()) if scenario.is_file() else {}
-    expected={'SEARCH','ACQUIRE','FOLLOW','AVOID'}
+    blocked=fixture.get('blocked_return',False)
+    expected={'SEARCH'} if blocked else {'SEARCH','ACQUIRE','FOLLOW','AVOID'}
     if fixture.get('weak_track'):
         expected.add('LOST')
         lost=[i for i,r in enumerate(accepted) if r['vision']=='ambiguous']
@@ -179,12 +207,16 @@ def inspect(work):
                     fixture['speed_slew']*(b['sent_s']-a['sent_s']+.05)+1e-6
                     for a,b in zip(accepted,accepted[1:])), 'Airspeed request slope')
     runs=[(state,len(list(group))) for state,group in groupby(accepted,key=lambda r:r['command']['state'])]
-    require([state for state,_ in runs[:3]]==['SEARCH','ACQUIRE','FOLLOW'] and runs[-1][0]=='FOLLOW',
+    require(blocked or ([state for state,_ in runs[:3]]==['SEARCH','ACQUIRE','FOLLOW'] and runs[-1][0]=='FOLLOW'),
             'No completed search, acquisition and follow after diversion')
     require(len({r['mode'] for r in accepted})==1,'Mode changed')
     ranges=[r['command']['distance'] for r in accepted if r['command']['state']=='FOLLOW']
     speeds=[r['command']['eas'] for r in accepted if r['command']['state']=='FOLLOW']
-    require(min(ranges)>12. and max(speeds)-min(speeds)>.1,'Follow feedback absent')
+    if blocked:
+        require(all(r['vision']=='searching' and r['command']['distance'] is None
+                    and r['command']['track'] is None for r in accepted),'Unexpected bird on search-only return')
+    else:
+        require(min(ranges)>12. and max(speeds)-min(speeds)>.1,'Follow feedback absent')
     trace=json.loads((work/'trace.json').read_text())
     require(all(math.hypot(p['x'],p['y'])<1500 for p in trace),'Fence excursion')
     require(trace[-1]['landed']==1 and not trace[-1]['armed'] and trace[-1]['speed']<=.5,
@@ -204,7 +236,7 @@ def inspect(work):
     last_fix=log.get_dataset('vehicle_global_position').data['timestamp'][-1]
     require(abs(int(last_fix)-int(status['timestamp'][-1]))<500000,'Position log ended early')
     require(not any(log.get_dataset('failsafe_flags').data['geofence_breached']),'PX4 fence breach')
-    require(phases[-3]['reason']=='Survey complete','Unexpected return trigger')
+    recovery=review_return(events,phases,accepted,fixture)
     survey_start=phases[5]['monotonic_s']
     survey_end=phases[6]['monotonic_s']
     def survey_values(topic,field):
@@ -215,7 +247,7 @@ def inspect(work):
         return values
     eas=survey_values('fixed_wing_longitudinal_setpoint','equivalent_airspeed')
     survey_values('fixed_wing_lateral_setpoint','course')
-    require(max(eas)-min(eas)>.1,'No PX4 airspeed setpoint change')
+    require(min(eas)>0 and (blocked or max(eas)-min(eas)>.1),'Invalid PX4 airspeed setpoints')
     path=approach(log,phases[0],work)
     ground=contact(log,phases[0])
     failed=[name for name,ok in (('APPROACH_CORRIDOR',path['inside_lateral_limit']),
@@ -226,6 +258,12 @@ def inspect(work):
     candidate='RB_RTL_APPROACH_TANGENT' in log_messages
     start=phases[1]['monotonic_s']
     version=fixture.get('version','4.9')
+    if baseline_50:
+        require(fixture.get('survey_seconds',0)>12 and not blocked and
+                all('speed_bias_mps' not in r['feedback'] and
+                    'vertical_action' not in r['feedback'] for r in accepted),
+                'Unexpected feedback in 5.0 controller comparison')
+        version='5.0 controller with the 5.1 extended fixture'
     output=dict(software=f'PX4 v1.17.0, SIH airplane 10041, Raptor Bench {version}',
                 scope='One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.',
                 navigator=('RTL approach tangent candidate' if candidate else
@@ -237,10 +275,10 @@ def inspect(work):
                 approach=path,ulog_sha256=hashlib.sha256(logs[0].read_bytes()).hexdigest(),
                 px4_external_slot=mode,px4_log_nav_states=list(dict.fromkeys(nav)),
                 elapsed_from_start_s={r['phase']:round(r['monotonic_s']-start,3) for r in phases[1:]},
-                active_requests=dict(counts),consecutive_requests=runs,
-                airspeed_requests_while_following_mps=[round(v,2) for v in (min(speeds),max(speeds))],
-                synthetic_bird_range_m=[round(v,2) for v in (min(ranges),max(ranges))],
-                requested_range_m=55.,nearest_synthetic_scan_return_m=round(min(r['nearest_m'] for r in accepted),2),
+                recovery=recovery,active_requests=dict(counts),consecutive_requests=runs,
+                airspeed_requests_while_following_mps=[round(v,2) for v in (min(speeds),max(speeds))] if speeds else None,
+                synthetic_bird_range_m=[round(v,2) for v in (min(ranges),max(ranges))] if ranges else None,
+                requested_range_m=None if blocked else fixture.get("desired_m",55.),nearest_synthetic_scan_return_m=round(min(r['nearest_m'] for r in accepted),2),
                 px4_logged_survey_airspeed_setpoints_mps=[round(v,2) for v in (min(eas),max(eas))],
                 max_recorded_height_above_site_m=max(p['height'] for p in trace),
                 final_fix_m_east_north=[trace[-1]['x'],trace[-1]['y']],
@@ -253,15 +291,26 @@ def inspect(work):
         output['altitude_response']=altitude_response(log,ground['first_ground_sample_us'])
         output['passive_review']=phases[-1].get('approach_review')
         output['scenario']=fixture
-        output['feedback_metrics']=tracking_metrics(accepted,fixture['desired_m'])
         output['approach_orbit_height_m']=round(phases[0]['plan']['approach'][2]-
                                                 phases[0]['site']['landing_height_m'],2)
-        output['mean_absolute_follow_error_m']=round(sum(abs(x-55.) for x in ranges)/len(ranges),3)
         output['ambiguous_observations']=sum(r['vision']=='ambiguous' for r in accepted)
         output['peak_camera_age_ms']=max(r['health']['camera_age_ms'] for r in accepted)
         output['stationary_obstacle_avoidance_requests']=sum(
             r['command']['state']=='AVOID' and r['nearest_m']<45 for r in accepted)
-        require(output['stationary_obstacle_avoidance_requests']>0,'Missing avoidance with observed obstacle')
+        if not blocked:
+            require(output['stationary_obstacle_avoidance_requests']>0,'Missing avoidance with observed obstacle')
+            goal=fixture['desired_m']
+            output['feedback_metrics']=tracking_metrics(accepted,goal)
+            output['mean_absolute_follow_error_m']=round(sum(abs(x-goal) for x in ranges)/len(ranges),3)
+            if fixture.get('survey_seconds',12)>12:
+                from range_report import report
+                output['range_report']=report(work,log)
+                gaps=output['feedback_metrics']['interruption_to_follow_s']
+                require(len(gaps)==sum(t<fixture['survey_seconds'] for t in (2.2,45.,86.)),
+                        'Missing long-survey visual interruption or reacquisition')
+        if fixture.get('vertical_test'):
+            from vertical_report import report
+            output['vertical_avoidance']=report(work,log)
     (work/'result.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
     require(not failed,f"Failed {failed}. See {work/'result.json'}")
     return output
@@ -272,8 +321,10 @@ if __name__=='__main__':
     parser.add_argument('work',type=Path)
     parser.add_argument('--check-altitude-response',action='store_true',
                         help='Also require the logged TECS response to match the low-height scale.')
+    parser.add_argument('--baseline-50',action='store_true',
+                        help='Label an extended flight using the original 5.0 app for comparison.')
     args=parser.parse_args()
-    result=inspect(args.work)
+    result=inspect(args.work,baseline_50=args.baseline_50)
     if args.check_altitude_response:
         require(result.get('altitude_response',{}).get('matches_requested_scale') is True,
                 'The requested low-height altitude response was not observed on final')

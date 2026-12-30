@@ -28,8 +28,17 @@ class AirMotion:
         self.drift=(0.,0.)
         self.variation=0.
         self.trust=False
+        self._reset_response()
+
+    def _reset_response(self):
+        self._track=None
+        self._last_fix=None
+        self._residual=0.
+        self._settled=0.
+        self.speed_bias=0.
 
     def observe(self,p):
+        self.speed_bias=0.
         if self.samples and p.stamp<=self.samples[-1][0]:
             return
         fwd=p.eas*math.cos(p.pitch)
@@ -45,10 +54,46 @@ class AirMotion:
                     and self.variation<=max(.5,.12*p.eas) and abs(p.roll)<.5
                     and math.hypot(*self.drift)<p.eas)
 
-    def airspeed(self,p,relative,velocity,gap,error,desired,course):
+    def _feedback(self,p,gap,error,rate,previous,fix,limits):
+        """Estimate persistent speed shortfall only on a continuous, clean track.
+
+        A filtered difference between requested and reported speed captures
+        bias without integrating a growing distance error during saturation.
+        Fade the bias as the gap closes, and clear it in the deadband.
+        """
+        if (previous is None or fix is None or limits is None or
+                previous.state!="FOLLOW" or previous.track!=fix.key or
+                self._track!=(fix.key,fix.encounter) or
+                not 0<=fix.t-self._last_fix<=.35):
+            self._reset_response()
+            if fix is not None:
+                self._track=(fix.key,fix.encounter)
+                self._last_fix=fix.t
+            return .22*gap+.65*rate
+        dt=fix.t-self._last_fix
+        self._last_fix=fix.t
+        self._settled=min(1.,self._settled+dt/.6)
+        ceiling=min(.12*p.eas,.25*(limits.max_eas-limits.min_eas))
+        lag=bounded(previous.eas-p.eas,-ceiling,ceiling)
+        closing=-math.copysign(1.,gap)*rate
+        if (abs(gap)<=error or gap*lag<=0 or closing>=.3 or
+                not limits.min_eas<previous.eas<limits.max_eas or not self.trust):
+            self._residual=0.
+        elif dt>0:
+            self._residual+=(lag-self._residual)*(1.-math.exp(-dt/1.5))
+        self.speed_bias=.55*self._residual*bounded(1.-closing/.3,0.,1.)
+        # The opening rate already includes wind and actual ground speed.
+        # Approach rate matching gradually as fresh observations accumulate.
+        # Increase gain only for the portion outside stereo uncertainty.
+        beyond=math.copysign(max(0.,abs(gap)-error),gap)
+        return (.22*gap+.65*rate+self._settled*(.15*beyond+.33*rate)
+                +self.speed_bias)
+
+    def airspeed(self,p,relative,velocity,gap,error,desired,course,*,
+                 previous=None,fix=None,limits=None):
         """Use measured closing rate even with headwind. No wind double counting."""
         rate=range_rate(p,relative,velocity)
-        correction=.22*gap+.65*rate
+        correction=self._feedback(p,gap,error,rate,previous,fix,limits)
         # The measured rate includes ground drift now. Account only for a
         # potential increase in tailwind after changing course. Never raise
         # the request based solely on an estimated wind.
@@ -64,7 +109,7 @@ class AirMotion:
 
     def report(self):
         return dict(drift_east_north_mps=self.drift,drift_spread_mps=self.variation,
-                    stable_drift=self.trust)
+                    stable_drift=self.trust,speed_bias_mps=self.speed_bias)
 
 
 @dataclass(frozen=True)

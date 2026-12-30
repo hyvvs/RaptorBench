@@ -7,8 +7,10 @@ bins are centred at 0, 5, ... 355 degrees clockwise from levelled forward.
 A positive range is a sampled bound, never a proof of empty volume. Only
 rays with a clean positive return can support a radial station. At each
 station we require angular and vertical coverage, including rays above and
-below the protected band. Any actual return at any height can shorten the
-bound. Tagged points can veto, but cannot supply positive evidence.
+below the protected band. The original scan treats every return as a
+potential horizontal obstruction. An explicitly requested layer can omit a
+hit only when its measured height clears the entire candidate altitude band.
+Tagged points can veto, but cannot supply positive evidence.
 
 start_m excludes the inner region from sampling. With zero start the first
 station is one radial increment out. The near field always requires separate
@@ -19,7 +21,7 @@ and supply a tested conservative usable range and sampling resolution.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 import numpy as np
 
@@ -45,6 +47,27 @@ class Review:
     points: tuple  # forward cm, right cm, up cm, tag
 
 
+@dataclass(frozen=True, eq=False)
+class _Geometry:
+    """Full precision, one sweep only. Arrays exclude exact nulls."""
+    radius: np.ndarray
+    height: np.ndarray
+    bearing: np.ndarray             # in sector units, 0.5 is forward
+    native: np.ndarray              # sin(elevation) in the sensor frame
+    lengths: np.ndarray
+    tags: np.ndarray
+    max_m: float
+    half_height_m: float
+    cell_m: float
+    uncertainty_m: float
+    start_m: float
+
+    def untrusted(self):
+        # A long return may support a shorter ray, but its endpoint height
+        # must not be used to authorise travel above or below the contact.
+        return (self.tags!=0) | (self.lengths>self.max_m-self.uncertainty_m)
+
+
 @dataclass(frozen=True)
 class Evidence:
     ranges: tuple[float, ...]        # 0 = unknown or blocked
@@ -56,6 +79,7 @@ class Evidence:
     echoes: tuple[tuple[float, float], ...] | None = None  # forward, right
     midpoint: float | None = None  # estimated host monotonic seconds
     review: Review | None = None
+    vertical: _Geometry | None = field(default=None,repr=False,compare=False)
 
 
 def _review(radius, height, bearing, lengths, tags, total, max_m, half_height):
@@ -242,30 +266,87 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
     valid = length > 0  # exact nulls in the driver have neither range nor direction
     points = points[valid]
     radius, height, bearing = _level(points, roll, pitch)
-    cap = _contacts(radius, bearing, uncertainty_m)
-    hits = tuple(float(d) if math.isfinite(d) else None for d in cap)
-    nearest = float(cap.min()) if valid.any() else None
-    echoes = _echoes(radius, bearing, max_m)
+    lengths, marks = length[valid],tags[valid]
+    native = points[:,2]/lengths
+    for values in (radius,height,bearing,native,lengths,marks):
+        values.setflags(write=False)
+    geometry = _Geometry(radius,height,bearing,native,lengths,marks,max_m,half_height_m,
+                         cell_m,uncertainty_m,start_m)
     midpoint = cloud.received - cloud.delivery_s - cloud.span_s / 2
-    review = _review(radius,height,bearing,length[valid],tags[valid],len(tags),max_m,half_height_m)
-    blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint, review)
+    review = _review(radius,height,bearing,lengths,marks,len(tags),max_m,half_height_m)
+    return _bounds(geometry,midpoint,review)
+
+
+def occupied(scan: Evidence) -> np.ndarray:
+    """All near endpoints in level forward/right/up metres plus height veto.
+
+    A fourth column of 1 means every altitude is blocked at that return.
+    A horizontal radius test deliberately retains even steep out-of-range
+    slant returns in the vicinity of the aircraft. No histogram decimation.
+    """
+    g=scan.vertical
+    if g is None:
+        raise ValueError("Full Livox geometry is unavailable.")
+    near=g.radius<=g.max_m+g.uncertainty_m
+    angle=(g.bearing[near]-.5)*_WIDTH
+    radius=g.radius[near]
+    return np.column_stack((radius*np.cos(angle),radius*np.sin(angle),
+                            g.height[near],g.untrusted()[near]))
+
+
+def layer(scan: Evidence, offset_m: float, other_offset_m: float | None = None) -> Evidence:
+    """Rescreen one altitude or the entire interval between two offsets.
+
+    Offsets are always relative to the original levelled sensor origin and
+    positive upwards, even when called on an already shifted scan. A layer
+    supplies only sampled bounds. The caller must enforce age, dynamics,
+    geofence, persistent occupancy, moving contacts and near-field clearance.
+    """
+    g=scan.vertical
+    if g is None:
+        raise ValueError("Full Livox geometry is unavailable.")
+    end = offset_m if other_offset_m is None else other_offset_m
+    if not _finite(offset_m,end) or max(abs(offset_m),abs(end))>g.max_m:
+        raise ValueError("Invalid Livox altitude interval.")
+    return _bounds(g,scan.midpoint,scan.review,min(offset_m,end),max(offset_m,end))
+
+
+def _bounds(g,midpoint,review,lower=None,upper=None):
+    radius,height,bearing = g.radius,g.height,g.bearing
+    max_m,cell_m,uncertainty_m,start_m = g.max_m,g.cell_m,g.uncertainty_m,g.start_m
+    pad = g.half_height_m + uncertainty_m
+    if lower is None:
+        floor,ceiling = -pad,pad
+        hr,ha = radius,bearing
+    else:
+        floor,ceiling = lower-pad,upper+pad
+        # Count touching returns on both boundaries. Radial occlusion is
+        # handled below on the actual ray, including out-of-band endpoints.
+        relevant = g.untrusted() | ((height>=floor-1e-8) & (height<=ceiling+1e-8))
+        hr,ha = radius[relevant],bearing[relevant]
+    cap = _contacts(hr,ha,uncertainty_m)
+    hits = tuple(float(d) if math.isfinite(d) else None for d in cap)
+    nearest = float(cap.min()) if len(hr) else None
+    echoes = _echoes(hr,ha,max_m)
+    blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint, review, g)
 
     # A positive echo beyond the usable range may support a shorter ray,
     # but no station outside the tested slant limit may use it.
-    good = (tags[valid] == 0) & (radius > start_m + uncertainty_m)
+    good = (g.tags == 0) & (radius > start_m + uncertainty_m)
     if not good.any() or nearest == 0:
         return blocked
-    high = half_height_m + uncertainty_m
     reach = max_m - uncertainty_m
-    if reach <= high or (reach - start_m) / cell_m > 1024 or 2 * high / cell_m > MAX_POINTS:
+    extent = ceiling-floor
+    if (reach<=max(abs(floor),abs(ceiling)) or (reach-start_m)/cell_m>1024
+            or extent<=0 or extent/cell_m>MAX_POINTS):
         return blocked
-    interior = math.ceil(2 * high / cell_m)
-    layers = interior + 2
+    interior = math.ceil(extent/cell_m)
+    layers = interior+2
     # Two additional witnesses bracket the upper and lower boundaries.
-    dz = 2 * high / interior
+    dz = extent/interior
     r, a = radius[good], bearing[good]
     slope = height[good] / r
-    native = points[good, 2] / length[valid][good]
+    native = g.native[good]
     slant_factor = np.hypot(1., slope)
     steps = math.ceil((reach - start_m) / cell_m)
     stations = np.linspace(start_m, reach, steps + 1)
@@ -282,15 +363,15 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
         z = slope * distance
         usable = ((r > distance + uncertainty_m)
                   & (distance * slant_factor <= reach)
-                  & (np.abs(z) <= high + dz))
+                  & (z>=floor-dz) & (z<=ceiling+dz))
         if usable.sum() < subdivisions * layers:
             break
         azimuths = a[usable]
         col = (azimuths * subdivisions).astype(int) % columns
         heights = z[usable]
-        row = np.clip(np.floor((heights + high) / dz).astype(int) + 1, 1, interior)
-        row[heights <= -high] = 0
-        row[heights >= high] = layers - 1
+        row = np.clip(np.floor((heights - floor) / dz).astype(int) + 1, 1, interior)
+        row[heights <= floor] = 0
+        row[heights >= ceiling] = layers - 1
         active &= _spacing(heights,azimuths,col,row,subdivisions,layers,distance,cell_m)
         if not active.any():
             break
@@ -303,4 +384,4 @@ def evidence(cloud: Cloud, *, roll, pitch, now, max_m, half_height_m,
         if distance > start_m:
             supported[active] = distance
     return Evidence(tuple(map(float, supported)), nearest,
-                    int(np.count_nonzero(supported)), hits, echoes, midpoint, review)
+                    int(np.count_nonzero(supported)), hits, echoes, midpoint, review, g)

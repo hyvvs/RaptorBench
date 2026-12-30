@@ -9,9 +9,11 @@ import time
 
 
 if __package__:
+    from . import local_guidance, route_recovery
     from .approach_watch import ApproachWatch
     from .integrated_session import NoSurveyCoverage
 else:
+    import local_guidance, route_recovery
     from approach_watch import ApproachWatch
     from integrated_session import NoSurveyCoverage
 
@@ -120,6 +122,15 @@ class Sortie:
                 # PX4 still owns the stable hold. Use the reviewed mission
                 # recovery without issuing any survey guidance.
                 return self.return_to_site("Survey skipped due to missing Livox coverage at hold")
+            except local_guidance.NoLocalRoute as exc:
+                # Never turn a transition, override or generic planner error
+                # into a recovery request. No stale guidance is repeated.
+                active = entry is not None
+                if active and not p.confirmed():
+                    raise
+                if not active and (channel.active or not p.at_anchor()):
+                    raise
+                return self.blocked_route(exc, active)
             if cmd is None:
                 continue
             if p.confirmed():
@@ -132,6 +143,9 @@ class Sortie:
                 left=budget.get("survey_budget_s")
                 if left is not None:
                     bird+=f" · Energy budget {int(left)} s"
+                vertical = getattr(self.driver.planner,"feedback",{}).get("vertical_action")
+                if vertical:
+                    bird+=f" · {vertical} to {cmd.altitude:.1f} m AMSL"
                 if cmd.state=="LOST":
                     bird+=" · Visual lost, screening last position"
                 r.status = f"{cmd.state} · {cmd.eas:.1f} m/s EAS{bird} · Returning in {remaining} s"
@@ -143,10 +157,25 @@ class Sortie:
             elif entry is None:
                 r.status = "PX4 survey hold · Checking live guidance, RC and mode availability."
 
-    def return_to_site(self,reason):
+    def blocked_route(self, failure, active):
+        p, r, channel = self.pilot, self.run, self.channel
+        route_recovery.screen(self.driver.planner, p.plan, failure)
+        def recheck():
+            r._guard()
+            channel.poll()
+            if channel.active != active or (active and not p.confirmed()):
+                raise ValueError("Survey authority changed before automatic Return.")
+            latest = p.snapshot(channel.mode_id, active)
+            raw = r.scanner.snapshot()
+            camera = r.camera.snapshot()
+            route_recovery.recheck(failure, p, latest, camera, raw, time.monotonic())
+        where = "during survey" if active else "at hold"
+        return self.return_to_site("No local route " + where, recheck)
+
+    def return_to_site(self,reason,guard=None):
         p, r = self.pilot, self.run
         r.can_finish.clear()
-        p.recover(self.inputs)
+        p.recover(self.inputs if guard is None else guard)
         start = time.monotonic()
         r.status = "Return requested. Waiting for PX4 confirmation."
         self.event(phase="RETURN REQUESTED",reason=reason,energy=getattr(getattr(p,"budget",None),"report",None))

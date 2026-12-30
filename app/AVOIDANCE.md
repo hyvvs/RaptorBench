@@ -1,6 +1,6 @@
 # Local avoidance during integrated survey
 
-[Integrated survey](INTEGRATED.md) plans a fresh, short path on each new scanner sweep. It checks room for a horizontal turn inside the fence and samples the protected height band along the path. This feature is only active during external survey guidance. PX4 controls departure and recovery on the prepared mission.
+[Integrated survey](INTEGRATED.md) plans a fresh, short path on each new scanner sweep. It checks room for a turn inside the fence and samples the full height interval the aircraft might occupy during a climb, descent or level manoeuvre. This feature is only active during external survey guidance. PX4 controls departure and recovery on the prepared mission.
 
 ## What's checked
 
@@ -9,9 +9,16 @@
 - [Motion screening](avoidance_motion.py) places those returns in a common map using the estimated sweep midpoint, pose history and configured position error. Only mutually closest, distinguishable observations form a series. At least four observations across at least 0.25 seconds must show displacement exceeding endpoint errors and a consistent straight-line trend.
 - A stationary object can start moving. If the full series fails that motion check, the tracker tests shorter uninterrupted sequences ending at the latest observation. The same minimum time, sample count, displacement and consistency checks apply. The previous projection remains until expiry when a new direction emerges from a shorter sequence.
 - A projected region covers the straight-line movement from the latest observation through the estimated response and path travel time. The projection allows for a reduction toward the lower airspeed. It widens with elapsed time according to endpoint errors. A lost or ambiguous series retains its last projection until that forecast expires. All recorded static contacts remain in the map.
-- [Guidance](local_guidance.py) tests the desired turn, previous course and a grid of alternatives. If none pass, it tries the angles in between. Each candidate has the same clearance checks. The model tests immediate, half-delay and full-delay turns. If the desired turn intersects a projected contact, the log can report **Projected moving contact**. Guidance stops if no candidate qualifies.
+- [Guidance](local_guidance.py) tests the desired turn, previous course and a grid of alternatives. If none pass, it tries the angles in between. Each candidate has the same clearance checks. The model tests immediate, half-delay and full-delay turns. If the desired turn intersects a projected contact, the log can report **Projected moving contact**. If no candidate qualifies, this sweep produces no command. A separate [automatic recovery decision](ROUTE_RECOVERY.md) can end the survey and request Return.
 - When the preferred path is blocked, the alternative score favours leaving an extra map cell plus measurement uncertainty beside recorded contacts. This is a preference among already feasible turns. It does not change the required margin or force a turn through a blocked sector. A later sweep may still leave no route.
 - The bird velocity estimate gives less weight to imprecise measurements. A damped curve tangent can respond to turns and dives when a curve fitted to earlier observations predicts two held-out fixes better than the straight path. Both velocity estimates must pass separation screening. A lost observation stops steering from that sighting. The planner retains an expanding exclusion around uncertain prior locations and can request takeover when separation remains unresolved.
+
+## How a change of height works
+
+1. [Scan processing](horizon_scan.py) retains levelled returns, including points above and below the present band. [The height map](vertical_guidance.py) combines all returns in each horizontal cell into one persistent interval. Position error and timing enlarge the occupied space. Tagged or out-of-range points can block the whole column. Missing data cannot erase a contact.
+2. An obstacle below the aircraft can trigger a climb. An overhead obstacle can trigger descent. A point at aircraft height, conflicting directions or insufficient altitude reserve leaves the lateral checks in charge. The controller does not guess the height of a wall. It limits altitude movement at each step and leaves room for movement between sweeps during normal tracking.
+3. Every supported sector must have sampled rays across the interval spanning the scan origin, the current and previous commanded heights, measured height and the short projection of the measured climb rate. The scanner adds the protected half-height and measurement uncertainty. Missing support can lead to a checked hold or rejection. A requested altitude does not prove clearance. Until the measured and projected interval clears the obstacle the aircraft also needs a lateral route around it.
+4. The horizontal fence, turn response, motion projections, exit space and bird separation checks remain active. No speed increase is requested during a vertical diversion. Guidance records `vertical_action`, `vertical_goal_amsl_m` and `screened_sectors` in the feedback for each sent request. The goal can take several steps to reach.
 
 ## Review a session
 
@@ -19,7 +26,7 @@ Open **Analysis → Environment review**. The [scanner review](SCANNER.md#review
 
 ## Remaining limits
 
-The controller does not attempt to fly over or under an obstacle. A return at any height can restrict horizontal travel. The scanner supplies evidence within a single band, with no validated trajectory model for climbing outside it. A clear-looking sky may yield insufficient returns for any route. The inner region needs an independent site survey.
+The controller checks a bounded, sampled interval on each sweep. It has no proof of the complete shape of a surface or of future aircraft response. It cannot commit to a climb through unknown space. The return guard conservatively treats remembered contacts as occupying every altitude. A clear-looking sky may yield insufficient returns for any route. The inner region needs an independent site survey.
 
 Motion screening adds exclusions only. A 5° bin can hide a second contact. Echoes can switch between parts of an object, fail to match, or move too little to distinguish from uncertainty. Rapid acceleration, abrupt turns, wires and occlusions can escape this model. Conservative forecasts can also block otherwise clear paths. There is one attitude per sweep. Validate the timing and error allowance with the actual installation, including motion distortion, sensor mounting and position uncertainty. The projection cannot establish an all-direction collision-avoidance capability.
 
