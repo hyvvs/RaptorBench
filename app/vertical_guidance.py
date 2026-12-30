@@ -18,6 +18,10 @@ class VerticalMap:
     return-to-base map and motion veto never discount contacts by height.
     """
 
+    # The SIH sensitivity experiment can opt into this tighter bound.
+    # The field application retains the published 5.5 geometry.
+    refine_lead = False
+
     def __init__(self, limits):
         self.l = limits
         self.columns = {}
@@ -91,10 +95,21 @@ class VerticalMap:
             return None
         return key,sign,goal
 
-    def _contacts(self,p,bottom,top):
+    def _contacts(self,p,bottom,top,course=None):
         l = self.l
         self.refined = 0
         near = []
+        # Every candidate hull includes the entire unturned response
+        # segment of length l.lead. Never change which points it covers.
+        if self.refine_lead and course is not None:
+            s,c=math.sin(course),math.cos(course)
+            def clearance(x,y):
+                a,b=x-p.east,y-p.north
+                along=max(0.,min(l.lead,a*s+b*c))
+                return math.hypot(a-along*s,b-along*c)
+        else:
+            def clearance(x,y):
+                return math.hypot(x-p.east,y-p.north)
         for key,(lo,hi,r) in self.columns.items():
             x,y = key[0]*l.cell_m,key[1]*l.cell_m
             d = math.hypot(x-p.east,y-p.north)
@@ -106,14 +121,14 @@ class VerticalMap:
             # endpoints in the same column. Only replace the quantization
             # term. Keep the largest sensor and time uncertainty ever seen.
             # Untrusted returns still veto the full column at every height.
-            if (d<=l.margin_m+r+.012 and math.isfinite(lo) and math.isfinite(hi)
+            if (clearance(x,y)<=l.margin_m+r+.012 and math.isfinite(lo) and math.isfinite(hi)
                     and key in self.extents and not self.flat):
                 west,south,neg_east,neg_north = self.extents[key]
                 cx,cy = (west-neg_east)/2,(south-neg_north)/2
                 half_diagonal = math.hypot(west+neg_east,south+neg_north)/2
                 padding = max(l.uncertainty_m,r-l.cell_m/math.sqrt(2))
                 radius = half_diagonal+padding+1.e-6
-                if radius<r and math.hypot(cx-p.east,cy-p.north)>l.margin_m+radius+.012:
+                if radius<r and clearance(cx,cy)>l.margin_m+radius+.012:
                     x,y,r = cx,cy,radius
                     self.refined += 1
             near.append((x,y,r))
@@ -163,7 +178,7 @@ class VerticalMap:
             if bottom<l.low_amsl+l.half_height_m or top>l.high_amsl-l.half_height_m:
                 raise ValueError("Response leaves the screened altitude band.")
             band = horizon_scan.layer(scan,float(bottom-at.alt),float(top-at.alt))
-            return band,self._contacts(p,bottom,top)
+            return band,self._contacts(p,bottom,top,course)
         band,contacts = screen(alt)
         hold = max(lower,min(upper,p.alt))
         if not band.known and abs(hold-alt)>1e-6:

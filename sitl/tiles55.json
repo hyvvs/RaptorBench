@@ -1,0 +1,88 @@
+{
+  "behaviour": {
+    "circle": 11,
+    "dive": 11,
+    "flap": 11,
+    "flock": 11,
+    "glide": 16,
+    "migrate": 11,
+    "perch": 17,
+    "soar": 12
+  },
+  "challenge": {
+    "branches": 13,
+    "clear": 12,
+    "crossing": 14,
+    "dropout": 11,
+    "latency": 12,
+    "passing": 11,
+    "single": 14,
+    "small": 13
+  },
+  "contrast_baseline": {
+    "detections": 10261,
+    "false_detections": 8123,
+    "frames": 2372,
+    "identity_switches": 0,
+    "linked_transitions": 206,
+    "matched": 2138,
+    "misses": 1530,
+    "objects": 3668,
+    "precision": 0.208362,
+    "recall": 0.582879
+  },
+  "contrast_baseline_stereo": {
+    "estimates": 277,
+    "mae_m": 0.4221
+  },
+  "delayed": 22,
+  "detector_passes_per_frame": 5,
+  "dropped": 28,
+  "environment": {
+    "cliffs": 12,
+    "fields": 13,
+    "forest": 12,
+    "hills": 12,
+    "rocks": 13,
+    "rural": 13,
+    "valley": 13,
+    "wetlands": 12
+  },
+  "geometry": "synthetic path",
+  "label": "bird",
+  "missing_views": [],
+  "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "reference_crop_stereo": {
+    "estimates": 3427,
+    "mae_m": 0.5038
+  },
+  "rendered": 2372,
+  "requested": 2400,
+  "scenes": 100,
+  "weather": {
+    "clear": 13,
+    "dusk": 12,
+    "fog": 12,
+    "glare": 13,
+    "overcast": 13,
+    "rain": 12,
+    "sun": 13,
+    "vibration": 12
+  },
+  "yolo": {
+    "detections": 1286,
+    "false_detections": 16,
+    "frames": 2372,
+    "identity_switches": 0,
+    "linked_transitions": 239,
+    "matched": 1270,
+    "misses": 2398,
+    "objects": 3668,
+    "precision": 0.987558,
+    "recall": 0.346238
+  },
+  "yolo_stereo": {
+    "estimates": 422,
+    "mae_m": 0.3303
+  }
+}

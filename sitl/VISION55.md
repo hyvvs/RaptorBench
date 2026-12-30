@@ -86,3 +86,15 @@ For example, the following file marks one positive frame and one confirmed empty
 ```
 
 Unlabelled frames break identity comparisons and never become negative examples. For a custom species detector, the independent labels should use that model's exact class names. The general box metrics count any annotated bird. The selected-label precision and recall additionally require the correct class. These metrics require independent annotations of every relevant bird in each scored frame. Use held-out sites, days and individuals where possible. Without a reference file, only timing, file fingerprints, detection and stereo estimate counts are available. No recording or checkpoint needs to leave the machine.
+
+## Small birds in a wide frame
+
+Use `--tiles` with `vision55.py --clip` or `replay55.py` to test an optional second method on recordings. It evaluates the whole frame and four overlapping 60% crops using the same model. It discards boxes touching the internal crop edges, translates the remaining boxes back to the full frame and removes overlaps above the configured 0.45 IoU threshold. It has no access to the true location for cropping. Each frame costs five detector calls. In this mode the inference counter in the underlying audit is the number of frame-level calls. Multiply by `detector_passes_per_frame` for model passes.
+
+The [whole-frame results](scenes55.json) and [tiled results](tiles55.json) used the same 100 rendered sequences, 24 requested frames each, generic YOLO11n bird label and 640-pixel inference setting. All 100 pairs had the same stereo frame hashes. There were 2,372 rendered and 28 dropped frames. Of 3,668 synthetic bird instances, the ordinary method matched 586 and produced six false detections. Five passes matched 1,270 and produced 16 false detections. Recall rose from 16.0% to 34.6%. The median of sequence-level mean inference times rose from 320 to 1,445 ms on a heavily loaded CPU running PX4 experiments. The runs were sequential under changing load. These times are unsuitable for estimating flight-computer performance.
+
+```bash
+python3 sitl/replay55.py "$OUT/tiles" --model /trusted/yolo11n.pt --frames 24 --tiles
+```
+
+This comparison describes drawn silhouettes and their synthetic backgrounds. More detections on them do not validate field recall. Score independent annotated recordings and inspect switches and false positives before interpreting a sequence as one bird.

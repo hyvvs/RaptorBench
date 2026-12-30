@@ -6,6 +6,22 @@ This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airpla
 
 See the [900-case schedule, instructions, checks and limits](CAMPAIGN55.md). The default campaign runner now writes 5.5 records. To reproduce an older binary exactly, use its original revision.
 
+### Regression comparison
+
+[45-case matrix](wind55.svg) · [Flight audit](wind55.json) · [Airspeed audit](speed55.json) · [Independent Livox replays](lidar55.jsonl)
+
+The first 45 cases produced **38 passes and 39 confirmed landings**. This compares with 44 passes in 5.4. The new build requested 4× pacing under concurrent load. The earlier series requested 1.25×. Ground-state transitions and telemetry timing can vary with CPU load, so a change in score cannot be assigned solely to the planner.
+
+| Check | 5.5 measurement | Scope |
+| --- | ---: | --- |
+| Minimum logged calibrated airspeed | 9.365 m/s | 36,486 readings from the 38 successful surveys |
+| Mean of flight-level absolute distance errors | 3.023 m | The 26 passing flights with synthetic sightings |
+| Mean contact / final stop error | 1.906 / 6.923 m | 38 passing flights |
+| Largest contact / final stop error | 3.546 / 9.512 m | 38 passing flights |
+| Mean slide | 8.002 m | 39 available landing measurements |
+
+Case 7 landed after clearing the test post, but its lateral displacement fell short of the 0.25 m proof threshold. Cases 22, 39 and 40 stopped at the takeoff mode check. Case 30 exceeded the telemetry settling deadline and case 33 lacked a fresh position. In case 34, the planner could not verify a route and an unresolved observation blocked Return. The earlier study did not repeat under identical conditions. The lower distance error on the passing subset cannot establish a general tracking improvement.
+
 ## Flight tests in 5.4
 
 [Flight controller test plan](TEST_PLAN.md) · [Reproduce the campaign](#repeat-the-wind-campaign) · [PX4 build](../px4/README.md#build-the-landing-comparison) · [Hardware checks](../FIELD_VALIDATION.md)

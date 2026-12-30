@@ -14,6 +14,7 @@ def measure(rows,goal,tolerance=5.):
             (not number(goal) or goal<=0)):
         raise ValueError('Enter a positive distance goal and review tolerance.')
     visible=follow=near=inside=unknown=longest=run=0.
+    shortfall=lag=0.
     previous=None
     for row in rows:
         t=row['t']
@@ -25,10 +26,21 @@ def measure(rows,goal,tolerance=5.):
         tracking=seen and row['state']=='FOLLOW'
         close=tracking and goal is not None and abs(d-goal)<=tolerance
         whole=close and number(error) and error>=0 and abs(d-goal)+error<=tolerance
+        # A diagnostic, not a finding of motor saturation. Require a
+        # whole unbroken two seconds before counting an episode.
+        requested,actual=row.get('requested'),row.get('actual')
+        behind=(tracking and goal is not None and d>goal+tolerance and number(requested)
+                and number(actual) and requested-actual>=2.)
         if previous:
-            pt,was,tracked,matched,covered=previous
+            pt,was,tracked,matched,covered,slow=previous
             dt=t-pt
-            if dt>=.25:
+            if dt<.25-1e-9 and slow and behind:
+                lag+=dt
+            else:
+                if lag>=2.-1e-8:
+                    shortfall+=lag
+                lag=0.
+            if dt>=.25-1e-9:
                 unknown+=dt
                 run=0.
             else:
@@ -39,11 +51,14 @@ def measure(rows,goal,tolerance=5.):
                 if run:
                     inside+=dt
                     longest=max(longest,run)
-        previous=(t,seen,tracking,close,whole)
+        previous=(t,seen,tracking,close,whole,behind)
+    if lag>=2.-1e-8:
+        shortfall+=lag
     def rounded(seconds):
         return round(seconds,4)
     return dict(span_s=rounded(rows[-1]['t']-rows[0]['t']) if rows else 0.,
                 visible_s=rounded(visible),follow_s=rounded(follow),unknown_gap_s=rounded(unknown),
+                speed_shortfall_s=rounded(shortfall) if goal is not None else None,
                 tolerance_m=tolerance,within_s=rounded(near) if goal is not None else None,
                 supported_s=rounded(inside) if goal is not None else None,
                 longest_s=rounded(longest) if goal is not None else None)

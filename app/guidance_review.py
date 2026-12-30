@@ -120,7 +120,8 @@ def render(rows,goal,synthetic=False,tolerance=5.):
         return 'Unavailable' if value is None else f'{value:.1f} s'
     cells=[('Range available','visible_s'),('Following','follow_s'),('Estimate in band','within_s'),
            ('Whole interval in band','supported_s'),('Longest continuous interval in band','longest_s'),
-           ('Excluded timing gaps','unknown_gap_s')]
+           ('Excluded timing gaps','unknown_gap_s'),
+           ('Sustained speed shortfall','speed_shortfall_s')]
     intervals=''.join(f'<div>{label}<strong>{seconds(k)}</strong></div>' for label,k in cells)
 
     first=rows[0]['t']
@@ -169,7 +170,7 @@ Band times require following. The stricter measure also requires both reported u
 to fit in the band. Without uncertainty data that time stays at zero. Review footage separately for identity and behaviour.</p></section>
 <section><h2>Equivalent airspeed · m/s</h2>
 {plot(rows,[('requested','#7d49a5','Requested'),('actual','#147361','Reported by aircraft')])}
-<p>Measured airspeed can lag a request. This chart excludes the launch, return and landing phases.</p></section>
+<p>Measured airspeed can lag a request. The shortfall counter includes follow periods of at least two continuous seconds with the bird beyond the review band and reported airspeed at least 2 m/s below the request. It cannot diagnose the cause. This chart excludes the launch, return and landing phases.</p></section>
 <section><h2>Height change · metres</h2>
 <strong>{actions['CLIMB']} climb · {actions['DESCEND']} descent · {actions['HOLD']} hold requests for avoidance</strong>
 {plot(rows,[('requested_height','#7d49a5','Requested'),('height','#147361','Reported by aircraft')])}

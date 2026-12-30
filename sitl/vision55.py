@@ -562,16 +562,23 @@ def main():
     parser.add_argument('--calibration',type=Path, help='Side-by-side clip calibration JSON')
     parser.add_argument('--trusted-weights',type=Path, help='Trusted local .pt checkpoint, can execute code')
     parser.add_argument('--label',default='bird')
+    parser.add_argument('--tiles',action='store_true',help='Whole image plus four overlapping crops')
     args=parser.parse_args()
     if args.clip and (args.save or not args.trusted_weights):
         parser.error('Clip replay requires --trusted-weights and cannot use --save.')
     if not args.clip and (args.annotations or args.calibration):
         parser.error('Use independent references and calibration with --clip.')
     model = load_model(args.trusted_weights,args.label) if args.trusted_weights else None
+    if args.tiles:
+        if model is None:
+            parser.error('Tile inference requires local --trusted-weights')
+        from tiles55 import TiledDetector
+        model=TiledDetector(model)
     if args.clip:
         result = audit_clip(args.clip,model,args.frames,args.annotations,args.calibration)
     else:
         result = audit(args.seed or 0,12 if args.frames is None else args.frames,model,save=args.save)
+    result['detector_passes_per_frame']=5 if args.tiles else 1 if model is not None else 0
     print(json.dumps(result, indent=2, allow_nan=False))
 
 

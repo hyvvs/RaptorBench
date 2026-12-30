@@ -44,11 +44,15 @@ def main():
     parser.add_argument('output',type=Path)
     parser.add_argument('--model',type=Path,required=True,help='Trusted local checkpoint with a bird class')
     parser.add_argument('--label',default='bird')
+    parser.add_argument('--tiles',action='store_true',help='Whole frame plus four overlapping image regions')
     parser.add_argument('--sweep',type=Path,help='Read captured PX4 view geometry instead of the behaviour clips')
     parser.add_argument('--frames',type=int,default=12)
     args=parser.parse_args()
     args.output.mkdir(exist_ok=True)
     model=vision55.load_model(str(args.model.resolve()),args.label)
+    if args.tiles:
+        from tiles55 import TiledDetector
+        model=TiledDetector(model)
     rows=[]
     missing=[]
     for c in manifest():
@@ -71,12 +75,13 @@ def main():
                 raise ValueError('Camera inputs changed')
             samples=json.loads(views.read_text())
         result=vision55.audit(c['seed'],args.frames,model,samples)
-        result.update(case_id=c['id'],views_sha256=view_hash)
+        result.update(case_id=c['id'],views_sha256=view_hash,
+                      detector_passes_per_frame=5 if args.tiles else 1)
         write(args.output/(key+'.json'),result)
         rows.append(result)
         if len(rows)%10==0:
             print(len(rows),key,flush=True)
-    summary=dict(combine(rows),missing_views=missing,
+    summary=dict(combine(rows),missing_views=missing,detector_passes_per_frame=5 if args.tiles else 1,
                  geometry='PX4 samples' if args.sweep else 'synthetic path')
     write(args.output/'summary.json',summary)
     print(summary['yolo'])

@@ -68,6 +68,26 @@ class Vertical(unittest.TestCase):
                 self.planner.step(p,obs,camera(),100.)
             self.assertEqual(self.planner.vertical.refined,0)
 
+    def test_segment_refinement_is_opt_in_and_conservative(self):
+        obs=self.evidence((8.,-7.25,0.))
+        p=pose(t=obs.midpoint,east=0.,north=0.,eas=12.,north_mps=12.)
+        m=self.planner.vertical
+        m._remember(obs,p,self.planner.contacts)
+        points,r=m._contacts(p,100.,100.,0.)
+        self.assertEqual(m.refined,0)
+        self.assertEqual(points[0].x,6.)
+        m.refine_lead=True
+        points,r=m._contacts(p,100.,100.,0.)
+        self.assertEqual(m.refined,1)
+        self.assertAlmostEqual(points[0].x,7.25)
+        self.assertGreaterEqual(r[0],self.l.uncertainty_m)
+        m._contacts(p,100.,100.,-1.6)
+        self.assertEqual(m.refined,0)
+        # A previous real endpoint on the segment cannot be refined away.
+        m._remember(self.evidence((8.,-.1,0.)),p,self.planner.contacts)
+        points,r=m._contacts(p,100.,100.,0.)
+        self.assertTrue(any(abs(point.x)<=radius for point,radius in zip(points,r)))
+
     def test_climb_and_keep_a_lateral_alternative(self):
         cmd=self.step(self.evidence((32.,0.,-4.5)))
         self.assertEqual(self.planner.feedback["vertical_action"],"CLIMB")

@@ -67,3 +67,13 @@ python3 sitl/parts55.py --html "$OUT/parts.html"
 ```
 
 **What remains physical** is detailed in the [field checklist](../FIELD_VALIDATION.md). Flight results on this generic model cannot specify the finished aircraft, prove silent operation, establish wildlife response or validate an unsupervised field mission.
+
+### Comparing grid effects separately
+
+The [optional sensitivity test](sensitivity55.py) reruns a camera case with and without a more precise bound for an occupied grid cell intersecting the straight response segment common to all tested paths. Both versions use all stored endpoints, uncertainty, time padding, route checks and height vetoes. Field operation and the original campaign keep the default geometry. The [six additional flights](sensitivity55.json) all passed, and none used the new refinement. The original failure in case 246 was not reproduced. These extra flights establish no improvement and are excluded from the campaign total.
+
+```bash
+python3 sitl/sensitivity55.py "$OUT/response" --build "$BUILD" --instance 61 --ids 246 --repeat 3
+```
+
+The review also counts sustained airspeed shortfalls. A period qualifies when a tracked bird is beyond the upper review band and the airplane reports at least 2 m/s less airspeed than requested throughout two or more continuous seconds of following. It is an indicator of a possible performance limitation, not an estimate of motor output. In weather case 46, 22.48 of 25.14 follow seconds qualified. The 23.03 m mean absolute distance error makes this a poor study interval even though it passed the flight checks.

@@ -30,6 +30,16 @@ class Review(unittest.TestCase):
         self.assertEqual(result['visible_s'],.1)
         self.assertEqual(result['follow_s'],0.)
 
+    def test_persistent_speed_shortfall(self):
+        rows=[dict(at(i/10,65.),requested=17.,actual=14.) for i in range(24)]
+        self.assertEqual(o.measure(rows,55.)['speed_shortfall_s'],2.3)
+        rows[10]['weak']=True
+        self.assertEqual(o.measure(rows,55.)['speed_shortfall_s'],0.)
+        rows[10]['weak']=False
+        self.assertEqual(o.measure(rows,55.,11.)['speed_shortfall_s'],0.)
+        rows[11]['actual']=None
+        self.assertEqual(o.measure(rows,55.)['speed_shortfall_s'],0.)
+
     def test_missing_evidence(self):
         rows=[at(0),at(.14,err=None)]
         self.assertEqual(o.measure(rows,55.)['supported_s'],0.)
