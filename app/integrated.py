@@ -127,9 +127,16 @@ def _checked_camera(reviewed, path, desired, minimum, selection=None):
 
 def _site(raw, fence, limits, *, hand=False):
     profile = _hand_launch() if hand else _runway()
+    options = {}
+    if hand:
+        raw = dict(raw)
+        terrain = raw.pop("terrain_glide",False)
+        if type(terrain) is not bool:
+            raise ValueError("Check the terrain-relative glide selection.")
+        options["terrain_glide"] = terrain
     if set(raw)!={k for k,_ in profile.FIELDS}:
         raise ValueError("Enter the tested launch and landing parameters for this mode.")
-    site = profile.Site(**{k:_number(raw[k],title) for k,title in profile.FIELDS})
+    site = profile.Site(**{k:_number(raw[k],title) for k,title in profile.FIELDS},**options)
     site.check(limits)
     plan = profile.load(fence,field_area.load_area(fence),limits,site)
     return site,plan
@@ -214,6 +221,7 @@ def main():
     numeric = {k:tk.StringVar() for k,_ in fields}
     site = {k:tk.StringVar() for k,_ in site_fields}
     hand_site = {k:tk.StringVar() for k,_ in hand_fields}
+    terrain_glide = tk.BooleanVar(value=False)
     values = {k:tk.StringVar() for k in station_preset.FIELDS}
     values["topic"].set("/livox/lidar")
     area = tk.StringVar(value="No study plan selected")
@@ -281,6 +289,19 @@ def main():
     def by_hand():
         return mode.get()=="hand"
 
+    def site_values(hand):
+        if hand:
+            return current(hand_site) | {"terrain_glide":terrain_glide.get()}
+        return current(site)
+
+    def site_approval():
+        if not by_hand():
+            return runway_text
+        if terrain_glide.get():
+            return ("The launch, landing patch and go-around are clear. I verified level ground and "
+                    "reliable height measurements above it along the full final approach.")
+        return hand_text
+
     def reset_approvals(*_):
         trust.set(False)
         surveyed.set(False)
@@ -289,6 +310,7 @@ def main():
 
     def changed(*_):
         reset_approvals()
+        site_check.configure(text=site_approval())
         duration = numeric["duration_s"].get() or "—"
         port = values["port"].get() or "No PX4 port"
         plan = Path(values["fence"].get()).name or "No plan"
@@ -323,6 +345,7 @@ def main():
                 camera=cfg
             elif key=="fence":
                 description=field_area.load_area(path).describe()
+                terrain_glide.set(False)
                 area.set(description)
             files.update(pins)
             values[key].set(str(path))
@@ -351,9 +374,14 @@ def main():
             path=values["fence"].get()
             if not path or files.get("fence")!=station_preset.fingerprint(path):
                 raise ValueError("Select the current QGroundControl plan on Field.")
-            _,plan=_site(current(hand_site if hand else site),path,
+            _,plan=_site(site_values(hand),path,
                          read_limits(current(numeric)),hand=hand)
-            messagebox.showinfo("Local plan check",plan.report,parent=root)
+            report=plan.report
+            if hand:
+                expected=2 if terrain_glide.get() else 1
+                report+=(f"\n\nRequired PX4 settings are FW_LND_USETER = {expected} and FW_LND_ABORT = 3. "
+                         "This local check does not connect to PX4. Start checks both values without changing them.")
+            messagebox.showinfo("Local plan check",report,parent=root)
         except Exception as exc:
             warn(exc)
 
@@ -367,7 +395,7 @@ def main():
             else:
                 import site_builder
             choice=site_builder.show(root,source=values["fence"].get(),
-                                     limits=current(numeric),site=current(hand_site))
+                                     limits=current(numeric),site=site_values(True))
             if choice is None or session is not None or busy:
                 return
             path,draft=choice
@@ -378,8 +406,9 @@ def main():
             files["fence"]=fingerprint
             values["fence"].set(str(path))
             for group,data in ((numeric,draft.settings.limits),(hand_site,draft.settings.field)):
-                for key,value in asdict(data).items():
-                    group[key].set(str(value))
+                for key,var in group.items():
+                    var.set(str(getattr(data,key)))
+            terrain_glide.set(draft.settings.field.terrain_glide)
             area.set(draft.area.describe())
             change_mode()
             status.set("New local plan selected. Pilot mode selected. Review and upload separately in QGroundControl.")
@@ -420,7 +449,7 @@ def main():
                 if not automatic() and runway_values and hand_values:
                     raise ValueError("Choose Hand + belly or Automatic runway to save its settings.")
                 hand=by_hand() or (not automatic() and hand_values)
-                chosen=current(hand_site if hand else site) if automatic() or hand_values or runway_values else None
+                chosen=site_values(hand) if automatic() or hand_values or runway_values else None
                 args,parameters=_inputs(camera,v,current(numeric),bird,files,
                                         chosen,hand=hand)
                 path=filedialog.asksaveasfilename(defaultextension=".json",**opts)
@@ -446,6 +475,7 @@ def main():
                                (hand_site,asdict(saved.field) if saved.field else {})):
                 for key,var in group.items():
                     var.set(str(data.get(key,"")))
+            terrain_glide.set(saved.field.terrain_glide if saved.field else False)
             area.set(description)
             change_mode()
             tabs.select(field)
@@ -541,12 +571,18 @@ def main():
     label(hand_tab,"Hand launch and automatic belly landing",width=795,heading=True)
     label(hand_tab,"Planned home marks the hand-launch point. Survey the landing patch separately. Check the measured launch trigger, motor delay and automatic disarm time against PX4.",width=795)
     inputs(hand_tab,hand_fields,hand_site)
+    glide=ttk.Checkbutton(hand_tab,text="Use terrain-relative glide over a surveyed level final approach",
+                          variable=terrain_glide)
+    glide.pack(anchor="w",pady=(5,0))
+    locked.append(glide)
+    label(hand_tab,"PX4 must already have FW_LND_USETER = 2 when checked or 1 for flare only when unchecked. "
+          "Both require FW_LND_ABORT = 3. Raptor Bench reads these settings without changing them.",width=795)
     tools=ttk.Frame(hand_tab)
     tools.pack(fill="x")
     button(tools,"Build hand-launch plan…",build_field,inline=True)
     button(tools,"Check local hand-launch plan",lambda:preview(True),inline=True)
 
-    for var in (*values.values(),*numeric.values(),*site.values(),*hand_site.values()):
+    for var in (*values.values(),*numeric.values(),*site.values(),*hand_site.values(),terrain_glide):
         var.trace_add("write",changed)
 
     banner=tk.Label(footer,textvariable=status,wraplength=834,anchor="w",justify="left",
@@ -597,7 +633,7 @@ def main():
         site_check.pack_forget()
         hand_check.pack_forget()
         if automatic():
-            site_check.configure(text=hand_text if by_hand() else runway_text)
+            site_check.configure(text=site_approval())
             site_check.pack(fill="x",pady=2)
             if by_hand():
                 instructions.set("Start arms PX4 for hand-launch detection after checks. Acceleration can start the motor. The survey and belly landing are automatic.")
@@ -619,7 +655,7 @@ def main():
             return
         job=None
         try:
-            params=current(hand_site if by_hand() else site) if automatic() else None
+            params=site_values(by_hand()) if automatic() else None
             job=create_session(camera,current(values),current(numeric),selection=picker.selection(),
                                files=files,trusted=trust.get(),surveyed=surveyed.get(),
                                automatic=params,hand=by_hand(),launch_ready=launch_ready.get(),

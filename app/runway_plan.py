@@ -233,13 +233,13 @@ def _match(items, expected):
     return tuple(compared)
 
 
-def _check_px4(params, area, home, limits, site, *, wheels=True):
+def _check_px4(params, area, home, limits, site, *, wheels=True, terrain_glide=False):
     for name, kind in PARAMS.items():
         v = params.get(name)
         if type(v) is not kind or not math.isfinite(v):
             raise ValueError(f"Missing, invalid or incorrectly typed PX4 parameter {name}.")
     for name, expected in (("RWTO_TKOFF", int(wheels)), ("FW_W_EN", int(wheels)), ("RTL_TYPE", 1),
-                           ("FW_LND_USETER", 1), ("FW_LND_ABORT", 3)):
+                           ("FW_LND_USETER", 2 if not wheels and terrain_glide else 1), ("FW_LND_ABORT", 3)):
         if params[name] != expected:
             raise ValueError(f"The selected launch profile requires {name} = {expected}.")
     if not 0 < params["COM_DISARM_LAND"] < site.recovery_timeout_s:

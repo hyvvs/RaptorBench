@@ -1,0 +1,395 @@
+{
+  "scope": "PX4 SIH. Radial errors from the same planned point. Precision applies to first contact.",
+  "trials": 12,
+  "by_scenario": {
+    "weak_track": 4,
+    "blocked_return": 4,
+    "vertical": 4
+  },
+  "missions_passed": 11,
+  "series_passed": false,
+  "mission_radius_m": 35.0,
+  "precision_m": 10.0,
+  "within_precision": 12,
+  "all_within_precision": true,
+  "contact": {
+    "mean_m": 2.319,
+    "median_m": 1.767,
+    "worst_m": 5.939,
+    "mean_offset_m_east_north": [
+      -1.214,
+      -0.095
+    ]
+  },
+  "stop": {
+    "mean_m": 7.845,
+    "median_m": 8.337,
+    "worst_m": 12.074,
+    "mean_offset_m_east_north": [
+      7.762,
+      -0.161
+    ]
+  },
+  "runs": [
+    {
+      "ulog_sha256": "94a839e09fc687dbbb8259db3fa8549a8198b8d474be18155003f0803a460dcf",
+      "scenario": "weak_track",
+      "mission_validation": "PASS",
+      "survey_s": 119.94,
+      "start_to_disarm_s": 224.89,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 6.741,
+        "down_mps": 1.079
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.1565,
+        "stop_within_1cm": false,
+        "deepest_below_plane_m": 0.1597
+      },
+      "slide_m": 8.0,
+      "run": 1,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -3.069,
+        -0.59
+      ],
+      "contact_error_m": 3.125,
+      "stop_offset_m_east_north": [
+        4.928,
+        -0.443
+      ],
+      "stop_error_m": 4.947
+    },
+    {
+      "ulog_sha256": "ce6838395dc63e1d11ce01de7ffd523be98261ffdc2497c565a6adcf9ccff790",
+      "scenario": "blocked_return",
+      "mission_validation": "PASS",
+      "survey_s": 45.045,
+      "start_to_disarm_s": 254.92,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 8.447,
+        "down_mps": 0.779
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0002,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0046
+      },
+      "slide_m": 10.29,
+      "run": 2,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -2.078,
+        -0.03
+      ],
+      "contact_error_m": 2.078,
+      "stop_offset_m_east_north": [
+        8.215,
+        0.159
+      ],
+      "stop_error_m": 8.216
+    },
+    {
+      "ulog_sha256": "7a8b3be1b25b697da36e8523fb9abeb272ee278707817a9758c5c7f18b521f57",
+      "scenario": "vertical",
+      "mission_validation": "PASS",
+      "survey_s": 119.93,
+      "start_to_disarm_s": 220.365,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 6.485,
+        "down_mps": 1.089
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0229,
+        "stop_within_1cm": false,
+        "deepest_below_plane_m": 0.0262
+      },
+      "slide_m": 7.92,
+      "run": 3,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -5.81,
+        -1.232
+      ],
+      "contact_error_m": 5.939,
+      "stop_offset_m_east_north": [
+        2.083,
+        -1.825
+      ],
+      "stop_error_m": 2.769
+    },
+    {
+      "ulog_sha256": "810515d34cb089abace7ac702d0a016317d4e86d8e7b34c6b3f529d1497190e6",
+      "scenario": "weak_track",
+      "mission_validation": "FAIL_OBSTACLE_COVERAGE",
+      "survey_s": 119.92,
+      "start_to_disarm_s": 237.11,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 8.36,
+        "down_mps": 0.733
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0001,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0049
+      },
+      "slide_m": 9.92,
+      "run": 4,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        0.711,
+        1.312
+      ],
+      "contact_error_m": 1.492,
+      "stop_offset_m_east_north": [
+        10.615,
+        0.765
+      ],
+      "stop_error_m": 10.642
+    },
+    {
+      "ulog_sha256": "3ee34ea8aae52954e19644af73afb275a92edec19ffcd259bf49c03f4b216952",
+      "scenario": "blocked_return",
+      "mission_validation": "PASS",
+      "survey_s": 44.98,
+      "start_to_disarm_s": 254.665,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 8.011,
+        "down_mps": 0.773
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0002,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0028
+      },
+      "slide_m": 9.53,
+      "run": 5,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -1.246,
+        0.262
+      ],
+      "contact_error_m": 1.273,
+      "stop_offset_m_east_north": [
+        8.283,
+        0.286
+      ],
+      "stop_error_m": 8.288
+    },
+    {
+      "ulog_sha256": "3e3fceaabe510e844bb792b3108c4d7a93c7152aa5aa8a4a8e84b1692b904124",
+      "scenario": "vertical",
+      "mission_validation": "PASS",
+      "survey_s": 119.97,
+      "start_to_disarm_s": 220.88,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 7.125,
+        "down_mps": 0.914
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0011,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0049
+      },
+      "slide_m": 8.1,
+      "run": 6,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        0.598,
+        -0.274
+      ],
+      "contact_error_m": 0.657,
+      "stop_offset_m_east_north": [
+        8.692,
+        -0.525
+      ],
+      "stop_error_m": 8.708
+    },
+    {
+      "ulog_sha256": "67d8ed4444766f753a5f0a643b60a3c77835cbc4e30cd39b4fd3e27f8350813d",
+      "scenario": "weak_track",
+      "mission_validation": "PASS",
+      "survey_s": 119.93,
+      "start_to_disarm_s": 222.765,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 8.044,
+        "down_mps": 0.784
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0019,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0064
+      },
+      "slide_m": 9.71,
+      "run": 7,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -1.443,
+        1.383
+      ],
+      "contact_error_m": 1.999,
+      "stop_offset_m_east_north": [
+        8.268,
+        1.403
+      ],
+      "stop_error_m": 8.386
+    },
+    {
+      "ulog_sha256": "0d89f5736e36e960365827fd2cea3938feabade251b71dd094f96e4abbff29a9",
+      "scenario": "blocked_return",
+      "mission_validation": "PASS",
+      "survey_s": 44.98,
+      "start_to_disarm_s": 256.355,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 7.628,
+        "down_mps": 0.823
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0002,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0027
+      },
+      "slide_m": 9.37,
+      "run": 8,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -0.503,
+        -1.166
+      ],
+      "contact_error_m": 1.269,
+      "stop_offset_m_east_north": [
+        8.867,
+        -1.022
+      ],
+      "stop_error_m": 8.925
+    },
+    {
+      "ulog_sha256": "78ab1feee8bb49c8d9fdcfc4c154fdff2e52ee81ae7691d072ce31693262c537",
+      "scenario": "weak_track",
+      "mission_validation": "PASS",
+      "survey_s": 119.945,
+      "start_to_disarm_s": 223.105,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 7.018,
+        "down_mps": 0.843
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0259,
+        "stop_within_1cm": false,
+        "deepest_below_plane_m": 0.0296
+      },
+      "slide_m": 8.5,
+      "run": 9,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        1.472,
+        -0.436
+      ],
+      "contact_error_m": 1.535,
+      "stop_offset_m_east_north": [
+        9.97,
+        -0.362
+      ],
+      "stop_error_m": 9.977
+    },
+    {
+      "ulog_sha256": "8e134098077c5cbc15b79a52196c10873860a10661a8d0e2fdac2588bee8b224",
+      "scenario": "vertical",
+      "mission_validation": "PASS",
+      "survey_s": 119.965,
+      "start_to_disarm_s": 219.63,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 6.729,
+        "down_mps": 1.079
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0007,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0042
+      },
+      "slide_m": 7.81,
+      "run": 10,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -4.35,
+        0.661
+      ],
+      "contact_error_m": 4.4,
+      "stop_offset_m_east_north": [
+        3.426,
+        -0.043
+      ],
+      "stop_error_m": 3.426
+    },
+    {
+      "ulog_sha256": "693ad46050d5b39c92950ff899160fe6dbe1c24a18fdf80b202ddc4d5fc10439",
+      "scenario": "vertical",
+      "mission_validation": "PASS",
+      "survey_s": 119.955,
+      "start_to_disarm_s": 222.105,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 8.436,
+        "down_mps": 0.525
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0002,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0034
+      },
+      "slide_m": 9.55,
+      "run": 11,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        2.493,
+        -1.077
+      ],
+      "contact_error_m": 2.716,
+      "stop_offset_m_east_north": [
+        12.039,
+        -0.918
+      ],
+      "stop_error_m": 12.074
+    },
+    {
+      "ulog_sha256": "1ca3e4382f58a154e4b7d0bbf70f68d66630ef589b9671f2df8fa2a601f43ca5",
+      "scenario": "blocked_return",
+      "mission_validation": "PASS",
+      "survey_s": 45.02,
+      "start_to_disarm_s": 254.4,
+      "speed_before_contact": {
+        "height_m": 0.1,
+        "horizontal_mps": 7.494,
+        "down_mps": 0.85
+      },
+      "sih_plane": {
+        "stop_above_plane_m": -0.0026,
+        "stop_within_1cm": true,
+        "deepest_below_plane_m": 0.0066
+      },
+      "slide_m": 9.12,
+      "run": 12,
+      "within_precision": true,
+      "contact_offset_m_east_north": [
+        -1.343,
+        0.043
+      ],
+      "contact_error_m": 1.344,
+      "stop_offset_m_east_north": [
+        7.761,
+        0.589
+      ],
+      "stop_error_m": 7.783
+    }
+  ]
+}

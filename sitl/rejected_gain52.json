@@ -1,0 +1,116 @@
+[
+  {
+    "ulog_sha256": "85f0a5bb19c7fb6dbc0c7d90732457e55bc9e81e4b7132424a04c6f38c2b7aa9",
+    "scenario": "weak_track",
+    "touchdown": {
+      "first_ground_sample_us": 211225000,
+      "offset_m_east_north": [
+        -199.39,
+        0.28
+      ],
+      "radial_error_m": 199.39,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 7.53,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  },
+  {
+    "ulog_sha256": "9109f921cac308233118c459c945e20847b1ed2cdd8bd35edacdf42190c04074",
+    "scenario": "blocked_return",
+    "touchdown": {
+      "first_ground_sample_us": 229980000,
+      "offset_m_east_north": [
+        -336.89,
+        0.32
+      ],
+      "radial_error_m": 336.89,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 7.93,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  },
+  {
+    "ulog_sha256": "f46ec1f640065799ff3749dfa10ad753c971f221ce80a3923612bc59707093d4",
+    "scenario": "vertical",
+    "touchdown": {
+      "first_ground_sample_us": 195905000,
+      "offset_m_east_north": [
+        -340.04,
+        0.74
+      ],
+      "radial_error_m": 340.04,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 8.39,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  },
+  {
+    "ulog_sha256": "89fbf7a771d64abb9a8e8dd6aea80496b8d3a9389c0de9d7dc555ba9ed64e70a",
+    "scenario": "weak_track",
+    "touchdown": {
+      "first_ground_sample_us": 195155000,
+      "offset_m_east_north": [
+        -347.3,
+        0.85
+      ],
+      "radial_error_m": 347.3,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 7.83,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  },
+  {
+    "ulog_sha256": "ccc9406a75f3672673ba821785db21bf12c25aff0fa02616486c787d54929460",
+    "scenario": "blocked_return",
+    "touchdown": {
+      "first_ground_sample_us": 229520000,
+      "offset_m_east_north": [
+        -336.59,
+        -0.88
+      ],
+      "radial_error_m": 336.6,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 7.95,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  },
+  {
+    "ulog_sha256": "979604b42a7546685be95aadbb54c7183b4b8238fa708fc975ab14f23c573c38",
+    "scenario": "vertical",
+    "touchdown": {
+      "first_ground_sample_us": 193735000,
+      "offset_m_east_north": [
+        -347.96,
+        -0.07
+      ],
+      "radial_error_m": 347.96,
+      "allowed_radius_m": 35.0,
+      "inside_touchdown_radius": false,
+      "post_contact_path_m": 7.55,
+      "allowed_slide_m": 65.0,
+      "inside_slide_limit": true
+    },
+    "outcome": "REJECTED",
+    "reason": "ValueError: Reported stop lies outside the surveyed recovery patch."
+  }
+]

@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="924" viewBox="0 0 1060 924">
+<title>First contact and stop, by simulated flight</title>
+<desc>The horizontal axis shows displacement east of the aim point. Values at right include lateral error.</desc>
+<rect width="1060" height="924" fill="#f3f6f5"/>
+<g font-family="system-ui, sans-serif">
+<text x="32.00" y="45" text-anchor="start" font-size="30" font-weight="700" fill="#163a40">Where did the aircraft land?</text>
+<text x="32.00" y="76" text-anchor="start" font-size="16" font-weight="450" fill="#163a40">PX4 SIH    /    Same aim point and approach    /    Distances in metres</text>
+<circle cx="686.00" cy="64" r="5" stroke="#163a40" stroke-width="2.5" fill="#163a40"/>
+<text x="701.00" y="69" text-anchor="start" font-size="15" font-weight="600" fill="#163a40">First contact</text>
+<circle cx="862.00" cy="64" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<text x="877.00" y="69" text-anchor="start" font-size="15" font-weight="600" fill="#163a40">Stopped</text>
+<text x="32.00" y="121" text-anchor="start" font-size="13" font-weight="700" fill="#627483">FLIGHT</text>
+<text x="227.00" y="121" text-anchor="start" font-size="13" font-weight="700" fill="#627483">ALONG THE APPROACH</text>
+<text x="922.00" y="121" text-anchor="end" font-size="13" font-weight="700" fill="#627483">CONTACT</text>
+<text x="1024.00" y="121" text-anchor="end" font-size="13" font-weight="700" fill="#627483">STOP</text>
+<rect x="22" y="140" width="1016" height="154" rx="14" fill="white"/>
+<text x="36.00" y="165" text-anchor="start" font-size="16" font-weight="700" fill="#b35516">5.1     /     3 flights</text>
+<text x="227.00" y="165" text-anchor="start" font-size="16" font-weight="650" fill="#b35516">Mean touchdown error  14.37 m      ·      Worst  32.73 m</text>
+<path d="M227.00 175L227.00 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M281.91 175L281.91 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M336.82 175L336.82 289" stroke="#163a40" stroke-width="1.8"/>
+<path d="M391.73 175L391.73 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M446.64 175L446.64 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M501.55 175L501.55 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M556.45 175L556.45 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M611.36 175L611.36 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M666.27 175L666.27 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M721.18 175L721.18 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M776.09 175L776.09 289" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M831.00 175L831.00 289" stroke="#e1e9e9" stroke-width="1"/>
+<text x="36.00" y="200" text-anchor="start" font-size="13" font-weight="600" fill="#627483">01</text>
+<text x="67.00" y="200" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Tracking</text>
+<path d="M420.57 195L519.39 195" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="519.39" cy="195" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="420.57" cy="195" r="5" stroke="#b35516" stroke-width="2.5" fill="#b35516"/>
+<text x="922.00" y="200" text-anchor="end" font-size="16" font-weight="650" fill="#b35516">7.684</text>
+<text x="1024.00" y="200" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">16.648</text>
+<text x="36.00" y="238" text-anchor="start" font-size="13" font-weight="600" fill="#627483">02</text>
+<text x="67.00" y="238" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Vertical avoidance</text>
+<path d="M364.36 233L461.66 233" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="461.66" cy="233" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="364.36" cy="233" r="5" stroke="#b35516" stroke-width="2.5" fill="#b35516"/>
+<text x="922.00" y="238" text-anchor="end" font-size="16" font-weight="650" fill="#b35516">2.680</text>
+<text x="1024.00" y="238" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">11.392</text>
+<text x="36.00" y="276" text-anchor="start" font-size="13" font-weight="600" fill="#627483">03</text>
+<text x="67.00" y="276" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Blocked route</text>
+<path d="M696.23 271L810.74 271" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="810.74" cy="271" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="696.23" cy="271" r="5" stroke="#b35516" stroke-width="2.5" fill="#b35516"/>
+<text x="922.00" y="276" text-anchor="end" font-size="16" font-weight="650" fill="#b35516">32.732</text>
+<text x="1024.00" y="276" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">43.156</text>
+<rect x="22" y="308" width="1016" height="496" rx="14" fill="white"/>
+<text x="36.00" y="333" text-anchor="start" font-size="16" font-weight="700" fill="#007664">5.2     /     12 flights</text>
+<text x="227.00" y="333" text-anchor="start" font-size="16" font-weight="650" fill="#007664">Mean touchdown error  2.32 m      ·      Worst  5.94 m</text>
+<path d="M227.00 343L227.00 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M281.91 343L281.91 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M336.82 343L336.82 799" stroke="#163a40" stroke-width="1.8"/>
+<path d="M391.73 343L391.73 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M446.64 343L446.64 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M501.55 343L501.55 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M556.45 343L556.45 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M611.36 343L611.36 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M666.27 343L666.27 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M721.18 343L721.18 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M776.09 343L776.09 799" stroke="#e1e9e9" stroke-width="1"/>
+<path d="M831.00 343L831.00 799" stroke="#e1e9e9" stroke-width="1"/>
+<text x="36.00" y="368" text-anchor="start" font-size="13" font-weight="600" fill="#627483">01</text>
+<text x="67.00" y="368" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Tracking</text>
+<path d="M303.11 363L390.94 363" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="390.94" cy="363" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="303.11" cy="363" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="368" text-anchor="end" font-size="16" font-weight="650" fill="#007664">3.125</text>
+<text x="1024.00" y="368" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">4.947</text>
+<text x="36.00" y="406" text-anchor="start" font-size="13" font-weight="600" fill="#627483">02</text>
+<text x="67.00" y="406" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Blocked route</text>
+<path d="M314.00 401L427.03 401" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="427.03" cy="401" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="314.00" cy="401" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="406" text-anchor="end" font-size="16" font-weight="650" fill="#007664">2.078</text>
+<text x="1024.00" y="406" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">8.216</text>
+<text x="36.00" y="444" text-anchor="start" font-size="13" font-weight="600" fill="#627483">03</text>
+<text x="67.00" y="444" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Vertical avoidance</text>
+<path d="M273.01 439L359.69 439" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="359.69" cy="439" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="273.01" cy="439" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="444" text-anchor="end" font-size="16" font-weight="650" fill="#007664">5.939</text>
+<text x="1024.00" y="444" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">2.769</text>
+<text x="36.00" y="482" text-anchor="start" font-size="13" font-weight="600" fill="#627483">04</text>
+<text x="67.00" y="482" text-anchor="start" font-size="14" font-weight="450" fill="#b35516">Tracking *</text>
+<path d="M344.63 477L453.39 477" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="453.39" cy="477" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="344.63" cy="477" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="482" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.492</text>
+<text x="1024.00" y="482" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">10.642</text>
+<text x="36.00" y="520" text-anchor="start" font-size="13" font-weight="600" fill="#627483">05</text>
+<text x="67.00" y="520" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Blocked route</text>
+<path d="M323.13 515L427.78 515" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="427.78" cy="515" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="323.13" cy="515" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="520" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.273</text>
+<text x="1024.00" y="520" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">8.288</text>
+<text x="36.00" y="558" text-anchor="start" font-size="13" font-weight="600" fill="#627483">06</text>
+<text x="67.00" y="558" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Vertical avoidance</text>
+<path d="M343.39 553L432.27 553" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="432.27" cy="553" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="343.39" cy="553" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="558" text-anchor="end" font-size="16" font-weight="650" fill="#007664">0.657</text>
+<text x="1024.00" y="558" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">8.708</text>
+<text x="36.00" y="596" text-anchor="start" font-size="13" font-weight="600" fill="#627483">07</text>
+<text x="67.00" y="596" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Tracking</text>
+<path d="M320.97 591L427.62 591" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="427.62" cy="591" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="320.97" cy="591" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="596" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.999</text>
+<text x="1024.00" y="596" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">8.386</text>
+<text x="36.00" y="634" text-anchor="start" font-size="13" font-weight="600" fill="#627483">08</text>
+<text x="67.00" y="634" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Blocked route</text>
+<path d="M331.29 629L434.19 629" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="434.19" cy="629" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="331.29" cy="629" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="634" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.269</text>
+<text x="1024.00" y="634" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">8.925</text>
+<text x="36.00" y="672" text-anchor="start" font-size="13" font-weight="600" fill="#627483">09</text>
+<text x="67.00" y="672" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Tracking</text>
+<path d="M352.98 667L446.31 667" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="446.31" cy="667" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="352.98" cy="667" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="672" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.535</text>
+<text x="1024.00" y="672" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">9.977</text>
+<text x="36.00" y="710" text-anchor="start" font-size="13" font-weight="600" fill="#627483">10</text>
+<text x="67.00" y="710" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Vertical avoidance</text>
+<path d="M289.05 705L374.44 705" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="374.44" cy="705" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="289.05" cy="705" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="710" text-anchor="end" font-size="16" font-weight="650" fill="#007664">4.400</text>
+<text x="1024.00" y="710" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">3.426</text>
+<text x="36.00" y="748" text-anchor="start" font-size="13" font-weight="600" fill="#627483">11</text>
+<text x="67.00" y="748" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Vertical avoidance</text>
+<path d="M364.20 743L469.03 743" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="469.03" cy="743" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="364.20" cy="743" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="748" text-anchor="end" font-size="16" font-weight="650" fill="#007664">2.716</text>
+<text x="1024.00" y="748" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">12.074</text>
+<text x="36.00" y="786" text-anchor="start" font-size="13" font-weight="600" fill="#627483">12</text>
+<text x="67.00" y="786" text-anchor="start" font-size="14" font-weight="450" fill="#163a40">Blocked route</text>
+<path d="M322.07 781L422.05 781" stroke="#a4b8b8" stroke-width="2.5"/>
+<circle cx="422.05" cy="781" r="5" stroke="#627483" stroke-width="2.5" fill="white"/>
+<circle cx="322.07" cy="781" r="5" stroke="#007664" stroke-width="2.5" fill="#007664"/>
+<text x="922.00" y="786" text-anchor="end" font-size="16" font-weight="650" fill="#007664">1.344</text>
+<text x="1024.00" y="786" text-anchor="end" font-size="16" font-weight="500" fill="#163a40">7.783</text>
+<text x="227.00" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">-10</text>
+<text x="281.91" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">-5</text>
+<text x="336.82" y="827" text-anchor="middle" font-size="13" font-weight="650" fill="#163a40">Aim</text>
+<text x="391.73" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+5</text>
+<text x="446.64" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+10</text>
+<text x="501.55" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+15</text>
+<text x="556.45" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+20</text>
+<text x="611.36" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+25</text>
+<text x="666.27" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+30</text>
+<text x="721.18" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+35</text>
+<text x="776.09" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+40</text>
+<text x="831.00" y="827" text-anchor="middle" font-size="13" font-weight="450" fill="#163a40">+45</text>
+<text x="32.00" y="865" text-anchor="start" font-size="15" font-weight="450" fill="#163a40">Positive values indicate travel past the aim point. The two columns show radial distance, including lateral error.</text>
+<text x="32.00" y="891" text-anchor="start" font-size="15" font-weight="600" fill="#b35516">* Landed and disarmed. The survey missed a required avoidance demonstration.</text>
+</g></svg>

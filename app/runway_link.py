@@ -107,6 +107,8 @@ class AutomaticPilot(flight_input.PilotLink):
         self.link.types = dict(self.profile.PARAMS)
         if self.hand:
             self.link.types.update(hand_launch.PARAMS)
+            if site.terrain_glide:
+                self.link.types.update(field_plan.GLIDE_PARAMS)
         self.profile.load(self.guard.path,self.area,limits,site)
 
     def _current(self,m):

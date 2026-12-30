@@ -11,7 +11,9 @@ This desktop tool creates a new local QGroundControl mission from the existing g
 5. Choose **Save new plan…** and a fresh filename. Saving from the integrated panel selects the new file and reviewed measurements in Pilot mode, with approvals cleared. Save an updated local station to retain this selection for the next visit.
 6. Review and upload the new plan and fence separately in QGroundControl. Confirm the five items, heights, orbit directions and empty rally set. Verify the actual uploaded mission, fence and parameters through the connected checks before flight. Local checks cannot establish clearance, surface suitability, wind or flight performance.
 
-**Save measurements as…** stores only the numeric survey and profile data in a new private JSON file. It contains precise site coordinates. **Open measurements or limits…** accepts the full file or just the tested limits exported by Integrated survey.
+**Save measurements as…** stores the survey, profile data and optional terrain-relative glide selection in a new private JSON file. It contains precise site coordinates. **Open measurements or limits…** accepts the full file or just the tested limits exported by Integrated survey. Older measurement files default to flare-only terrain use.
+
+The [terrain-relative glide option](FIELD_PLAN.md) changes the settings Raptor Bench checks on the controller. It leaves the mission geometry and planned touchdown point unchanged. The separate [PX4 simulator build](../px4/README.md#terrain-relative-final) includes an experimental correction for descent lag.
 
 ## Which measurements determine the mission?
 

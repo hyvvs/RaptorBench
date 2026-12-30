@@ -268,7 +268,6 @@ def inspect(work,*,baseline_50=False):
                 scope='One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.',
                 navigator=('RTL approach tangent candidate' if candidate else
                            'SIH-only tangent experiment' if changed else 'No tangent correction observed'),
-                validation='FAIL_'+'_'.join(failed) if failed else 'PASS',
                 touchdown=ground,
                 sih_descent_experiment=not math.isclose(
                     log.initial_parameters['FW_LND_THRTC_SC'],1.,abs_tol=1e-5),
@@ -289,6 +288,16 @@ def inspect(work,*,baseline_50=False):
                              abs_tol=1e-5),'Unexpected low-height control scale')
         output['sih_altitude_time_constant_scale']=round(float(scale),3)
         output['altitude_response']=altitude_response(log,ground['first_ground_sample_us'])
+        if fixture.get('precision'):
+            from terrain_report import report as terrain_audit
+            from glide_feedback import verify as check_glide
+            require(candidate and fixture.get('bounded_glide_lead') and
+                    output['altitude_response']['matches_requested_scale'],
+                    'Missing landing candidate or incorrect low-height response')
+            contact_us=ground['first_ground_sample_us']
+            output['terrain']=terrain_audit(log,phases[0],contact_us,bounded_lead=True)
+            output['glide_feedback']=check_glide(log,phases[0],survey_start,survey_end,
+                                                 contact_us)
         output['passive_review']=phases[-1].get('approach_review')
         output['scenario']=fixture
         output['approach_orbit_height_m']=round(phases[0]['plan']['approach'][2]-
@@ -298,7 +307,10 @@ def inspect(work,*,baseline_50=False):
         output['stationary_obstacle_avoidance_requests']=sum(
             r['command']['state']=='AVOID' and r['nearest_m']<45 for r in accepted)
         if not blocked:
-            require(output['stationary_obstacle_avoidance_requests']>0,'Missing avoidance with observed obstacle')
+            # Keep the independent landing evidence even when the observed
+            # point did not exercise avoidance. Still fail the mission below.
+            if not output['stationary_obstacle_avoidance_requests']:
+                failed.append('OBSTACLE_COVERAGE')
             goal=fixture['desired_m']
             output['feedback_metrics']=tracking_metrics(accepted,goal)
             output['mean_absolute_follow_error_m']=round(sum(abs(x-goal) for x in ranges)/len(ranges),3)
@@ -311,6 +323,7 @@ def inspect(work,*,baseline_50=False):
         if fixture.get('vertical_test'):
             from vertical_report import report
             output['vertical_avoidance']=report(work,log)
+    output['validation']='FAIL_'+'_'.join(failed) if failed else 'PASS'
     (work/'result.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
     require(not failed,f"Failed {failed}. See {work/'result.json'}")
     return output

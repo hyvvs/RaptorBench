@@ -1,0 +1,488 @@
+{
+  "software": "PX4 v1.17.0, SIH airplane 10041, Raptor Bench 5.2",
+  "scope": "One simulated flight, native uORB test adapter. Synthetic release, radio, bird positions and lidar.",
+  "navigator": "RTL approach tangent candidate",
+  "touchdown": {
+    "first_ground_sample_us": 242235000,
+    "offset_m_east_north": [
+      0.71,
+      1.31
+    ],
+    "radial_error_m": 1.49,
+    "allowed_radius_m": 35.0,
+    "inside_touchdown_radius": true,
+    "post_contact_path_m": 9.92,
+    "allowed_slide_m": 65.0,
+    "inside_slide_limit": true
+  },
+  "sih_descent_experiment": true,
+  "approach": {
+    "ulog_samples": 5783,
+    "previous_point_error_from_tangent_m": 0.01,
+    "lateral_limit_after_margin_m": 56.0,
+    "peak_abs_cross_track_m": 1.67,
+    "inside_lateral_limit": true
+  },
+  "ulog_sha256": "810515d34cb089abace7ac702d0a016317d4e86d8e7b34c6b3f529d1497190e6",
+  "px4_external_slot": 23,
+  "px4_log_nav_states": [
+    2,
+    3,
+    23,
+    5
+  ],
+  "elapsed_from_start_s": {
+    "MISSION START REQUESTED": 0.0,
+    "HOLD": 30.875,
+    "AIRBORNE REVIEW": 30.895,
+    "SURVEY REQUESTED": 32.285,
+    "SURVEY CONFIRMED": 32.69,
+    "RETURN REQUESTED": 152.3,
+    "RETURN CONFIRMED": 152.61,
+    "LANDED AND DISARMED": 237.11
+  },
+  "recovery": {
+    "reason": "Survey complete",
+    "first_active_send_to_return_s": 119.92
+  },
+  "active_requests": {
+    "SEARCH": 10,
+    "ACQUIRE": 12,
+    "FOLLOW": 1121,
+    "LOST": 10,
+    "AVOID": 9
+  },
+  "consecutive_requests": [
+    [
+      "SEARCH",
+      10
+    ],
+    [
+      "ACQUIRE",
+      4
+    ],
+    [
+      "FOLLOW",
+      7
+    ],
+    [
+      "LOST",
+      4
+    ],
+    [
+      "ACQUIRE",
+      3
+    ],
+    [
+      "AVOID",
+      2
+    ],
+    [
+      "FOLLOW",
+      409
+    ],
+    [
+      "LOST",
+      3
+    ],
+    [
+      "ACQUIRE",
+      3
+    ],
+    [
+      "AVOID",
+      3
+    ],
+    [
+      "FOLLOW",
+      388
+    ],
+    [
+      "LOST",
+      3
+    ],
+    [
+      "ACQUIRE",
+      2
+    ],
+    [
+      "AVOID",
+      4
+    ],
+    [
+      "FOLLOW",
+      317
+    ]
+  ],
+  "airspeed_requests_while_following_mps": [
+    10.94,
+    13.79
+  ],
+  "synthetic_bird_range_m": [
+    54.51,
+    58.09
+  ],
+  "requested_range_m": 55.0,
+  "nearest_synthetic_scan_return_m": 7.99,
+  "px4_logged_survey_airspeed_setpoints_mps": [
+    10.94,
+    13.79
+  ],
+  "max_recorded_height_above_site_m": 46.26,
+  "final_fix_m_east_north": [
+    190.43,
+    -169.43
+  ],
+  "planned_contact_m_east_north": [
+    180,
+    -170
+  ],
+  "telemetry_landed": true,
+  "telemetry_disarmed": true,
+  "sih_altitude_time_constant_scale": 0.2,
+  "altitude_response": {
+    "samples": 195,
+    "base_time_constant_s": 5.0,
+    "expected_s": 1.0,
+    "min_s": 1.0,
+    "max_s": 1.0,
+    "matches_requested_scale": true
+  },
+  "terrain": {
+    "terrain_mode": 2,
+    "height_rate_feedforward": 0.3,
+    "land_waypoint_minus_patch_m": 0.7153,
+    "max_glide_lead_m": 0.4232,
+    "uncorrected_terrain_setpoint_mae_m": 0.2612,
+    "glide_samples": 2509,
+    "valid_range_samples": 2545,
+    "flare_samples": 36,
+    "glide_reference_distinguished": true,
+    "terrain_glide_setpoint_mae_m": 0.0008,
+    "waypoint_glide_setpoint_mae_m": 0.5385,
+    "range_mean_error_m": 0.1211,
+    "range_mae_m": 0.1211,
+    "range_peak_abs_error_m": 0.1943,
+    "mean_estimated_altitude_above_request_m": 0.5479,
+    "mean_truth_above_glide_m": 0.1656,
+    "along_position_mae_m": 0.119,
+    "cross_position_mae_m": 0.1592,
+    "seconds_from_flare_to_contact": 0.71,
+    "flare_truth_height_m": 0.476,
+    "flare_truth_along_m": -5.567,
+    "flare_truth_cross_m": -1.6712
+  },
+  "glide_feedback": {
+    "survey": {
+      "samples": 489,
+      "median_gain": 0.3,
+      "agreement": 1.0
+    },
+    "final": {
+      "samples": 210,
+      "median_gain": 0.3,
+      "agreement": 1.0
+    }
+  },
+  "passive_review": {
+    "status": "sampled",
+    "samples": 1502,
+    "peak_abs_cross_track_m": 1.6671499586232625,
+    "past_target_before_ground_report": null,
+    "touchdown_verified": false
+  },
+  "scenario": {
+    "version": "5.2",
+    "precision": true,
+    "weak_track": true,
+    "bounded_glide_lead": true,
+    "survey_seconds": 120.0,
+    "vertical_test": false,
+    "blocked_return": false,
+    "duration_s": 120.0,
+    "descent_test": true,
+    "higher_approach": true,
+    "descent_scale": 0.2,
+    "desired_m": 55.0,
+    "minimum_m": 12.0,
+    "speed_slew": 1.5,
+    "reset_generation_on_gap": true
+  },
+  "approach_orbit_height_m": 34.0,
+  "ambiguous_observations": 10,
+  "peak_camera_age_ms": 30.0,
+  "stationary_obstacle_avoidance_requests": 0,
+  "feedback_metrics": {
+    "observed_follow_samples": 1121,
+    "follow_mean_signed_error_m": 1.432,
+    "peak_absolute_follow_error_m": 3.094,
+    "interruption_to_follow_s": [
+      0.905,
+      0.92,
+      0.945
+    ],
+    "observed_survey_eas_proxy_mps": [
+      10.19,
+      13.41
+    ],
+    "mean_absolute_request_minus_observed_eas_mps": 0.508
+  },
+  "mean_absolute_follow_error_m": 1.455,
+  "range_report": {
+    "goal_m": 55.0,
+    "active_span_s": 119.9,
+    "active_requests": 1162,
+    "vision_counts": {
+      "searching": 10,
+      "tracking": 1142,
+      "ambiguous": 10
+    },
+    "follow": {
+      "requests": 1121,
+      "observed": {
+        "samples": 1121,
+        "min_m": 54.508,
+        "max_m": 58.094,
+        "signed_error_m": 1.432,
+        "mae_m": 1.455,
+        "rmse_m": 1.613,
+        "p95_abs_error_m": 2.409,
+        "max_abs_error_m": 3.094
+      },
+      "sih_reference": {
+        "samples": 1121,
+        "min_m": 54.195,
+        "max_m": 57.716,
+        "signed_error_m": 1.03,
+        "mae_m": 1.129,
+        "rmse_m": 1.289,
+        "p95_abs_error_m": 2.067,
+        "max_abs_error_m": 2.716
+      }
+    },
+    "all_tracked": {
+      "requests": 1142,
+      "observed": {
+        "samples": 1142,
+        "min_m": 54.508,
+        "max_m": 58.096,
+        "signed_error_m": 1.438,
+        "mae_m": 1.461,
+        "rmse_m": 1.622,
+        "p95_abs_error_m": 2.432,
+        "max_abs_error_m": 3.096
+      },
+      "sih_reference": {
+        "samples": 1142,
+        "min_m": 54.195,
+        "max_m": 57.721,
+        "signed_error_m": 1.036,
+        "mae_m": 1.133,
+        "rmse_m": 1.298,
+        "p95_abs_error_m": 2.086,
+        "max_abs_error_m": 2.721
+      }
+    },
+    "by_state": {
+      "SEARCH": {
+        "requests": 10,
+        "observed": {
+          "samples": 0
+        },
+        "sih_reference": {
+          "samples": 0
+        }
+      },
+      "ACQUIRE": {
+        "requests": 12,
+        "observed": {
+          "samples": 12,
+          "min_m": 55.651,
+          "max_m": 58.096,
+          "signed_error_m": 2.1,
+          "mae_m": 2.1,
+          "rmse_m": 2.323,
+          "p95_abs_error_m": 3.096,
+          "max_abs_error_m": 3.096
+        },
+        "sih_reference": {
+          "samples": 12,
+          "min_m": 55.16,
+          "max_m": 57.721,
+          "signed_error_m": 1.698,
+          "mae_m": 1.698,
+          "rmse_m": 2.017,
+          "p95_abs_error_m": 2.721,
+          "max_abs_error_m": 2.721
+        }
+      },
+      "FOLLOW": {
+        "requests": 1121,
+        "observed": {
+          "samples": 1121,
+          "min_m": 54.508,
+          "max_m": 58.094,
+          "signed_error_m": 1.432,
+          "mae_m": 1.455,
+          "rmse_m": 1.613,
+          "p95_abs_error_m": 2.409,
+          "max_abs_error_m": 3.094
+        },
+        "sih_reference": {
+          "samples": 1121,
+          "min_m": 54.195,
+          "max_m": 57.716,
+          "signed_error_m": 1.03,
+          "mae_m": 1.129,
+          "rmse_m": 1.289,
+          "p95_abs_error_m": 2.067,
+          "max_abs_error_m": 2.716
+        }
+      },
+      "LOST": {
+        "requests": 10,
+        "observed": {
+          "samples": 0
+        },
+        "sih_reference": {
+          "samples": 10,
+          "min_m": 55.048,
+          "max_m": 57.569,
+          "signed_error_m": 1.226,
+          "mae_m": 1.226,
+          "rmse_m": 1.64,
+          "p95_abs_error_m": 2.569,
+          "max_abs_error_m": 2.569
+        }
+      },
+      "AVOID": {
+        "requests": 9,
+        "observed": {
+          "samples": 9,
+          "min_m": 55.706,
+          "max_m": 57.821,
+          "signed_error_m": 1.356,
+          "mae_m": 1.356,
+          "rmse_m": 1.562,
+          "p95_abs_error_m": 2.821,
+          "max_abs_error_m": 2.821
+        },
+        "sih_reference": {
+          "samples": 9,
+          "min_m": 55.337,
+          "max_m": 57.448,
+          "signed_error_m": 0.902,
+          "mae_m": 0.902,
+          "rmse_m": 1.223,
+          "p95_abs_error_m": 2.448,
+          "max_abs_error_m": 2.448
+        }
+      }
+    },
+    "follow_by_time_third": {
+      "early": {
+        "requests": 368,
+        "observed": {
+          "samples": 368,
+          "min_m": 54.508,
+          "max_m": 58.094,
+          "signed_error_m": 1.536,
+          "mae_m": 1.597,
+          "rmse_m": 1.801,
+          "p95_abs_error_m": 2.819,
+          "max_abs_error_m": 3.094
+        },
+        "sih_reference": {
+          "samples": 368,
+          "min_m": 54.195,
+          "max_m": 57.716,
+          "signed_error_m": 1.2,
+          "mae_m": 1.386,
+          "rmse_m": 1.545,
+          "p95_abs_error_m": 2.471,
+          "max_abs_error_m": 2.716
+        }
+      },
+      "middle": {
+        "requests": 378,
+        "observed": {
+          "samples": 378,
+          "min_m": 55.669,
+          "max_m": 57.614,
+          "signed_error_m": 1.735,
+          "mae_m": 1.735,
+          "rmse_m": 1.784,
+          "p95_abs_error_m": 2.36,
+          "max_abs_error_m": 2.614
+        },
+        "sih_reference": {
+          "samples": 378,
+          "min_m": 55.22,
+          "max_m": 57.128,
+          "signed_error_m": 1.308,
+          "mae_m": 1.308,
+          "rmse_m": 1.374,
+          "p95_abs_error_m": 1.933,
+          "max_abs_error_m": 2.128
+        }
+      },
+      "late": {
+        "requests": 375,
+        "observed": {
+          "samples": 375,
+          "min_m": 54.77,
+          "max_m": 57.381,
+          "signed_error_m": 1.023,
+          "mae_m": 1.033,
+          "rmse_m": 1.179,
+          "p95_abs_error_m": 1.969,
+          "max_abs_error_m": 2.381
+        },
+        "sih_reference": {
+          "samples": 375,
+          "min_m": 54.2,
+          "max_m": 56.884,
+          "signed_error_m": 0.584,
+          "mae_m": 0.695,
+          "rmse_m": 0.848,
+          "p95_abs_error_m": 1.644,
+          "max_abs_error_m": 1.884
+        }
+      }
+    },
+    "observed_minus_reference": {
+      "samples": 1142,
+      "signed_error_m": 0.402,
+      "mae_m": 0.402,
+      "max_abs_error_m": 0.952
+    },
+    "interruptions": [
+      {
+        "start_s": 2.15,
+        "samples": 4,
+        "to_vision_s": 0.4,
+        "to_follow_s": 0.905
+      },
+      {
+        "start_s": 45.015,
+        "samples": 3,
+        "to_vision_s": 0.31,
+        "to_follow_s": 0.92
+      },
+      {
+        "start_s": 85.995,
+        "samples": 3,
+        "to_vision_s": 0.305,
+        "to_follow_s": 0.945
+      }
+    ],
+    "recovered": 3,
+    "target": {
+      "source": "Recorded synthetic path"
+    },
+    "observed_source": "Synthetic range from PX4 navigation estimate",
+    "reference_source": "Synthetic target and interpolated SIH aircraft truth at capture",
+    "weighting": "Per ACTIVE request. Interruptions relative to first ACTIVE send."
+  },
+  "validation": "FAIL_OBSTACLE_COVERAGE"
+}

@@ -4,6 +4,14 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Checks added for 5.2
+
+- Establish a reliable ground-height reference for the entire straight approach. Compare the downward range and PX4 terrain estimate against surveyed heights over the actual surface. Include changes in attitude, sensor dropout and the transition to flare.
+- Record first ground contact and the stopped position independently of the autopilot’s delayed landed indication. Measure both along-track and lateral error. Repeat at representative masses, centre-of-gravity positions and winds. Keep the existing clearance, abort and takeover provisions throughout validation.
+- Verify that the tested firmware has the intended response only during the approved phase. Review the [PX4 candidate](px4/README.md#terrain-relative-final) and check terrain loss and go-around behavior with hardware in the loop. The SIH result cannot establish an airframe’s landing dispersion, slide distance, sensor coverage or propeller clearance.
+- Reproduce the [sensor timeouts after arming](sitl/incomplete52.json) on an isolated bench with propulsion physically disconnected. Confirm how the controller prevents an unintended launch, how the operator cancels and how disarm is verified if the companion shuts down or telemetry is lost. The last telemetry in both interrupted simulations still showed armed on the ground.
+- Compare descent speed just before contact with the actual airframe’s tolerances. The fixed-wing SIH ground model can allow a simulated aircraft to descend below the nominal surface before it stops vertical motion. Review flare, attitude and landing loads separately from horizontal accuracy.
+
 ## Checks added for 5.1
 
 - Compare measured stereo distances against independently surveyed positions at multiple depths, angles, light levels and motion speeds. Report camera error separately from the controller’s ability to maintain distance. Test wind, latency and prolonged loss of the selected bird on a controlled substitute.

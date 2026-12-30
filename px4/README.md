@@ -45,3 +45,36 @@ python3 sitl/validate.py path/to/printed-trial --check-altitude-response
 ```
 
 The last check requires the actual TECS response as well as a passing flight. An unpatched or different configuration may finish the geometric test while failing the supplementary response check.
+
+## Terrain-relative final
+
+The 5.2 experiments combine the preceding two changes with [terrain-final.patch](terrain-final.patch). The application’s Hand + belly option checks for PX4 terrain mode 2, which references the glide and flare to estimated terrain. The [PX4 parameter reference](https://docs.px4.io/v1.17/en/advanced_config/parameter_reference#fw-lnd-useter) distinguishes this from mode 1, which uses this estimate only for flare. The app reads the settings. It cannot change them or prove which firmware is installed.
+
+**Why change the last part of the flight?** On the earlier blocked-route return the logged LAND altitude was 1.83 m above the SIH ground plane. The aircraft was still over 2 m high at the horizontal aim point. Even after switching to a terrain reference, the altitude controller can lag a descending reference.
+
+**How the candidate works**
+
+1. PX4 calculates the nominal straight glide as before. The correction requires automatic Return, a conventional fixed-wing aircraft, a valid previous setpoint, terrain mode 2, both terrain abort conditions, disabled timed wheel touchdown and a valid positive bottom distance.
+2. The patch estimates how far the controller will lag behind a constant descent. In this PX4 revision the requested climb rate includes the altitude error divided by its time constant, plus a fraction of the reference vertical speed. The estimated lag is the low-height time constant multiplied by one minus the configured height-rate feedforward, clipped to zero through one second. The nominal descent rate comes from the landing airspeed and glide angle.
+3. The vertical adjustment is their product, capped at 0.5 m. The first 20% of the straight glide has no correction. It ramps in between 20% and 60% progress and stays bounded until flare. The app does not move the aim point. The firmware retains its level-until-intercept rule, existing control gains, flare trigger and direct flare-rate logic.
+
+The optional patch changes the PX4 fixed-wing mode manager. The conditions apply even outside Raptor Bench on any controller built with this patch. The station checkbox does not install firmware. The control code has no access to the simulator truth used for scoring. The flight test uses a simulated downward range sensor over a flat surface. The 0.5 m cap is an experimental design choice. It cannot establish an appropriate correction for other aircraft, winds or terrain.
+
+**Rejected alternatives** · An early experiment changing the height-rate gain across the whole mission exceeded flight limits. Limiting full feedforward to final still produced severe undershoots in six SIH flights. The final candidate excludes both gain changes. See [the development record](../sitl/README.md#development-record).
+
+### Build the landing comparison
+
+Use a fresh disposable PX4 checkout at the pinned revision above with submodules initialized. Set `PX4_SIM` to that directory. Run from the Raptor Bench repository root.
+
+```bash
+test "$(git -C "$PX4_SIM" rev-parse HEAD)" = d6f12ad1c4f70ad3230afd7d86e971421e02fef4 || exit 1
+for change in rtl-final low-height terrain-final
+do
+    git -C "$PX4_SIM" apply --check --whitespace=error-all "$PWD/px4/$change.patch" || exit 1
+    git -C "$PX4_SIM" apply --whitespace=error-all "$PWD/px4/$change.patch" || exit 1
+done
+python3 sitl/prepare.py "$PX4_SIM"
+make -C "$PX4_SIM" px4_sitl_default
+```
+
+See the [mission series](../sitl/README.md#repeated-landings-in-52) for the comparison procedure. The audit reconstructs the TECS gain during both survey and descent, checks the requested glide against the terrain and range measurements and compares it with an uncorrected glide. The same checks evaluate touchdown, slide and stop separately. A configuration value alone cannot establish that the autopilot used the intended guidance.

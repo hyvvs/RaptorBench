@@ -51,6 +51,8 @@ FIELDS = (
 )
 
 PARAMS = dict(base.PARAMS, FW_LND_TD_TIME=float, MIS_LND_ABRT_ALT=int)
+# This is a readback, not a set of gains to apply to an aircraft.
+GLIDE_PARAMS = dict(FW_T_HRATE_FF=float, FW_T_ALT_TC=float, FW_LND_THRTC_SC=float)
 
 
 @dataclass(frozen=True)
@@ -76,8 +78,11 @@ class Site:
     trigger_s: float
     motor_delay_s: float
     preflight_disarm_s: float
+    terrain_glide: bool = False  # reviewed level terrain along the whole final
 
     def __post_init__(self):
+        if type(self.terrain_glide) is not bool:
+            raise ValueError("Choose the reviewed terrain reference for the belly approach.")
         for key, label in FIELDS:
             value = _number(getattr(self,key), label)
             if key not in ("heading_deg","landing_height_m") and value <= 0:
@@ -115,7 +120,13 @@ class Plan(base.Plan):
 
 
 def _check_px4(params, area, start, limits, site):
-    base._check_px4(params, area, start, limits, site, wheels=False)
+    base._check_px4(params, area, start, limits, site, wheels=False, terrain_glide=site.terrain_glide)
+    if site.terrain_glide:
+        for name,(lo,hi) in {"FW_T_HRATE_FF":(0.,1.), "FW_T_ALT_TC":(2.,math.inf),
+                             "FW_LND_THRTC_SC":(.2,1.)}.items():
+            value = params.get(name)
+            if type(value) is not float or not math.isfinite(value) or not lo<=value<=hi:
+                raise ValueError(f"Check PX4 {name} for the terrain-relative glide.")
     if type(params.get("FW_LND_TD_TIME")) is not float or params["FW_LND_TD_TIME"] != -1.:
         raise ValueError("Belly landing requires FW_LND_TD_TIME = -1, with no wheel touchdown clamp.")
     if type(params.get("MIS_LND_ABRT_ALT")) is not int or not 0 < params["MIS_LND_ABRT_ALT"] < 2**31:
@@ -244,6 +255,12 @@ def _geometry(raw, start, items, area, limits, site, params):
     report = ("Field mission readback matched." if params is not None else "Local field geometry only.")
     report += (f" Throw {site.heading_deg:g}° true. Belly approach {round(bearing,1)%360:.1f}° true, "
                f"{tangent:.1f} m tangent, screened slope {slope:.2f}°. Edge reserve {reserve:.1f} m.")
+    if site.terrain_glide:
+        report += " Terrain-relative glide selected. Requires a level, surveyed final and downward ranging."
+        if params is not None:
+            tau = params["FW_T_ALT_TC"] * params["FW_LND_THRTC_SC"]
+            report += (f" PX4 height rate feedforward {params['FW_T_HRATE_FF']:.2f}."
+                       f" Configured low-height time constant {tau:.2f} s. Actual response unverified.")
     return Plan(digest.hexdigest(), start, takeoff, anchor, radius, approach, abs(signed),
                 land, reserve, rtl, report, bearing, tangent, abort, horizontal)
 

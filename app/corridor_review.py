@@ -235,9 +235,8 @@ def review(station,mission,survey):
             or not isinstance(info.get("files"),dict)):
         raise ValueError("Choose a saved Hand + belly station.")
     station_preset._numbers(info.get("limits"),local_guidance.FIELDS)
-    station_preset._numbers(info.get("field"),field_plan.FIELDS)
     limits = local_guidance.Limits(**info["limits"])
-    site = field_plan.Site(**info["field"])
+    site = station_preset.field_site(info.get("field"))
     digest = sha256(_read(mission,2_097_152)).hexdigest()
     if digest!=info["files"].get("fence"):
         raise ValueError("The mission file does not match the saved station fingerprint.")

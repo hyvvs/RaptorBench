@@ -166,16 +166,35 @@ class Builder(unittest.TestCase):
                 plan.save(self.output)
         self.assertEqual(self.output.read_bytes(),plan._data)
 
+    def test_terrain_choice_preserves_mission_geometry_and_legacy_measurements(self):
+        profile=self.root/"legacy.json"
+        self.m.save(profile)
+        self.assertNotIn("terrain_glide",json.loads(profile.read_text())["field"])
+        self.assertIs(builder.load_measurements(profile).field.terrain_glide,False)
+        m=replace(self.m,field=replace(self.m.field,terrain_glide=True))
+        terrain=self.root/"terrain.json"
+        m.save(terrain)
+        draft=builder.build(self.source,builder.load_measurements(terrain))
+        self.assertIs(draft.settings.field.terrain_glide,True)
+        self.assertEqual(self.build().document,draft.document)
+        data=json.loads(terrain.read_text())
+        for value in (1,"false",None):
+            data["field"]["terrain_glide"]=value
+            terrain.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                builder.load_measurements(terrain)
+
     def test_standalone_form_load_preview_and_export(self):
         profile = self.root/"site.json"
         self.m.save(profile)
         with ExitStack() as stack:
             mocks = {}
-            for name in ("Tk","StringVar","Canvas","ttk.Frame","ttk.Label","ttk.Entry",
+            for name in ("Tk","StringVar","BooleanVar","Canvas","ttk.Frame","ttk.Label","ttk.Entry","ttk.Checkbutton",
                          "ttk.Notebook","ttk.Button","filedialog.askopenfilename",
                          "filedialog.asksaveasfilename","messagebox.showwarning","messagebox.showinfo"):
                 mocks[name] = stack.enter_context(patch("tkinter."+name))
             mocks["StringVar"].side_effect=lambda master,value="":desktop.Variable(value)
+            mocks["BooleanVar"].side_effect=lambda master,value=False:desktop.Variable(value)
             canvas = mocks["Canvas"].return_value
             canvas.winfo_width.return_value = 720
             canvas.winfo_height.return_value = 300

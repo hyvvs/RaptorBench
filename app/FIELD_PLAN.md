@@ -29,6 +29,21 @@ The first crossing adds a separate `approach_alert` event to `guidance.jsonl`. P
 
 The alert cannot steer, abort the landing or send additional requests. It leaves the existing landing monitor active. An independent pilot must monitor recovery and respond to deviations.
 
+## Landing height reference
+
+Under **Hand + belly**, the optional **Use terrain-relative glide** checkbox selects which PX4 configuration the station expects. Existing stations keep the original setting. Changing this option clears the site and launch approvals. Save the choice with the station for repeated visits. The separate automatic runway workflow is unchanged.
+
+| Setting | What PX4 uses | Site requirement |
+| --- | --- | --- |
+| Unchecked | The planned landing altitude for the approach and the terrain estimate for flare | A surveyed launch and landing height reference and reliable terrain sensing for flare |
+| Checked | The terrain estimate for both descent and flare | Reliable downward range and level, clear terrain throughout final, including the area before the patch |
+
+A level patch at the end of a slope is insufficient for the second option. An abrupt change in terrain can change the altitude request. Trees and tall grass can change what a downward sensor measures. The forward bird cameras and survey obstacle map cannot provide this height reference. The operator must establish which sensor and mounting support the estimate for the actual aircraft.
+
+**Check local hand-launch plan** displays the expected terrain and abort settings. Start reads them from PX4 and rejects a mismatch. The desktop app does not set gains, install firmware or move the landing coordinate. The requested profile and measured parameter values appear in the hand-launch review record. The simulation also uses a [separate PX4 candidate for final approach](../px4/README.md#terrain-relative-final). Checking the box alone cannot establish that the autopilot includes this change.
+
+First contact and final stopped position have different meanings. Continue to allow for dispersion and the measured slide distance. A confirmed stop near the mark cannot establish touchdown accuracy.
+
 ## What the site survey must establish
 
 - Mark the launch point and measure its elevation in metres above mean sea level (AMSL). Check actual PX4 home and GNSS against this mark. Keep the release corridor clear for the full width and length of the initial flight and climb.
@@ -101,7 +116,8 @@ Use measurements for this specific aircraft, payload, site, surface and wind env
 | `COM_DISARM_PRFLT`, `COM_SPOOLUP_TIME` | The measured preflight timeout must be enabled and match the station. The app includes PX4 spool time in the launch budget. Cancelled or missed launches always require an independent disarm check. |
 | `RWTO_TKOFF`, `FW_W_EN` | Both 0. Hand-launch detection and wheel-free landing are separate from the runway profile. |
 | `FW_LND_TD_TIME` | −1 to disable the timed transition to runway pitch clamping. The airframe must support staying in flare through belly contact. |
-| `FW_LND_USETER`, `FW_LND_ABORT` | 1 and 3. Require terrain-based flare and abort on missing or lost terrain. Verify the terrain source under actual approach conditions. |
+| `FW_LND_USETER`, `FW_LND_ABORT` | Terrain mode 1 for flare only or 2 for the reviewed terrain-relative glide. Both require abort mask 3 for missing and lost terrain. |
+| `FW_T_HRATE_FF`, `FW_T_ALT_TC`, `FW_LND_THRTC_SC` | Read for terrain-relative glide. The log records the configured height-rate feedforward, time constant and low-height multiplier. The flight review checks parameter ranges. This cannot verify the actual response. |
 | `FW_LND_ANG`, `FW_LND_TD_OFF` | PX4 landing angle limit in degrees must accommodate the screened slope. Allow for the entire configured lateral touchdown offset in metres. |
 | `RTL_TYPE` | 1, with a valid mission landing and empty rally set. |
 | `RTL_RETURN_ALT`, `MIS_LND_ABRT_ALT` | Metres above the **landing point**. The planned minimum return must clear the approach and remain below the ceiling with tolerances. The minimum go-around altitude must fit the surveyed band. PX4 can retain a higher current altitude. |

@@ -82,7 +82,10 @@ class Measurements:
     def save(self, path):
         if Path(path).suffix.lower() != ".json":
             raise ValueError("Save the measurements in a new .json file.")
-        _new_file(path, _encode(dict(format=FORMAT, **asdict(self))))
+        data = dict(format=FORMAT, **asdict(self))
+        if not self.field.terrain_glide:
+            del data["field"]["terrain_glide"]
+        _new_file(path, _encode(data))
 
 
 def _encode(doc):
@@ -94,10 +97,10 @@ def _new_file(path, data):
         stream.write(data)
 
 
-def _parse(kind, fields, data):
+def _parse(kind, fields, data, **options):
     if not isinstance(data, dict) or set(data) != {key for key, _ in fields}:
         raise ValueError("Use a complete numeric profile with the expected field names.")
-    return kind(**{key: _number(data[key], label) for key, label in fields})
+    return kind(**{key: _number(data[key], label) for key, label in fields},**options)
 
 
 def _read_json(path):
@@ -119,9 +122,15 @@ def _read_json(path):
 def _measurements(data):
     if set(data) != {"format","limits","field","survey"} or data["format"] != FORMAT:
         raise ValueError("Choose a Site builder measurements file.")
+    if not isinstance(data["field"],dict):
+        raise ValueError("Use a complete hand-launch profile.")
+    field_values = data["field"].copy()
+    terrain = field_values.pop("terrain_glide",False)
+    if type(terrain) is not bool:
+        raise ValueError("Invalid terrain-relative glide selection.")
     return Measurements(_parse(Survey, FIELDS, data["survey"]),
                         _parse(local_guidance.Limits, local_guidance.FIELDS, data["limits"]),
-                        _parse(field_plan.Site, field_plan.FIELDS, data["field"]))
+                        _parse(field_plan.Site, field_plan.FIELDS, field_values,terrain_glide=terrain))
 
 
 def load_measurements(path):
@@ -326,6 +335,7 @@ def show(parent=None, *, source="", limits=None, site=None):
     ttk.Label(container,textvariable=path,wraplength=810).pack(anchor="w")
     tabs = ttk.Notebook(container)
     tabs.pack(fill="both",expand=True,pady=8)
+    terrain_glide = tk.BooleanVar(root,value=(site or {}).get("terrain_glide") is True)
     groups = []
     for title, fields, data in [
             ("Surveyed positions", FIELDS, {}), ("Tested limits",local_guidance.FIELDS,limits or {}),
@@ -346,6 +356,10 @@ def show(parent=None, *, source="", limits=None, site=None):
                       "Measure the distance to the hold centre along the throw bearing. Measure approach length from "
                       "the tangent exit to the intended touchdown. Enter the patch elevation under Hand + belly.",
                       wraplength=735,justify="left").grid(row=half+1,column=0,columnspan=4,pady=16,sticky="w")
+        elif fields is field_plan.FIELDS:
+            ttk.Checkbutton(tab,variable=terrain_glide,
+                            text="Terrain-relative glide over a surveyed level final approach (FW_LND_USETER = 2)"
+                            ).grid(row=half+1,column=0,columnspan=4,pady=8,sticky="w")
     review = ttk.Frame(tabs,padding=8)
     tabs.add(review,text="Plan review")
     diagram = tk.Canvas(review,width=740,height=320,background="#f3f6f2",highlightthickness=0)
@@ -372,6 +386,7 @@ def show(parent=None, *, source="", limits=None, site=None):
         if filename:
             try:
                 field_area.load_area(filename)
+                terrain_glide.set(False)
                 path.set(filename)
             except Exception as exc:
                 alert(exc)
@@ -386,6 +401,8 @@ def show(parent=None, *, source="", limits=None, site=None):
                     values[key] = _number(float(variables[key].get().strip().replace(",",".")),label)
                 except ValueError as exc:
                     raise ValueError(f"Enter a number for {label}.") from exc
+            if kind is field_plan.Site:
+                values["terrain_glide"] = terrain_glide.get()
             typed.append(kind(**values))
         return Measurements(*typed)
 
@@ -404,12 +421,13 @@ def show(parent=None, *, source="", limits=None, site=None):
             data = _read_json(filename)
             if "format" in data:
                 m = _measurements(data)
+                terrain_glide.set(m.field.terrain_glide)
                 assignments = zip(groups,(m.survey,m.limits,m.field))
             else:
                 assignments = [(groups[1],_parse(local_guidance.Limits,local_guidance.FIELDS,data))]
             for variables,obj in assignments:
-                for key,value in asdict(obj).items():
-                    variables[key].set(str(value))
+                for key,var in variables.items():
+                    var.set(str(getattr(obj,key)))
         except Exception as exc:
             alert(exc)
 
@@ -449,7 +467,7 @@ def show(parent=None, *, source="", limits=None, site=None):
     save_button = ttk.Button(actions,text="Save new plan…",command=save,state="disabled")
     save_button.pack(side="left",padx=8)
     ttk.Button(actions,text="Cancel",command=root.destroy).pack(side="right")
-    for variable in (path, *(v for group in groups for v in group.values())):
+    for variable in (path, terrain_glide, *(v for group in groups for v in group.values())):
         variable.trace_add("write", reset)
     if parent is None:
         root.mainloop()

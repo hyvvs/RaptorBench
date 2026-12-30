@@ -1,4 +1,4 @@
-# Integrated survey · 5.1 experimental
+# Integrated survey · 5.2 experimental
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,12 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Landing changes in 5.2
+
+**Hand + belly** and the site builder now include a [terrain-relative glide option](FIELD_PLAN.md#landing-height-reference). The setting belongs to the field station and is off by default. It requires a reviewed level final approach, downward ranging and a matching setup on PX4. The option changes the required readback. PX4 controls the descent and flare. The app still observes the approach and checks landing, disarm and stop without taking over from PX4.
+
+The [repeated simulation audit](../sitl/README.md) measures first contact separately from sliding and stopping. It checks which height reference the simulated aircraft followed and compares the height-rate response in the survey and on final approach.
 
 ## Flight behaviour in 5.1
 

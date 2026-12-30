@@ -172,7 +172,7 @@ class Loopback:
                 if ack: break
 
 @contextmanager
-def simulator(build,work,descent_test=False,instance=0):
+def simulator(build,work,descent_test=False,instance=0,precision=False):
     binary=build/'bin/px4'
     if not (build/'etc/init.d-posix/airframes/10041_sihsim_airplane').is_file():
         raise ValueError('Use a v1.17.0 PX4 SITL build with SIH.')
@@ -194,6 +194,10 @@ def simulator(build,work,descent_test=False,instance=0):
     # Optional third SIH exercise. Test tracking of the descending altitude
     # reference while leaving mission geometry and acceptance checks alone.
     params=dict(PARAMS)
+    if precision:
+        # PX4 parameters for this local SIH child alone. The field controller
+        # checks configuration and never uploads these simulator settings.
+        params.update(FW_LND_USETER=2,FW_T_HRATE_FF=.3)
     if descent_test:
         params.update(FW_LND_THRTC_SC=0.2 if descent_test=="tight" else 0.3)
     commands += [f'param set {k} {v}' for k,v in dict(params,SIH_LOC_LAT0=LAT,SIH_LOC_LON0=LON,
@@ -384,9 +388,13 @@ class Exercise:
                 print(row,self.status,flush=True)
 
 def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,survey_seconds=12.,
-        *,vertical_test=False,blocked_return=False,instance=0):
+        *,vertical_test=False,blocked_return=False,instance=0,precision=False):
     p=work/'fixture.plan'
     doc,site,config=plan(higher_approach),profile(),limits()
+    if precision:
+        if descent_test!="tight" or not higher_approach:
+            raise ValueError("Use the tested high approach and tight descent fixture for this comparison.")
+        site=replace(site,terrain_glide=True)
     if vertical_test and blocked_return:
         raise ValueError('The vertical and blocked-return scenarios are separate flights.')
     weak_track=(weak_track or vertical_test) and not blocked_return
@@ -399,7 +407,7 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
     config=replace(config,duration_s=survey_seconds+(10. if blocked_return else 0.))
     p.write_text(json.dumps(doc))
     field_plan.load(p,field_area.load_area(p),config,site)
-    with clock(),simulator(build,work,descent_test,instance) as (port,link):
+    with clock(),simulator(build,work,descent_test,instance,precision) as (port,link):
         port.upload(doc)
         pilot=runway_link.AutomaticPilot(port,1,threading.Event(),p,config,site,link)
         until=time.monotonic()+35
@@ -412,7 +420,8 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
                      block_at=survey_seconds if blocked_return else None)
         job.camera.weak_track=weak_track
         job.camera.extended=extended
-        (work/'scenario.json').write_text(json.dumps(dict(version='5.1',weak_track=weak_track,survey_seconds=survey_seconds,
+        (work/'scenario.json').write_text(json.dumps(dict(version='5.2',precision=precision,weak_track=weak_track,
+              bounded_glide_lead=precision,survey_seconds=survey_seconds,
               vertical_test=vertical_test,blocked_return=blocked_return,duration_s=config.duration_s,
               descent_test=bool(descent_test),higher_approach=higher_approach,
               descent_scale=.2 if descent_test=="tight" else .3 if descent_test else 1.,
@@ -445,6 +454,7 @@ if __name__=='__main__':
     descent.add_argument('--descent-test',action='store_true',help='Use the SIH descent comparison fixture.')
     parser.add_argument('--weak-track',action='store_true',help='Add a brief ambiguous detection followed by a changing trajectory.')
     parser.add_argument('--higher-approach',action='store_true',help='Use a 34 m rather than 22 m SIH approach orbit with identical touchdown point and limits.')
+    parser.add_argument('--precision',action='store_true',help='Test a terrain-relative final and bounded descent lead with the 34 m approach and 0.2 scale.')
     scenario=parser.add_mutually_exclusive_group()
     scenario.add_argument('--vertical-test',action='store_true',help='Long weak-track flight with fixed low and high reflectors (default 120 s).')
     scenario.add_argument('--blocked-return',action='store_true',help='Search only, then remove forward coverage to test automatic Return (default 45 s).')
@@ -459,6 +469,6 @@ if __name__=='__main__':
     print(dest,flush=True)
     fly(args.build.resolve(),dest,"tight" if args.tight_descent_test else args.descent_test,
         args.weak_track,args.higher_approach,args.survey_seconds,
-        vertical_test=args.vertical_test,blocked_return=args.blocked_return,instance=args.instance)
+        vertical_test=args.vertical_test,blocked_return=args.blocked_return,instance=args.instance,precision=args.precision)
     from validate import inspect
     print(json.dumps(inspect(dest),indent=2))

@@ -88,6 +88,22 @@ class FieldFlight(runway.Scenario,unittest.TestCase):
         self.assertEqual(rows[-2]["altitude_amsl_m"],55.)
         self.assertGreaterEqual(self.wire.recovery,18)
 
+    def test_scoped_glide_reads_controller_and_preserves_return_commands(self):
+        self.job.automatic=replace(self.job.automatic,terrain_glide=True)
+        gains=dict(FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2)
+        self.wire.params.update(FW_LND_USETER=2,**gains)
+        self.assertEqual(self.fly(),[300,176,20],self.job.status)
+        record=json.loads(self.log.read_text().splitlines()[1])
+        self.assertIs(record['site']['terrain_glide'],True)
+        for key,value in gains.items():
+            self.assertAlmostEqual(record['px4_parameters'][key],value)
+        self.assertIn('Terrain-relative glide',record['plan']['report'])
+
+    def test_no_launch_on_unreviewed_terrain_setting(self):
+        self.wire.params["FW_LND_USETER"]=2
+        self.assertEqual(self.fly(),[])
+        self.assertIn("FW_LND_USETER",self.job.status)
+
     def test_pilot_takeover_during_wait(self):
         def step():
             if self.wire.launch_ticks==5:

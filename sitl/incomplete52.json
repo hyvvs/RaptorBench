@@ -1,0 +1,62 @@
+[
+  {
+    "attempt": 43,
+    "scenario": "vertical",
+    "validation": "INCOMPLETE",
+    "last_phase": "MISSION START REQUESTED",
+    "last_sample": {
+      "boot_ms": 13310,
+      "x": -0.05,
+      "y": 0.36,
+      "height": 0.11,
+      "speed": 0.16,
+      "mode": [
+        4,
+        4
+      ],
+      "armed": true,
+      "item": 0,
+      "landed": 1
+    },
+    "error": "ValueError: GPS, airspeed and independent RC must report present, active and healthy.",
+    "ulog_sha256": "befb48c84af2b34065671155225cb1c2316f475903683b674991b4efda24ad8f",
+    "messages": [
+      "INFO  [commander] Armed by mission start\t",
+      "ERROR [vehicle_air_data] BARO #0 failed:  TIMEOUT!\t",
+      "ERROR [vehicle_magnetometer] MAG #0 failed:  TIMEOUT!\t",
+      "WARN  [health_and_arming_checks] Preflight Fail: Airspeed selector module down",
+      "WARN  [health_and_arming_checks] Preflight Fail: No valid data from Baro 0",
+      "WARN  [health_and_arming_checks] Preflight Fail: No valid data from Compass 0"
+    ]
+  },
+  {
+    "attempt": 45,
+    "scenario": "blocked_return",
+    "validation": "INCOMPLETE",
+    "last_phase": "MISSION START REQUESTED",
+    "last_sample": {
+      "boot_ms": 13530,
+      "x": -0.07,
+      "y": -0.08,
+      "height": 0.35,
+      "speed": 0.15,
+      "mode": [
+        4,
+        4
+      ],
+      "armed": true,
+      "item": 0,
+      "landed": 1
+    },
+    "error": "ValueError: GPS, airspeed and independent RC must report present, active and healthy.",
+    "ulog_sha256": "1f9f2ae747876e9cf4f3bd5abe35df4ff52d070df67d7e41fd638682f6b6a9de",
+    "messages": [
+      "INFO  [commander] Armed by mission start\t",
+      "ERROR [vehicle_air_data] BARO #0 failed:  TIMEOUT!\t",
+      "ERROR [vehicle_magnetometer] MAG #0 failed:  TIMEOUT!\t",
+      "WARN  [health_and_arming_checks] Preflight Fail: Airspeed selector module down",
+      "WARN  [health_and_arming_checks] Preflight Fail: No valid data from Baro 0",
+      "WARN  [health_and_arming_checks] Preflight Fail: No valid data from Compass 0"
+    ]
+  }
+]

@@ -121,7 +121,7 @@ class Desktop(unittest.TestCase):
         self.addCleanup(stack.close)
         panel._guidance.return_value=station_preset.local_guidance
         mocks={"picker":stack.enter_context(patch.object(panel,"_picker")).return_value}
-        for name in ("Tk","Frame","StringVar","BooleanVar","Checkbutton","Label","ttk.Style",
+        for name in ("Tk","Frame","StringVar","BooleanVar","Checkbutton","Label","ttk.Style","ttk.Checkbutton",
                      "ttk.Frame","ttk.Label","ttk.Combobox","ttk.Notebook","ttk.Entry",
                      "ttk.Button","ttk.Radiobutton","filedialog.askopenfilename",
                      "filedialog.asksaveasfilename","messagebox.showwarning","messagebox.showinfo"):
@@ -351,6 +351,66 @@ class Desktop(unittest.TestCase):
             poll()
             self.assertEqual(hand["variable"].get(),"pilot")
             self.assertFalse(any(v.get() for v in approvals))
+
+    def test_terrain_choice_hand_only_and_strict_boolean(self):
+        path,values,files,_,bird,field=self.example_station(hand=True)
+        legacy=json.loads(path.read_text())
+        self.assertNotIn("terrain_glide",legacy["field"])
+        self.assertIs(station_preset.load(path).field.terrain_glide,False)
+        for v in (0,1,"false","true",None,[],{}):
+            path.write_text(json.dumps(legacy | dict(field=legacy['field'] | dict(terrain_glide=v))))
+            with self.subTest(value=v),self.assertRaises(ValueError):
+                station_preset.load(path)
+        path.write_text(json.dumps(legacy | dict(field=legacy['field'] | dict(terrain_glide=True,extra=True))))
+        with self.assertRaises(ValueError):
+            station_preset.load(path)
+        chosen=replace(field,terrain_glide=True)
+        new=self.root/"glide.json"
+        station_preset.save(new,values,files,bird,example_limits(),field=chosen)
+        self.assertIs(station_preset.load(new).field.terrain_glide,True)
+        with self.assertRaises(ValueError):
+            panel._site(asdict(example_site())|{"terrain_glide":True},values["fence"],example_limits())
+
+    def test_terrain_glide_selection_requires_new_approval_and_survives_reload(self):
+        fake=self.desktop()
+        path,_,_,_,bird,field=self.example_station(hand=True)
+        new=self.root/"selected.json"
+        fake["filedialog.askopenfilename"].side_effect=[str(path),str(new),str(path),str(new)]
+        fake["filedialog.asksaveasfilename"].return_value=str(new)
+        fake["picker"].selection.return_value=bird
+        job=Mock(done=Event(),can_finish=Event())
+        with patch.object(panel,"_run",return_value=job) as create:
+            panel.main()
+            actions={kw["text"]:kw["command"] for _,kw in fake["ttk.Button"].call_args_list}
+            hand=next(kw for _,kw in fake["ttk.Radiobutton"].call_args_list if kw["value"]=="hand")
+            glide=fake["ttk.Checkbutton"].call_args.kwargs["variable"]
+            approvals=[args.kwargs["variable"] for args in fake["Checkbutton"].call_args_list]
+            actions["Open station…"]()
+            self.assertIs(glide.get(),False)
+            hand["variable"].set("hand")
+            hand["command"]()
+            for var in approvals:
+                var.set(True)
+            glide.set(True)
+            self.assertFalse(any(v.get() for v in approvals))
+            actions["Start  ·  Arm launch detection"]()
+            create.assert_not_called()
+            actions["Check local hand-launch plan"]()
+            self.assertIn("FW_LND_USETER = 2",fake["messagebox.showinfo"].call_args.args[1])
+            actions["Save station as…"]()
+            for expected in [True,False,True]:
+                actions["Open station…"]()
+                self.assertIs(glide.get(),expected)
+                self.assertEqual(hand["variable"].get(),"pilot")
+                self.assertFalse(any(v.get() for v in approvals))
+            hand["variable"].set("hand")
+            hand["command"]()
+            for var in approvals:
+                var.set(True)
+            actions["Start  ·  Arm launch detection"]()
+            create.assert_called_once()
+            self.assertEqual(create.call_args.kwargs["automatic"],replace(field,terrain_glide=True))
+            fake["messagebox.showwarning"].assert_not_called()
 
     def test_prepare_requires_readiness_only_once_stop_blocks_reentry(self):
         fake=self.desktop()

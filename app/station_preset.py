@@ -65,6 +65,22 @@ def _numbers(data, fields):
         raise ValueError("Use a complete set of numeric limits.")
 
 
+def field_site(data):
+    """Keep the original numeric station fields and one optional typed choice."""
+    if __package__:
+        from . import field_plan
+    else:
+        import field_plan
+    if not isinstance(data,dict):
+        raise ValueError("Choose a hand-launch station with site measurements.")
+    numbers = data.copy()
+    terrain = numbers.pop("terrain_glide",False)
+    if type(terrain) is not bool:
+        raise ValueError("Invalid terrain-relative glide selection.")
+    _numbers(numbers,field_plan.FIELDS)
+    return field_plan.Site(**numbers,terrain_glide=terrain)
+
+
 def _decode(data):
     if not isinstance(data,dict):
         raise ValueError("Choose a Raptor Bench station template.")
@@ -99,12 +115,7 @@ def _decode(data):
     limits = local_guidance.Limits(**data["limits"])
     runway = field = None
     if hand:
-        if __package__:
-            from . import field_plan
-        else:
-            import field_plan
-        _numbers(data["field"],field_plan.FIELDS)
-        field = field_plan.Site(**data["field"])
+        field = field_site(data["field"])
         field.check(limits)
     elif data["runway"] is not None:
         if __package__:
@@ -129,6 +140,9 @@ def save(path, values, files, selection, limits, runway=None, *, field=None):
     data = dict(settings=settings,files=dict(files),bird=selection.to_dict(),limits=asdict(limits))
     if field is not None:
         data.update(format=FIELD_FORMAT,field=asdict(field))
+        # A default site remains readable by earlier station-v2 clients.
+        if data["field"].get("terrain_glide") is False:
+            del data["field"]["terrain_glide"]
     else:
         data.update(format=FORMAT,runway=asdict(runway) if runway is not None else None)
     _decode(data)

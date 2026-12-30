@@ -139,6 +139,11 @@ class RunwayTests(unittest.TestCase):
             with self.subTest(pos=pos,yaw=yaw), self.assertRaises(ValueError):
                 rp.verify_start(p,site(),pos,yaw)
 
+    def test_terrain_glide_not_accepted_for_runway(self):
+        self.settings = params() | dict(FW_LND_USETER=2)
+        with self.assertRaisesRegex(ValueError,'FW_LND_USETER'):
+            self.verify()
+
     def test_parameters_are_typed_and_confirmed(self):
         for k,v in params().items():
             with self.subTest(k=k):

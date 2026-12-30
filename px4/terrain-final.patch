@@ -1,0 +1,52 @@
+--- a/src/modules/fw_mode_manager/FixedWingModeManager.hpp
++++ b/src/modules/fw_mode_manager/FixedWingModeManager.hpp
+@@ -841,6 +841,9 @@
+ 		(ParamFloat<px4::params::FW_LND_FL_PMIN>) _param_fw_lnd_fl_pmin,
+ 		(ParamFloat<px4::params::FW_LND_FLALT>) _param_fw_lnd_flalt,
+ 		(ParamBool<px4::params::FW_LND_EARLYCFG>) _param_fw_lnd_earlycfg,
++		(ParamFloat<px4::params::FW_T_HRATE_FF>) _rb_rate_ff,
++		(ParamFloat<px4::params::FW_T_ALT_TC>) _rb_alt_tc,
++		(ParamFloat<px4::params::FW_LND_THRTC_SC>) _rb_alt_scale,
+ 		(ParamInt<px4::params::FW_LND_USETER>) _param_fw_lnd_useter,
+ 
+ 		(ParamFloat<px4::params::FW_P_LIM_MAX>) _param_fw_p_lim_max,
+--- a/src/modules/fw_mode_manager/FixedWingModeManager.cpp
++++ b/src/modules/fw_mode_manager/FixedWingModeManager.cpp
+@@ -1424,16 +1424,27 @@
+ 	const float glide_slope_reference_alt = (_param_fw_lnd_useter.get() ==
+ 						TerrainEstimateUseOnLanding::kFollowTerrainRelativeLandingGlideSlope) ? terrain_alt : pos_sp_curr.alt;
+ 
+-	float altitude_setpoint;
+-
+-	if (_current_altitude > glide_slope_reference_alt + glide_slope_rel_alt) {
+-		// descend to the glide slope
+-		altitude_setpoint = glide_slope_reference_alt + glide_slope_rel_alt;
+-
+-	} else {
+-		// continue horizontally
+-		altitude_setpoint = _current_altitude;
+-	}
++	// Raptor Bench candidate for a surveyed, level terrain-relative final.
++	// Approximate the lag on a constant descent with the nominal slope
++	// speed. Do not feed measured vertical speed or altitude error back
++	// into this correction. Keep TECS gains and flare control unchanged.
++	float glide_lead = 0.f;
++
++	if (_vehicle_status.nav_state == vehicle_status_s::NAVIGATION_STATE_AUTO_RTL
++	    && !_vehicle_status.is_vtol && _position_setpoint_previous_valid
++	    && _param_fw_lnd_useter.get() == TerrainEstimateUseOnLanding::kFollowTerrainRelativeLandingGlideSlope
++	    && _param_fw_lnd_abort.get() == 3 && _param_fw_lnd_td_time.get() < 0.f
++	    && _local_pos.dist_bottom_valid && PX4_ISFINITE(_local_pos.dist_bottom) && _local_pos.dist_bottom > 0.f
++	    && _landing_approach_entrance_rel_alt > 0.f && PX4_ISFINITE(glide_slope) && glide_slope > 0.f) {
++		const float lag_s = math::constrain((1.f - _rb_rate_ff.get()) * _rb_alt_tc.get() * _rb_alt_scale.get(), 0.f, 1.f);
++		const float descent_rate = airspeed_land * glide_slope / sqrtf(1.f + glide_slope * glide_slope);
++		const float progress = 1.f - glide_slope_rel_alt / _landing_approach_entrance_rel_alt;
++		const float ramp = math::constrain((progress - 0.2f) / 0.4f, 0.f, 1.f);
++		glide_lead = ramp * math::min(lag_s * descent_rate, 0.5f);
++	}
++
++	const float glide_target = glide_slope_reference_alt + glide_slope_rel_alt - glide_lead;
++	const float altitude_setpoint = _current_altitude > glide_target ? glide_target : _current_altitude;
+ 
+ 	// flare at the maximum of the altitude determined by the time before touchdown and a minimum flare altitude
+ 	const float flare_rel_alt = math::max(_param_fw_lnd_fl_time.get() * _local_pos.vz, _param_fw_lnd_flalt.get());

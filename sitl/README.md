@@ -2,6 +2,93 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Repeated landings in 5.2
+
+The 5.2 comparison contains four complete flights in each of three scenarios. The same landing point, 34 m approach orbit, 35 m touchdown radius, 65 m slide limit and approach corridor were used throughout. We added a **10 m accuracy goal for first contact** to judge improvement. This is a simulator comparison threshold. It does not set field clearance.
+
+| Series | Completed flights | Inside 10 m | Mean touchdown error | Median | Worst | Mean stop error | Worst stop |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [5.1](landing_baseline51.json) | 3 | 2 | 14.37 m | 7.68 m | 32.73 m | 23.73 m | 43.16 m |
+| [5.2](landings52.json) | 12 | 12 | 2.32 m | 1.77 m | 5.94 m | 7.84 m | 12.07 m |
+
+The four blocked-route returns, which repeat the scenario that missed by 32.73 m, landed 1.27–2.08 m from the aim point. Across all completed flights the mean signed offset along the approach was -1.21 m. Positive values indicate overshoot. Each run has its own PX4 log. These are small groups with varying estimator errors and simulator timing. They do not predict field accuracy.
+
+![First contact and final stopped position for each flight](landings52.svg)
+
+### Individual flights
+
+All 12 flights completed simulated hand release, climb, hold, survey, Return, landing and disarm. The combined time from launch request through disarm was 46.9 minutes. Tracking and vertical-avoidance trials included three tracking interruptions each, with 24 reacquisitions in total. The blocked-route trials searched until they lost forward scan coverage and requested an early Return. Each flight number links to its full audit.
+
+| Flight | Scenario | Survey (s) | Start to disarm (s) | Contact error (m) | Stop error (m) | Down at 10 cm (m/s) | Full audit |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [1](landing52_31.json) | Tracking | 119.94 | 224.89 | 3.125 | 4.947 | 1.08 | Pass |
+| [2](landing52_32.json) | Blocked route | 45.05 | 254.92 | 2.078 | 8.216 | 0.78 | Pass |
+| [3](landing52_33.json) | Vertical avoidance | 119.93 | 220.37 | 5.939 | 2.769 | 1.09 | Pass |
+| [4](landing52_34.json) | Tracking | 119.92 | 237.11 | 1.492 | 10.642 | 0.73 | Missed diversion |
+| [5](landing52_35.json) | Blocked route | 44.98 | 254.66 | 1.273 | 8.288 | 0.77 | Pass |
+| [6](landing52_36.json) | Vertical avoidance | 119.97 | 220.88 | 0.657 | 8.708 | 0.91 | Pass |
+| [7](landing52_41.json) | Tracking | 119.93 | 222.76 | 1.999 | 8.386 | 0.78 | Pass |
+| [8](landing52_42.json) | Blocked route | 44.98 | 256.36 | 1.269 | 8.925 | 0.82 | Pass |
+| [9](landing52_44.json) | Tracking | 119.94 | 223.10 | 1.535 | 9.977 | 0.84 | Pass |
+| [10](landing52_46.json) | Vertical avoidance | 119.97 | 219.63 | 4.400 | 3.426 | 1.08 | Pass |
+| [11](landing52_47.json) | Vertical avoidance | 119.95 | 222.10 | 2.716 | 12.074 | 0.53 | Pass |
+| [12](landing52_48.json) | Blocked route | 45.02 | 254.40 | 1.344 | 7.783 | 0.85 | Pass |
+
+**One flight missed the obstacle test.** Flight 4 recorded a point on 65 consecutive scans. Its closest reported clearance after uncertainty was 7.99 m. The selected path stayed in FOLLOW throughout that encounter. This flight did not demonstrate an avoidance command while the obstacle was within 45 m. It remains in the landing results and fails the full mission check. The other 11 flights passed all checks. The [combined result](landings52.json) therefore has `all_within_precision=true` and `series_passed=false`.
+
+**Two additional attempts never launched.** PX4 armed and then reported simulated barometer and magnetometer timeouts and an airspeed health fault. The harness terminated with the last telemetry still showing armed and on the ground. It did not confirm disarm in those attempts. The [startup records](incomplete52.json) include both failed attempts. We reran their scenarios with unchanged settings. The landing statistics include every completed flight and exclude the two attempts with no touchdown.
+
+### How to read the measurements
+
+- **First contact** is the first global SIH truth sample at or below 1 cm above the reference plane after LAND begins. Both axes count toward the error. The log samples horizontal position about every 0.1 s, so the apparent precision of the arithmetic exceeds the available contact resolution. The individual coordinates in the series file support comparison with the earlier audit.
+- **Stop error** is the horizontal distance to the aim point at the final stable position. The series checks for a stable height and speeds at or below 0.5 m/s throughout the last half second. The SIH fixed-wing ground model can arrest descent below its nominal plane without snapping altitude back to zero. In 3 flights the stopped height was more than 1 cm below that plane. The deepest logged excursion was 0.160 m. The reports flag this separately. The simulated slide and stop cannot establish real surface performance.
+- **Descent speed** uses local truth velocities interpolated at 10 cm above the plane, before ground contact can zero the vertical velocity. The mean increased from 0.78 to 0.86 m/s and the maximum from 0.91 to 1.09 m/s. Closer touchdowns do not demonstrate softer landings. Impact forces, structural limits and propeller clearance remain unmeasured.
+- **Guidance verification** used only logged controller and estimator signals to reconstruct the requested glide. Each run preserved the 0.30 height-rate feedforward and had about 0.42 m maximum correction. The largest per-flight mean absolute difference between the reconstructed corrected path and the logged pre-flare height requests was 0.0008 m. This checks which path the controller requested. Measuring actual altitude accuracy requires a separate height reference.
+
+The simulator used real PX4 fixed-wing control code in a local software-in-the-loop process. The aircraft model, downward sensor, camera observations, bird motion, obstacles and launch were synthetic. It used the native uORB fixture, a flat ground plane and no imposed wind. These runs did not exercise the physical aircraft, actual camera and range hardware, ROS 2 transport, gusts, slopes or loss of downward range.
+
+### Development record
+
+We compared the same three mission types flown for 5.1. The original blocked-route flight touched down 32.732 m from the aim point and stopped 43.156 m away. Its [reconstructed glide](terrain_baseline51.json) showed a LAND reference 1.83 m above the SIH surface. The flare started 26.71 m beyond the target. An accurate lateral path could still leave the aircraft too high at the planned contact point.
+
+Two earlier experiments were rejected before the repeat series.
+
+- Raising height-rate feedforward from 0.3 to 1 throughout the flight did not produce usable missions. One attempt failed a sensor health check at startup, two failed a flight envelope check and one left the screened altitude band. Those checks cannot establish the cause of each failure.
+- Applying full feedforward only on final caused [six severe undershoots](rejected_gain52.json), 199.39 to 347.96 m short. All six failed the landing checks. Neither gain change is included in the tested version.
+
+The final build keeps the original gains. [The PX4 change](../px4/README.md#terrain-relative-final) uses the simulated downward range on the straight glide and gradually lowers the requested path to compensate for descent lag. The maximum correction allowed is 0.5 m. The [terrain audit](terrain_report.py) compares PX4's recorded height requests with three predictions covering the original waypoint reference, the terrain reference alone and the corrected glide. The [controller audit](glide_feedback.py) reconstructs the height-rate gain from logged altitude, reference and rate signals during the survey and on final.
+
+### Repeating the landing tests
+
+Build the [three-patch simulator](../px4/README.md#build-the-landing-comparison) first. Run the following as a Bash script from the repository root with `PX4_SIM` set as in the build instructions. The following commands run the flights sequentially in separate trial folders. Keep all attempts, including failed ones.
+
+```bash
+set -eo pipefail
+status=0
+build="$PX4_SIM/build/px4_sitl_default"
+common=(--tight-descent-test --higher-approach --precision)
+records=$(mktemp -d)
+trials=()
+run_sih() {
+    local record="$records/run-${#trials[@]}.log"
+    python3 -u sitl/mission.py "$build" "${common[@]}" "$@" | tee "$record" || status=1
+    trials+=("$(head -n 1 "$record")")
+}
+for repeat in 1 2 3 4
+do
+    run_sih --weak-track --survey-seconds 120
+    run_sih --blocked-return
+    run_sih --vertical-test
+done
+python3 sitl/landing_series.py --repeated "${trials[@]}" > "$records/landings.json" || status=1
+python3 sitl/landing_plot.py sitl/landing_baseline51.json "$records/landings.json" > "$records/landings.svg"
+echo "$records"
+exit "$status"
+```
+
+Each mission writes a fresh PX4 ULog, flight trace, survey record and audit in the directory printed on its first line. To recheck a trial, run `python3 sitl/validate.py path/to/trial --check-altitude-response`. [The series check](landing_series.py) rejects duplicated logs, incomplete flights, changed reference criteria and missing repeats. A touchdown beyond 10 m or a missing avoidance demonstration returns a nonzero exit status, even when the flight passes the original landing checks. A complete flight missing only the avoidance demonstration still contributes its touchdown and stop measurements. A run that never flew has no landing and prevents the series from being calculated. Keep the failed record and rerun that scenario separately before compiling the completed-flight comparison. The repository includes the audit reports and log hashes. Generate new raw logs locally to repeat the checks. The recorded test used staggered, isolated simulator instances. Scheduling, simulated sensor errors and trajectories vary between runs.
+
+
 ## Extended PX4 flights for 5.1
 
 The two matched missions used a 120-second survey, a 55 m distance setting and a 12 m minimum in this synthetic fixture. The bird followed an analytic turn with vertical motion. The camera reported ambiguity at 2.2, 45 and 86 seconds. The scanner included a stationary point at five seconds. Each mission started with simulated hand release. The return and landing checks retained the 35 m touchdown radius, 65 m slide limit and original approach corridor. All these flights used the [two PX4 candidate changes](../px4/README.md), 34 m approach orbit and low-height scale of 0.2.

@@ -57,7 +57,8 @@ class FieldTests(unittest.TestCase):
                          params() if values is None else values)
 
     def test_independent_landing_axis_and_elevation(self):
-        self.assertEqual(list(dict(fp.FIELDS)),list(site().__dict__))
+        self.assertEqual([*dict(fp.FIELDS),"terrain_glide"],list(site().__dict__))
+        self.assertIs(site().terrain_glide,False)
         self.assertEqual({k:type(x) for k,x in params().items()},fp.PARAMS)
         preview = fp.load(self.path,self.area,limits(),site())
         self.assertIsNone(preview.return_amsl)
@@ -73,6 +74,30 @@ class FieldTests(unittest.TestCase):
         self.assertEqual(p,self.verify())
         self.assertNotEqual(p.signature,self.verify(replace(site(),trigger_s=.1)).signature)
         self.assertNotEqual(p.signature,self.verify(values=dict(params(),MIS_LND_ABRT_ALT=41)).signature)
+
+    def test_terrain_choice_requires_matching_readback_before_launch(self):
+        profile=replace(site(),terrain_glide=True)
+        px4=dict(params(),FW_LND_USETER=2,FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2)
+        plan=self.verify(profile,px4)
+        self.assertIn("Terrain-relative",plan.report)
+        self.assertNotEqual(plan.signature,self.verify().signature)
+        self.assertEqual(self.verify().land,plan.land)
+        self.assertEqual(self.verify().approach_m,plan.approach_m)
+        with self.assertRaisesRegex(ValueError,'FW_LND_USETER'):
+            self.verify(site(),px4)
+        with self.assertRaisesRegex(ValueError,'FW_LND_USETER'):
+            self.verify(profile,params())
+        for k,bad in [('FW_LND_ABORT',1),('FW_T_HRATE_FF',1.001),('FW_T_HRATE_FF',-1.),
+                      ('FW_LND_THRTC_SC',.1),('FW_T_ALT_TC',math.inf),('FW_T_ALT_TC',1.9)]:
+            with self.subTest(field=k),self.assertRaisesRegex(ValueError,k):
+                self.verify(profile,px4|{k:bad})
+        for key in fp.GLIDE_PARAMS:
+            for bad in (None,False,math.nan):
+                with self.assertRaisesRegex(ValueError,key):
+                    self.verify(profile,px4|{key:bad})
+        for value in (0,1,'true',None,[]):
+            with self.assertRaises(ValueError):
+                replace(profile,terrain_glide=value)
 
     def test_ground_and_stopped_positions(self):
         p = self.verify()

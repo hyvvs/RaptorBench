@@ -1,10 +1,20 @@
-# Raptor Bench 5.1 · Fixed-wing bird study
+# Raptor Bench 5.2 · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
 
-## What changed in 5.1
+## What changed in 5.2
+
+**The landing target stayed in the same place.** PX4 now has a tested simulator configuration that uses the estimated ground height throughout final approach. A [small firmware change](px4/README.md#terrain-relative-final) compensates for the delay in following a descent. The [Hand + belly setting](app/FIELD_PLAN.md#landing-height-reference) checks the selected configuration on PX4. It is off by default. It does not install firmware or write settings.
+
+In the [repeated PX4 flights](sitl/README.md#repeated-landings-in-52), all 12 completed landings touched down within the additional 10 m test goal. Mean error fell from **14.37 m to 2.32 m** and the largest error fell from **32.73 m to 5.94 m**. The four blocked-route returns touched down **1.27–2.08 m** from the original point. The largest distance after sliding was **12.07 m**.
+
+**Test status** · Eleven of the 12 completed flights passed every mission check. One landed accurately but did not demonstrate the required diversion. Two other attempts ended on the ground after arming when simulated sensors timed out. Downward speed near touchdown increased on average. These results cover a level, still-air simulator fixture with synthetic sensors. The [hardware and field checks](FIELD_VALIDATION.md) remain open.
+
+![PX4 first contact and stop positions for three original flights and twelve updated flights](sitl/landings52.svg)
+
+## Earlier work in 5.1
 
 | Feature | What the aircraft can request |
 | --- | --- |

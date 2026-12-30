@@ -53,6 +53,18 @@ class CorridorReview(unittest.TestCase):
         self.write(*rows)
         return {p["name"]:p for p in self.report()["phases"]}
 
+    def test_optional_glide_choice_preserves_corridor(self):
+        self.info['field'].pop('terrain_glide')
+        self.station.write_text(json.dumps(self.info))
+        before=self.report()['phases']
+        self.info['field']['terrain_glide']=True
+        self.station.write_text(json.dumps(self.info))
+        self.assertEqual(before,self.report()['phases'])
+        self.info['field']['terrain_glide']=1
+        self.station.write_text(json.dumps(self.info))
+        with self.assertRaises(ValueError):
+            self.report()
+
     def test_points_are_not_coverage_and_no_hardware_files_opened(self):
         with patch.object(c.station_preset,"load",side_effect=AssertionError):
             data = self.report()
