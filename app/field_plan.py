@@ -52,7 +52,12 @@ FIELDS = (
 
 PARAMS = dict(base.PARAMS, FW_LND_TD_TIME=float, MIS_LND_ABRT_ALT=int)
 # This is a readback, not a set of gains to apply to an aircraft.
-GLIDE_PARAMS = dict(FW_T_HRATE_FF=float, FW_T_ALT_TC=float, FW_LND_THRTC_SC=float)
+GLIDE_RANGES = {
+    "FW_T_HRATE_FF":(0.,1.), "FW_T_ALT_TC":(2.,math.inf), "FW_LND_THRTC_SC":(.2,1.),
+    "FW_LND_FL_TIME":(.1,5.), "FW_LND_FLALT":(0.,math.inf), "FW_LND_FL_SINK":(0.,2.),
+    "FW_T_SPDWEIGHT":(0.,2.),
+}
+GLIDE_PARAMS = dict.fromkeys(GLIDE_RANGES,float)
 
 
 @dataclass(frozen=True)
@@ -122,8 +127,7 @@ class Plan(base.Plan):
 def _check_px4(params, area, start, limits, site):
     base._check_px4(params, area, start, limits, site, wheels=False, terrain_glide=site.terrain_glide)
     if site.terrain_glide:
-        for name,(lo,hi) in {"FW_T_HRATE_FF":(0.,1.), "FW_T_ALT_TC":(2.,math.inf),
-                             "FW_LND_THRTC_SC":(.2,1.)}.items():
+        for name,(lo,hi) in GLIDE_RANGES.items():
             value = params.get(name)
             if type(value) is not float or not math.isfinite(value) or not lo<=value<=hi:
                 raise ValueError(f"Check PX4 {name} for the terrain-relative glide.")
@@ -260,7 +264,11 @@ def _geometry(raw, start, items, area, limits, site, params):
         if params is not None:
             tau = params["FW_T_ALT_TC"] * params["FW_LND_THRTC_SC"]
             report += (f" PX4 height rate feedforward {params['FW_T_HRATE_FF']:.2f}."
-                       f" Configured low-height time constant {tau:.2f} s. Actual response unverified.")
+                       f" Configured low-height time constant {tau:.2f} s."
+                       f" Flare time {params['FW_LND_FL_TIME']:.2f} s,"
+                       f" minimum height {params['FW_LND_FLALT']:.2f} m,"
+                       f" requested sink {params['FW_LND_FL_SINK']:.2f} m/s."
+                       f" Speed weighting {params['FW_T_SPDWEIGHT']:.2f}. Actual response unverified.")
     return Plan(digest.hexdigest(), start, takeoff, anchor, radius, approach, abs(signed),
                 land, reserve, rtl, report, bearing, tangent, abort, horizontal)
 

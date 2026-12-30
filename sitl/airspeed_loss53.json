@@ -1,0 +1,45 @@
+{
+  "validation": "PASS",
+  "scope": "PX4 SIH post-arm dropout, no release or flight",
+  "sensor": "airspeed",
+  "instance": 81,
+  "injected_s": 12.565,
+  "companion_error": "GPS, airspeed and independent RC must report present, active and healthy.",
+  "disarmed_heartbeat_s": 25.565,
+  "arm_s": 12.13,
+  "release": "WITHHELD",
+  "release_check_s": 15.145,
+  "missing_topic": "airspeed_validated",
+  "last_publication_s": 12.56,
+  "stale_at_release_s": 2.585,
+  "before_loss": {
+    "samples": 25,
+    "max_gap_ms": 100.0
+  },
+  "other_streams": {
+    "vehicle_air_data": {
+      "samples": 106,
+      "max_gap_ms": 95.0
+    },
+    "vehicle_magnetometer": {
+      "samples": 79,
+      "max_gap_ms": 85.0
+    },
+    "vehicle_gps_position": {
+      "samples": 45,
+      "max_gap_ms": 125.0
+    },
+    "manual_control_setpoint": {
+      "samples": 28,
+      "max_gap_ms": 225.0
+    }
+  },
+  "disarm_s": 25.14,
+  "armed_duration_s": 13.01,
+  "first_failsafe_s": null,
+  "disarm_reason": "auto_disarm_preflight",
+  "takeoff": false,
+  "max_speed_mps": 2.489001715844097e-08,
+  "max_abs_height_m": 0.000244140625,
+  "ulog_sha256": "e11c86d609a26d94df1522aec1242b305f6495e39630563a56bd26736341cd91"
+}

@@ -5,6 +5,10 @@
 #include "rb_guidance.hpp"
 #include <uORB/topics/vehicle_status.h>
 #include <uORB/topics/vehicle_land_detected.h>
+#include <uORB/topics/vehicle_air_data.h>
+#include <uORB/topics/sensor_gps.h>
+#include <uORB/topics/airspeed_validated.h>
+#include <uORB/topics/vehicle_magnetometer.h>
 #include <uORB/topics/manual_control_setpoint.h>
 #include <uORB/topics/failsafe_flags.h>
 #include <uORB/topics/register_ext_component_request.h>
@@ -31,6 +35,27 @@ class Fixture {
     uORB::Subscription status{ORB_ID(vehicle_status)}, land{ORB_ID(vehicle_land_detected)};
     uORB::Subscription reply{ORB_ID(register_ext_component_reply)}, checks{ORB_ID(arming_check_request)};
     uORB::Subscription radio{ORB_ID(manual_control_setpoint)}, flags{ORB_ID(failsafe_flags)};
+    uORB::Subscription baro{ORB_ID(vehicle_air_data)}, mag{ORB_ID(vehicle_magnetometer)};
+    uORB::Subscription gps{ORB_ID(vehicle_gps_position)}, pitot{ORB_ID(airspeed_validated)};
+    bool release_checked{}, release_allowed{};
+    bool fresh_at_release(uint64_t t) {
+        vehicle_air_data_s air{};
+        vehicle_magnetometer_s compass{};
+        sensor_gps_s fix{};
+        airspeed_validated_s speed{};
+        R rc{};
+        const auto fresh = [t](uint64_t stamp) { return stamp && stamp <= t && t - stamp <= 350000; };
+        return state.arming_state == V::ARMING_STATE_ARMED && state.nav_state == V::NAVIGATION_STATE_AUTO_MISSION &&
+               // Commander publishes status at 2 Hz or on change.
+               !state.failsafe && state.timestamp && state.timestamp <= t && t - state.timestamp <= 600000 &&
+               baro.copy(&air) && fresh(air.timestamp) && PX4_ISFINITE(air.baro_pressure_pa) &&
+               mag.copy(&compass) && fresh(compass.timestamp) && PX4_ISFINITE(compass.magnetometer_ga[0]) &&
+               PX4_ISFINITE(compass.magnetometer_ga[1]) && PX4_ISFINITE(compass.magnetometer_ga[2]) &&
+               gps.copy(&fix) && fresh(fix.timestamp) && fix.fix_type >= 3 &&
+               pitot.copy(&speed) && fresh(speed.timestamp) && speed.airspeed_source == 1 &&
+               PX4_ISFINITE(speed.calibrated_airspeed_m_s) &&
+               radio.copy(&rc) && fresh(rc.timestamp) && rc.valid && rc.data_source == R::SOURCE_RC;
+    }
     static int socket_fd() {
         const auto env = getenv("RAPTOR_SIH_FD");
         const int fd = env ? atoi(env) : -1;
@@ -68,7 +93,14 @@ public:
             state.nav_state == V::NAVIGATION_STATE_AUTO_MISSION && !armed_at) armed_at = t;
         // A single, finite external force on the simulated body. No flight
         // controller state, estimator measurements or launch events are set.
-        const bool impulse = armed_at && t >= armed_at + 3000000 && t < armed_at + 3300000;
+        // Simulate the person withholding the throw if a feed has gone
+        // stale after arming. Check once and never schedule a second try.
+        if (armed_at && !release_checked && t >= armed_at + 3000000) {
+            release_checked = true;
+            release_allowed = fresh_at_release(t);
+            PX4_INFO("RB_SIH_RELEASE %s", release_allowed ? "READY" : "WITHHELD");
+        }
+        const bool impulse = release_allowed && t < armed_at + 3300000;
         if (!requested && state.timestamp && t - start > 3000000) {
             register_ext_component_request_s r{};
             requested = r.request_id = r.timestamp = t;

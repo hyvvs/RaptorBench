@@ -1,4 +1,4 @@
-# Integrated survey · 5.2 experimental
+# Integrated survey · 5.3 experimental
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,12 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.3
+
+The station retains the existing speed controller. The simulator can optionally test a [guidance change](local_guidance.py) that limits further reductions in requested airspeed near the approved lower bound. The experimental reserve is two or four response times multiplied by the permitted speed change per second, capped at half the difference between minimum and survey airspeeds. The floor is also capped by measured speed and the previous request, so this adjustment cannot itself ask for acceleration. Existing rate, separation, trajectory, energy and measured flight limits still apply. The log flag `feedback.slowdown_limited` marks a changed request. The reserve can increase range error. It cannot prevent every low-speed event.
+
+**Hand + belly** reads four more PX4 parameters when checking a [terrain-relative glide](FIELD_PLAN.md#landing-height-reference). The [wind experiments](../sitl/README.md#wind-and-sensor-tests-in-53) set parameters only in a local simulator child. No simulator speed or landing settings are copied to an aircraft.
 
 ## Landing changes in 5.2
 

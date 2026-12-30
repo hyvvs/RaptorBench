@@ -117,6 +117,7 @@ Use measurements for this specific aircraft, payload, site, surface and wind env
 | `RWTO_TKOFF`, `FW_W_EN` | Both 0. Hand-launch detection and wheel-free landing are separate from the runway profile. |
 | `FW_LND_TD_TIME` | −1 to disable the timed transition to runway pitch clamping. The airframe must support staying in flare through belly contact. |
 | `FW_LND_USETER`, `FW_LND_ABORT` | Terrain mode 1 for flare only or 2 for the reviewed terrain-relative glide. Both require abort mask 3 for missing and lost terrain. |
+| `FW_LND_FL_TIME`, `FW_LND_FLALT`, `FW_LND_FL_SINK`, `FW_T_SPDWEIGHT` | With terrain-relative glide enabled, read the configured flare time, minimum starting height, sink request and speed weighting. Review them against the tested airframe profile. The station checks ranges and displays the values. A configured sink request cannot establish the measured impact speed. |
 | `FW_T_HRATE_FF`, `FW_T_ALT_TC`, `FW_LND_THRTC_SC` | Read for terrain-relative glide. The log records the configured height-rate feedforward, time constant and low-height multiplier. The flight review checks parameter ranges. This cannot verify the actual response. |
 | `FW_LND_ANG`, `FW_LND_TD_OFF` | PX4 landing angle limit in degrees must accommodate the screened slope. Allow for the entire configured lateral touchdown offset in metres. |
 | `RTL_TYPE` | 1, with a valid mission landing and empty rally set. |

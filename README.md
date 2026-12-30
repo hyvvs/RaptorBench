@@ -1,8 +1,23 @@
-# Raptor Bench 5.2 · Fixed-wing bird study
+# Raptor Bench 5.3 experimental · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Wind, obstacle and landing tests in 5.3
+
+**[Flight controller test plan](sitl/TEST_PLAN.md)** · **[PX4 flight results and limitations](sitl/README.md#wind-and-sensor-tests-in-53)** · **[Run a wind campaign](sitl/README.md#repeat-the-wind-campaign)**
+
+Across [53 attempts with several configurations](sitl/README.md#all-53-attempts), **35 landed and disarmed and 28 passed all checks**. Both [final default checks](sitl/confirmation53.json) passed, including a calm tracking mission and a crosswind mission with lateral and vertical avoidance. These are PX4 software-in-the-loop tests with synthetic sensors and a generic airplane. The proposed V-tail aircraft has yet to be tested.
+
+In the first [15-flight grid](sitl/wind53.json), 12 missions landed and disarmed and **9 passed every check**. Across all 12 landings, mean descent speed at 10 cm was **0.77 m/s**, compared with **0.86 m/s** in the previous calm series. Mean first-contact error fell from 2.32 to **1.16 m**. The mean stopped distance from the same aim point increased from 7.85 to **8.76 m**. This comparison uses different conditions and a simplified ground model.
+
+- **Avoidance** now requires the simulator to show an actual turn away from a specific post and a measured clearance. The earlier post could be passed without a diversion. The test geometry and the evidence checks changed.
+- **Sensor health** is checked across arming and again at simulated release. Four independent post-arm sensor dropouts withheld the simulated throw and ended in confirmed automatic disarm.
+- **Landing** uses revised flare timing in the PX4 simulator. The station reads the configured flare and speed priority during terrain-relative review. It does not install firmware or write these parameters.
+- **Open issues** include low airspeed in headwind, pending telemetry, tracking under simultaneous avoidance and incomplete altitude-response evidence. Experimental speed margins did not resolve the headwind problem. The [hardware checklist](FIELD_VALIDATION.md) remains open.
+
+![PX4 wind tests showing the verified and incomplete flights](sitl/wind53.svg)
 
 ## What changed in 5.2
 

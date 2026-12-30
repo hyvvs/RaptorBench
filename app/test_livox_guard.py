@@ -86,6 +86,10 @@ class Interlocks(unittest.TestCase):
     def test_contact_never_proposes_a_turn(self):
         self.t.ready()
         self.value=cloud([(5,0,0)],ordinal=2)
+        # This case needs a fresh, paired primary sweep. A busy test host
+        # may have spent the whole freshness budget in ready().
+        primary=self.t.feed.value
+        self.t.feed.value=replace(primary,received=self.value.received,time_usec=primary.time_usec+1)
         self.t.watch.tick()
         self.assertIn("Livox contact",self.t.watch.message)
         self.assertIsNone(self.t.watch.authorization)
@@ -117,7 +121,8 @@ class Interlocks(unittest.TestCase):
         self.assertIsNone(t.watch.authorization)
 
     def test_near_hit_out_of_sync_with_main_scanner(self):
-        self.value=replace(self.value,delivery_s=.23)
+        # Pin the receipt times so the injected skew is exactly 230 ms.
+        self.value=replace(self.value,received=self.t.feed.value.received,delivery_s=.23)
         with self.assertRaisesRegex(ValueError,"sync"):
             self.v.require(self.t.feed.value,0,reviewing=True)
 

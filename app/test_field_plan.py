@@ -77,9 +77,12 @@ class FieldTests(unittest.TestCase):
 
     def test_terrain_choice_requires_matching_readback_before_launch(self):
         profile=replace(site(),terrain_glide=True)
-        px4=dict(params(),FW_LND_USETER=2,FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2)
+        px4=dict(params(),FW_LND_USETER=2,FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2,
+                   FW_LND_FL_TIME=.5,FW_LND_FLALT=.5,FW_LND_FL_SINK=.25,FW_T_SPDWEIGHT=.4)
         plan=self.verify(profile,px4)
         self.assertIn("Terrain-relative",plan.report)
+        self.assertIn("requested sink 0.25 m/s",plan.report)
+        self.assertNotEqual(plan.signature,self.verify(profile,px4|{"FW_LND_FL_TIME":.8}).signature)
         self.assertNotEqual(plan.signature,self.verify().signature)
         self.assertEqual(self.verify().land,plan.land)
         self.assertEqual(self.verify().approach_m,plan.approach_m)
@@ -88,6 +91,8 @@ class FieldTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'FW_LND_USETER'):
             self.verify(profile,params())
         for k,bad in [('FW_LND_ABORT',1),('FW_T_HRATE_FF',1.001),('FW_T_HRATE_FF',-1.),
+                      ('FW_LND_FL_TIME',0.),('FW_LND_FL_TIME',5.01),('FW_LND_FLALT',-.5),
+                      ('FW_LND_FL_SINK',2.1),('FW_T_SPDWEIGHT',-1.),('FW_T_SPDWEIGHT',2.1),
                       ('FW_LND_THRTC_SC',.1),('FW_T_ALT_TC',math.inf),('FW_T_ALT_TC',1.9)]:
             with self.subTest(field=k),self.assertRaisesRegex(ValueError,k):
                 self.verify(profile,px4|{k:bad})

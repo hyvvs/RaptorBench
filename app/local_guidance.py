@@ -48,6 +48,15 @@ def wrap(x):
 def clip(x,low,high):
     return max(low,min(x,high))
 
+def limit_slowdown(requested,measured,last,limits,intervals):
+    """Reserve up to four response intervals between a tracking request and the
+    measured-speed trip. Never request acceleration to obtain this margin.
+    The ordinary slew limit and all trajectory tests run after this step.
+    """
+    room=min(intervals*limits.slew*limits.response_s,(limits.cruise_eas-limits.min_eas)/2)
+    floor=min(last,measured,limits.min_eas+room)
+    return max(requested,floor)
+
 @dataclass(frozen=True)
 class Limits:
     min_eas: float
@@ -289,6 +298,10 @@ class NoLocalRoute(ValueError):
 
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
+    # Only the disposable SIH runner compares nonzero values. The flight
+    # station keeps the original distance controller and all its limits.
+    slowdown_intervals=0
+
     def __init__(self,area,limits,cfg,*,return_margin=None):
         self.l=limits
         self.area=area
@@ -506,7 +519,11 @@ class Planner:
                     target_eas=base_eas+(target_eas-base_eas)*(1.-math.exp(-dt/.16))
         elif fix:
             target_eas=min(p.eas,base_eas)
+        before_reserve=target_eas
+        if active and not pause and self.slowdown_intervals:
+            target_eas=limit_slowdown(target_eas,p.eas,base_eas,l,self.slowdown_intervals)
         self.feedback=dict(**self.air.report(),range_rate_mps=rate,
+                           slowdown_limited=target_eas>before_reserve,
                            last_positions_held=len(self.pending),
                            range_error_m=fix.distance-desired if fix else None,
                            range_uncertainty_m=fix.error if fix else None)

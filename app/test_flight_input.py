@@ -91,6 +91,20 @@ class PilotTests(unittest.TestCase):
         self.heartbeat(4, 11)
         self.pilot.check(23, True)
 
+    def test_speed_trip_identifies_measurement_and_limit(self):
+        def check(eas, ground, climb):
+            self.pilot._validate_packet(c.MAVLink_vfr_hud_message(eas,ground,0,32,180.,climb),True)
+        check(12.,30.,-5.)
+        check(22.,30.,5.)
+        for measurement,problem in (
+                ((11.999,15.,0.),"Airspeed 11.999.*12 to 22"),
+                ((float('nan'),15.,0.),"Airspeed nan"),
+                ((13.,0.,0.),"Ground speed 0.000.*30"),
+                ((13.,31.,0.),"Ground speed 31.000.*30"),
+                ((13.,10.,-5.3),"Vertical speed -5.300.*5")):
+            with self.subTest(measurement=measurement),self.assertRaisesRegex(ValueError,problem):
+                check(*measurement)
+
     def test_reads_fence_without_mission_and_returns_pose(self):
         self.activate()
         self.assertNotIn("MISSION_CURRENT", self.pilot.link.seen)

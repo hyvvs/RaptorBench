@@ -2,6 +2,119 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Wind and sensor tests in 5.3
+
+**Status is experimental.** The new [flight controller test plan](TEST_PLAN.md) links the software checks, wind campaign, sensor faults and remaining equipment tests. PX4 runs its estimator, fixed-wing control, mode changes, Return and landing in a local process. SIH supplies the simulated airplane. A private uORB adapter substitutes for the field bridge. A synthetic force represents a throw. Simulated bird positions and points stand in for camera and scanner observations.
+
+### All 5.3 attempts
+
+The five series below cover different software and settings. The counts include early experiments, stopped flights, failed checks and repeats. They do not estimate the success probability of one configuration. The four sensor-loss tests were separate ground exercises.
+
+| Series | Attempts | Armed | Landed and disarmed | Full passes | Mean first-contact error (m) | Mean down at 10 cm (m/s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Development](development53.json) | 9 | 8 | 5 | 5 | 0.830 | 0.744 |
+| [First wind grid](wind53.json) | 15 | 15 | 12 | 9 | 1.161 | 0.773 |
+| [Two-interval reserve](repeats53.json) | 17 | 14 | 11 | 8 | 1.402 | 0.730 |
+| [Four-interval reserve](candidate53.json) | 10 | 8 | 5 | 4 | 0.892 | 0.736 |
+| [Final default checks](confirmation53.json) | 2 | 2 | 2 | 2 | 1.028 | 0.746 |
+
+Across **53 attempts**, 47 showed armed telemetry, **35 landed and disarmed**, and **28 passed every mission check**. Full passes accounted for 108.5 simulated minutes from start to disarm. The landing columns include all independently measurable contacts, including flights that failed another check. Worst first-contact error was 2.53 m. Worst stop error was 10.31 m. The greatest measured descent speed at 10 cm was 0.958 m/s.
+
+Of the full passes, 21 demonstrated the flown lateral diversion, 10 of those also cleared both height challenges, and 7 verified early Return after loss of forward coverage. The closest recorded horizontal separation from the test post across these passes was 7.02 m. These results cover a fixed synthetic post and the programmed geometry only.
+
+### First wind grid
+
+The [15 attempts](wind53.json) pair each mission with each wind once. The tracking and vertical missions request 120 seconds of survey and each include three visual interruptions. The blocked-route mission removes forward coverage after 45 seconds of search and checks for early Return. The program monitors the flight through landing and disarm. The original aim point, approach corridor, 35 m touchdown radius, 65 m slide limit and extra 10 m first-contact goal are unchanged.
+
+| Relative to final | Tracking | Vertical | Blocked route |
+| --- | --- | --- | --- |
+| Calm | Pass 23 | Pass 31 | Pass 32 |
+| Headwind | Pass 33 | Flight limit 34 | Pass 24 |
+| Crosswind | Pass 35 | Pass 21 | Gain unverified 27 |
+| Tailwind | Pending data 25 | Acquisition check 36 | Gain unverified 37 |
+| Varying wind | Flight limit 38 | Pass 26 | Pass 39 |
+
+All 15 armed. **12 landed and disarmed, 9 passed every check.** Mission passes totalled 34.9 simulated minutes. All 12 measured touchdowns were within 10 m. The stricter mission checks remain independent of the landing statistics.
+
+![First contact and descent speed for all landings in the first wind grid](wind53.svg)
+
+| Comparison | Landings | Mean error | Median error | Worst error | Mean down at 10 cm | Worst down | Mean stop error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [5.2 calm](landings52.json) | 12 | 2.319 m | 1.767 m | 5.939 m | 0.86 m/s | 1.09 m/s | 7.845 m |
+| 5.3 initial calm subset | 3 | 1.157 m | 1.013 m | 1.835 m | 0.744 m/s | 0.758 m/s | 8.944 m |
+| 5.3 initial grid, all measured | 12 | 1.161 m | 1.190 m | 1.835 m | 0.773 m/s | 0.958 m/s | 8.763 m |
+| 5.3 initial grid, complete passes only | 9 | 1.230 m | 1.180 m | 1.835 m | 0.782 m/s | 0.958 m/s | 8.783 m |
+
+The average descent speed and touchdown error fell in this sample. Average stopping distance from the aim point rose. SIH models a simplified slide. The simulated aircraft can settle below the nominal ground plane. The log records this for each trial. The runs measure airborne vertical velocity at 10 cm because contact can immediately zero it. There is no verified impact load or structural acceptance limit.
+
+**Failures retained in the grid**
+
+- Trial 25 stopped with queued or partial telemetry. Trials 34 and 38 stopped on a combined airspeed, ground speed or climb check. Their minimum airspeeds at accepted survey requests were 9.27 and 9.22 m/s, close to the 9.1 m/s limit. Independent PX4 airspeed samples around their final requests reached **8.952 and 9.006 m/s**. The ground and vertical speeds remained within the profile in those windows. The final logged telemetry samples need not match the precise packet that triggered the stop. The simulator was stopped without a confirmed landing in these cases.
+- Trials 27 and 37 landed but had too little varying altitude reference during search to estimate the TECS height-rate gain. The check still requires ten observations with sufficient change. An accurate touchdown cannot prove that gain.
+- Trial 36 showed AVOID for all five samples after the last interruption and before FOLLOW. Six fresh observations through the first FOLLOW spanned 0.525 s. It failed the existing requirement for an explicit ACQUIRE command. A separate [per-gap check](campaign.py) now checks the new track generation, encounter, sample timing and continuity after every loss. It preserves the original failure.
+
+### Repeats and unresolved limits
+
+The [17 follow-up attempts](repeats53.json) include all 15 combinations and two additional headwind attempts. They tested a floor on further reductions in requested airspeed during tracking. The floor is limited to the lower of measured and previously requested speed. Two response intervals in this simulation allow a reserve of up to 1.05 m/s. The change is applied before rate and path checks.
+
+- **Eight full passes and 11 measured landings.** Mean vertical speed was 0.730 m/s at 10 cm across all 11 landings. Mean touchdown error was 1.402 m and the worst was 2.526 m. Mean stop error was 9.006 m.
+- Trials 41, 42 and 51 stopped before arming on the state or pending telemetry check. Trial 56 stopped during survey on queued or incomplete data. Trials 47 and 49 stopped with low airspeed. Trial 46 did not provide enough altitude change. Trials 40 and 52 failed the explicit acquisition check after the last interruption.
+- When the post was introduced, the controller still had to choose a route from its own sensor inputs. The repeated test never forces an AVOID state or assigns a path.
+
+A [further comparison](candidate53.json) tested four response intervals, up to 2.10 m/s. The SIH participant stopped granting another simulator timestep when draining an existing receive buffer. The application still checks queued data and rejects an unverified transition. Trials 57 and 61 stopped before launch. The headwind flight-limit stops persisted in trials 62 and 63 and with speed weighting restored to 1.0 in trial 64. Traces near the last request reached 9.070, 8.769 and 8.918 m/s respectively. These samples help diagnose the problem but do not identify a safe airspeed for the proposed aircraft.
+
+Trial 58 passed the gust tracking exercise. Trial 59 landed without enough height change to confirm the gain. Trial 60 completed the full tailwind vertical exercise, including both height changes, and trials 65 and 66 passed crosswind vertical and calm tracking respectively. These four passes do not resolve the failures in other profiles.
+
+**Decision.** Neither margin resolved the headwind problem. Both remain optional SIH comparisons using `--slowdown-intervals 2` or `--slowdown-intervals 4`. The app and default simulator use zero, preserving the original field speed law. The [telemetry guard](../app/flight_input.py) now names the failing quantity, the measurement and the approved bound. No numerical flight limits were relaxed. The guarded stops ended simulated missions without confirmed recovery. Separate low-speed, control-transfer and recovery tests remain necessary.
+
+### How the tests changed
+
+**Obstacle response.** The earlier [5.2 flight 4](landing52_34.json) saw the post but did not demonstrate an active diversion. That alone did not demonstrate a collision. The new [test post](lateral_exercise.py) appears 39 m ahead and 6 m right of the incoming ground track, instead of 36 m ahead and 10 m right. It stays fixed in the world. The test requires the corresponding echo, rejection of the preferred route, a leftward PX4 course request before the pass, measured leftward displacement of more than 0.25 m, clearance above the 4 m padded radius and resumed tracking. Even a straight path can clear this point, so clearance alone fails. The change improves coverage of the existing planner. No clearance limit was reduced.
+
+In the six tracking and vertical flights that passed the first grid, the closest approach to the post was **7.05–8.77 m**. The three vertical flights also showed both CLIMB and DESCEND. The [vertical audit](vertical_report.py) checks the flown route. These tests use discrete synthetic obstructions and permit combined horizontal and vertical avoidance. Live scanner coverage, moving obstacles, wires and the aircraft's actual response remain unverified. During the 18 reacquisitions in those six runs, the application recovered tracking. The per-flight mean absolute separation error during FOLLOW ranged from 1.34 to 5.27 m for a 55 m goal. A mission pass does not imply a particular tracking accuracy.
+
+**Sensor startup.** The prior two interruptions involved streams freezing around arming. Earlier logging alone did not solve this in development trial 11. The [native regression](test_stable_timer.py) forces a specific POSIX timer interleaving using the pinned PX4 code. It recorded 0 of 40 simulated callbacks with the original rescheduling and 40 of 40 after [keeping the worker period stable](stable_timer.py). Calibration still stops while armed. This reproduces a possible mechanism. It does not establish the precise cause of both historical incidents.
+
+The harness now verifies a growing boot log and repeated fresh health reports before countdown. The simulated person checks current sensor, RC and vehicle status immediately before the single release. [The independent audit](startup_health.py) checks barometer, magnetometer, GPS, validated airspeed and RC from two seconds before arm through five seconds after. The maximum startup publication gap across those streams was 225 ms in the nine first-grid passes.
+
+**Injected faults.** Four additional PX4 processes had a single feed stopped after arming. The simulated release was withheld once, motion remained negligible and each PX4 log and independent heartbeat confirmed automatic preflight disarm after about 13 seconds. The [GPS case](gps_loss53.json) also triggered a failsafe. See [pressure](baro_loss53.json), [magnetometer](mag_loss53.json) and [validated airspeed](airspeed_loss53.json). The airspeed test stops the selector while the simulated pitot continues to operate. These are ground tests. A simulator can withhold the throw. It cannot stop a physical launch.
+
+**Descent and energy.** The simulated comparison uses `FW_LND_FL_TIME=0.3` s with a 0.5 m minimum flare height and a 0.25 m/s requested sink. Changing the blend timing lets PX4 start reducing sink before contact in this fixture. The measured descent speed differs from the requested sink. During [development](development53.json) the original speed weighting of 1.0 coincided with large altitude losses in crosswind tracking. Both crosswind trials 15 and 18 stopped after visual loss. The wind grid uses 0.4 to give altitude more priority. Trials 21 and 22 completed the crosswind vertical exercise with this change. The effect on airspeed needs separate review. Multiple settings and conditions changed, so the comparison cannot isolate one cause. The default field configuration is unchanged.
+
+**Wind.** The [wind model](sih_wind.hpp) changes the relative airflow for the fixed-wing aerodynamics and simulated pitot. It does not add a position offset. The independent [wind audit](wind_report.py) reconstructs airspeed from SIH velocity and the specified flow during survey and final. The root mean square disagreement was 0.196–0.211 m/s across both segments of the first nine full passes, including sensor noise. Only the simulator and audit know the wind profile.
+
+| Profile | Horizontal flow above 2 m |
+| --- | --- |
+| calm | Zero |
+| head | West at 1.5 m/s |
+| cross | North at 1.5 m/s |
+| tail | East at 1 m/s |
+| gust | North at 0.2–1.8 m/s and west at 0–1 m/s, varying smoothly with simulation time |
+
+Directions refer to the eastbound final. SIH has no static friction at rest. Each wind tapers smoothly to zero over the lowest two metres. These are mild test disturbances. The model omits persistent surface wind, realistic turbulence, downdrafts, slopes, vegetation and the proposed airframe's measured dynamics.
+
+### Repeat the wind campaign
+
+Build the [three-patch PX4 v1.17.0 simulator](../px4/README.md#build-the-landing-comparison) using the current preparation script. Set `PX4_SIM` to the prepared source tree and use the repository root as the working directory. Choose a new output directory for each series. Keep the raw logs locally. The repository publishes summaries with ULog digests.
+
+```bash
+build="$PX4_SIM/build/px4_sitl_default"
+python3 sitl/campaign.py runs53 --build "$build" --repeat 3
+python3 sitl/campaign.py runs53 --recheck
+python3 sitl/wind_plot.py runs53/report.json > runs53/wind.svg
+```
+
+The example schedules **45 attempts**, three fresh PX4 processes for each combination. The launcher runs sequentially. Use `--winds cross gust --modes vertical` for a smaller selection. The campaign exits unsuccessfully if any case is incomplete, fails an audit or misses the 10 m precision goal. Use the report even when the command fails. The directory must exist for a recheck. Supply a new directory only for another flight series. A recheck reads the original logs and starts no aircraft process. The plot requires at least one full pass. The [test plan](TEST_PLAN.md) covers fault injection and remaining hardware work.
+
+For a quick check, run the final default cases one at a time. These commands create two new output directories.
+
+```bash
+python3 sitl/campaign.py confirm-cross --build "$build" --modes vertical --winds cross
+python3 sitl/campaign.py confirm-calm --build "$build" --modes weak_track --winds calm
+```
+
+`landing_summary` and `down_at_10cm_mps` include full passes. `measured_landings` also includes independent landing evidence after a separate audit failure. Check `attempt_records` and `all_passed` before using any aggregate. An incomplete flight is never a successful landing. The published attempts were staggered across isolated instances on one host, which can increase scheduling contention. Some telemetry interlocks stopped the run. The repeatable runner uses one instance at a time to reduce that risk.
+
 ## Repeated landings in 5.2
 
 The 5.2 comparison contains four complete flights in each of three scenarios. The same landing point, 34 m approach orbit, 35 m touchdown radius, 65 m slide limit and approach corridor were used throughout. We added a **10 m accuracy goal for first contact** to judge improvement. This is a simulator comparison threshold. It does not set field clearance.
@@ -195,11 +308,11 @@ The [operator alert](../app/approach_watch.py) checks available measurements aft
 - The controller and simulator use PX4 time. A shared test clock keeps simulation time from advancing indefinitely while Python is descheduled. This exercises logic and timeouts in simulation time. It does not benchmark real-time latency.
 - The timer normally triggers Return. The blocked-route scenario checks an earlier, planner-triggered Return. The controller requires a landed and disarmed observation on the test patch. The separate validator checks ordered phases and guidance states, the recorded trajectory, and the PX4 ULog for the active modes and failsafe flags.
 
-This test omits the Tk operator, live YOLO imagery, real scanner driver, ROS 2 transport, DDS discovery, hardware, a second camera, wind, payload effects, actual throwing mechanics and the real landing surface. The SIH airplane uses simplified ground contact. See [field validation](../FIELD_VALIDATION.md).
+This earlier still-air test omits the Tk operator, live YOLO imagery, real scanner driver, ROS 2 transport, DDS discovery, hardware, a second camera, wind, payload effects, actual throwing mechanics and the real landing surface. The SIH airplane uses simplified ground contact. See [field validation](../FIELD_VALIDATION.md).
 
 ## Reproduce on Linux
 
-Use a dedicated **disposable** PX4 source checkout and an isolated machine without flight equipment or other PX4 instances. The preparation step changes only the simulator module and its CMake file in that checkout, preserving .orig copies. Keep it separate from flight firmware. The C++ test fixture rejects non-SITL targets.
+Use a dedicated **disposable** PX4 source checkout and an isolated machine without flight equipment or other PX4 instances. The preparation step modifies SIH, its CMake file and the POSIX SITL arm transition in the gyro calibration worker. Use a fresh checkout for a repeatable comparison. Keep it separate from flight firmware. The C++ test fixture rejects non-SITL targets.
 
 Install the [PX4 build prerequisites](https://docs.px4.io/v1.17/en/dev_setup/dev_env_linux_ubuntu) and the [application requirements](../app/requirements.txt) including pyulog. From Raptor Bench's repository root, with the appropriate Python environment active, run
 

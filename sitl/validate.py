@@ -323,6 +323,24 @@ def inspect(work,*,baseline_50=False):
         if fixture.get('vertical_test'):
             from vertical_report import report
             output['vertical_avoidance']=report(work,log)
+        if fixture.get('version')=='5.3':
+            import lateral_exercise
+            import startup_health
+            import wind_report
+            require(fixture.get('precision') is True,'Incomplete 5.3 landing fixture')
+            output['startup_health']=startup_health.verify(log,fixture['startup'])
+            if fixture.get('release_check'):
+                require(log_messages.count('RB_SIH_RELEASE READY')==1
+                        and 'RB_SIH_RELEASE WITHHELD' not in log_messages,
+                        'Missing simulated pre-release health check')
+            output['wind_test']=wind_report.report(log,fixture,survey_start,survey_end,ground)
+            if not blocked:
+                output['lateral_avoidance']=lateral_exercise.report(work,log)
+                # Check position truth during diversions and interruptions too.
+                references=[r['sih_reference'] for r in output['range_report']['by_state'].values()]
+                nearest=min(r['min_m'] for r in references if r['samples'])
+                require(nearest>fixture['minimum_m'],'Synthetic separation lost at capture')
+                output['minimum_at_capture_m']=nearest
     output['validation']='FAIL_'+'_'.join(failed) if failed else 'PASS'
     (work/'result.json').write_text(json.dumps(output,indent=2,allow_nan=False)+'\n')
     require(not failed,f"Failed {failed}. See {work/'result.json'}")

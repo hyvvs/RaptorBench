@@ -62,6 +62,12 @@ The optional patch changes the PX4 fixed-wing mode manager. The conditions apply
 
 **Rejected alternatives** · An early experiment changing the height-rate gain across the whole mission exceeded flight limits. Limiting full feedforward to final still produced severe undershoots in six SIH flights. The final candidate excludes both gain changes. See [the development record](../sitl/README.md#development-record).
 
+### Simulator changes in 5.3
+
+The wind campaign reuses the same three landing patches. Rebuild the simulator using the current [preparation script](../sitl/prepare.py). It adds fixed-wing air-relative velocity to the SIH model and simulated airspeed, installs a one-shot release check and keeps the POSIX SITL gyro work interval stable across arming. This is a disposable test build. The timer change is guarded for POSIX SITL and preserves the armed reset and calibration lockout.
+
+The [5.3 campaign](../sitl/README.md#wind-and-sensor-tests-in-53) compares flare time and speed weighting in that simulator only. The app reads back the values during terrain-relative launch review. The changes do not flash firmware or write settings to a flight board.
+
 ### Build the landing comparison
 
 Use a fresh disposable PX4 checkout at the pinned revision above with submodules initialized. Set `PX4_SIM` to that directory. Run from the Raptor Bench repository root.

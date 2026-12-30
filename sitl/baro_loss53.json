@@ -1,0 +1,44 @@
+{
+  "validation": "PASS",
+  "scope": "PX4 SIH post-arm dropout, no release or flight",
+  "sensor": "baro",
+  "instance": 81,
+  "injected_s": 12.54,
+  "disarmed_heartbeat_s": 26.04,
+  "arm_s": 12.395,
+  "release": "WITHHELD",
+  "release_check_s": 15.41,
+  "missing_topic": "vehicle_air_data",
+  "last_publication_s": 12.5,
+  "stale_at_release_s": 2.91,
+  "before_loss": {
+    "samples": 42,
+    "max_gap_ms": 95.0
+  },
+  "other_streams": {
+    "vehicle_magnetometer": {
+      "samples": 79,
+      "max_gap_ms": 95.0
+    },
+    "vehicle_gps_position": {
+      "samples": 44,
+      "max_gap_ms": 130.0
+    },
+    "airspeed_validated": {
+      "samples": 55,
+      "max_gap_ms": 100.0
+    },
+    "manual_control_setpoint": {
+      "samples": 28,
+      "max_gap_ms": 225.0
+    }
+  },
+  "disarm_s": 25.41,
+  "armed_duration_s": 13.015,
+  "first_failsafe_s": null,
+  "disarm_reason": "auto_disarm_preflight",
+  "takeoff": false,
+  "max_speed_mps": 2.489001893479781e-08,
+  "max_abs_height_m": 0.000244140625,
+  "ulog_sha256": "2c918141a8dc98193fde698750357ae1a89e94ffe5b5541ad210ce9c0dfe12c1"
+}

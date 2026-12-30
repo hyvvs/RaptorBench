@@ -2,10 +2,15 @@
 from pathlib import Path
 import sys
 import shutil
+if __package__:
+    from .stable_timer import install
+else:
+    from stable_timer import install
 
 HERE = Path(__file__).resolve().parent
 
 def prepare(root):
+    install(root)
     folder = root/'src/modules/simulation/simulator_sih'
     source,cmake = folder/'sih.cpp',folder/'CMakeLists.txt'
     original = source.read_text()
@@ -27,6 +32,27 @@ def prepare(root):
     }"""))
         with cmake.open('a') as f:
             f.write('\nset_source_files_properties(sih.cpp PROPERTIES COMPILE_OPTIONS "-std=gnu++17")\n')
+    # Upgrade a previously prepared 5.2 fixture without touching the
+    # dynamics of the other airframes. Use the same air-relative velocity
+    # for the wings, fuselage, tail and the simulated pitot measurement.
+    code = source.read_text()
+    wind = '#include "sih_wind.hpp"'
+    if wind not in code:
+        start = code.index('void Sih::generate_fw_aerodynamics(')
+        end = code.index('void Sih::generate_ts_aerodynamics()',start)
+        force = '_q_E.rotateVectorInverse(_v_E)'
+        sensor = '_v_E.norm() + generate_wgn() * 0.2f'
+        if code[start:end].count(force)!=1 or code.count(sensor)!=1:
+            raise ValueError('Unexpected SIH velocity expressions')
+        velocity = ('(_v_E - _R_N2E * rb_sitl::wind(_last_run, -_lpos(2)))')
+        code = code[:start]+code[start:end].replace(force,
+            '_q_E.rotateVectorInverse(_vehicle == VehicleType::FixedWing ? '+velocity+' : _v_E)')+code[end:]
+        source.write_text(code.replace(include,include+'\n'+wind)
+            .replace('// regardless of vehicle type, body frame, etc this holds as long as wind=0',
+                     '// Match the fixed-wing aerodynamic wind field at the pitot.')
+            .replace(sensor,'(_vehicle == VehicleType::FixedWing ? '+velocity+
+                     ' : _v_E).norm() + generate_wgn() * 0.2f'))
+    shutil.copyfile(HERE/'sih_wind.hpp',folder/'sih_wind.hpp')
     shutil.copyfile(HERE/'sih_fixture.hpp',folder/'sih_fixture.hpp')
     shutil.copyfile(HERE.parent/'ros2/raptor_px4/src/guidance.hpp',folder/'rb_guidance.hpp')
 

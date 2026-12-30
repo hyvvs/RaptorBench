@@ -153,10 +153,15 @@ class PilotLink:
                     or abs(m.pitch) >= math.pi / 2 or abs(m.yaw) > math.pi + 1e-5):
                 raise ValueError("Invalid attitude or excess bank angle.")
         elif airborne and kind == "VFR_HUD":
-            if (not lim.min_eas <= m.airspeed <= lim.max_eas
-                    or not 0 < m.groundspeed <= lim.max_ground
-                    or not abs(m.climb) <= lim.max_climb):
-                raise ValueError("Airspeed, ground speed or climb outside the approved profile.")
+            if not lim.min_eas <= m.airspeed <= lim.max_eas:
+                raise ValueError(f"Airspeed {m.airspeed:.3f} m/s outside the approved "
+                                 f"{lim.min_eas:g} to {lim.max_eas:g} m/s range.")
+            if not 0 < m.groundspeed <= lim.max_ground:
+                raise ValueError(f"Ground speed {m.groundspeed:.3f} m/s must be positive "
+                                 f"and at most {lim.max_ground:g} m/s.")
+            if not abs(m.climb) <= lim.max_climb:
+                raise ValueError(f"Vertical speed {m.climb:.3f} m/s outside the approved "
+                                 f"±{lim.max_climb:g} m/s range.")
 
     def _timestamp(self, m, now):
         kind = m.get_type()

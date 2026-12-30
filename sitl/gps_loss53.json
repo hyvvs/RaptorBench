@@ -1,0 +1,45 @@
+{
+  "validation": "PASS",
+  "scope": "PX4 SIH post-arm dropout, no release or flight",
+  "sensor": "gps",
+  "instance": 82,
+  "injected_s": 12.535,
+  "companion_error": "PX4 bridge stopped. px4_unhealthy",
+  "disarmed_heartbeat_s": 25.535,
+  "arm_s": 12.36,
+  "release": "WITHHELD",
+  "release_check_s": 15.375,
+  "missing_topic": "vehicle_gps_position",
+  "last_publication_s": 12.505,
+  "stale_at_release_s": 2.87,
+  "before_loss": {
+    "samples": 18,
+    "max_gap_ms": 125.0
+  },
+  "other_streams": {
+    "vehicle_air_data": {
+      "samples": 110,
+      "max_gap_ms": 50.0
+    },
+    "vehicle_magnetometer": {
+      "samples": 79,
+      "max_gap_ms": 135.0
+    },
+    "airspeed_validated": {
+      "samples": 55,
+      "max_gap_ms": 100.0
+    },
+    "manual_control_setpoint": {
+      "samples": 28,
+      "max_gap_ms": 200.0
+    }
+  },
+  "disarm_s": 25.37,
+  "armed_duration_s": 13.01,
+  "first_failsafe_s": 17.79,
+  "disarm_reason": "auto_disarm_preflight",
+  "takeoff": false,
+  "max_speed_mps": 2.489001893479781e-08,
+  "max_abs_height_m": 0.000244140625,
+  "ulog_sha256": "ebef5958492edef2e174db932dbdd97866b0a32e62e4a6269192e5e67f90123e"
+}

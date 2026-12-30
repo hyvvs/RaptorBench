@@ -137,8 +137,8 @@ def read(directory,*,require_precision=False):
                 contact=contact, stop=stop, slide_m=touchdown['post_contact_path_m'])
 
 
-def summarize(flights,*,repeated=False):
-    require(len(flights) >= 2, 'Supply at least two completed missions')
+def summarize(flights,*,repeated=False,allow_single=False):
+    require(len(flights) >= 2 or (allow_single and len(flights)==1), 'Supply at least two completed missions')
     require(len({f['ulog_sha256'] for f in flights}) == len(flights), 'Duplicate PX4 log')
     counts=Counter(r['scenario'] for r in flights)
     if repeated:

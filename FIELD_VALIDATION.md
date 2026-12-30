@@ -4,6 +4,15 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Checks added for 5.3
+
+Use the [flight controller test plan](sitl/TEST_PLAN.md) and resolve all unexplained stops before flight trials. Passing the software tests does not establish a field wind limit.
+
+- Measure command delay, actual speed response and minimum airspeed through turns, climbs and tracking interruptions. Repeat the preflight and return checks under peak logging, inference and telemetry load. Record all rejected requests.
+- Test the physical launch procedure after loss of each sensor, including signals that are plausible but frozen. The simulated throw can be withheld by the test. The pilot controls a real release.
+- Check actual clearances with surveyed obstacles. Compare commanded turns with measured lateral movement and confirm the installed scanner observes both high and low obstructions.
+- Confirm the flare and energy settings on the actual firmware. Use independent height, descent speed, contact, slide and load measurements. Surface gusts, slopes, payload and mass distribution are not represented in the current level-plane simulation.
+
 ## Checks added for 5.2
 
 - Establish a reliable ground-height reference for the entire straight approach. Compare the downward range and PX4 terrain estimate against surveyed heights over the actual surface. Include changes in attitude, sensor dropout and the transition to flare.

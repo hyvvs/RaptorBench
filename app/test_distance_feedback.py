@@ -14,6 +14,18 @@ else:
 
 
 class DistanceFeedback(unittest.TestCase):
+    def test_slowdown_reserve_cannot_request_acceleration(self):
+        l=limits()
+        self.assertAlmostEqual(g.limit_slowdown(7.,9.,9.,l,4),8.)
+        self.assertAlmostEqual(g.limit_slowdown(7.,7.4,8.,l,4),7.4)
+        self.assertAlmostEqual(g.limit_slowdown(7.,9.,7.2,l,4),7.2)
+        self.assertEqual(g.limit_slowdown(9.,8.,8.,l,4),9.)
+        self.assertAlmostEqual(g.limit_slowdown(7.,9.,9.,replace(l,slew=.5),4),7.8)
+        sim=g.Limits(9.1,15.,20.,23.,1.5,65.,6.,495.,530.,573.,22.,.35,3.,4.,34.,45.,14.,3.,1.,12.,20.)
+        self.assertAlmostEqual(g.limit_slowdown(9.1,12.,13.,sim,4),11.2)
+        self.assertAlmostEqual(g.limit_slowdown(9.1,12.,13.,sim,2),10.15)
+        self.assertEqual(g.Planner.slowdown_intervals,0)
+
     def drive(self,offset,baseline):
         """40 s parallel flight. 400 ms transport delay and 1 s speed time constant."""
         l=limits()

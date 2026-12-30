@@ -141,7 +141,7 @@ h1{{font-size:clamp(28px,5vw,44px);margin:10px 0}}h2,p{{margin:.4em 0}}small{{fo
 b{{display:inline-block;margin-right:14px}}article{{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin:15px 0}}
 strong{{display:block;font-size:1.2em}}aside{{display:flex;height:24px;margin:16px 0;border-radius:6px;overflow:hidden}}
 span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media print{{body{{padding:0}}*{{print-color-adjust:exact}}}}
-</style><header><small>RAPTOR BENCH 5.2 · {label}</small><h1>Flight review</h1>
+</style><header><small>RAPTOR BENCH 5.3 · {label}</small><h1>Flight review</h1>
 {len(rows)} active requests over {duration:.2f} seconds · {sum(r['weak'] for r in rows)} weak observations</header>
 <section><h2>How guidance changed</h2><aside>{timeline}</aside>{legend}
 <p>Each strip represents one request in order. A diversion can override another state. The charts below use seconds from the first active request.</p></section>

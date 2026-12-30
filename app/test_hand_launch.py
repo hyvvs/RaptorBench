@@ -90,7 +90,8 @@ class FieldFlight(runway.Scenario,unittest.TestCase):
 
     def test_scoped_glide_reads_controller_and_preserves_return_commands(self):
         self.job.automatic=replace(self.job.automatic,terrain_glide=True)
-        gains=dict(FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2)
+        gains=dict(FW_T_HRATE_FF=.3,FW_T_ALT_TC=5.,FW_LND_THRTC_SC=.2,
+                   FW_LND_FL_TIME=.5,FW_LND_FLALT=.5,FW_LND_FL_SINK=.25,FW_T_SPDWEIGHT=.4)
         self.wire.params.update(FW_LND_USETER=2,**gains)
         self.assertEqual(self.fly(),[300,176,20],self.job.status)
         record=json.loads(self.log.read_text().splitlines()[1])

@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1030" height="830" viewBox="0 0 1030 830">
+<title>Raptor Bench airborne wind tests in PX4 SIH</title>
+<desc>Contact error is distance from the unchanged aim point. Descent speed is sampled at ten centimetres above the ground. Dashed lines mark previous means.</desc>
+<rect width="100%" height="100%" fill="white"/><g font-family="system-ui, sans-serif">
+<text x="28" y="44" text-anchor="start" font-size="29" font-weight="730" fill="#132f3d">Landing performance across wind conditions</text>
+<text x="29" y="76" text-anchor="start" font-size="16" font-weight="450" fill="#445f70">PX4 SIH     /     Full missions passed   9 of 15 attempts     /     Wind direction relative to final approach</text>
+<text x="30" y="119" text-anchor="start" font-size="13" font-weight="710" fill="#445f70">WIND</text>
+<text x="172" y="119" text-anchor="start" font-size="13" font-weight="710" fill="#445f70">SURVEY</text>
+<text x="368" y="119" text-anchor="start" font-size="13" font-weight="710" fill="#16569c">TOUCHDOWN ERROR   (m)</text>
+<text x="705" y="119" text-anchor="start" font-size="13" font-weight="710" fill="#007359">DESCENT AT 10 cm   (m/s)</text>
+<rect x="16" y="140" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="220" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="300" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="380" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="460" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="540" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="620" width="998" height="40" fill="#eff5f5"/>
+<rect x="16" y="700" width="998" height="40" fill="#eff5f5"/>
+<path d="M498.44375 140L498.44375 740" stroke="#16569c" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M897.58125 140L897.58125 740" stroke="#007359" stroke-width="1.3" stroke-dasharray="4 4"/>
+<path d="M17 140L1013 140" stroke="#bfcecf" stroke-width="1" />
+<text x="29" y="165" text-anchor="start" font-size="16" font-weight="650" fill="#132f3d">Calm</text>
+<text x="172" y="165" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Tracking</text>
+<path d="M368 160L424.98125 160" stroke="#16569c" stroke-width="4" />
+<circle cx="424.98125" cy="160" r="5" fill="#16569c"/>
+<text x="655" y="165" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.013</text>
+<path d="M705 160L871.275 160" stroke="#007359" stroke-width="4" />
+<circle cx="871.275" cy="160" r="5" fill="#007359"/>
+<text x="992" y="165" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.739</text>
+<text x="172" y="205" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Vertical avoidance</text>
+<path d="M368 200L471.21875 200" stroke="#16569c" stroke-width="4" />
+<circle cx="471.21875" cy="200" r="5" fill="#16569c"/>
+<text x="655" y="205" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.835</text>
+<path d="M705 200L875.55 200" stroke="#007359" stroke-width="4" />
+<circle cx="875.55" cy="200" r="5" fill="#007359"/>
+<text x="992" y="205" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.758</text>
+<text x="172" y="245" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Blocked route</text>
+<path d="M368 240L403.04375 240" stroke="#16569c" stroke-width="4" />
+<circle cx="403.04375" cy="240" r="5" fill="#16569c"/>
+<text x="655" y="245" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">0.623</text>
+<path d="M705 240L870.6 240" stroke="#007359" stroke-width="4" />
+<circle cx="870.6" cy="240" r="5" fill="#007359"/>
+<text x="992" y="245" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.736</text>
+<path d="M17 260L1013 260" stroke="#bfcecf" stroke-width="1" />
+<text x="29" y="285" text-anchor="start" font-size="16" font-weight="650" fill="#132f3d">Headwind</text>
+<text x="172" y="285" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Tracking</text>
+<path d="M368 280L457.71875 280" stroke="#16569c" stroke-width="4" />
+<circle cx="457.71875" cy="280" r="5" fill="#16569c"/>
+<text x="655" y="285" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.595</text>
+<path d="M705 280L891.75 280" stroke="#007359" stroke-width="4" />
+<circle cx="891.75" cy="280" r="5" fill="#007359"/>
+<text x="992" y="285" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.830</text>
+<text x="172" y="325" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Vertical avoidance</text>
+<text x="540" y="325" text-anchor="start" font-size="15" font-weight="650" fill="#ac460b">Incomplete</text>
+<text x="172" y="365" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Blocked route</text>
+<path d="M368 360L436.85 360" stroke="#16569c" stroke-width="4" />
+<circle cx="436.85" cy="360" r="5" fill="#16569c"/>
+<text x="655" y="365" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.224</text>
+<path d="M705 360L920.55 360" stroke="#007359" stroke-width="4" />
+<circle cx="920.55" cy="360" r="5" fill="#007359"/>
+<text x="992" y="365" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.958</text>
+<path d="M17 380L1013 380" stroke="#bfcecf" stroke-width="1" />
+<text x="29" y="405" text-anchor="start" font-size="16" font-weight="650" fill="#132f3d">Crosswind</text>
+<text x="172" y="405" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Tracking</text>
+<path d="M368 400L452.43125 400" stroke="#16569c" stroke-width="4" />
+<circle cx="452.43125" cy="400" r="5" fill="#16569c"/>
+<text x="655" y="405" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.501</text>
+<path d="M705 400L867.45 400" stroke="#007359" stroke-width="4" />
+<circle cx="867.45" cy="400" r="5" fill="#007359"/>
+<text x="992" y="405" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.722</text>
+<text x="172" y="445" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Vertical avoidance</text>
+<path d="M368 440L434.375 440" stroke="#16569c" stroke-width="4" />
+<circle cx="434.375" cy="440" r="5" fill="#16569c"/>
+<text x="655" y="445" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.180</text>
+<path d="M705 440L892.65 440" stroke="#007359" stroke-width="4" />
+<circle cx="892.65" cy="440" r="5" fill="#007359"/>
+<text x="992" y="445" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.834</text>
+<text x="172" y="485" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Blocked route</text>
+<path d="M368 480L435.5 480" stroke="#ac460b" stroke-width="4" />
+<circle cx="435.5" cy="480" r="5" fill="#ac460b"/>
+<text x="655" y="485" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">1.200</text>
+<path d="M705 480L849.225 480" stroke="#ac460b" stroke-width="4" />
+<circle cx="849.225" cy="480" r="5" fill="#ac460b"/>
+<text x="992" y="485" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">0.641</text>
+<path d="M17 500L1013 500" stroke="#bfcecf" stroke-width="1" />
+<text x="29" y="525" text-anchor="start" font-size="16" font-weight="650" fill="#132f3d">Tailwind</text>
+<text x="172" y="525" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Tracking</text>
+<text x="540" y="525" text-anchor="start" font-size="15" font-weight="650" fill="#ac460b">Incomplete</text>
+<text x="172" y="565" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Vertical avoidance</text>
+<path d="M368 560L451.475 560" stroke="#ac460b" stroke-width="4" />
+<circle cx="451.475" cy="560" r="5" fill="#ac460b"/>
+<text x="655" y="565" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">1.484</text>
+<path d="M705 560L889.5 560" stroke="#ac460b" stroke-width="4" />
+<circle cx="889.5" cy="560" r="5" fill="#ac460b"/>
+<text x="992" y="565" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">0.820</text>
+<text x="172" y="605" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Blocked route</text>
+<path d="M368 600L377.95625 600" stroke="#ac460b" stroke-width="4" />
+<circle cx="377.95625" cy="600" r="5" fill="#ac460b"/>
+<text x="655" y="605" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">0.177</text>
+<path d="M705 600L879.6 600" stroke="#ac460b" stroke-width="4" />
+<circle cx="879.6" cy="600" r="5" fill="#ac460b"/>
+<text x="992" y="605" text-anchor="end" font-size="15" font-weight="640" fill="#ac460b">0.776</text>
+<path d="M17 620L1013 620" stroke="#bfcecf" stroke-width="1" />
+<text x="29" y="645" text-anchor="start" font-size="16" font-weight="650" fill="#132f3d">Gusts</text>
+<text x="172" y="645" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Tracking</text>
+<text x="540" y="645" text-anchor="start" font-size="15" font-weight="650" fill="#ac460b">Incomplete</text>
+<text x="172" y="685" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Vertical avoidance</text>
+<path d="M368 680L431.28125 680" stroke="#16569c" stroke-width="4" />
+<circle cx="431.28125" cy="680" r="5" fill="#16569c"/>
+<text x="655" y="685" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">1.125</text>
+<path d="M705 680L866.775 680" stroke="#007359" stroke-width="4" />
+<circle cx="866.775" cy="680" r="5" fill="#007359"/>
+<text x="992" y="685" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.719</text>
+<text x="172" y="725" text-anchor="start" font-size="15" font-weight="450" fill="#132f3d">Blocked route</text>
+<path d="M368 720L422.7875 720" stroke="#16569c" stroke-width="4" />
+<circle cx="422.7875" cy="720" r="5" fill="#16569c"/>
+<text x="655" y="725" text-anchor="end" font-size="15" font-weight="640" fill="#16569c">0.974</text>
+<path d="M705 720L871.05 720" stroke="#007359" stroke-width="4" />
+<circle cx="871.05" cy="720" r="5" fill="#007359"/>
+<text x="992" y="725" text-anchor="end" font-size="15" font-weight="640" fill="#007359">0.738</text>
+<text x="29" y="776" text-anchor="start" font-size="15" font-weight="600" fill="#132f3d">Dashed lines show 5.2 means over 12 calm flights     /     2.32 m error     /     0.86 m/s down</text>
+<text x="29" y="803" text-anchor="start" font-size="15" font-weight="450" fill="#445f70">Orange bars show measured landings that failed a mission check. Both scales start at zero. Shorter bars are better.</text>
+</g></svg>
