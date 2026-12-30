@@ -4,6 +4,20 @@ These checks separate data, equipment, site and flight requirements. The desktop
 
 **Resolve automatic recovery in simulation first.** The [baseline test](sitl/baseline.json) stopped on the landing patch after leaving the planned final approach by a large margin. Verify the autopilot's actual final segment against the surveyed geometry across different return locations, wind and offsets before moving beyond simulation. A desktop alert or a change to the simulator alone cannot correct installed firmware.
 
+## Checks added for 5.5
+
+| Requires physical evidence | What to measure |
+| --- | --- |
+| Final V-tail aircraft | Weigh the assembled aircraft. Measure its balance point, control travel, thrust, motor delay and power draw. Check stall, turn and climb performance across payloads against the model. |
+| Stereo pair and selected model | Measure lens alignment, timestamp skew, field of view, range error and interval coverage at known distances. Test against independently labelled recordings of the intended species, lookalikes, crossings and backgrounds. |
+| Scanner and mounting | Map the actual blind sectors, returns from branches, low-contrast obstacles and narrow wires, motion distortion, packet gaps and end-to-end delay. Check that the installation covers the planned turns. |
+| Battery and compute | Log current, voltage, temperatures, thermal throttling and processing deadlines under simultaneous camera, storage, inference and scanner load. Verify the return allowance against measured consumption. |
+| Controller integration | On a motor-disabled bench verify PX4 version, wiring, V-tail mixing, failsafes, pilot override, command timing and recovery handover. Recheck with the final airframe and supervised tests. |
+| Launch and belly landing | Measure the release detector, propeller clearance, touchdown, bounce, deceleration and final rest across actual surfaces. Validate landing-site survey accuracy and clear approach paths. |
+| Study quality | Independently measure sound and possible behavioural effects. Validate species, individual continuity and observation quality against independently reviewed footage before relying on flight-derived behaviour statistics. |
+
+The [5.5 simulator](sitl/CAMPAIGN55.md) does not calibrate these values. The actual field setup, test permissions and observation protocol remain site-specific.
+
 ## Checks added for 5.4
 
 - Measure time from exposure, scan and aircraft sampling through inference, transport, command receipt and measured response. Exercise late, bursty and frozen packets with the actual flight controller. Confirm that pilot override during a wait prevents further requests.

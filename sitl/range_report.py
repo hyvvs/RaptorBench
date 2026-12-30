@@ -129,6 +129,13 @@ def _trajectory(target,fixture):
                 delta=displacement(velocity,elapsed,age)
             else:
                 delta+=np.array([velocity[1],-velocity[0]])*.012*turn*turn
+        experiment=fixture.get('experiment',{})
+        if experiment.get('camera'):
+            from camera_loop55 import movement
+            along,side,up=movement(elapsed,experiment['seed'])
+            unit=velocity/np.linalg.norm(velocity)
+            delta=delta+unit*along+np.array([unit[1],-unit[0]])*side
+            height+=up
         return (*map(float,origin+delta),height)
     return position
 
@@ -225,7 +232,8 @@ def report(work,log=None):
     reference=[math.dist(position(t),aircraft(t)) if t>=epoch-1.e-6 else None
                for t in (r['capture_s'] for r in rows)]
     return dict(**metrics(rows,fixture['desired_m'],reference),target=provenance,
-                observed_source='Synthetic range from PX4 navigation estimate',
+                observed_source=('Delayed simulated stereo disparity' if fixture.get('experiment',{}).get('camera')
+                                 else 'Synthetic range from PX4 navigation estimate'),
                 reference_source='Synthetic target and interpolated SIH aircraft truth at capture',
                 weighting='Per ACTIVE request. Interruptions relative to first ACTIVE send.')
 

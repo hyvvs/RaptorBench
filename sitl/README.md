@@ -2,6 +2,10 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight tests in 5.5
+
+See the [900-case schedule, instructions, checks and limits](CAMPAIGN55.md). The default campaign runner now writes 5.5 records. To reproduce an older binary exactly, use its original revision.
+
 ## Flight tests in 5.4
 
 [Flight controller test plan](TEST_PLAN.md) · [Reproduce the campaign](#repeat-the-wind-campaign) · [PX4 build](../px4/README.md#build-the-landing-comparison) · [Hardware checks](../FIELD_VALIDATION.md)

@@ -1,8 +1,17 @@
-# Raptor Bench 5.4 experimental · Fixed-wing bird study
+# Raptor Bench 5.5 experimental · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## What's new in 5.5
+
+The [900-case PX4 test programme](sitl/CAMPAIGN55.md) covers 725 flight attempts and 175 ground fault challenges. The new planner limits slowdown when banking or climbing and corrects persistent excess distance on a stable track. **Flight review** measures time near the chosen distance with an editable tolerance. The 5.4 measurements below are the comparison baseline.
+
+- [Aircraft, payload and power comparison](sitl/PHYSICS55.md) and [landing repeatability](sitl/APPROACH55.md)
+- [Camera and stereo experiments](sitl/VISION55.md), [Livox coverage](sitl/LIDAR55.md) and [launch fault tests](sitl/FAULTS55.md)
+
+The simulator still flies a generic airplane. The proposed V-tail, real sensors, biological label accuracy and field performance await measurement.
 
 ## Flight tests in 5.4
 

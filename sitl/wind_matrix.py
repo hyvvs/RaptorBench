@@ -35,7 +35,8 @@ def render(report):
     def rect(x,y,w,h,fill,r=0):
         out.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>')
     rect(0,0,1090,118,ink)
-    text(32,34,'RAPTOR BENCH   /   5.4       •       PX4 SIH AIRPLANE',15,'#99dacf',700)
+    version=report['attempt_records'][0].get('version','5.4')
+    text(32,34,f'RAPTOR BENCH   /   {version}       •       PX4 SIH AIRPLANE',15,'#99dacf',700)
     text(32,77,'Wind and landing results',32,'#ffffff',700)
     text(1056,55,f"{report['mission_passes']} / 45 passed",28,'#ffffff',700,'end')
     text(1056,85,f"{report['reported_landed_and_disarmed']} landed and disarmed",17,'#bfe5dd',400,'end')

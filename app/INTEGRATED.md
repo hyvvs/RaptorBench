@@ -1,4 +1,4 @@
-# Integrated survey · 5.4 experimental
+# Integrated survey · 5.5 experimental
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,14 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.5
+
+The planner retains additional speed margin during bank and climb. On a continuous track with stable drift it can request a bounded correction when the bird remains farther away than the uncertainty interval explains. It does not use this correction to bypass a minimum range, uncertainty veto or failed path check.
+
+When exporting **Flight review**, choose how far either side of the goal counts for the report. The output shows total following time, time near the goal and the shorter interval supported by reported range uncertainty. A gap of 250 ms or longer receives no credit. For the command line, use `python3 guidance_review.py guidance.jsonl report.html --tolerance 3` for a ±3 m review. Neither the file nor the tolerance changes flight behaviour. An observation interval still needs visual review for individual identity.
+
+See the [5.5 test programme](../sitl/CAMPAIGN55.md) for what has been tested on the generic PX4 airplane.
 
 ## Flight behaviour in 5.4
 

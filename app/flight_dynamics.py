@@ -36,6 +36,7 @@ class AirMotion:
         self._residual=0.
         self._settled=0.
         self.speed_bias=0.
+        self.distance_bias=0.
 
     def observe(self,p):
         self.speed_bias=0.
@@ -73,6 +74,15 @@ class AirMotion:
         dt=fix.t-self._last_fix
         self._last_fix=fix.t
         self._settled=min(1.,self._settled+dt/.6)
+        # A persistent offset is different from a noisy fix during a turn.
+        # Only correct the part outside the range interval, on a stable,
+        # uninterrupted track. Clear the correction at either speed limit.
+        if (gap<=error or rate<-.35 or not self.trust or
+                not limits.min_eas<previous.eas<limits.max_eas):
+            self.distance_bias=0.
+        elif dt>0:
+            target=min(.5*limits.response_s*limits.slew, .12*(gap-error))
+            self.distance_bias+=(target-self.distance_bias)*(-math.expm1(-dt/1.5))
         ceiling=min(.12*p.eas,.25*(limits.max_eas-limits.min_eas))
         lag=bounded(previous.eas-p.eas,-ceiling,ceiling)
         closing=-math.copysign(1.,gap)*rate
@@ -87,7 +97,7 @@ class AirMotion:
         # Increase gain only for the portion outside stereo uncertainty.
         beyond=math.copysign(max(0.,abs(gap)-error),gap)
         return (.22*gap+.65*rate+self._settled*(.15*beyond+.33*rate)
-                +self.speed_bias)
+                +self.speed_bias+self.distance_bias)
 
     def airspeed(self,p,relative,velocity,gap,error,desired,course,*,
                  previous=None,fix=None,limits=None):
@@ -109,7 +119,8 @@ class AirMotion:
 
     def report(self):
         return dict(drift_east_north_mps=self.drift,drift_spread_mps=self.variation,
-                    stable_drift=self.trust,speed_bias_mps=self.speed_bias)
+                    stable_drift=self.trust,speed_bias_mps=self.speed_bias,
+                    distance_bias_mps=self.distance_bias)
 
 
 @dataclass(frozen=True)

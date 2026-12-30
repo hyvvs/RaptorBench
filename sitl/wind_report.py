@@ -22,6 +22,39 @@ def flow(profile,t,height):
     return n*layer,e*layer
 
 
+def field(profile,t,height):
+    """Independent 3D reference for the 5.5 SIH wind field, in NED."""
+    if not profile.startswith('field-'):
+        return (*flow(profile,t,height),np.zeros_like(t))
+    seed=int(profile[6:])
+    phase=t*.34+math.radians(seed%360)
+    a=math.radians(seed%360)
+    h=np.clip(height/2.,0.,1.)
+    layer=h*h*(3.-2.*h)
+    shear=np.clip((height-20.)/12.,-1.,1.)
+    along=.9+.1*((seed//7)%8)
+    side=.24*np.sin(phase*1.7)
+    down=0.
+    mode=seed%7
+    if mode==0:
+        side=0.
+    elif mode==1:
+        along+=.85*np.tanh(4.*np.sin(phase))
+    elif mode==2:
+        side+=.38*np.sin(t*2.7)+.23*np.sin(t*4.3+a)
+        down=.22*np.sin(t*1.7+a)
+    elif mode in (3,4):
+        down=(.75 if mode==4 else -.75)*np.maximum(0.,np.sin(phase))
+    elif mode==5:
+        along+=.65*shear
+        side+=.35*shear
+    else:
+        along+=.45*np.sin(phase)
+        down=.32*np.cos(phase*1.4)
+    return (layer*(along*math.cos(a)-side*math.sin(a)),
+            layer*(along*math.sin(a)+side*math.cos(a)),layer*down)
+
+
 def measure(log,profile,begin,end):
     """Times are PX4 boot seconds. Require the complete interval under test."""
     air=log.get_dataset('airspeed').data
@@ -43,8 +76,8 @@ def measure(log,profile,begin,end):
     z,vn,ve,vd=[np.interp(t,window,np.asarray(truth[field],dtype=float)[l:r])
                 for field in ('z','vx','vy','vz')]
     require(all(np.isfinite(v).all() for v in (z,vn,ve,vd)),'Invalid SIH velocity')
-    n,e=flow(profile,t,-z)
-    predicted=np.sqrt((vn-n)**2+(ve-e)**2+vd**2)
+    n,e,d=field(profile,t,-z)
+    predicted=np.sqrt((vn-n)**2+(ve-e)**2+(vd-d)**2)
     calm=np.sqrt(vn**2+ve**2+vd**2)
     def rms(x):
         return float(np.mean(x*x)**.5)
@@ -53,7 +86,7 @@ def measure(log,profile,begin,end):
     return dict(samples=len(t),pitot_rmse_mps=round(err,4),
                 still_air_rmse_mps=round(rms(observed-calm),4),
                 expected_tas_change_rms_mps=round(rms(predicted-calm),4),
-                wind_speed_range_mps=[round(float(op(np.hypot(n,e))),3) for op in (np.min,np.max)])
+                wind_speed_range_mps=[round(float(op(np.sqrt(n*n+e*e+d*d))),3) for op in (np.min,np.max)])
 
 
 def report(log,scenario,survey_start,survey_end,touchdown):

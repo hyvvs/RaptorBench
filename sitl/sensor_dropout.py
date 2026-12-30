@@ -47,14 +47,18 @@ def observe(port,clock,until,mav):
     return disarmed
 
 
-def run(build,work,sensor,instance):
+def run(build,work,sensor,instance,*,delay_s=0.,sim_speed=1.25,campaign=False):
     import mission
-    _require(instance in (81,82) and sensor in FAULTS,'Use a reserved SIH test instance')
+    _require(type(instance) is int and instance in (range(1,91) if campaign is True else (81,82))
+             and sensor in FAULTS,'Use a reserved SIH test instance')
+    _require(0.<=delay_s<=1.65 and 0.<sim_speed<=10.,'Invalid SIH injection delay or simulation pace')
     with (build/'bin/px4').open('rb') as binary,mmap.mmap(binary.fileno(),0,access=mmap.ACCESS_READ) as image:
         _require(image.find(b'RB_SIH_RELEASE %s')>=0,'Build the SIH release check before testing')
     simulator=mission.simulator
     guard=mission.Exercise._guard
     record={'sensor':sensor,'instance':instance}
+    if campaign or delay_s:
+        record.update(delay_s=delay_s,sim_speed=sim_speed)
 
     @contextmanager
     def child(*args,**kwargs):
@@ -66,7 +70,13 @@ def run(build,work,sensor,instance):
                     _require(p.phase=='TAKEOFF' and not p.in_air and p.link.port is port
                              and isinstance(port,mission.Loopback) and port.child.poll() is None,
                              'Missing local armed standby before sensor test')
-                    record['injected_s']=mission.time.monotonic()
+                    now=mission.time.monotonic()
+                    if campaign or delay_s:
+                        first=record.setdefault('first_armed_heartbeat_s',now)
+                        if now-first<delay_s:
+                            return
+                        _require(now-first<=delay_s+.15,'Missed requested sensor injection window')
+                    record['injected_s']=now
                     port.child.stdin.write(FAULTS[sensor][0])
                     port.child.stdin.flush()
             with patch.object(mission.Exercise,'_guard',inject):
@@ -88,7 +98,7 @@ def run(build,work,sensor,instance):
 
     with patch.object(mission,'simulator',child):
         mission.fly(build,work,descent_test='tight',higher_approach=True,
-                    instance=instance,precision=True,wind='calm')
+                    instance=instance,precision=True,wind='calm',sim_speed=sim_speed)
     return record
 
 

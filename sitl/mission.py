@@ -182,7 +182,7 @@ class Loopback:
 
 @contextmanager
 def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.,
-              flare_height=.6,flare_pitch=4.,sim_speed=1.25):
+              flare_height=.6,flare_pitch=4.,sim_speed=1.25,experiment=None):
     binary=build/'bin/px4'
     if not (build/'etc/init.d-posix/airframes/10041_sihsim_airplane').is_file():
         raise ValueError('Use a v1.17.0 PX4 SITL build with SIH.')
@@ -204,6 +204,9 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
     # Optional third SIH exercise. Test tracking of the descending altitude
     # reference while leaving mission geometry and acceptance checks alone.
     params=dict(PARAMS)
+    if experiment and experiment.get('airframe'):
+        import physics55
+        params.update(physics55.sih_params(experiment['seed']))
     if precision:
         # PX4 parameters for this local SIH child alone. The field controller
         # checks configuration and never uploads these simulator settings.
@@ -235,6 +238,9 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
                PX4_HOME_LAT=str(LAT),PX4_HOME_LON=str(LON),PX4_HOME_ALT=str(ALT))
     if wind is not None:
         env.update(RAPTOR_SIH_WIND=wind)
+    if experiment and experiment.get('surface'):
+        import physics55
+        env['RAPTOR_SIH_RESISTANCE']=str(physics55.SURFACES[experiment['surface']].friction)
     env.update({'PX4_PARAM_'+k:str(v) for k,v in params.items()})
     with child,(work/'px4.log').open('w') as log:
         proc=subprocess.Popen([str(binary),'-i',str(instance),'-s','init.sh','-w',str(work)],stdin=subprocess.PIPE,cwd=work,env=env,stdout=log,
@@ -281,6 +287,9 @@ class Synthetic:
     """Idealised range returns and stereo samples. Neither is sensor validation."""
     def __init__(self,pilot,channel,*,vertical_test=False,block_at=None):
         self.pilot,self.channel=pilot,channel
+        self.experiment=None
+        self.views=[]
+        self.pending_frame=None
         self.cfg=NS(selection=NS(digest='f'*64,class_id=1,label='synthetic bird'),desired=55.,minimum=12.)
         self.weak_track=False
         self.lateral_test=False
@@ -338,9 +347,17 @@ class Synthetic:
                 else:
                     delta+=np.array([velocity[1],-velocity[0]])*.012*turn*turn
                 height+=.7*math.sin(1.4*turn)
+            if self.experiment and self.experiment.get('camera'):
+                from camera_loop55 import movement
+                along,side,up=movement(elapsed,self.experiment['seed'])
+                unit=velocity/np.linalg.norm(velocity)
+                delta+=unit*along+np.array([unit[1],-unit[0]])*side
+                height+=up
             vector=np.array([delta@direction,delta@right,p.alt-height])@rotate(roll,pitch)
             xyz=tuple(map(float,vector))
             dist=math.dist(xyz,(0,0,0))
+            if self.experiment is not None:
+                self.views.append([elapsed,xyz])
             if xyz[0]>0 and abs(xyz[1]/xyz[0])<.7 and abs(xyz[2]/xyz[0])<.55:
                 self.image=bird_stream.Sample(*base[:2],'tracking',*base[3:],(1,1),
                     tuple(a/dist for a in xyz),xyz,dist,dist-.7,dist+.7,.96,encounter=1)
@@ -365,6 +382,14 @@ class Synthetic:
                     hits=list(long_survey.vertical_echoes(self.obstacles,p,elapsed,now,direction,right))
                     if hits:
                         points=np.vstack([points,hits])
+        if self.experiment and self.experiment.get('camera'):
+            from camera_loop55 import measured
+            fresh=measured(self.image,self.experiment['seed'],elapsed)
+            if self.pending_frame is not None:
+                self.image=self.pending_frame
+            else:
+                self.image=bird_stream.Sample(self.frame-1,now-.1,*base[2:])
+            self.pending_frame=fresh
         flu=(points@rotate(roll,pitch))*[1.,-1.,-1.]
         self.cloud=livox_input.Cloud(flu,np.zeros(len(flu),np.uint8),now,self.frame*100_000_000,.098,self.frame,0)
 
@@ -411,7 +436,7 @@ class Exercise:
 
 def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,survey_seconds=12.,
         *,vertical_test=False,blocked_return=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.,
-        slowdown_intervals=0,flare_height=.6,flare_pitch=4.,sim_speed=1.25):
+        slowdown_intervals=0,flare_height=.6,flare_pitch=4.,sim_speed=1.25,experiment=None):
     p=work/'fixture.plan'
     doc,site,config=plan(higher_approach),profile(),limits()
     if precision:
@@ -434,7 +459,7 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
     field_plan.load(p,field_area.load_area(p),config,site)
     binary_hash=hashlib.sha256((build/'bin/px4').read_bytes()).hexdigest() if wind is not None else None
     with clock(slowdown_intervals),simulator(build,work,descent_test,instance,precision,wind,flare_time,speed_weight,
-                                                      flare_height,flare_pitch,sim_speed) as (port,link):
+                                                      flare_height,flare_pitch,sim_speed,experiment) as (port,link):
         port.upload(doc)
         pilot=runway_link.AutomaticPilot(port,1,threading.Event(),p,config,site,link)
         until=time.monotonic()+35
@@ -454,12 +479,30 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
                          reference_floor_mps=round(local_guidance.reference_floor(config.cruise_eas,config),4),
                          slowdown_reserve=bool(slowdown_intervals),slowdown_intervals=slowdown_intervals,
                          flare_time=flare_time,startup=startup_health.prepare(work,pilot,link,time.monotonic))
+        if experiment:
+            extra['experiment']=experiment
+            # Start the five-second ground review between the fixture's
+            # 2 Hz heartbeat edges. A split mode/arming sample is still
+            # a rejection. Never mask a heartbeat, or retry a command.
+            deadline=time.monotonic()+1.1
+            while True:
+                pilot.pump()
+                link.poll()
+                pilot._ground()
+                age=time.monotonic()-pilot.link.seen['HEARTBEAT'][0]
+                if .08<=age<=.18:
+                    extra['ground_heartbeat_age_s']=age
+                    break
+                if time.monotonic()>=deadline:
+                    raise TimeoutError('No fresh stationary ground heartbeat')
         job=Exercise(pilot,link,site,config,vertical_test=vertical_test,
                      block_at=survey_seconds if blocked_return else None)
+        if experiment:
+            job.camera.experiment=experiment
         job.camera.weak_track=weak_track
         job.camera.extended=extended
         job.camera.lateral_test=wind is not None
-        (work/'scenario.json').write_text(json.dumps(dict(extra,version='5.4' if extra else '5.2',precision=precision,weak_track=weak_track,
+        (work/'scenario.json').write_text(json.dumps(dict(extra,version='5.5' if extra else '5.2',precision=precision,weak_track=weak_track,
               bounded_glide_lead=precision,survey_seconds=survey_seconds,
               vertical_test=vertical_test,blocked_return=blocked_return,duration_s=config.duration_s,
               descent_test=bool(descent_test),higher_approach=higher_approach,
@@ -477,6 +520,8 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
             finally:
                 print(job.status,flush=True)
                 (work/'trace.json').write_text(json.dumps(job.trace))
+                if job.camera.views:
+                    (work/'views.json').write_text(json.dumps(job.camera.views,allow_nan=False))
                 if job.camera.target is not None:
                     origin,velocity,height,epoch=job.camera.target
                     (work/'target.json').write_text(json.dumps(dict(origin_en_m=list(origin),
@@ -497,7 +542,7 @@ if __name__=='__main__':
     parser.add_argument('--higher-approach',action='store_true',help='Use a 34 m rather than 22 m SIH approach orbit with identical touchdown point and limits.')
     parser.add_argument('--precision',action='store_true',help='Test a terrain-relative final and bounded descent lead with the 34 m approach and 0.2 scale.')
     parser.add_argument('--wind',choices=('calm','head','cross','tail','gust'),
-                        help='Run the 5.4 SIH wind and landing comparison. Directions refer to the eastbound final.')
+                        help='Run the 5.5 SIH wind and landing comparison. Directions refer to the eastbound final.')
     parser.add_argument('--flare-time',type=float,choices=(.3,.5,1.),
                         help='Simulator comparison only, seconds. Requires --wind.')
     parser.add_argument('--speed-weight',type=float,choices=(.4,1.),
@@ -506,7 +551,7 @@ if __name__=='__main__':
                         help='SIH-only comparison. Zero keeps the unmodified station behavior.')
     parser.add_argument('--flare-height',type=float,choices=(.5,.6,.7,.75),default=.6)
     parser.add_argument('--flare-pitch',type=float,choices=(2.5,4.),default=4.)
-    parser.add_argument('--sim-speed',type=float,choices=(1.,1.25,2.25),default=1.25,
+    parser.add_argument('--sim-speed',type=float,choices=(1.,1.25,2.25,4.,6.,8.,12.,16.),default=1.25,
                         help='SIH wall-clock speed factor, independent of simulated airspeed.')
     scenario=parser.add_mutually_exclusive_group()
     scenario.add_argument('--vertical-test',action='store_true',help='Long weak-track flight with fixed low and high reflectors (default 120 s).')

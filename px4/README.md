@@ -62,6 +62,10 @@ The optional patch changes the PX4 fixed-wing mode manager. The conditions apply
 
 **Rejected alternatives** · An early experiment changing the height-rate gain across the whole mission exceeded flight limits. Limiting full feedforward to final still produced severe undershoots in six SIH flights. The final candidate excludes both gain changes. See [the development record](../sitl/README.md#development-record).
 
+### Simulator changes in 5.5
+
+The SIH installer now includes [seeded 3D wind](../sitl/sih_wind.hpp) and [contact resistance](../sitl/sih_surface.hpp) for POSIX simulation. Rebuild the simulator when either header changes. These experimental forces are confined to the simulator. The airframe sensitivity cases change only the local child process. See the [5.5 campaign](../sitl/CAMPAIGN55.md).
+
 ### Simulator changes in 5.4
 
 The [repeated campaign](../sitl/README.md#flight-tests-in-54) retains the pinned PX4 source and three landing patches. It adds one [airspeed validator patch](airspeed-sector.patch) and the simulator preparation step below. The [mission fixture](../sitl/mission.py) starts each SIH process with its own parameter storage. The new comparison uses a 0.6 m minimum flare height and a 4° minimum flare pitch. The [wind audit](../sitl/wind_report.py) verifies both values from the actual ULog along with the flare time, requested sink and speed weight. These values apply to the simulated airplane only. The app does not install firmware or upload these settings.

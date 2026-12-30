@@ -106,7 +106,7 @@ def _read_case(folder,result,*,recheck=False):
             and cfg['weak_track']==(mode!='blocked_return') and not (cfg['blocked_return'] and cfg['vertical_test'])
             and cfg['flare_time']==result['flare_time'] and cfg.get('speed_weight',1.)==result['speed_weight'],
             'Flight does not match requested scenario')
-    current=cfg['version']=='5.4'
+    current=cfg['version'] in ('5.4','5.5')
     if current:
         require(all(cfg[key]==result[key] for key in ('flare_height','flare_pitch','sim_speed')),
                 'Landing settings or simulator pacing differ from the campaign manifest')
@@ -285,7 +285,7 @@ def launch(build,base,cases,instance,jobs=1):
               '--tight-descent-test','--higher-approach','--precision','--wind',case['wind'],
               '--flare-time',str(case['flare_time']),'--speed-weight',str(case['speed_weight']),
               '--slowdown-intervals',str(case.get('slowdown_intervals',0)),*MODES[case['mode']]]
-        if case.get('version')=='5.4':
+        if case.get('version') in ('5.4','5.5'):
             args.extend(['--flare-height',str(case['flare_height']),'--flare-pitch',str(case['flare_pitch']),
                          '--sim-speed',str(case['sim_speed'])])
         print(f'{output.name} {case}',flush=True)
@@ -352,7 +352,7 @@ def main():
     parser.add_argument('--jobs',type=int,choices=range(1,13),default=1)
     parser.add_argument('--flare-height',type=float,choices=(.5,.6,.7,.75),default=.6)
     parser.add_argument('--flare-pitch',type=float,choices=(2.5,4.),default=4.)
-    parser.add_argument('--sim-speed',type=float,choices=(1.,1.25,2.25),default=1.25)
+    parser.add_argument('--sim-speed',type=float,choices=(1.,1.25,2.25,4.,6.,8.,12.,16.),default=1.25)
     args=parser.parse_args()
     base=args.directory.resolve()
     manifest=base/'campaign.json'
@@ -360,7 +360,7 @@ def main():
         if not 0<=args.instance<=100-args.jobs or args.repeat<1:
             parser.error('Invalid instance or repetition count')
         binary_hash=hashlib.sha256((args.build/'bin/px4').read_bytes()).hexdigest()
-        cases=[dict(version='5.4',repetition=i,mode=mode,wind=wind,pose_wait_s=.05,home_filter=True,view_compensation=True,
+        cases=[dict(version='5.5',repetition=i,mode=mode,wind=wind,pose_wait_s=.05,home_filter=True,view_compensation=True,
                     retain_point_extents=True,px4_sha256=binary_hash,flare_time=args.flare_time,
                     flare_height=args.flare_height,flare_pitch=args.flare_pitch,sim_speed=args.sim_speed,
                     speed_weight=args.speed_weight,slowdown_intervals=args.slowdown_intervals)

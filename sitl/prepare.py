@@ -55,6 +55,17 @@ def prepare(root):
                      '// Match the fixed-wing aerodynamic wind field at the pitot.')
             .replace(sensor,'(_vehicle == VehicleType::FixedWing ? '+velocity+
                      ' : _v_E).norm() + generate_wgn() * 0.2f'))
+    code=source.read_text()
+    surface='#include "sih_surface.hpp"'
+    if surface not in code:
+        marker='ground_force_E = -down_u * sum_of_forces_E * down_u;'
+        if code.count(marker)!=1 or code.count(wind)!=1:
+            raise ValueError('Unexpected fixed-wing SIH ground contact')
+        source.write_text(code.replace(wind,wind+'\n'+surface).replace(marker,marker+"""
+            if (_vehicle == VehicleType::FixedWing) {
+                ground_force_E += _R_N2E * rb_sitl::resistance(_MASS, force_down, dt, _v_N);
+            }"""))
+    shutil.copyfile(HERE/'sih_surface.hpp',folder/'sih_surface.hpp')
     shutil.copyfile(HERE/'sih_wind.hpp',folder/'sih_wind.hpp')
     shutil.copyfile(HERE/'sih_fixture.hpp',folder/'sih_fixture.hpp')
     shutil.copyfile(HERE.parent/'ros2/raptor_px4/src/guidance.hpp',folder/'rb_guidance.hpp')

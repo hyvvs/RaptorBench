@@ -1,0 +1,46 @@
+{
+  "description": "Unmeasured examples for comparing mass and energy. Replace with weighed parts and measured power.",
+  "airframe": {
+    "length_m": 0.90,
+    "span_m": 0.70,
+    "chord_m": 0.21,
+    "empty_kg": 1.65
+  },
+  "loads": {
+    "density_kg_m3": 1.17,
+    "motor_efficiency": 0.68
+  },
+  "study": {
+    "mass_ceiling_kg": 3.0,
+    "cg_window_m": null,
+    "price_ceiling": null,
+    "currency": null,
+    "ambient_c": 20,
+    "cycles": 0,
+    "servo_activity_fraction": 0.25,
+    "launch_and_recovery_wh": 12,
+    "usable_footage_fraction": 0.5
+  },
+  "aerodynamics": [
+    {"name": "Case A", "lift_coefficient": 0.8, "lift_to_drag": 6},
+    {"name": "Case B", "lift_coefficient": 1.0, "lift_to_drag": 9}
+  ],
+  "battery": [
+    {"id": "B1", "mass_kg": 0.42, "x_m": -0.03, "price": null,
+     "pack": {"nominal_wh": 59.2, "nominal_v": 14.8, "resistance_ohm": 0.052, "reserve_fraction": 0.20}},
+    {"id": "B2", "mass_kg": 0.72, "x_m": -0.03, "price": null,
+     "pack": {"nominal_wh": 90, "nominal_v": 14.8, "resistance_ohm": 0.04, "reserve_fraction": 0.20}}
+  ],
+  "camera": [
+    {"id": "C1", "mass_kg": 0.08, "x_m": 0.27, "price": null, "watts": 3},
+    {"id": "C2", "mass_kg": 0.18, "x_m": 0.27, "price": null, "watts": 6}
+  ],
+  "lidar": [
+    {"id": "L1", "mass_kg": 0.25, "x_m": -0.055, "price": null, "watts": 6},
+    {"id": "L2", "mass_kg": 0.45, "x_m": -0.055, "price": null, "watts": 9}
+  ],
+  "computer": [
+    {"id": "P1", "mass_kg": 0.08, "x_m": 0.02, "price": null, "base_w": 4, "inference_w": 7},
+    {"id": "P2", "mass_kg": 0.15, "x_m": 0.02, "price": null, "base_w": 6, "inference_w": 12}
+  ]
+}

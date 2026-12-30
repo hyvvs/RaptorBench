@@ -6,6 +6,11 @@ import math
 from pathlib import Path
 import webbrowser
 
+if __package__:
+    from . import observation_time
+else:
+    import observation_time
+
 COLOURS = dict(FOLLOW='#147361', SEARCH='#577893', ACQUIRE='#8a6cba',
                LOST='#aa4033', AVOID='#bc7505')
 
@@ -108,7 +113,16 @@ def plot(rows,series,ref=None):
     return ''.join(svg)+'</svg>'
 
 
-def render(rows,goal,synthetic=False):
+def render(rows,goal,synthetic=False,tolerance=5.):
+    coverage=observation_time.measure(rows,goal,tolerance)
+    def seconds(k):
+        value=coverage[k]
+        return 'Unavailable' if value is None else f'{value:.1f} s'
+    cells=[('Range available','visible_s'),('Following','follow_s'),('Estimate in band','within_s'),
+           ('Whole interval in band','supported_s'),('Longest continuous interval in band','longest_s'),
+           ('Excluded timing gaps','unknown_gap_s')]
+    intervals=''.join(f'<div>{label}<strong>{seconds(k)}</strong></div>' for label,k in cells)
+
     first=rows[0]['t']
     duration=rows[-1]['t']-first
     counts=Counter(r['state'] for r in rows)
@@ -141,13 +155,18 @@ h1{{font-size:clamp(28px,5vw,44px);margin:10px 0}}h2,p{{margin:.4em 0}}small{{fo
 b{{display:inline-block;margin-right:14px}}article{{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin:15px 0}}
 strong{{display:block;font-size:1.2em}}aside{{display:flex;height:24px;margin:16px 0;border-radius:6px;overflow:hidden}}
 span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media print{{body{{padding:0}}*{{print-color-adjust:exact}}}}
-</style><header><small>RAPTOR BENCH 5.4 · {label}</small><h1>Flight review</h1>
+</style><header><small>RAPTOR BENCH 5.5 · {label}</small><h1>Flight review</h1>
 {len(rows)} active requests over {duration:.2f} seconds · {sum(r['weak'] for r in rows)} weak observations</header>
 <section><h2>How guidance changed</h2><aside>{timeline}</aside>{legend}
 <p>Each strip represents one request in order. A diversion can override another state. The charts below use seconds from the first active request.</p></section>
 <section><h2>Bird distance · metres</h2><strong>{error}</strong>
 {plot(rows,[('d','#147361','Available range estimates')],goal)}
 <p>{goal_text} Gaps have no usable range. The error compares the controller’s measurements with the goal. It cannot verify stereo accuracy or individual identity.</p></section>
+<section><h2>Observation time</h2><p>The review band extends {tolerance:g} m either side of the distance goal.
+This setting changes only the report.</p><article>{intervals}</article>
+<p>Time counts between consecutive readings less than 250 ms apart. Both must meet the condition.
+Band times require following. The stricter measure also requires both reported uncertainty intervals
+to fit in the band. Without uncertainty data that time stays at zero. Review footage separately for identity and behaviour.</p></section>
 <section><h2>Equivalent airspeed · m/s</h2>
 {plot(rows,[('requested','#7d49a5','Requested'),('actual','#147361','Reported by aircraft')])}
 <p>Measured airspeed can lag a request. This chart excludes the launch, return and landing phases.</p></section>
@@ -162,8 +181,8 @@ span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media 
 <p>Drift variation includes sensor and aircraft motion effects. Energy estimates depend on recent draw and the recovery allowance. Missing values are left unavailable.</p></section></html>"""
 
 
-def export(source,destination,synthetic=False):
-    data=render(*read(source),synthetic=synthetic)
+def export(source,destination,synthetic=False,tolerance=5.):
+    data=render(*read(source),synthetic=synthetic,tolerance=tolerance)
     with Path(destination).open('x',encoding='utf-8') as out:
         out.write(data+'\n')
 
@@ -173,20 +192,25 @@ def main():
     parser.add_argument('log',type=Path,nargs='?')
     parser.add_argument('output',type=Path,nargs='?')
     parser.add_argument('--synthetic',action='store_true')
+    parser.add_argument('--tolerance',type=float,default=5.,help='Metres either side of the goal, for this report only')
     args=parser.parse_args()
     if args.log:
-        export(args.log,args.output or args.log.with_suffix('.review.html'),args.synthetic)
+        export(args.log,args.output or args.log.with_suffix('.review.html'),args.synthetic,args.tolerance)
         return
-    from tkinter import Tk, filedialog, messagebox
+    from tkinter import Tk, filedialog, messagebox, simpledialog
     root=Tk()
     root.withdraw()
     try:
         log=filedialog.askopenfilename(title='Open guidance.jsonl or a simulator sortie.jsonl',filetypes=[('Flight logs','*.jsonl')])
         if not log:
             return
+        tolerance=simpledialog.askfloat('Observation time','Metres either side of the distance goal for this report',
+                                        initialvalue=args.tolerance,minvalue=.001,parent=root)
+        if tolerance is None:
+            return
         dest=filedialog.asksaveasfilename(title='Save a new flight review',initialfile='Flight_review.html',defaultextension='.html')
         if dest:
-            export(log,dest,Path(log).name=='sortie.jsonl')
+            export(log,dest,Path(log).name=='sortie.jsonl',tolerance)
             webbrowser.open(Path(dest).resolve().as_uri())
     except (ValueError,OSError,KeyError,TypeError,AttributeError) as e:
         messagebox.showerror('Cannot build flight review',str(e))

@@ -4,6 +4,8 @@
 
 See the [PX4 simulator instructions and flight records](README.md) for the runs actually performed. A pass in PX4's Simulator in Hardware (SIH) model applies to that simulated aircraft and scenario. In this repository SIH runs on a computer inside PX4 software-in-the-loop, without a flight controller board.
 
+The [5.5 campaign guide](CAMPAIGN55.md) maps each test ID to the intended challenge. The regression group retains the earlier scenarios, while the other nine groups exercise additional flight and ground conditions. Run image, stereo and point-cloud replays separately.
+
 ## 1. Run the software checks
 
 From the repository root on Linux, use the [application dependencies](../app/README.md#manual-setup-inside-the-app-folder), Node.js and a C++17 compiler. Run each group separately so a failure remains visible.

@@ -1,4 +1,4 @@
-"""Recheck the 5.4 SIH speed envelope between guidance requests using PX4 ULogs.
+"""Recheck the 5.4/5.5 SIH speed envelope between guidance requests using PX4 ULogs.
 
 Run after campaign.py with the same directory. This separate diagnostic does
 not override a mission failure. It uses the simulated 9.1–20 m/s limits only.
@@ -58,8 +58,8 @@ def audit(root):
         raise ValueError('Incomplete manifest')
     results = []
     for i, row in enumerate(records, 1):
-        if row.get('version') != '5.4':
-            raise ValueError('Expected SIH 5.4')
+        if row.get('version') not in ('5.4','5.5'):
+            raise ValueError('Expected SIH 5.4 or 5.5')
         case = dict(case=i, wind=row['wind'], mode=row['mode'], outcome=row['outcome'],
                     ulog_sha256=row.get('ulog_sha256'))
         if row['outcome'] != 'PASS':

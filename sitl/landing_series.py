@@ -122,7 +122,7 @@ def read(directory,*,require_precision=False):
                 'Expected a full precision flight with matching approach and survey duration')
     if cfg.get('precision'):
         feedback=audit['glide_feedback']
-        phase=feedback['prelanding_phase'] if cfg.get('version')=='5.4' else 'survey'
+        phase=feedback['prelanding_phase'] if cfg.get('version') in ('5.4','5.5') else 'survey'
         if phase=='return':
             level=feedback['survey']
             require(cfg.get('blocked_return') and level['median_gain'] is None

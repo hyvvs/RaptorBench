@@ -267,7 +267,7 @@ def home_height(log,review):
                 changes=sum(a!=b for a,b in zip(heights,heights[1:])))
 
 
-def inspect(work,*,baseline_50=False):
+def inspect(work,*,baseline_50=False,log_observer=None):
     from pyulog import ULog
     events=[json.loads(line) for line in (work/'sortie.jsonl').read_text().splitlines()]
     phases=[r for r in events if 'phase' in r and r['phase']!='LAUNCH EVENT']
@@ -281,7 +281,7 @@ def inspect(work,*,baseline_50=False):
     scenario=work/'scenario.json'
     fixture=json.loads(scenario.read_text()) if scenario.is_file() else {}
     blocked=fixture.get('blocked_return',False)
-    current=fixture.get('version')=='5.4'
+    current=fixture.get('version') in ('5.4','5.5')
     gaps54=None
     expected={'SEARCH'} if blocked else {'SEARCH','ACQUIRE','FOLLOW','AVOID'}
     if fixture.get('weak_track'):
@@ -334,6 +334,8 @@ def inspect(work,*,baseline_50=False):
     logs=list(work.glob('log/*/*.ulg'))
     require(len(logs)==1,'Expected one PX4 log')
     log=ULog(str(logs[0]))
+    if log_observer is not None:
+        log_observer(log)
     require(not log.dropouts,'Incomplete PX4 log')
     status=log.get_dataset('vehicle_status').data
     nav=list(map(int,status['nav_state']))
@@ -438,7 +440,7 @@ def inspect(work,*,baseline_50=False):
             output['vertical_avoidance']=report(work,log)
         if gaps54 is not None:
             output['reacquisition']=gaps54
-        if fixture.get('version') in ('5.3','5.4'):
+        if fixture.get('version') in ('5.3','5.4','5.5'):
             import lateral_exercise
             import startup_health
             import wind_report

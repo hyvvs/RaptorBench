@@ -58,6 +58,15 @@ def reference_floor(previous,limits):
     return min(previous,limits.min_eas+reserve)
 
 
+def manoeuvre_floor(previous,pose,limits):
+    """Reduce further slowdown as bank or climb consumes the speed margin."""
+    normal=reference_floor(previous,limits)
+    demand=max(abs(pose.roll)/math.radians(limits.max_bank_deg),
+               max(0.,pose.climb)/limits.max_climb)
+    extra=limits.response_s*limits.slew*clip(2*demand,0.,.6)
+    return min(previous,limits.cruise_eas,normal+extra)
+
+
 def closing_floor(floor,measured,gap,error,desired,limits):
     """Give back at most half a response interval on a sustained close track.
 
@@ -573,6 +582,8 @@ class Planner:
             if (active and previous and previous.state=="FOLLOW" and previous.track==fix.key
                     and not self.pending and self.vertical.goal is None):
                 floor=closing_floor(floor,p.eas,gap,fix.error,desired,l)
+            if p.climb>.3 or abs(p.roll)>math.radians(12):
+                floor=max(floor,manoeuvre_floor(base_eas,p,l))
             target_eas=max(target_eas,floor)
         self.feedback=dict(**self.air.report(),range_rate_mps=rate,
                            view_adjustment_rad=view_adjustment,
