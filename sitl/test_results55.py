@@ -70,3 +70,20 @@ class Results(unittest.TestCase):
         self.assertEqual(row['below_plane_m'],.2)
         self.assertIsNone(row['stop_m'])
         self.assertIsNone(row['speed_samples'])
+
+    def test_compare_archive(self):
+        from tempfile import TemporaryDirectory
+        import verify55
+        with TemporaryDirectory() as root:
+            a = Path(root)/'a'
+            b = Path(root)/'b'
+            a.mkdir()
+            b.mkdir()
+            for name in verify55.REPORTS:
+                (a/name).write_text(name)
+                (b/name).write_text(name)
+            verify55.compare(a,b)
+            (b/'images55.csv').write_text('changed')
+            (a/'Camera55.md').unlink()
+            with self.assertRaisesRegex(ValueError, 'images55.csv, Camera55.md'):
+                verify55.compare(a,b)

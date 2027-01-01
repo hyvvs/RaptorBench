@@ -248,15 +248,12 @@ def save_csv(rows,path):
         writer.writerows(rows)
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    for name in ('regression','speed','expanded','scenes','views','lidar','output'):
-        parser.add_argument(name,type=Path)
-    args=parser.parse_args()
-    rows,build=reconcile(load(args.regression),load(args.speed),args.expanded)
+def export(regression, speed, expanded, scenes, views, lidar, output):
+    """Build the reviewed tables and charts from immutable audit inputs."""
+    rows,build=reconcile(load(regression),load(speed),expanded)
     summary=summarize(rows,build)
-    summary['replay'],clips=sensors(rows,args.scenes,args.views,args.lidar)
-    out=args.output
+    summary['replay'],clips=sensors(rows,scenes,views,lidar)
+    out=output
     out.mkdir(exist_ok=True)
     save_csv(rows,out/'results55.csv')
     save_csv(clips,out/'images55.csv')
@@ -273,6 +270,15 @@ def main():
     (out/'overview55.svg').write_text(render(summary,rows))
     from explorer55 import render as explorer
     (out/'Flight_study55.html').write_text(explorer(rows,clips),encoding='utf-8')
+    return summary
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ('regression','speed','expanded','scenes','views','lidar','output'):
+        parser.add_argument(name,type=Path)
+    args=parser.parse_args()
+    summary=export(**vars(args))
     print({k:v for k,v in summary.items() if not isinstance(v,dict)})
 
 
