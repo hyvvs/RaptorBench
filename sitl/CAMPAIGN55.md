@@ -82,7 +82,7 @@ The review also counts sustained airspeed shortfalls. A period qualifies when a 
 
 During the first 5.5 run, temporary storage was cleared after 840 cases. The running counter showed 759 accepted and 81 failed. Only the [original regression set](wind55.json) and separate published experiments survived with detailed evidence. The first run's counters cannot establish a full campaign result. The replacement campaign starts all 900 cases again on a single rebuilt binary. Earlier results and reruns stay out of its total.
 
-Use `--compact --keep-failures` with the expansion runner to keep failed trials locally and remove bulky log streams from successful trials after scoring. Supply `--watch 10` to the flight replay when running it in parallel. Each replay waits for the atomic record of its own trial. The [checkpoint tool](ledger55.py) saves complete batches of 25, with a final batch of five. Run it repeatedly using the same evidence directory. It refuses to overwrite a changed batch.
+Use `--compact --keep-failures` with the expansion runner to keep failed trials locally and remove bulky log streams from successful trials after scoring. Supply `--watch 10` to the flight replay when running it in parallel. Each replay waits for the atomic record of its own trial. The [checkpoint tool](ledger55.py) saves complete batches of 25, with a smaller batch of five at the end of the extended group. Run it repeatedly using the same evidence directory. It refuses to overwrite a changed batch.
 
 ```bash
 python3 sitl/ledger55.py save "$OUT/records" "$OUT/expanded" "$OUT/views" "$OUT/scenes"

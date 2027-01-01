@@ -27,6 +27,14 @@ def load(path):
     return json.loads(path.read_text(),parse_constant=invalid)
 
 
+def wind_kind(c):
+    name = c.get('wind', '')
+    if name.startswith('field-'):
+        return ('steady', 'gust', 'turbulence', 'updraft', 'downdraft',
+                'shear', 'combined')[c['seed'] % 7]
+    return name or None
+
+
 def flat(c, r, speed=None, physics=None):
     f = r.get('landing') or r.get('landing_only') or {}
     tracking = r.get('range') or r.get('tracking') or {}
@@ -41,6 +49,8 @@ def flat(c, r, speed=None, physics=None):
     physics = physics or {}
     model = (physics.get('landing') or {}).get('model') or {}
     power = physics.get('energy') or {}
+    battery = power.get('battery') or {}
+    contact = (physics.get('landing') or {}).get('contact_clearance') or {}
     allowance = power.get('observation_budget_at_survey_end') or {}
     obs = r.get('obstacle') or r.get('lateral_avoidance') or {}
     def error(kind):
@@ -69,26 +79,37 @@ def flat(c, r, speed=None, physics=None):
         check(f['ulog_sha256']==r['ulog_sha256'],'Landing ID mismatch')
     return dict(id=c['id'],group=c['group'],seed=c['seed'],outcome=status,
                 phase=r.get('last_phase') or fault.get('release'),landed=landed,
-                wind=c.get('wind'),surface=c.get('surface'),planned_fault=planned,
+                wind=c.get('wind'),wind_kind=wind_kind(c),surface=c.get('surface'),
+                scenario=c.get('mode', f.get('scenario')),planned_fault=planned,
                 verified_fault=fault.get('fault') if status=='PASS' else None,
                 survey_s=f.get('survey_s'),to_disarm_s=f.get('start_to_disarm_s'),
                 min_air_mps=speed.get('min_mps'),max_air_mps=speed.get('max_mps'),
-                below_samples=speed.get('below'),max_command_gap_ms=timing.get('max_request_interval_ms'),
+                speed_samples=speed.get('count'),max_speed_gap_ms=speed.get('max_gap_ms'),
+                below_samples=speed.get('below'),above_samples=speed.get('above'),
+                max_command_gap_ms=timing.get('max_request_interval_ms'),
                 range_mae_m=tracking.get('mae_m'),p95_abs_error_m=tracking.get('p95_abs_error_m'),
                 min_separation_m=r.get('minimum_m',r.get('minimum_at_capture_m')),
                 measurement_mae_m=r.get('measurement',{}).get('mae_m'),
                 recovered=r.get('interruptions',r.get('interrupted_tracks_reacquired')),
                 min_post_m=obs.get('minimum_horizontal_m'),
-                follow_s=observations.get('follow_s'),supported_s=observations.get('supported_s'),
+                visible_s=observations.get('visible_s'),follow_s=observations.get('follow_s'),
+                within_s=observations.get('within_s'),supported_s=observations.get('supported_s'),
+                longest_supported_s=observations.get('longest_s'),
                 shortfall_s=observations.get('speed_shortfall_s'),
                 contact_m=error('contact'),stop_m=error('stop'),slide_m=f.get('slide_m'),
                 down_10cm_mps=f.get('speed_before_contact',{}).get('down_mps'),
                 model_stop_m=rnd(model.get('stop_distance_m')),model_bounce_m=rnd(model.get('first_rebound_m')),
                 model_compression_n=rnd(model.get('mean_compression_force_n')),
+                below_plane_m=f.get('sih_plane',{}).get('deepest_below_plane_m'),
+                model_wing_clearance_m=rnd(contact.get('wing_m')),
+                model_prop_clearance_m=rnd(contact.get('prop_disk_m')),
+                model_tail_clearance_m=rnd(contact.get('tail_m')),
                 model_wh=rnd(power.get('total_wh')),
+                model_peak_c=rnd(battery.get('peak_temperature_c')),
+                model_return_shortfall=allowance.get('below_return_allowance'),
                 model_observation_left_s=rnd(allowance.get('survey_time_after_return_allowance_s')),
                 ulog_sha256=r.get('ulog_sha256'),trace_sha256=r.get('sortie.jsonl_sha256'),
-                views_sha256=r.get('views.json_sha256'),problem=problem)
+                views_sha256=r.get('views.json_sha256'),rejected=r.get('rejected'),problem=problem)
 
 
 def reconcile(regression, speed, expanded):
@@ -162,7 +183,9 @@ def summarize(rows,build):
             result['failures'].setdefault(problem,[]).append(r['id'])
     keys=('survey_s','to_disarm_s','min_air_mps','max_air_mps','max_command_gap_ms',
           'range_mae_m','min_separation_m','measurement_mae_m','min_post_m','contact_m',
-          'stop_m','slide_m','down_10cm_mps','supported_s','shortfall_s','model_wh','model_observation_left_s')
+          'stop_m','slide_m','down_10cm_mps','supported_s','shortfall_s','model_wh','model_observation_left_s',
+          'max_speed_gap_ms','below_plane_m','model_peak_c','model_wing_clearance_m',
+          'model_prop_clearance_m','model_tail_clearance_m','model_compression_n','model_bounce_m')
     result['available_measurements']={k:stats(rows,k) for k in keys}
     for wind in ('calm','head','cross','tail','gust'):
         group=[r for r in rows if r['group']=='regression' and r['wind']==wind and r['outcome']=='PASS']

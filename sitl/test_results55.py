@@ -51,3 +51,22 @@ class Results(unittest.TestCase):
         self.assertEqual(r['yolo']['misses'],8)
         with self.assertRaises(ValueError):
             replay55.combine([dict(row,requested=5)])
+
+    def test_scopes_and_weather(self):
+        cases=sweep55.manifest()
+        self.assertEqual(len({result.wind_kind(c) for c in cases[45:145]}),7)
+        self.assertEqual(result.wind_kind(cases[3]),'head')
+        self.assertIsNone(result.wind_kind(cases[389]))
+        record=dict(outcome='FAIL',observation={'follow_s':11.,'supported_s':0.},
+                    landing_only=dict(slide_m=9.,sih_plane=dict(deepest_below_plane_m=.2)))
+        data=dict(landing=dict(contact_clearance={'wing_m':.09},model=dict(stop_distance_m=8.1)),
+                  energy=dict(total_wh=8.,battery={'peak_temperature_c':36.}))
+        row=result.flat(cases[670],record,physics=data)
+        self.assertEqual(row['outcome'],'FAIL')
+        self.assertEqual(row['model_wing_clearance_m'],.09)
+        self.assertEqual(row['model_stop_m'],8.1)
+        self.assertEqual(row['model_peak_c'],36.)
+        self.assertEqual(row['supported_s'],0.)
+        self.assertEqual(row['below_plane_m'],.2)
+        self.assertIsNone(row['stop_m'])
+        self.assertIsNone(row['speed_samples'])

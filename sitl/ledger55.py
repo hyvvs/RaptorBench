@@ -5,6 +5,7 @@ their speed audit remain separate. Only finalized expansion cases qualify.
 """
 import argparse
 from collections import Counter
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -15,10 +16,11 @@ from vision55 import _picks
 
 
 def blocks():
-    cases = manifest()[45:]
-    for start in range(0, len(cases), 25):
-        batch = cases[start:start+25]
-        yield f"cases-{batch[0]['id']:03d}-{batch[-1]['id']:03d}.jsonl", batch
+    for _, group in groupby(manifest()[45:], key=lambda row: row['group']):
+        cases = list(group)
+        for start in range(0, len(cases), 25):
+            batch = cases[start:start+25]
+            yield f"cases-{batch[0]['id']:03d}-{batch[-1]['id']:03d}.jsonl", batch
 
 
 def packed(rows):
