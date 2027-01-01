@@ -32,6 +32,10 @@ def flat(c, r, speed=None, physics=None):
     tracking = r.get('range') or r.get('tracking') or {}
     timing = r.get('timing',{})
     fault = r.get('response',{})
+    planned=None
+    if c['group'] in GROUND:
+        from faults55 import plan
+        planned=plan(c)['fault']
     speed = r.get('airspeed',{}) if speed is None else speed
     observations = r.get('observation',{})
     physics = physics or {}
@@ -52,7 +56,7 @@ def flat(c, r, speed=None, physics=None):
     landed=r.get('last_phase')=='LANDED AND DISARMED'
     if status=='PASS':
         if c['group'] in GROUND:
-            check(not landed and fault.get('takeoff') is False and fault.get('validation')=='PASS'
+            check(not landed and fault.get('fault')==planned and fault.get('takeoff') is False and fault.get('validation')=='PASS'
                   and fault.get('ulog_sha256')==r.get('ulog_sha256'),'Missing ground response')
         else:
             check(landed and f.get('ulog_sha256')==r.get('ulog_sha256') and
@@ -65,7 +69,8 @@ def flat(c, r, speed=None, physics=None):
         check(f['ulog_sha256']==r['ulog_sha256'],'Landing ID mismatch')
     return dict(id=c['id'],group=c['group'],seed=c['seed'],outcome=status,
                 phase=r.get('last_phase') or fault.get('release'),landed=landed,
-                wind=c.get('wind'),surface=c.get('surface'),fault=fault.get('fault'),
+                wind=c.get('wind'),surface=c.get('surface'),planned_fault=planned,
+                verified_fault=fault.get('fault') if status=='PASS' else None,
                 survey_s=f.get('survey_s'),to_disarm_s=f.get('start_to_disarm_s'),
                 min_air_mps=speed.get('min_mps'),max_air_mps=speed.get('max_mps'),
                 below_samples=speed.get('below'),max_command_gap_ms=timing.get('max_request_interval_ms'),
@@ -153,7 +158,8 @@ def summarize(rows,build):
     result['flight_passes']=result['passed']-result['ground_passes']
     for r in rows:
         if r['outcome']!='PASS':
-            result['failures'].setdefault(r['problem'],[]).append(r['id'])
+            problem=re.sub(r'^(ValueError|TimeoutError|RuntimeError|OSError): ', '', r['problem'])
+            result['failures'].setdefault(problem,[]).append(r['id'])
     keys=('survey_s','to_disarm_s','min_air_mps','max_air_mps','max_command_gap_ms',
           'range_mae_m','min_separation_m','measurement_mae_m','min_post_m','contact_m',
           'stop_m','slide_m','down_10cm_mps','supported_s','shortfall_s','model_wh','model_observation_left_s')
@@ -173,10 +179,12 @@ def sensors(rows,scenes,views,lidar):
     summary={}
     for path,kind in ((scenes,'synthetic path'),(views,'PX4 samples')):
         audit=[]
+        missing=[]
         for r in rows:
             if r['group']!='camera' and not (path==views and r['group']=='mixed'):
                 continue
             if path==views and not r['views_sha256']:
+                missing.append(r['id'])
                 continue
             x=load(path/f"case-{r['id']:03d}.json")
             check(x['case_id']==r['id'] and x['profile']['seed']==r['seed'] and
@@ -190,10 +198,19 @@ def sensors(rows,scenes,views,lidar):
                             reference_crop_estimates=x['reference_crop_stereo']['estimates'],
                             reference_crop_mae_m=x['reference_crop_stereo']['mae_m'],
                             stereo_sha256=x['stereo_sha256']))
-        summary[kind]=combine(audit)
+        summary[kind]=dict(combine(audit), missing_views=missing)
+        if path==views:
+            check(len(audit)+len(missing)==350,'Incomplete PX4 view index')
+        check(all(x.get('detector_passes_per_frame',1)==1 for x in audit),
+              'Only single-pass audits belong in this comparison')
+    check(len({(v['model_sha256'],v['label']) for v in summary.values()})==1,
+          'Different detectors across generated and flight-derived scenes')
     checks=[json.loads(line) for line in lidar.read_text().splitlines()]
     check([r['seed'] for r in checks]==list(range(240)),'Missing Livox seed')
+    check(all(r['hazard'] in ('seen','missed',None) for r in checks),'Unexpected hazard record')
     summary['lidar']=dict(attempts=len(checks),passed=sum(r['outcome']=='PASS' for r in checks),
+                          hazard_cases=sum(r['hazard'] is not None for r in checks),
+                          controls=sum(r['hazard'] is None for r in checks),
                           seen=sum(r['hazard']=='seen' for r in checks),
                           missed=sum(r['hazard']=='missed' for r in checks),
                           missed_with_forward_support=sum(r['hazard']=='missed' and
@@ -225,6 +242,8 @@ def main():
     write(out/'evidence55.json',summary)
     from overview55 import render
     (out/'overview55.svg').write_text(render(summary,rows))
+    from explorer55 import render as explorer
+    (out/'Flight_study55.html').write_text(explorer(rows,clips),encoding='utf-8')
     print({k:v for k,v in summary.items() if not isinstance(v,dict)})
 
 

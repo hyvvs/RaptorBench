@@ -77,3 +77,20 @@ python3 sitl/sensitivity55.py "$OUT/response" --build "$BUILD" --instance 61 --i
 ```
 
 The review also counts sustained airspeed shortfalls. A period qualifies when a tracked bird is beyond the upper review band and the airplane reports at least 2 m/s less airspeed than requested throughout two or more continuous seconds of following. It is an indicator of a possible performance limitation, not an estimate of motor output. In weather case 46, 22.48 of 25.14 follow seconds qualified. The 23.03 m mean absolute distance error makes this a poor study interval even though it passed the flight checks.
+
+### Saving and checking a campaign
+
+During the first 5.5 run, temporary storage was cleared after 840 cases. The running counter showed 759 accepted and 81 failed. Only the [original regression set](wind55.json) and separate published experiments survived with detailed evidence. The first run's counters cannot establish a full campaign result. The replacement campaign starts all 900 cases again on a single rebuilt binary. Earlier results and reruns stay out of its total.
+
+Use `--compact --keep-failures` with the expansion runner to keep failed trials locally and remove bulky log streams from successful trials after scoring. Supply `--watch 10` to the flight replay when running it in parallel. Each replay waits for the atomic record of its own trial. The [checkpoint tool](ledger55.py) saves complete batches of 25, with a final batch of five. Run it repeatedly using the same evidence directory. It refuses to overwrite a changed batch.
+
+```bash
+python3 sitl/ledger55.py save "$OUT/records" "$OUT/expanded" "$OUT/views" "$OUT/scenes"
+python3 sitl/ledger55.py restore "$OUT/records" "$OUT/restored"
+```
+
+Add `--partial` to inspect a checkpoint before completion. Restoration creates a new directory. Each line contains a case audit including the outcome, available hashes, the post-flight physics record when available, and camera replay scores and sampled coordinates when applicable. It does not contain a raw ULog, full camera stream, model weights or control log. The 100 generated clips have their own score records. Regression and speed records use their existing separate JSON formats. To check a full archive's images against the saved pixel digests, use the same rendering environment and run
+
+```bash
+python3 sitl/replay55.py "$OUT/checked" --model /trusted/yolo11n.pt --sweep "$OUT/restored/expanded" --archived
+```

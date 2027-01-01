@@ -65,7 +65,7 @@ def write(path, data):
     tmp.replace(path)
 
 
-def attempt(build, out, case, instance, compact):
+def attempt(build, out, case, instance, compact, keep_failures=False):
     folder = out/f"case-{case['id']:03d}"
     work = folder/'trial'
     work.mkdir(parents=True)
@@ -99,7 +99,7 @@ def attempt(build, out, case, instance, compact):
         if path.is_file():
             record[name+'_sha256'] = digest(path)
     write(folder/'record.json', record)
-    if compact:
+    if compact and (not keep_failures or record["outcome"]=="PASS"):
         # Only the fresh trial created here. Keep configuration, console,
         # audit, sampled views and evidence hashes, including on failure.
         for sub in ('etc','log','eeprom','test_data'):
@@ -111,10 +111,10 @@ def attempt(build, out, case, instance, compact):
     return record
 
 
-def worker(build, out, batch, instance, compact):
+def worker(build, out, batch, instance, compact, keep_failures=False):
     failed = 0
     for case in batch:
-        record = attempt(build, out, case, instance, compact)
+        record = attempt(build, out, case, instance, compact, keep_failures)
         failed += record['outcome']!='PASS'
         print(case['id'],case['group'],record['outcome'],record.get('problem',''),flush=True)
     return failed
@@ -129,6 +129,7 @@ def main():
     parser.add_argument('--instance',type=int,default=10)
     parser.add_argument('--jobs',type=int,default=1,choices=range(1,13))
     parser.add_argument('--compact',action='store_true',help='Discard new raw logs after saving each audit and digest')
+    parser.add_argument('--keep-failures',action='store_true',help='Keep complete failed trials even in compact mode')
     parser.add_argument('--resume',action='store_true',help='Skip finished rows only. Never overwrite an attempt.')
     args = parser.parse_args()
     build, out = args.build.resolve(), args.directory.resolve()
@@ -154,7 +155,7 @@ def main():
         else:
             todo.append(c)
     with ProcessPoolExecutor(max_workers=args.jobs) as pool:
-        jobs = [pool.submit(worker, build, out, todo[i::args.jobs], args.instance+i, args.compact)
+        jobs = [pool.submit(worker, build, out, todo[i::args.jobs], args.instance+i, args.compact, args.keep_failures)
                 for i in range(args.jobs)]
         failures += sum(j.result() for j in jobs)
     print(f'{len(cases)} cases, {failures} failures')
