@@ -1,0 +1,184 @@
+{
+  "attempts": 4500,
+  "groups": {
+    "battery": {
+      "attempts": 300,
+      "failures_by_reason": {},
+      "passed": 300,
+      "reserved": 60,
+      "reserved_passes": 60,
+      "scenarios": {
+        "ample_charge": 30,
+        "capacity_history": 36,
+        "cold_pack": 35,
+        "low_charge": 51,
+        "out_of_history": 36,
+        "rapid_drain": 35,
+        "sample_gap": 39,
+        "short_time": 38
+      },
+      "sha256": "8ecb1eb2552f2a5780876b15ad169bef0409b26440f542397b5d9c02aa7e73d0"
+    },
+    "bird": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 1.7472,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "bird": 500
+      },
+      "sha256": "cede9b2e9b7f053a99e0b5a9d03fa8906025de92ec0a9d19fba6c758a4ace77c"
+    },
+    "combined": {
+      "attempts": 700,
+      "failures_by_reason": {
+        "rejected: Bird separation unresolved after visual loss. Pilot take over.": 38,
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 4,
+        "tracking not restored": 36
+      },
+      "mean_error_on_passing_tracks_m": 3.3144,
+      "passed": 622,
+      "reserved": 140,
+      "reserved_passes": 120,
+      "scenarios": {
+        "combined": 700
+      },
+      "sha256": "636785348a28c3eda41dd3dd99b3d55f65d49968e1bb1b147f07a48cb24e76e0"
+    },
+    "distance": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "final second over 3 m": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.7232,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "distance": 500
+      },
+      "sha256": "fdb2b96e27920902d9e234fcd45deb0fab6ffff2e2eed46eddaecaf970f37aae"
+    },
+    "launch": {
+      "attempts": 400,
+      "failures_by_reason": {},
+      "passed": 400,
+      "reserved": 80,
+      "reserved_passes": 80,
+      "scenarios": {
+        "aborted_takeoff": 43,
+        "belly_slide": 36,
+        "descending_ground": 33,
+        "detector_disabled": 51,
+        "disarm_window": 46,
+        "profile": 47,
+        "timing_mismatch": 41,
+        "wing_clear": 53,
+        "wing_contact": 50
+      },
+      "sha256": "960909e9d3f277785127a079558c693ae66d58a386ca30225bea46f06639d6c7"
+    },
+    "obstacle": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.7015,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "obstacle": 500
+      },
+      "sha256": "d13c16a26797cbf0cf70ecb8a08b98560561b075119a1acb40d2ce51921f8333"
+    },
+    "recovery": {
+      "attempts": 400,
+      "failures_by_reason": {},
+      "passed": 400,
+      "reserved": 80,
+      "reserved_passes": 80,
+      "scenarios": {
+        "altitude_shortfall": 39,
+        "ambiguous_bird": 26,
+        "bridge_loss": 40,
+        "changed_course": 28,
+        "crossing_bird": 27,
+        "late_review": 36,
+        "lost_bird": 35,
+        "new_detection": 24,
+        "new_search_frame": 30,
+        "pilot_takeover": 38,
+        "retained_contact": 27,
+        "reviewed_route": 19,
+        "superseded_scan": 31
+      },
+      "sha256": "506a60a36b905afc3d6372de31b4153c37198448a4f9901037ea23d33079aa70"
+    },
+    "sensor": {
+      "attempts": 400,
+      "failures_by_reason": {},
+      "passed": 400,
+      "reserved": 80,
+      "reserved_passes": 80,
+      "scenarios": {
+        "blind_sector": 23,
+        "camera_ambiguous": 21,
+        "camera_replay": 36,
+        "camera_stale": 29,
+        "camera_switched": 21,
+        "clear_fit": 22,
+        "clear_sector": 26,
+        "null_returns": 25,
+        "pose_desync": 30,
+        "scan_gap": 34,
+        "scan_replay": 27,
+        "scan_restarted": 26,
+        "scan_stale": 35,
+        "stereo_uncertain": 20,
+        "tagged_contact": 25
+      },
+      "sha256": "b99d7b4a2889c17d2200b74017900c90b2bcfd2eda98d066208a81f251aff3ba"
+    },
+    "telemetry": {
+      "attempts": 300,
+      "failures_by_reason": {},
+      "passed": 300,
+      "reserved": 60,
+      "reserved_passes": 60,
+      "scenarios": {
+        "bridge_gap": 22,
+        "clock_jump": 22,
+        "lost_evidence": 17,
+        "lost_topic": 29,
+        "output_sequence": 28,
+        "queued_attitude": 27,
+        "queued_position": 29,
+        "receipt_expiry": 12,
+        "request_gap": 25,
+        "source_freeze": 29,
+        "steady": 34,
+        "transient_delay": 26
+      },
+      "sha256": "d47667b73ce0cb60433c2b0288608743c31035cb107d99592e8d597d3aca67f4"
+    },
+    "wind": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 2.0271,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "wind": 500
+      },
+      "sha256": "9b7244f9f169fc4c2b3a524f5cec3ac023164bcb5df5af5a37319e7e71863ec5"
+    }
+  },
+  "passed": 4416,
+  "reserved": 900,
+  "reserved_passes": 878,
+  "scope": "Component and geometric simulations. No PX4 flights."
+}

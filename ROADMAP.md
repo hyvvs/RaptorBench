@@ -2,7 +2,19 @@
 
 The first measure of success is useful observation time at the researcher's chosen distance. Record all launches, incomplete surveys and lost observations too. A successful landing alone cannot establish that the video supports a study.
 
-## Current decision after the 5.8 trials
+## Decisions from the 5.9 tests
+
+**Keep the controller experimental.** The [full campaign](sitl/RESULTS59.md), [moving obstacle study](sitl/CROSSING59.md) and [geometric exercises](sitl/SENSING59.md) measure different things. A completed fixed-post flight does not show that the same aircraft can handle a direct crossing.
+
+| Order | Work and evidence | What to check next |
+| --- | --- | --- |
+| 1 · Late moving obstacles | Returning to the original survey direction recovered 42 of 44 lost views. All ten direct PX4 crossings ended without a route. | Establish how early a crossing can be measured and how quickly the aircraft responds. Retain the ten direct challenges and both crossing directions. Require a recorded trajectory, measured clearance and recovery. Do not count stopping the simulator as successful avoidance. |
+| 2 · Recovery | A close approach now favours a consistent side at the speed floor. Case 767 passed four of five confirmations. One recovered the view and then lost it again. | Compare turn response with the camera's field of view immediately after a hold. Include repeat losses, changes of identity and airframe variation. Preserve continuous separation and the one-second hold. |
+| 3 · Wind and distance | Speed corrections now respond to sustained lag and acceleration while closing. The additional wind trials improved average error but standard wind results were mixed. | Tailwind is still the weakest of the additional groups. Compare actual ground speed, aircraft response and time in range before changing gains or speed floors. Use independent seeds and record peak height loss. |
+| 4 · Flight and log integrity | Ground tests and the 45 standard missions passed. Expanded tests still include landing, timing and post-diversion failures. | Capture the full traces of the failed scenarios on repeat runs. Separate conflicting timestamp records from aircraft errors. Compare the commanded heading, accepted PX4 setpoint and flown displacement before changing path selection. |
+| 5 · Airframe and vision | A generic SIH airplane remains the test vehicle. The proposed V-tail has no measured data. | Complete the [aircraft checks](FIELD_VALIDATION.md) and update the [lift assumptions](sitl/LIFT59.md). Calibrate real scanner and camera timing. Detector changes stay deferred. |
+
+## Decision after the 5.8 trials
 
 **Keep 5.8 experimental.** [The flight results](sitl/RESULTS58.md) show that the extra room during recovery helped in repeated tests. The aircraft still ran out of acceptable turns once. Distance error improved on the new scenarios and worsened on the standard tracking set. The lift study also calls the example aircraft design into question. Vision changes remain deferred.
 

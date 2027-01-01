@@ -1,0 +1,4368 @@
+{
+  "regression": [
+    {
+      "id": 1,
+      "mode": "weak_track",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "519e2a9c0520eca1409b1b9e3a40a03e81f45149e5d69966fb8e917f6085e854",
+      "sortie_sha256": "bf7d3832827e45a38a733a5083508af55608192f10c9f42001e13e64a6ab33d6",
+      "trace_sha256": "17bdf8d23d66f4948b5e2c6f31f4b512b9c314ba0d25f9cec458942b842002a1",
+      "scenario_sha256": "b36cbb393e9da0c53717c3d1a40eb85265db5bcb69782640be920bda55c250dc",
+      "active_s": 119.87,
+      "drop_m": 1.563,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 225.845,
+      "mae_m": 0.869,
+      "clips": 3,
+      "qualified_s": 109.975,
+      "follow_s": 112.52,
+      "supported_s": 112.52,
+      "shortfall_s": 0.0,
+      "min_mps": 11.19089,
+      "max_mps": 13.39248,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 2,
+      "mode": "vertical",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "881ce5eb7468eda2d10a8c345a45d9200a7721bd20005da8637b46c84a91327a",
+      "sortie_sha256": "59e6f1049548bf8ce879281190d139ba7ff3029f4c3c539de507b9785961fe76",
+      "trace_sha256": "916f89647baffa66dd53d069d79dea447d60adde7780ed748f9fefc14c5d926d",
+      "scenario_sha256": "6b043cbaa8fc801ad8686e3b772bf8464516611a24b4d2c25f8324325b695182",
+      "active_s": 119.95,
+      "drop_m": 2.188,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 223.995,
+      "mae_m": 0.925,
+      "clips": 5,
+      "qualified_s": 102.185,
+      "follow_s": 104.65,
+      "supported_s": 104.65,
+      "shortfall_s": 0.0,
+      "min_mps": 10.96539,
+      "max_mps": 13.17717,
+      "air_samples": 1197,
+      "air_outside": 0
+    },
+    {
+      "id": 3,
+      "mode": "blocked_return",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "8afedef688dad48f6663270a8da5c2387ae0cedb34d3d5634159d25c4e6894bf",
+      "sortie_sha256": "08d2977dee7888a6bf5001a95c7d2afca90e763b9203fea7462b120b03ff0198",
+      "trace_sha256": "25375c2baee35b402c748a84448ff4b3bf6ee5480cf34178904fd0fd090237a9",
+      "scenario_sha256": "084f4d8fab6e9a1b12bbaaee49af5fa974ce01c1705e91e73cc298a5d4b7c934",
+      "active_s": 44.895,
+      "drop_m": 0.765,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 242.825,
+      "min_mps": 12.23433,
+      "max_mps": 13.89945,
+      "air_samples": 446,
+      "air_outside": 0
+    },
+    {
+      "id": 4,
+      "mode": "weak_track",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "1baed1c29de7323212eb29149efe851a6922c7e074eac263851c45f6ebaa4062",
+      "sortie_sha256": "6fe0f93ae19a26237e84f5403ef31f2ba8c0bcb7a4291a05f66a5b8cf3088c44",
+      "trace_sha256": "853e6361ca82c98a1853b3e84312a3160aeae3989552c1279181ac2138a6037e",
+      "scenario_sha256": "cf4103a069bb9f6afa0ab17ff54a61d7d3ec979ea5da9d1d8d366a5f5567e6c7",
+      "active_s": 119.93,
+      "drop_m": 4.027,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 237.26,
+      "mae_m": 3.238,
+      "clips": 2,
+      "qualified_s": 77.41,
+      "follow_s": 112.825,
+      "supported_s": 80.82,
+      "shortfall_s": 29.43,
+      "min_mps": 9.77429,
+      "max_mps": 14.23073,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 5,
+      "mode": "vertical",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "dfe3f7d1fe2c22c63ed87234809b03643c9c9940e9a2761669b5decba45ab907",
+      "sortie_sha256": "fdaa6d3cef5f87b36299e8336707b0abd96171a802e7cd61c8f65457fd5ffd0b",
+      "trace_sha256": "db580e85783d592ad666a0cbe5a1ecbfe3c7d26a4c6f960af9a0f0d886aee940",
+      "scenario_sha256": "fd86e266d01559d404d85fbdea4a0a899171abacfcda4cfe9f93754462186881",
+      "active_s": 119.855,
+      "drop_m": 5.892,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 236.295,
+      "mae_m": 2.91,
+      "clips": 4,
+      "qualified_s": 69.37,
+      "follow_s": 104.755,
+      "supported_s": 75.51,
+      "shortfall_s": 25.785,
+      "min_mps": 9.40498,
+      "max_mps": 14.02067,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 6,
+      "mode": "blocked_return",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "bdeec2658fa63b0aabb0516bdbc75095f28a4f5bb7e5d84748b981ddf05034d1",
+      "sortie_sha256": "1bf70b114ce3d0a6de7cb3f1f45719f5bab1decf2a909689e2ef1f81ada72ba9",
+      "trace_sha256": "b2133978f65a5bb31d96927b61794ae3d618084635989338bce51ec98cccf2f4",
+      "scenario_sha256": "9d1301ed1fccb2e27ab481daa669279abb085aa45f7567e068dc193394d2592e",
+      "active_s": 44.875,
+      "drop_m": 0.722,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 262.59,
+      "min_mps": 11.84012,
+      "max_mps": 13.89391,
+      "air_samples": 448,
+      "air_outside": 0
+    },
+    {
+      "id": 7,
+      "mode": "weak_track",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "096e45c4e9f12a36b571481e9bb9442114a8a1a3c81a0cbb4cd2bc7fecb223be",
+      "sortie_sha256": "1aaa985e96ef007409f336e15bcf39c75b5da392210302ced6f9bed9f76abbf0",
+      "trace_sha256": "d6285a3092b72914ce41639736ba30074885f81bea8a1007a43b1a810f8f029c",
+      "scenario_sha256": "7224b6be4e3965d9f78e99fe98fcf718b01c048d7047db03a05c05fdc6594b89",
+      "active_s": 119.94,
+      "drop_m": 3.018,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 218.83,
+      "mae_m": 4.426,
+      "clips": 2,
+      "qualified_s": 45.735,
+      "follow_s": 112.49,
+      "supported_s": 49.45,
+      "shortfall_s": 51.66,
+      "min_mps": 10.16077,
+      "max_mps": 14.17603,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 8,
+      "mode": "vertical",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "72e86bfa15a46257a91cef3c1d2d622be7d377b21e343355ad2a881511b6b8a2",
+      "sortie_sha256": "710a396ce62ce1e050b027d4745d6420709571109b0ab47074253937a7e5569e",
+      "trace_sha256": "e59d0c0a5df7eabff6a696a31ed9e799f9cefaa34d250ddb4ba94460286b69b7",
+      "scenario_sha256": "fd26254e23f660e64c1c20d1db495cbddb06a5b44c562bcb608b978397094fe9",
+      "active_s": 119.92,
+      "drop_m": 8.231,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 216.86,
+      "mae_m": 4.611,
+      "clips": 3,
+      "qualified_s": 41.01,
+      "follow_s": 104.44,
+      "supported_s": 46.895,
+      "shortfall_s": 44.265,
+      "min_mps": 9.79093,
+      "max_mps": 14.2046,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 9,
+      "mode": "blocked_return",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "da0a3dcf407d5bd610d442e64386888e906f6b98d48cdee63a2397ae83284a1a",
+      "sortie_sha256": "cae36d4d5b913977dc4b032ab30e592f852223efd67006b73ae63735bebece15",
+      "trace_sha256": "e3aec0005f74b029f081bc0830fdf0fd93fcab586fadf4ff3d94b30a8cd756e7",
+      "scenario_sha256": "1617190e49dd6b320e2003394e8308b2cc891efc2303ceee3338dcd9c58280f9",
+      "active_s": 44.915,
+      "drop_m": 1.666,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 258.61,
+      "min_mps": 11.99966,
+      "max_mps": 13.96141,
+      "air_samples": 446,
+      "air_outside": 0
+    },
+    {
+      "id": 10,
+      "mode": "weak_track",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "7dc346c29203401614908c941fc45938ef2c05739ffc4f7a4303268e56c3b5ee",
+      "sortie_sha256": "f15ba48e5cb5925000cb03c0368bbae80f9b5130889663cfd3b131d339d01aa3",
+      "trace_sha256": "067bccf5246f246c5fb14cbbdc798948db39260d128c1887a555797825672674",
+      "scenario_sha256": "fca5e125bc08cb6d229508abad9030425e458c615c360ea4cb37ac523a42020f",
+      "active_s": 119.825,
+      "drop_m": 2.165,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 214.77,
+      "mae_m": 2.877,
+      "clips": 3,
+      "qualified_s": 82.575,
+      "follow_s": 112.88,
+      "supported_s": 84.215,
+      "shortfall_s": 23.585,
+      "min_mps": 10.44877,
+      "max_mps": 14.22315,
+      "air_samples": 1197,
+      "air_outside": 0
+    },
+    {
+      "id": 11,
+      "mode": "vertical",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "f509d299db960095e859c13b44ed81bdf37002c7195c22b1dd66257a9b8738ff",
+      "sortie_sha256": "8091f7a762b5427665030fb641cb450e9601911143e196696b8661773eaf04e3",
+      "trace_sha256": "1814040767accb8a8a2941ed89b9260564912e97b10c5718ad4199328f252d93",
+      "scenario_sha256": "d9dcef08d8c3af3cf81946b636d83c8c6494c70e19390460230ca297ee91d897",
+      "active_s": 119.9,
+      "drop_m": 5.843,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 216.445,
+      "mae_m": 2.862,
+      "clips": 4,
+      "qualified_s": 75.275,
+      "follow_s": 104.945,
+      "supported_s": 76.825,
+      "shortfall_s": 20.18,
+      "min_mps": 10.31399,
+      "max_mps": 14.22624,
+      "air_samples": 1197,
+      "air_outside": 0
+    },
+    {
+      "id": 12,
+      "mode": "blocked_return",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "00d04fc18ad9a9663c5812b96356b227d31c48fe08c6e8d61321d53581250d3b",
+      "sortie_sha256": "0207d4c2f9f122ecf5d82ebc85e083b7fc2bc7acb2d1b959109d853225a75c8e",
+      "trace_sha256": "65dd2cf86ec9531ce7610083159bb2858cf56740bfd57db591cc32db74bd805c",
+      "scenario_sha256": "fc7a84bebd432d90258963abca953f2c5281e93584f15e5d8d1efe4a79ab4bb4",
+      "active_s": 44.855,
+      "drop_m": 1.522,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 241.26,
+      "min_mps": 11.60777,
+      "max_mps": 13.92683,
+      "air_samples": 447,
+      "air_outside": 0
+    },
+    {
+      "id": 13,
+      "mode": "weak_track",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "462c1d4eafb537a08c19e541b5798adde5b02f90c70ef780149d9d9b20e36337",
+      "sortie_sha256": "6d3b50905d43f71030ee1918c8c639e3ea32a251f688a0e3c0c85227c22e43e6",
+      "trace_sha256": "f25ac16658b8a614eba9a024c928a7abc33165e3b7a6c20874139272b8f23bb4",
+      "scenario_sha256": "c4620c34455812a859b2eb8e1c1344c0df817f5f7d6f17dbd68682091f109a1a",
+      "active_s": 119.865,
+      "drop_m": 4.89,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 218.87,
+      "mae_m": 2.892,
+      "clips": 2,
+      "qualified_s": 59.155,
+      "follow_s": 112.97,
+      "supported_s": 70.735,
+      "shortfall_s": 14.85,
+      "min_mps": 9.97702,
+      "max_mps": 14.15622,
+      "air_samples": 1196,
+      "air_outside": 0
+    },
+    {
+      "id": 14,
+      "mode": "vertical",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "681d711e94984f7c4df9c2d10dea4fa331574a2ba214dd6699c9811958c5a4f3",
+      "sortie_sha256": "50432a32ea666a9eaac369b85a4526bef364351a872b39585430e35662790d6e",
+      "trace_sha256": "0b79123682821492e38ee1db9d936841b7b75cb129bda3b6a8e68fe063b07eb4",
+      "scenario_sha256": "b79e37a54d3328d675800cefaac8dc429fa57b0eba1bc1adf774b67aedc9ab3c",
+      "active_s": 119.935,
+      "drop_m": 2.603,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 222.155,
+      "mae_m": 3.309,
+      "clips": 4,
+      "qualified_s": 52.315,
+      "follow_s": 104.98,
+      "supported_s": 67.58,
+      "shortfall_s": 13.65,
+      "min_mps": 9.6719,
+      "max_mps": 14.16314,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 15,
+      "mode": "blocked_return",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "6b514eee176c7bc3758f00c8aa4d1a15523ed4e89810c0eba12c0f6804dd40b2",
+      "sortie_sha256": "6baaf690702e19aca0aee055987ebf879efb6514332f094fc2a7dd612a653271",
+      "trace_sha256": "002bf5d878145ab7591d4ae879b87a5c0e8a3d5a1cbd37123cb2e79b41829b93",
+      "scenario_sha256": "793524bf03cd5e888891e0f25eed312cf3315bfa96fd378455a4d85c3ba0217d",
+      "active_s": 44.92,
+      "drop_m": 2.114,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 259.715,
+      "min_mps": 12.11753,
+      "max_mps": 14.11499,
+      "air_samples": 450,
+      "air_outside": 0
+    },
+    {
+      "id": 16,
+      "mode": "weak_track",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "3cf55dceb2f5d1a369dd7650c579ef045456fab9d96afba70cbbe87e3d131767",
+      "sortie_sha256": "8691d7adeb5b89985a712c52d2440a1dd1565a52a57559eeb397af4649c8d977",
+      "trace_sha256": "f72f6adfee0275f11f7cad54e4cd089e3f56088084669c747c4435acf48747cb",
+      "scenario_sha256": "89fbeb1583c013769e5f10ba1844d6fe788ff19c029f018edb7e5c85466d747d",
+      "active_s": 119.85,
+      "drop_m": 1.239,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 221.22,
+      "mae_m": 0.891,
+      "clips": 3,
+      "qualified_s": 109.735,
+      "follow_s": 112.3,
+      "supported_s": 112.3,
+      "shortfall_s": 0.0,
+      "min_mps": 11.04429,
+      "max_mps": 13.40512,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 17,
+      "mode": "vertical",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "e2cc75ba3c4ba234bf5444d5e0936e085aa53bf516dd77644ef2b43b232f2a7d",
+      "sortie_sha256": "e5c8982e8f79959aa171d95a6e118ed6e667d6ebb347437761920b82a6781773",
+      "trace_sha256": "88441826179b5387e33d3318127466ae7fbb3b288addf2b9a1c12af8bf50bcdd",
+      "scenario_sha256": "7c2d9f82795e832caef1cb0e069b6c4fa6da56c580c46246a371bd0ac8207dca",
+      "active_s": 119.885,
+      "drop_m": 1.042,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 220.24,
+      "mae_m": 0.988,
+      "clips": 5,
+      "qualified_s": 102.43,
+      "follow_s": 104.885,
+      "supported_s": 104.885,
+      "shortfall_s": 0.0,
+      "min_mps": 10.85253,
+      "max_mps": 13.49456,
+      "air_samples": 1199,
+      "air_outside": 0
+    },
+    {
+      "id": 18,
+      "mode": "blocked_return",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "0636a00c6edf9b2a794c6eaf8ede3398cde842d0b58165be9e173d26c377177a",
+      "sortie_sha256": "933a5267986825d2151ac62d01eaeb1be3e0a867f0b06ae1ae98dac70f0f1070",
+      "trace_sha256": "59cf63c6e3962700031372822722ccced73f248ff02a2c7025a3a92c9d4f9306",
+      "scenario_sha256": "d67d90530a66fc4992d44ca1f13f8706ac1086d4fccdf8afb2812e0d2fff4836",
+      "active_s": 44.955,
+      "drop_m": 2.097,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 246.23,
+      "min_mps": 12.03304,
+      "max_mps": 13.90972,
+      "air_samples": 446,
+      "air_outside": 0
+    },
+    {
+      "id": 19,
+      "mode": "weak_track",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "f9255fa9972315862fc03ba78a56ca636ecd8a8c52715efeea883cd42de2c299",
+      "sortie_sha256": "157a01a472c0ca383f1389a77a23f90ce4116cb1959412edcfc85828afe63e05",
+      "trace_sha256": "2d0506867c282c028f887ed614ba9f851c4b176c158e9e579412fa260e30dc56",
+      "scenario_sha256": "1b8571c17a8429e4bb654028edc1814bcfc8c37d5854a419060a441862f561cd",
+      "active_s": 119.935,
+      "drop_m": 4.461,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 230.675,
+      "mae_m": 3.267,
+      "clips": 2,
+      "qualified_s": 77.355,
+      "follow_s": 112.92,
+      "supported_s": 81.525,
+      "shortfall_s": 28.84,
+      "min_mps": 9.59842,
+      "max_mps": 14.13181,
+      "air_samples": 1196,
+      "air_outside": 0
+    },
+    {
+      "id": 20,
+      "mode": "vertical",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "ba91cda53dfdd087f274a9473bfbe04c722299a70887ae636af294a84d0c306d",
+      "sortie_sha256": "098a82acf8e7b58bc1be0f21c6a909620f1579fb9a1b790175d319bfd64c09c9",
+      "trace_sha256": "fa497788bbdfceab5f2da703ca08185649ba0229980bfcf3c7c4463acbb50ade",
+      "scenario_sha256": "18d5beddfdc26383dd7a79afa381e998bd2746364cad8e5c5afe5a24e6ee0df4",
+      "active_s": 119.895,
+      "drop_m": 3.424,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 232.29,
+      "mae_m": 3.301,
+      "clips": 4,
+      "qualified_s": 69.555,
+      "follow_s": 104.96,
+      "supported_s": 74.12,
+      "shortfall_s": 27.615,
+      "min_mps": 9.59522,
+      "max_mps": 14.21329,
+      "air_samples": 1200,
+      "air_outside": 0
+    },
+    {
+      "id": 21,
+      "mode": "blocked_return",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "4b70dc23c9c03ad6567c50c9d91d3d4ccd2a3d51d035ec4831c9319a9c4ddd40",
+      "sortie_sha256": "8f81e0ea4f35d1c5c70bf1acf75b2273be7391d8e65ea3549a7c9c0520e2595a",
+      "trace_sha256": "e18087dcfba085a677d05a9e5f634268fa0298459de1606fa31144a4e52ae6ee",
+      "scenario_sha256": "a25f54bfa283cf9b86c7dad29ac12b17be98e5562d4f0afc9d4b75c0256a19ee",
+      "active_s": 44.845,
+      "drop_m": 2.072,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 253.235,
+      "min_mps": 12.11245,
+      "max_mps": 13.97793,
+      "air_samples": 449,
+      "air_outside": 0
+    },
+    {
+      "id": 22,
+      "mode": "weak_track",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "4de8ebd9225fb0a7a4b1fba7260d9e7b856bdaae688797d096dddc27ddfd9dbb",
+      "sortie_sha256": "829c32097a7c0f3125a88063190919fd042a2727a6b9b4a3f46a690885d6c9ea",
+      "trace_sha256": "8dbe202b736dc644c205677d5b8937b04085684bb5fd48df6d98fa372e44c2eb",
+      "scenario_sha256": "042b3f6166e9061266e5d7ec0b783404518a303344824b228d4cc3c95abdcab3",
+      "active_s": 119.865,
+      "drop_m": 8.752,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 218.29,
+      "mae_m": 3.836,
+      "clips": 3,
+      "qualified_s": 54.825,
+      "follow_s": 112.77,
+      "supported_s": 57.905,
+      "shortfall_s": 44.825,
+      "min_mps": 10.09163,
+      "max_mps": 14.30113,
+      "air_samples": 1199,
+      "air_outside": 0
+    },
+    {
+      "id": 23,
+      "mode": "vertical",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "3ae98b39381549c7423228ecf5bbe69f148b7be25af363692a7806b8c24546b5",
+      "sortie_sha256": "171af0bc6a2dfcb15255b93e6737a6d27d444f98b61052056ade75d5b5d73d83",
+      "trace_sha256": "bbd03e74081f9d5297bd7b95fae4ed59d36a18d3b95ab5bc5bb1eb7f262401d3",
+      "scenario_sha256": "07ceeb0cc85d0baa00e580c41a76695583260dfd9f37510c5ee4c9addd233099",
+      "active_s": 119.92,
+      "drop_m": 6.814,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 217.265,
+      "mae_m": 4.772,
+      "clips": 3,
+      "qualified_s": 39.435,
+      "follow_s": 104.97,
+      "supported_s": 47.19,
+      "shortfall_s": 44.165,
+      "min_mps": 9.84028,
+      "max_mps": 14.29505,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 24,
+      "mode": "blocked_return",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "373e0b6154db69f0208a3ac24494f4b4beb355d7f8966770e30dedc1ca54e2a8",
+      "sortie_sha256": "eecddbc0af57f7ac30a4ac6b839fd8fae8729a787f1f3caf4e7e3f04795b9262",
+      "trace_sha256": "b8709f57d0e6682e177b0866ed554d98b98ba0ae57b6f81a74d44d10a24843c7",
+      "scenario_sha256": "7c22ceb2b05c2e38ea32a614f4c500b244385fe9961bf7394c98c6e7bd5db746",
+      "active_s": 44.88,
+      "drop_m": 3.07,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 265.805,
+      "min_mps": 11.94852,
+      "max_mps": 13.96001,
+      "air_samples": 448,
+      "air_outside": 0
+    },
+    {
+      "id": 25,
+      "mode": "weak_track",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "3aabc80b346bf2b20fbfbfbe36e168fe42724291f937afc6421ec5b0620e3e3b",
+      "sortie_sha256": "f9c8df429f47dab9593fbe5956cff60744803ecd2ecb06cc4789de5944afd6ab",
+      "trace_sha256": "8d7e7d44cfeeb380b0f20fcd67647071077791baa34da3a8ffe259273af2ffd1",
+      "scenario_sha256": "63e0b499374606c32f6edbc49c10a41d14a22c94965bcbe9984c852af814edb4",
+      "active_s": 119.935,
+      "drop_m": 1.567,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 215.78,
+      "mae_m": 2.599,
+      "clips": 3,
+      "qualified_s": 83.095,
+      "follow_s": 112.535,
+      "supported_s": 83.91,
+      "shortfall_s": 18.7,
+      "min_mps": 10.46076,
+      "max_mps": 14.14035,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 26,
+      "mode": "vertical",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "a316166ad535bd7b90413ba1859fe0bff0be8370a6afdfc4cb84dc95615be512",
+      "sortie_sha256": "fdf5002485c07b558ed0adfb9cab3762c6c10ef76e6f7f41e61f33723f07311e",
+      "trace_sha256": "e185c6aa7e1cb042345f29aacacdc3cbd5fcaedc5f8579b7eb94808739bee6c7",
+      "scenario_sha256": "8d4f394e808f0f305f6e8066ccfc9c1a0ebdf6e4ac4f0ea5db215a8d1065cbc2",
+      "active_s": 119.905,
+      "drop_m": 4.154,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 217.35,
+      "mae_m": 3.205,
+      "clips": 3,
+      "qualified_s": 69.035,
+      "follow_s": 105.1,
+      "supported_s": 75.29,
+      "shortfall_s": 19.395,
+      "min_mps": 10.46926,
+      "max_mps": 14.1028,
+      "air_samples": 1199,
+      "air_outside": 0
+    },
+    {
+      "id": 27,
+      "mode": "blocked_return",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "8d887bbff09d88c7dfbe2531b77331c44baed1948dc153c641f3abc30225bfb9",
+      "sortie_sha256": "3f4ad44f5a19ca89284300a65606e40c2a30fb331109d7092aa94362d8c50a4f",
+      "trace_sha256": "60ab71b6bb2e1dd4dd6c8e933089e5a748210afb10cbcdcd9adf31dd166c338d",
+      "scenario_sha256": "324d210fe6e7e75e687daee73a18cf9fcf02f6a2a39f9b4348b78b96b8d0287e",
+      "active_s": 44.935,
+      "drop_m": 1.85,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 238.775,
+      "min_mps": 12.15641,
+      "max_mps": 13.81379,
+      "air_samples": 447,
+      "air_outside": 0
+    },
+    {
+      "id": 28,
+      "mode": "weak_track",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "5dfedea2dedab00e2e97eaed87d55a14bd568dfffd84312ae6bf337325422ef9",
+      "sortie_sha256": "a2346dec694743ba1927599cfc9b02f2ac32253ab2cb6a006f4964f1e358c866",
+      "trace_sha256": "c96eb1fd46740b0d57fa5ef04ac209e161d153b1027b8202e61caae40a6ef21a",
+      "scenario_sha256": "ae0d94d55e8fc2ebdeb37652cd9b589448fda46d93f4bd408b53dbc7fcd2fad3",
+      "active_s": 119.93,
+      "drop_m": 3.627,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 221.73,
+      "mae_m": 3.001,
+      "clips": 2,
+      "qualified_s": 59.585,
+      "follow_s": 112.805,
+      "supported_s": 68.37,
+      "shortfall_s": 13.0,
+      "min_mps": 9.89341,
+      "max_mps": 14.26641,
+      "air_samples": 1198,
+      "air_outside": 0
+    },
+    {
+      "id": 29,
+      "mode": "vertical",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "77bdc7ad3dcf053c22c1fda6a70551fbfa35719cf4c8cfd7c09f59c944774ede",
+      "sortie_sha256": "04c6ea0fc5351e4f10cf8f8bf1cbc5837359a10c775a375d416c18e85edfa863",
+      "trace_sha256": "4f8fb8d23c9e22f30510c0da16c29a6d6e0ab70666d408b0f907cd947fa97285",
+      "scenario_sha256": "08d94b12ae32a704c71f8737c2fbfd5d20c9bba134c53e78a543041f7ee93307",
+      "active_s": 119.865,
+      "drop_m": 2.98,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 221.25,
+      "mae_m": 3.742,
+      "clips": 5,
+      "qualified_s": 56.695,
+      "follow_s": 104.925,
+      "supported_s": 59.59,
+      "shortfall_s": 21.78,
+      "min_mps": 9.54171,
+      "max_mps": 14.15729,
+      "air_samples": 1197,
+      "air_outside": 0
+    },
+    {
+      "id": 30,
+      "mode": "blocked_return",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "b3bc12db3227286afe61459bdd48e62de20454f46d73769b27425935097600a6",
+      "sortie_sha256": "f55c04a14c7fb4c7b54a757424464a1c3e29ad1f74bb56689b24e65ff6718780",
+      "trace_sha256": "757eb1c84271d2efbc85fd8dad9e41e101b517cb4ada1b805f1a17df2d9e8338",
+      "scenario_sha256": "673fd9a40dfb106c0319272ac3b3ecbac86574a3301c6b45e71668c2144b48f3",
+      "active_s": 44.915,
+      "drop_m": 4.77,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 259.37,
+      "min_mps": 11.45294,
+      "max_mps": 13.91883,
+      "air_samples": 447,
+      "air_outside": 0
+    },
+    {
+      "id": 31,
+      "mode": "weak_track",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "c8e6a90ddda2d5466bda3cf1a38b306769b7288847a84b7596b01dc54a22a71a",
+      "sortie_sha256": "d119329e5cdcdd818dbc99362f3864fd0f4cc42920508fa2d4ac5856aec3f843",
+      "trace_sha256": "2a73c31ac6296ae7c18df2dc2bd1a7ca656e7aa45c4b146537038ed4502a72c3",
+      "scenario_sha256": "1f439436cbf9ef654c30ee8a8286ada93e72d768f45429ebe039ec5fa9dd0518",
+      "active_s": 119.89,
+      "drop_m": 1.872,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 221.395,
+      "mae_m": 0.741,
+      "clips": 3,
+      "qualified_s": 110.05,
+      "follow_s": 112.51,
+      "supported_s": 112.51,
+      "shortfall_s": 0.0,
+      "min_mps": 11.11001,
+      "max_mps": 13.23878,
+      "air_samples": 1198,
+      "air_outside": 0
+    },
+    {
+      "id": 32,
+      "mode": "vertical",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "e30b48c6a0915e3079ddfff1426c797e3af9bb0f221a7fdaf690ea98f69534b7",
+      "sortie_sha256": "3de10d20e7c2541a2f5b77eecb5ae49468d4d3b1247cecebd5d140027c538044",
+      "trace_sha256": "68c2a4b55fe118e5f12b799b918233e0994fdcc826ac37269d4ff9e58cbb495e",
+      "scenario_sha256": "e43ae8c505ec3e8e38ec90b7e5fb5a1e3a969cb7352700298d208933e15d33bd",
+      "active_s": 119.925,
+      "drop_m": 2.415,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 220.305,
+      "mae_m": 1.049,
+      "clips": 5,
+      "qualified_s": 102.285,
+      "follow_s": 104.76,
+      "supported_s": 104.76,
+      "shortfall_s": 0.0,
+      "min_mps": 10.89381,
+      "max_mps": 13.37134,
+      "air_samples": 1198,
+      "air_outside": 0
+    },
+    {
+      "id": 33,
+      "mode": "blocked_return",
+      "wind": "calm",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "9befe38c678e283107a2f10371dfbd9c1ff1416f9b954f47f1128e3c1bbb3f66",
+      "sortie_sha256": "c7f08055ae3f9a3d7310b48e70e7310b2113b6d9fa3e4ca77f0cc529b76c70e0",
+      "trace_sha256": "92731e39b4eb39dd65342ae19d55bbaa1f1fe975144e3074aa5b686e2a46376d",
+      "scenario_sha256": "a210b76f2fb30fe05d8190c94785be39b606f8dc9b9eb8f3f80f9ac79f33365c",
+      "active_s": 44.94,
+      "drop_m": 3.241,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 246.235,
+      "min_mps": 12.14165,
+      "max_mps": 13.92001,
+      "air_samples": 445,
+      "air_outside": 0
+    },
+    {
+      "id": 34,
+      "mode": "weak_track",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "7ce70b3004c0a213fff2d2b8865f38122c0f4b3382c4050bfdb50ed2cdd9e796",
+      "sortie_sha256": "7c960c45657d685c618a1d146cd726564f0cb2da28646dd04da51219ce58adbf",
+      "trace_sha256": "3527d59f8260a5c107904198653cfa992b7794e38358a6f1245f73c0830e99f1",
+      "scenario_sha256": "653c31196efa45ba900428d7fe4a9c38f49079b676caa149db0865c1276d6abd",
+      "active_s": 119.955,
+      "drop_m": 5.819,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 235.235,
+      "mae_m": 2.899,
+      "clips": 2,
+      "qualified_s": 77.0,
+      "follow_s": 112.4,
+      "supported_s": 81.47,
+      "shortfall_s": 29.345,
+      "min_mps": 9.70497,
+      "max_mps": 14.13718,
+      "air_samples": 1196,
+      "air_outside": 0
+    },
+    {
+      "id": 35,
+      "mode": "vertical",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "03bd6ec93e4db4942efd1f22dfcb8653257a14f9969dd13382e069ea8fb01cfa",
+      "sortie_sha256": "bc3a35a974d81c767a55ecd595d32088b011689e02111244afb6001b3af895c8",
+      "trace_sha256": "36c10d552d8901eb309a359c27f0be8ab231b354f7bd5dd3317778c366eff958",
+      "scenario_sha256": "50da7662d8520c93ae912a3091d52124c33595938b9bdfc089013e4fd1823295",
+      "active_s": 119.88,
+      "drop_m": 1.92,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 238.36,
+      "mae_m": 2.251,
+      "clips": 5,
+      "qualified_s": 78.095,
+      "follow_s": 105.035,
+      "supported_s": 80.97,
+      "shortfall_s": 20.24,
+      "min_mps": 9.49361,
+      "max_mps": 14.20551,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 36,
+      "mode": "blocked_return",
+      "wind": "head",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "c3a008278d83074bedfa2c257ea1c375a36077b5f666cf247d97e42e91f3caa4",
+      "sortie_sha256": "4f3751d618d0e321f565e7a1c54d7d836ebb64be1e7ed79d884cf43bc4b076f3",
+      "trace_sha256": "a6a0d187d1eff29fe936220a96a29946c151906b715831c1eb34075c103f88d1",
+      "scenario_sha256": "af9478c4ce5c1751b372b2129312e99c4015f38d16313cb9745c7792fe9f6e7a",
+      "active_s": 44.96,
+      "drop_m": 1.773,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 262.775,
+      "min_mps": 11.92661,
+      "max_mps": 13.93297,
+      "air_samples": 446,
+      "air_outside": 0
+    },
+    {
+      "id": 37,
+      "mode": "weak_track",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "01d40bb44433f2bc440ffa565018179128d5498a6f0bec4fb97ec90f4bb29761",
+      "sortie_sha256": "77f10fab59a0706b4b2ee582ffb5b88e7ce6b24273d4308b36da517d6c18116c",
+      "trace_sha256": "793d12df3e474331482503de6bad570439740839f116c950faa879db1721056f",
+      "scenario_sha256": "968269be340f6e7430b75ab55d958074294fa0e0127861700c437ded2c72be5c",
+      "active_s": 119.92,
+      "drop_m": 7.576,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 216.27,
+      "mae_m": 3.766,
+      "clips": 2,
+      "qualified_s": 49.435,
+      "follow_s": 112.8,
+      "supported_s": 57.425,
+      "shortfall_s": 43.395,
+      "min_mps": 10.31878,
+      "max_mps": 14.17873,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 38,
+      "mode": "vertical",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "096bd863222fec33dee9c75ef462d763be4206188b163bd9a8b45533aab7be30",
+      "sortie_sha256": "edc8789cf0f296f23408940acaa9ae60efe02dea0a1e3488cf0ec0da734f6167",
+      "trace_sha256": "59ecdc6f41bb9dd4f85361d5640bb163f7ccee8ea30d84bdebb723e7670fb8e7",
+      "scenario_sha256": "7853139c504056f8882dd50a0e5534d4bf6f931a451fc51a449846374bc148a6",
+      "active_s": 119.85,
+      "drop_m": 8.81,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 216.265,
+      "mae_m": 4.669,
+      "clips": 3,
+      "qualified_s": 43.35,
+      "follow_s": 105.21,
+      "supported_s": 49.495,
+      "shortfall_s": 44.585,
+      "min_mps": 9.90091,
+      "max_mps": 14.54562,
+      "air_samples": 1195,
+      "air_outside": 0
+    },
+    {
+      "id": 39,
+      "mode": "blocked_return",
+      "wind": "cross",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "27e4f09eefa286a56100abf3cdce0772ae4add2caa1cdbb53153960615b22950",
+      "sortie_sha256": "3c8568a3a21c0de32bcbd18adacaee869ce84eb47dc719d9c2fccd72aae84a90",
+      "trace_sha256": "7e26e0ef0aa67dbda00905cc1e482b088f33bd2a9baf886f42aa62ebbae73789",
+      "scenario_sha256": "a6966b3461bfbdb1d154401c662c14d4bc168d2a51c0e3a3d4abae0887264a73",
+      "active_s": 44.855,
+      "drop_m": 4.306,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 264.2,
+      "min_mps": 11.82402,
+      "max_mps": 13.93461,
+      "air_samples": 445,
+      "air_outside": 0
+    },
+    {
+      "id": 40,
+      "mode": "weak_track",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "cbe72d56f4d4b4f843ec66a5e7da3c8f3c74f06fa068ab0a8ea2502288f28d20",
+      "sortie_sha256": "628c83fb35c01e4e4c333e937037258376a7c433aeffb5db255d12a82868b12c",
+      "trace_sha256": "5f2f27afbfbcbca29e94ad0ed23a958c57bd736d7bbb4d4de8c73b6e6c686a47",
+      "scenario_sha256": "6413a8d6476d4f25e28d9b16081b9e1926b1aa4aa33ae95dc5193e1824a325e9",
+      "active_s": 119.905,
+      "drop_m": 4.254,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 217.225,
+      "mae_m": 2.828,
+      "clips": 3,
+      "qualified_s": 83.08,
+      "follow_s": 112.75,
+      "supported_s": 84.835,
+      "shortfall_s": 19.88,
+      "min_mps": 10.29263,
+      "max_mps": 14.16125,
+      "air_samples": 1199,
+      "air_outside": 0
+    },
+    {
+      "id": 41,
+      "mode": "vertical",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "c3b2614950b7a19f495e8f58ab2de76e148dd38793351ab150ffb881e15e0ca9",
+      "sortie_sha256": "f05bdcdad94d7b347055650410d869fc7bc2920f6af224774787de9cee3e26a8",
+      "trace_sha256": "f2b77af32367b6a635c5ec826e4eddf843cdbe287f23c4a20a77807f92337960",
+      "scenario_sha256": "e79452cad6b4986684be992024d689209f50bab39569d64ba5ef2e3ee3a44ab3",
+      "active_s": 119.89,
+      "drop_m": 3.196,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 87.0,
+      "elapsed_s": 214.86,
+      "mae_m": 3.529,
+      "clips": 3,
+      "qualified_s": 68.94,
+      "follow_s": 104.945,
+      "supported_s": 71.355,
+      "shortfall_s": 23.44,
+      "min_mps": 10.18762,
+      "max_mps": 14.08477,
+      "air_samples": 1199,
+      "air_outside": 0
+    },
+    {
+      "id": 42,
+      "mode": "blocked_return",
+      "wind": "tail",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "ec19711c4f95ade5c61dcd6076540c1808cd42eed8918f87fabbcdf4373a68e6",
+      "sortie_sha256": "57192161b2b10dae8c8237b755d107354528f749e6451a1b60b273dfd20936ac",
+      "trace_sha256": "fc016085de4c9322e8c2bb42a22bf7355fb9ae2563eb0e5ed32897cbc69b7e78",
+      "scenario_sha256": "3622df9906df97d2ac18e5e468588d805c8c42cb71ef38de06b8d9eecc8e5d54",
+      "active_s": 44.89,
+      "drop_m": 1.209,
+      "battery_start_pct": 97.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 240.635,
+      "min_mps": 12.10211,
+      "max_mps": 13.94026,
+      "air_samples": 449,
+      "air_outside": 0
+    },
+    {
+      "id": 43,
+      "mode": "weak_track",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "3d5cf8a47257db86ec074087d001df6e040228a0336dd5328490b2acfc7e97f7",
+      "sortie_sha256": "d339734c5dba90719c995da3f6ccb6082c3838cf0cea033abcee63b43795fb55",
+      "trace_sha256": "13d9e7397a0ca87a42006b3f9b67a845d61c035d61c43744b66d2238b7d176a5",
+      "scenario_sha256": "835e32d493544c95a0cc10bcd81c730af1554b2e7c02b8a76f830d2733f4b27e",
+      "active_s": 119.865,
+      "drop_m": 4.676,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 220.725,
+      "mae_m": 3.4,
+      "clips": 2,
+      "qualified_s": 58.335,
+      "follow_s": 112.345,
+      "supported_s": 69.82,
+      "shortfall_s": 15.51,
+      "min_mps": 10.20324,
+      "max_mps": 14.18829,
+      "air_samples": 1198,
+      "air_outside": 0
+    },
+    {
+      "id": 44,
+      "mode": "vertical",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "e5cb223df54c0c78dceccbfa64ff4375ff93a044cc05fc0e324335a463b7b15a",
+      "sortie_sha256": "a966e6146de342e5f50217bba7e56d6e5813c60384fe8cd8d1bb28fbe78b10aa",
+      "trace_sha256": "9f3183ac58cf101b2c334bd7fc3201d51225ccd271c50c144b7ad5ba4f894a2c",
+      "scenario_sha256": "332e02af9665cf06f1201053497e81883d9c43ef1773b80135119c659c3d2150",
+      "active_s": 119.955,
+      "drop_m": 2.975,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 88.0,
+      "elapsed_s": 220.72,
+      "mae_m": 3.628,
+      "clips": 5,
+      "qualified_s": 57.61,
+      "follow_s": 105.275,
+      "supported_s": 65.135,
+      "shortfall_s": 16.76,
+      "min_mps": 9.63395,
+      "max_mps": 14.17992,
+      "air_samples": 1197,
+      "air_outside": 0
+    },
+    {
+      "id": 45,
+      "mode": "blocked_return",
+      "wind": "gust",
+      "outcome": "PASS",
+      "landed": true,
+      "ulog_sha256": "06332a847f79d234fffbc77cf7d88f71a85af527702de0d4a0e3b14c1d553c3a",
+      "sortie_sha256": "0de2c2023838df41ec21908e84aed09414b0b018471cbe09bee8a770c8f41ad4",
+      "trace_sha256": "dfd1e70f8fae7c26cca9c59445b04ebea7126e2b7a8024925723572540be5d13",
+      "scenario_sha256": "5385d19e04175c4e95b38202163aac3081fb4605b0523a26529f951c991cebf0",
+      "active_s": 44.86,
+      "drop_m": 2.043,
+      "battery_start_pct": 98.0,
+      "battery_end_pct": 94.0,
+      "elapsed_s": 259.52,
+      "min_mps": 11.92134,
+      "max_mps": 14.04296,
+      "air_samples": 446,
+      "air_outside": 0
+    }
+  ],
+  "probe": [
+    {
+      "log": "17618c11ae9700ff3ebb0ff93c1c3957b6772934331f77552385183790687c7c",
+      "trace": "cc2412bede9e1ee5b89def18c372ba37dae1903e0f35b4163cc7e4996c5b5181",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 41,
+      "minimum_m": 46.46,
+      "interruptions": 2,
+      "error_m": 4.295
+    },
+    {
+      "log": "e1c07720ac4ceb3d95213adfbcfc45b06c3f9efa76727760f7830551d46850dc",
+      "trace": "7e48f2b893de91b68ed30212905da7c0b4624fcc53e36cd650e1ecd9827fdc02",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 63,
+      "minimum_m": 45.36,
+      "interruptions": 2,
+      "error_m": 4.341
+    },
+    {
+      "log": "1356409f3162ea1d84ef9710e471792b1ba0a97805533742bbdbd77066e56e9d",
+      "trace": "0df478b52ad8f8497a11632a4b3443916e4e1a4a5fedefc65602e2915070df13",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 42,
+      "minimum_m": 44.963,
+      "interruptions": 2,
+      "error_m": 4.658
+    },
+    {
+      "log": "b3389f6a765be9be0a88e7025b2ccd361b9118429885ffa2413192530996ba57",
+      "trace": "521c48916a980ae0916ff4470b3f6b6b73f756a21fdbc13664ca676850f77456",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 43,
+      "minimum_m": 46.832,
+      "interruptions": 2,
+      "error_m": 4.479
+    },
+    {
+      "log": "b10c1543bd931d81c0efb9fe7852102830ad82602aeb1d0ef7e6c77f607d34b0",
+      "trace": "8149aa2408c10234f90be76f6fb1297ed881c490800ab891d4810f22456ffcb5",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 47,
+      "minimum_m": 45.402,
+      "interruptions": 2,
+      "error_m": 4.998
+    }
+  ],
+  "confirm": [
+    {
+      "log": "f7e9072d020d285cd39756a0d94075ea3eeac1a4bdd9f0fa957498de15ce0721",
+      "trace": "1396a6c5f24134fdc034816c8e5b8cd33ae2dffbf5849cb0662c28e738cb3656",
+      "passed": false,
+      "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+      "phase": "SURVEY CONFIRMED",
+      "adjusted": 5,
+      "minimum_m": null,
+      "interruptions": null,
+      "error_m": null
+    },
+    {
+      "log": "2d6d5e65fd9650369664f64f76af6333b78efdd8ffd10f940cc024ea1c670f6f",
+      "trace": "906b6d6bb29c58a2b42e3141179a8aae6ad7a71c7892bfbbbb0d61162fa35b01",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 54,
+      "minimum_m": 47.32,
+      "interruptions": 2,
+      "error_m": 3.837
+    },
+    {
+      "log": "51de71da88e7851465800ee8f55dfa696c6602d556777b579c00a151a02a4ccc",
+      "trace": "1e7a77b35fe823735cba5520dfb2e118a6e7e66923a453cbf80a79e8dc008219",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 142,
+      "minimum_m": 35.971,
+      "interruptions": 2,
+      "error_m": 4.972
+    },
+    {
+      "log": "6897f7cbec8f8500b701bd62039dd7617d44372d914cbd45b7e52e42de906d69",
+      "trace": "3f7991f931d353ca87862c1a71a8339b7e909da4b2d236f01a35a278de1d431e",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 66,
+      "minimum_m": 48.017,
+      "interruptions": 2,
+      "error_m": 3.826
+    },
+    {
+      "log": "35d7186e3f1e7f03fc70706e175938e1ee06b658f5421f30457da6703e4a8f68",
+      "trace": "9607c7b0f1b87e1d747cff001a5fa1c07314f5e3b972b28eb477be07b434827a",
+      "passed": true,
+      "problem": null,
+      "phase": "LANDED AND DISARMED",
+      "adjusted": 72,
+      "minimum_m": 44.71,
+      "interruptions": 2,
+      "error_m": 4.253
+    }
+  ],
+  "fresh": [
+    {
+      "id": 901,
+      "wind": "calm",
+      "seed": 581237,
+      "outcome": "PASS",
+      "ulog_sha256": "7a03faa7469552cb4ea7dad7112230f3e397b9b590761bc8b293ac82bc12329c",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "864bcccac2120a61ffe5d1b362567b677f7c1dcf24d4047538c98f5ac9102005",
+      "mae_m": 1.883,
+      "min_mps": 10.70964,
+      "max_mps": 13.35277,
+      "minimum_m": 54.884,
+      "minimum_horizontal_m": 8.502,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 22,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.505,
+      "supported_s": 42.705,
+      "speed_shortfall_s": 0.0,
+      "drop_m": 1.548,
+      "qualified_s": 30.035,
+      "active_s": 59.91,
+      "clips": 2,
+      "vertical": [],
+      "stop_m": 2.3321
+    },
+    {
+      "id": 902,
+      "wind": "head",
+      "seed": 581237,
+      "outcome": "PASS",
+      "ulog_sha256": "f7b95a75b43860db3c25a1b45e1251134f081cf3b058b79828ec56fc6a7fa3c3",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "e7efcaf4af2be83274bb01a8623a9227f464fbcade80c61d594b7d94af175591",
+      "mae_m": 2.226,
+      "min_mps": 9.60527,
+      "max_mps": 12.79112,
+      "minimum_m": 50.277,
+      "minimum_horizontal_m": 9.256,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 18,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.985,
+      "supported_s": 50.39,
+      "speed_shortfall_s": 0.0,
+      "drop_m": 0.72,
+      "qualified_s": 44.78,
+      "active_s": 59.86,
+      "clips": 4,
+      "vertical": [],
+      "stop_m": 0.6686
+    },
+    {
+      "id": 903,
+      "wind": "cross",
+      "seed": 581237,
+      "outcome": "PASS",
+      "ulog_sha256": "16edfb95b225e463c13c10c38a6c1c9eef552b7d6cc8cbd9e46d49eb0377bc02",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "7262a34f342c156f1c43139a9616435cd5343a0e12ee120ce6f0386ca8e20c5a",
+      "mae_m": 2.354,
+      "min_mps": 9.86478,
+      "max_mps": 13.51034,
+      "minimum_m": 53.939,
+      "minimum_horizontal_m": 8.869,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 20,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.76,
+      "supported_s": 34.965,
+      "speed_shortfall_s": 2.735,
+      "drop_m": 1.02,
+      "qualified_s": 29.205,
+      "active_s": 59.905,
+      "clips": 2,
+      "vertical": [],
+      "stop_m": 2.4334
+    },
+    {
+      "id": 904,
+      "wind": "tail",
+      "seed": 581237,
+      "outcome": "PASS",
+      "ulog_sha256": "27c8bfab006504144dc15cfbcc673d3441c8f70bb54a6f9b221376a7320c261d",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "f21f79094753ac1e213192a6f22a0b0a90386969bbb2d5471b2f9fc92c1f353a",
+      "mae_m": 6.259,
+      "min_mps": 11.54979,
+      "max_mps": 14.0269,
+      "minimum_m": 54.7,
+      "minimum_horizontal_m": 6.528,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 26,
+      "interruptions": 2,
+      "max_request_interval_ms": 120.0,
+      "follow_s": 53.155,
+      "supported_s": 9.68,
+      "speed_shortfall_s": 23.695,
+      "drop_m": 3.299,
+      "qualified_s": 8.64,
+      "active_s": 59.91,
+      "clips": 1,
+      "vertical": [],
+      "stop_m": 2.0117
+    },
+    {
+      "id": 905,
+      "wind": "gust",
+      "seed": 581237,
+      "outcome": "PASS",
+      "ulog_sha256": "58303a9ff9059ae48992498baa86d9620ffe36923415395dbbde43e567807a72",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "d31f637e10bb01a05269ce433aa60aeb3764d8c152a5d7f7d1441b8bd50eed94",
+      "mae_m": 2.132,
+      "min_mps": 9.95427,
+      "max_mps": 12.99411,
+      "minimum_m": 50.7,
+      "minimum_horizontal_m": 7.481,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 21,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.64,
+      "supported_s": 39.355,
+      "speed_shortfall_s": 0.0,
+      "drop_m": 0.9,
+      "qualified_s": 28.25,
+      "active_s": 59.9,
+      "clips": 2,
+      "vertical": [],
+      "stop_m": 1.0638
+    },
+    {
+      "id": 906,
+      "wind": "calm",
+      "seed": 582731,
+      "outcome": "PASS",
+      "ulog_sha256": "627cfab522cfc6dc6e80f9a2631b88026cfcff3d7d5fd08d6a7336641abc0a35",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "f86ea91184c8d2371dd7dc5a1d0ceac6ca091ba0fc1c32c498985edcc732e369",
+      "mae_m": 1.677,
+      "min_mps": 11.01419,
+      "max_mps": 13.45758,
+      "minimum_m": 55.22,
+      "minimum_horizontal_m": 9.327,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 21,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.98,
+      "supported_s": 50.435,
+      "speed_shortfall_s": 0.0,
+      "drop_m": 1.117,
+      "qualified_s": 42.76,
+      "active_s": 59.87,
+      "clips": 5,
+      "vertical": [],
+      "stop_m": 2.1339
+    },
+    {
+      "id": 907,
+      "wind": "head",
+      "seed": 582731,
+      "outcome": "PASS",
+      "ulog_sha256": "d1391e8710e53b1f0106e24246d4efa980b9d301754b6046a357464bd5565ac6",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "65edb0d51b1cee60b366a6d98420bd28ca5281929a8ef5235c27d1993b5e42a4",
+      "mae_m": 2.036,
+      "min_mps": 9.58051,
+      "max_mps": 12.88912,
+      "minimum_m": 49.555,
+      "minimum_horizontal_m": 9.804,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 17,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 54.015,
+      "supported_s": 46.595,
+      "speed_shortfall_s": 0.0,
+      "drop_m": 0.673,
+      "qualified_s": 40.99,
+      "active_s": 59.855,
+      "clips": 3,
+      "vertical": [],
+      "stop_m": 1.1291
+    },
+    {
+      "id": 908,
+      "wind": "cross",
+      "seed": 582731,
+      "outcome": "PASS",
+      "ulog_sha256": "2b506e04482edb8006af9aaa5aa932cceaf1e2bb1b3234a393a12cd65613844a",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "7675907e7381b18f0ad1b50750aa003d9a348afec88c29bc2d3dc71e592a30f5",
+      "mae_m": 2.629,
+      "min_mps": 9.61352,
+      "max_mps": 13.80284,
+      "minimum_m": 52.082,
+      "minimum_horizontal_m": 8.883,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 19,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.595,
+      "supported_s": 37.01,
+      "speed_shortfall_s": 10.04,
+      "drop_m": 1.035,
+      "qualified_s": 27.285,
+      "active_s": 59.875,
+      "clips": 1,
+      "vertical": [],
+      "stop_m": 1.2351
+    },
+    {
+      "id": 909,
+      "wind": "tail",
+      "seed": 582731,
+      "outcome": "PASS",
+      "ulog_sha256": "2d0ae12d7b99466a9beb03f52729cc3b89964272658691313e911804eaa9a40a",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "939ebeab0ff79a8d7bbfb21cad6cca83deb83d5fcac0dbda1abf35b04dca5619",
+      "mae_m": 4.315,
+      "min_mps": 11.90381,
+      "max_mps": 14.11353,
+      "minimum_m": 54.831,
+      "minimum_horizontal_m": 8.572,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 24,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.5,
+      "supported_s": 17.74,
+      "speed_shortfall_s": 10.895,
+      "drop_m": 3.076,
+      "qualified_s": 9.335,
+      "active_s": 59.87,
+      "clips": 1,
+      "vertical": [],
+      "stop_m": 2.8524
+    },
+    {
+      "id": 910,
+      "wind": "gust",
+      "seed": 582731,
+      "outcome": "PASS",
+      "ulog_sha256": "37f7d1c278abfb7eef408b91a4ac7f881cfddd055ae88d68a819e432885c322a",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "486a602657368098a03252da8f7e690a606a5bba203066faf99274ecb2702cbe",
+      "mae_m": 2.273,
+      "min_mps": 9.97644,
+      "max_mps": 13.5107,
+      "minimum_m": 51.49,
+      "minimum_horizontal_m": 8.987,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 19,
+      "interruptions": 2,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 53.855,
+      "supported_s": 40.07,
+      "speed_shortfall_s": 2.285,
+      "drop_m": 1.133,
+      "qualified_s": 35.795,
+      "active_s": 59.93,
+      "clips": 2,
+      "vertical": [],
+      "stop_m": 1.2785
+    },
+    {
+      "id": 911,
+      "wind": "calm",
+      "seed": 583379,
+      "outcome": "PASS",
+      "ulog_sha256": "247c52762bb66fd6dba27f0168ff09619fee1b98e20d4190ab2b69c80ec89a7e",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "c8ff12ae64a740b2d20fa85ff34e4f49ac3d8c523ebefc386726813044d48fd3",
+      "mae_m": 2.433,
+      "min_mps": 10.36145,
+      "max_mps": 13.40013,
+      "minimum_m": 54.062,
+      "minimum_horizontal_m": 9.434,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 19,
+      "interruptions": 3,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 74.81,
+      "supported_s": 55.535,
+      "speed_shortfall_s": 2.145,
+      "drop_m": 1.723,
+      "qualified_s": 26.2,
+      "active_s": 89.925,
+      "clips": 3,
+      "vertical": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "stop_m": 3.6947
+    },
+    {
+      "id": 912,
+      "wind": "head",
+      "seed": 583379,
+      "outcome": "PASS",
+      "ulog_sha256": "d49844749d18b05b414c7ef1ddf9289d1428a5cf2eb67fb7f666ddebcdf4a45e",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "a518f7269ddd0ae79590c44e85c7177ac489bd9ae4250db13c93ad6af4ad2fc2",
+      "mae_m": 2.906,
+      "min_mps": 9.38616,
+      "max_mps": 13.04573,
+      "minimum_m": 50.976,
+      "minimum_horizontal_m": 7.007,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 18,
+      "interruptions": 3,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 75.08,
+      "supported_s": 54.895,
+      "speed_shortfall_s": 5.345,
+      "drop_m": 1.289,
+      "qualified_s": 52.435,
+      "active_s": 89.885,
+      "clips": 4,
+      "vertical": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "stop_m": 1.4465
+    },
+    {
+      "id": 913,
+      "wind": "cross",
+      "seed": 583379,
+      "outcome": "PASS",
+      "ulog_sha256": "307fd01e246ccfcd76894d4dcdd1fedddc583b6554be18dc321d9230f78dc7aa",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "77ea9b4c0ac209d9ffad066cd47a452721d180e2d013f2cc39bce48f5b00d6df",
+      "mae_m": 5.823,
+      "min_mps": 9.46944,
+      "max_mps": 14.14203,
+      "minimum_m": 52.912,
+      "minimum_horizontal_m": 6.911,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 22,
+      "interruptions": 3,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 75.2,
+      "supported_s": 33.41,
+      "speed_shortfall_s": 30.69,
+      "drop_m": 2.222,
+      "qualified_s": 17.97,
+      "active_s": 89.86,
+      "clips": 2,
+      "vertical": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "stop_m": 2.5992
+    },
+    {
+      "id": 914,
+      "wind": "tail",
+      "seed": 583379,
+      "outcome": "PASS",
+      "ulog_sha256": "a0cb5f2f93dadc9f6ed7dd5d1ecdf29958cdfb9cec2522c0d8c2cfc4c58d6945",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "465f7b1599e7c364e43b1c97e39843cd447c3e3b3ebad128413779426d770275",
+      "mae_m": 4.557,
+      "min_mps": 10.22422,
+      "max_mps": 14.08452,
+      "minimum_m": 51.044,
+      "minimum_horizontal_m": 9.611,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 22,
+      "interruptions": 3,
+      "max_request_interval_ms": 115.0,
+      "follow_s": 74.77,
+      "supported_s": 26.45,
+      "speed_shortfall_s": 15.57,
+      "drop_m": 4.054,
+      "qualified_s": 18.19,
+      "active_s": 89.9,
+      "clips": 2,
+      "vertical": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "stop_m": 2.0132
+    },
+    {
+      "id": 915,
+      "wind": "gust",
+      "seed": 583379,
+      "outcome": "PASS",
+      "ulog_sha256": "85223160a00e2b86e580ad6926598e25ce387ab299254c1d7cafdf79e66463ce",
+      "last_phase": "LANDED AND DISARMED",
+      "sortie.jsonl_sha256": "bf6f51fed9857b031c8f005584fdf5b1b50c48fff8e6108fa273c20d17a1fabe",
+      "mae_m": 4.599,
+      "min_mps": 9.60088,
+      "max_mps": 14.07055,
+      "minimum_m": 50.771,
+      "minimum_horizontal_m": 9.021,
+      "padded_horizontal_m": 4.0,
+      "matched_course_requests": 20,
+      "interruptions": 3,
+      "max_request_interval_ms": 120.0,
+      "follow_s": 75.265,
+      "supported_s": 35.82,
+      "speed_shortfall_s": 17.575,
+      "drop_m": 3.369,
+      "qualified_s": 31.435,
+      "active_s": 89.93,
+      "clips": 3,
+      "vertical": [
+        "CLIMB",
+        "DESCEND"
+      ],
+      "stop_m": 2.5105
+    }
+  ],
+  "crossings": {
+    "crossing": [
+      {
+        "aligned": false,
+        "id": 1001,
+        "wind": "calm",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "aa0a0444c18b84e8aa3a26ef457c2b2018ec6ff27aa12ca092bd41cb3ff4ec80",
+        "trace": "337f287a169c303b8184bbeab8f893dbe2f754e238b74db5c24dab214b65e74b",
+        "fixture": {
+          "t": 57.991,
+          "origin": [
+            -201.0133988817008,
+            468.2288442288047
+          ],
+          "velocity": [
+            -2.7289357677186383,
+            -2.924535788063789
+          ],
+          "straight_s": 3.3914519656618913,
+          "ground_speed": 12.678935286529386
+        },
+        "refused_s": 0.615,
+        "vetoes": {
+          "moving_contact": 73,
+          "coverage": 34,
+          "static_contact": 5
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.615
+        },
+        "final_geometry": {
+          "velocity": [
+            -3.0014578882755663,
+            -2.8043350706988073
+          ],
+          "bounds": [
+            -230.91328992265872,
+            439.4086309768219,
+            -198.2829332144157,
+            472.03898768506497
+          ],
+          "pose": [
+            -184.31723032052716,
+            434.29999003437933,
+            -9.58,
+            8.42
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1002,
+        "wind": "calm",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "4813128873c8d73616cb68721390a47cded42fde89da455a20f0874e16030f16",
+        "trace": "d1c52058f2e1cc3528c10637b91cf87066d193ad15807992526136da43cb1d0e",
+        "fixture": {
+          "t": 58.436,
+          "origin": [
+            -215.00450848065057,
+            457.94741986387834
+          ],
+          "velocity": [
+            2.8892655644123684,
+            2.7662509825214485
+          ],
+          "straight_s": 3.390786552121502,
+          "ground_speed": 12.681423421682599
+        },
+        "refused_s": 0.605,
+        "vetoes": {
+          "coverage": 38,
+          "moving_contact": 72,
+          "static_contact": 2
+        },
+        "avoids": 2,
+        "events": {
+          "echo_s": 0.1,
+          "avoid_s": 0.459,
+          "px4_course_s": 0.469,
+          "motion_veto_s": 0.605
+        },
+        "final_geometry": {
+          "velocity": [
+            2.8504414920309067,
+            2.788757820249501
+          ],
+          "bounds": [
+            -219.0417686934953,
+            454.04737009986195,
+            -184.62026129743472,
+            488.46887749592247
+          ],
+          "pose": [
+            -180.76169362621727,
+            441.86002933023315,
+            -9.02,
+            9.1
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1003,
+        "wind": "head",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "f5bbddb52a769744989afbe22b8f579fec989406aed42d9067771bd3dce43a2b",
+        "trace": "f053142a95b196e3d6ee5a876afe1dfe4a8fdc73afaba0fcc66ebae0a0e4ef9f",
+        "fixture": {
+          "t": 58.396,
+          "origin": [
+            -184.3471173055118,
+            491.2275745051127
+          ],
+          "velocity": [
+            -3.1638846227024713,
+            -2.4474137562387854
+          ],
+          "straight_s": 3.40799195331178,
+          "ground_speed": 12.617400683183522
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 73,
+          "coverage": 34,
+          "static_contact": 5
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -3.3649949984336867,
+            -2.24206945281022
+          ],
+          "bounds": [
+            -214.37357844070232,
+            466.20525584405937,
+            -183.3417015051876,
+            497.23713277957404
+          ],
+          "pose": [
+            -173.4242653135572,
+            454.63423789764954,
+            -7.5,
+            9.14
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1004,
+        "wind": "head",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "f1727ec2da81fcebea05b90782aa0287894e59e2401f2de6907b6a50f313e893",
+        "trace": "ca2f99f07caacaad186317dc37ffc6dc77689262da15b47962cbd007ee66685e",
+        "fixture": {
+          "t": 58.241,
+          "origin": [
+            -216.5566614542972,
+            459.5163853638487
+          ],
+          "velocity": [
+            2.875168275625448,
+            2.7809004633098593
+          ],
+          "straight_s": 3.377929941308586,
+          "ground_speed": 12.729689705566274
+        },
+        "refused_s": 0.625,
+        "vetoes": {
+          "coverage": 40,
+          "moving_contact": 67,
+          "static_contact": 5
+        },
+        "avoids": 1,
+        "events": {
+          "echo_s": 0.105,
+          "avoid_s": 0.579,
+          "px4_course_s": 0.609,
+          "motion_veto_s": 0.625
+        },
+        "final_geometry": {
+          "velocity": [
+            3.139366889219572,
+            2.455561116566157
+          ],
+          "bounds": [
+            -218.3585506678307,
+            455.13550430207465,
+            -188.0711927454797,
+            485.42286222442567
+          ],
+          "pose": [
+            -182.26377205122057,
+            443.6166987773436,
+            -8.44,
+            8.33
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1005,
+        "wind": "cross",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "818c59ade0b5eca25020c37e7d2a028c12c2a7226058005f705468c11ba861b9",
+        "trace": "542153bd2efab7bed19488d10f8e91e14b5ad72dae54ae6d7676c0ca5ec92856",
+        "fixture": {
+          "t": 55.896,
+          "origin": [
+            -231.34399353205507,
+            441.9099973363047
+          ],
+          "velocity": [
+            -2.0884314554058077,
+            -3.411517852228181
+          ],
+          "straight_s": 3.3309552144825565,
+          "ground_speed": 12.909209890616854
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 71,
+          "coverage": 35,
+          "static_contact": 6
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -2.2066830068320877,
+            -3.3922568224229876
+          ],
+          "bounds": [
+            -256.9121474301891,
+            411.52592214673354,
+            -225.26427066350175,
+            443.17379891342085
+          ],
+          "pose": [
+            -207.91436548632015,
+            412.098397188745,
+            -10.54,
+            6.33
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1006,
+        "wind": "cross",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "9d05ee56450e5219407d0ede63626011c89a24278644397fe58bd0791783707c",
+        "trace": "3a0d901960dbb65cc7c7e7897aebeedf285ad5e8a4a284787023cc89d561fe2d",
+        "fixture": {
+          "t": 55.676,
+          "origin": [
+            -244.24962027830802,
+            426.6179396540307
+          ],
+          "velocity": [
+            2.1962085203253463,
+            3.3431524247707207
+          ],
+          "straight_s": 3.387265651864774,
+          "ground_speed": 12.694605153371255
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 67,
+          "coverage": 32,
+          "static_contact": 13
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            2.776204029185176,
+            3.0263025766555263
+          ],
+          "bounds": [
+            -248.7346021766718,
+            424.14890753983633,
+            -215.85334708602724,
+            457.0301626304809
+          ],
+          "pose": [
+            -207.1064530133735,
+            418.59120292164573,
+            -9.86,
+            6.72
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1007,
+        "wind": "tail",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "1ac1bfd65a4b6480feff20c2f5028d149504baf9c33887929e16095012ced5f4",
+        "trace": "238f8056ce25c44e8af15a7a461d43edeeaa653e09b21e135ffcc9107fc42b23",
+        "fixture": {
+          "t": 58.316,
+          "origin": [
+            -216.93771911827758,
+            429.2145386884521
+          ],
+          "velocity": [
+            -2.1675593473802626,
+            -3.3617981015498906
+          ],
+          "straight_s": 3.441840913491555,
+          "ground_speed": 12.493314212009558
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 67,
+          "coverage": 32,
+          "static_contact": 13
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -1.4945921355403244,
+            -3.7257097878376864
+          ],
+          "bounds": [
+            -242.37092799623872,
+            393.57892389099317,
+            -206.71645932768388,
+            429.233392559548
+          ],
+          "pose": [
+            -195.10510164486942,
+            398.63422129486105,
+            -10.76,
+            6.46
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1008,
+        "wind": "tail",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "4868d3fd6c3a631db9d823acdc61aa235dccb5a7173cb208a20c969421d1a57b",
+        "trace": "5b1a9e2aaec2e7111ef4c2f729e29d071566ce3e721ad2fc04956f94cbd853ff",
+        "fixture": {
+          "t": 58.331,
+          "origin": [
+            -237.53065636191246,
+            386.3795056320505
+          ],
+          "velocity": [
+            1.8264541216182795,
+            3.5586606106263625
+          ],
+          "straight_s": 3.4936622433089863,
+          "ground_speed": 12.308001462463352
+        },
+        "refused_s": 0.625,
+        "vetoes": {
+          "moving_contact": 71,
+          "coverage": 36,
+          "static_contact": 5
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.625
+        },
+        "final_geometry": {
+          "velocity": [
+            1.3699892725634435,
+            3.6868353969932652
+          ],
+          "bounds": [
+            -249.25595157502764,
+            386.9884945111683,
+            -211.2672727183386,
+            424.97717336785735
+          ],
+          "pose": [
+            -200.50279122562526,
+            382.835914760116,
+            -11.12,
+            5.38
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1009,
+        "wind": "gust",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "1556ba67ad328c159700ad50bc9d849110b71fb120a8dec91746b130c4b624f3",
+        "trace": "18802603d9d7d1f78207dd35605f1098be3cb6fd2d98b47777f9d80c5acb92dc",
+        "fixture": {
+          "t": 56.556,
+          "origin": [
+            -220.178948478492,
+            457.6031102305975
+          ],
+          "velocity": [
+            -2.3413945365891284,
+            -3.2431268282369996
+          ],
+          "straight_s": 3.342628322487799,
+          "ground_speed": 12.86412841975701
+        },
+        "refused_s": 0.605,
+        "vetoes": {
+          "moving_contact": 80,
+          "coverage": 31,
+          "static_contact": 1
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.605
+        },
+        "final_geometry": {
+          "velocity": [
+            -1.8109140388578182,
+            -3.633604910595448
+          ],
+          "bounds": [
+            -244.9046891764326,
+            425.3355130559727,
+            -212.22759976101042,
+            458.01260247139487
+          ],
+          "pose": [
+            -199.7615645861943,
+            426.22892325995446,
+            -10.24,
+            6.82
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1010,
+        "wind": "gust",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "41f95e0cbfa1f9caa57fcd9b5fb1f4dbe93d291de8e158d7beb97fe10a4f5c77",
+        "trace": "836e21d18390420a524a73fd4fd501388d0daf481ed679afc44b35bb0a8a6725",
+        "fixture": {
+          "t": 56.811,
+          "origin": [
+            -220.69640114706905,
+            458.8962703288244
+          ],
+          "velocity": [
+            2.7926285067416337,
+            2.863778277614032
+          ],
+          "straight_s": 3.1869168203261746,
+          "ground_speed": 13.492664673814435
+        },
+        "refused_s": 0.715,
+        "vetoes": {
+          "coverage": 47,
+          "moving_contact": 53,
+          "static_contact": 12
+        },
+        "avoids": 5,
+        "events": {
+          "echo_s": 0.1,
+          "avoid_s": 0.254,
+          "px4_course_s": 0.279,
+          "motion_veto_s": 0.715
+        },
+        "final_geometry": {
+          "velocity": [
+            2.5034786632761286,
+            2.9365415422637393
+          ],
+          "bounds": [
+            -222.66824728564902,
+            459.0140917399168,
+            -196.9518618542186,
+            484.73047717134716
+          ],
+          "pose": [
+            -187.81182118734827,
+            444.4951850218937,
+            -9.43,
+            8.18
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      }
+    ],
+    "crossing25": [
+      {
+        "aligned": false,
+        "id": 1001,
+        "wind": "calm",
+        "side": -1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "b345badf2a722dff5a0fb888d91e22febcc8a6e33dc9f31ce1890529e4ad80f8",
+        "trace": "c6f09b000d39bf14bc78b5111f8117c0dcbf9f1fbabab6da92648ce7c7341703",
+        "fixture": {
+          "t": 58.441,
+          "origin": [
+            -212.76093959254754,
+            458.58253019004013
+          ],
+          "velocity": [
+            -2.463940293520425,
+            -3.1510312962530986
+          ],
+          "straight_s": 3.4354550136633684,
+          "ground_speed": 12.516537061024506
+        },
+        "refused_s": 0.82,
+        "vetoes": {
+          "moving_contact": 64,
+          "coverage": 48
+        },
+        "avoids": 4,
+        "events": {
+          "echo_s": 0.11,
+          "motion_veto_s": 0.415,
+          "avoid_s": 0.469,
+          "px4_course_s": 0.474
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1002,
+        "wind": "calm",
+        "side": 1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "cc17e16c6483438ba4c14a439cc460f8c3e08f5e03aeacd9b2bf7cc6d04550ee",
+        "trace": "198008d910fda9dbb09082c01fa2c1675ac60e9ac6f1dee3a3b5812122405642",
+        "fixture": {
+          "t": 58.686,
+          "origin": [
+            -204.2088705772333,
+            474.94379933771324
+          ],
+          "velocity": [
+            3.176897154829869,
+            2.4304988104572045
+          ],
+          "straight_s": 3.3713370596664447,
+          "ground_speed": 12.754583489867477
+        },
+        "refused_s": 0.915,
+        "vetoes": {
+          "coverage": 63,
+          "moving_contact": 49
+        },
+        "avoids": 5,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.459,
+          "px4_course_s": 0.474
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1003,
+        "wind": "head",
+        "side": -1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "7c9ac11c7d5666900f5639b0f5f80e4dcbefd9c1324dcbe5b251aa6ab0ecd414",
+        "trace": "e3a22e1fa198a3604aa701b28ef662d6333e3a65fd3bbe844ea16564b01bf428",
+        "fixture": null,
+        "refused_s": null,
+        "vetoes": {
+          "coverage": 63,
+          "moving_contact": 49
+        },
+        "avoids": 0,
+        "events": {},
+        "final_geometry": null,
+        "audit_error": "'crossing'",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1004,
+        "wind": "head",
+        "side": 1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "33aa078574e3d6f4db284c0f4de3d5ab79f249779b667676d5a8d1be3a14423a",
+        "trace": "34ceaf0eb2a831ebe02c53c40eebb127f2f7fe6f416501d005ea0a012a3f133b",
+        "fixture": {
+          "t": 58.271,
+          "origin": [
+            -222.13974172615698,
+            452.7818485537213
+          ],
+          "velocity": [
+            2.8854870137523596,
+            2.7701921762698145
+          ],
+          "straight_s": 3.34978244037126,
+          "ground_speed": 12.836654548596375
+        },
+        "refused_s": 0.93,
+        "vetoes": {
+          "coverage": 59,
+          "moving_contact": 53
+        },
+        "avoids": 5,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.415,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.504
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1005,
+        "wind": "cross",
+        "side": -1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "720a17020b6c5c9c5cca55c047b9d2b552b1022f5e8aa9fc5987a6a79dcf7f68",
+        "trace": "76568d5ff1584a262ca085181bb69ebac40b6a8918c68847e9e29b5cedc9b819",
+        "fixture": {
+          "t": 55.936,
+          "origin": [
+            -214.19498146616124,
+            470.62489010826107
+          ],
+          "velocity": [
+            -2.749509967876778,
+            -2.9052013590362784
+          ],
+          "straight_s": 3.3473649099292597,
+          "ground_speed": 12.845925424040107
+        },
+        "refused_s": 1.75,
+        "vetoes": {
+          "moving_contact": 84,
+          "coverage": 28
+        },
+        "avoids": 13,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.494
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1006,
+        "wind": "cross",
+        "side": 1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "536867c5abecfad1f92925f2973ed4d576f97d13af59321822f47d5e8da4ed26",
+        "trace": "3fa27ec2b7264c6386bc02f1ef0dbc0b5164e20ee401bcbee0415ebcd7762cd9",
+        "fixture": {
+          "t": 55.491,
+          "origin": [
+            -245.17656046469386,
+            415.97841536362984
+          ],
+          "velocity": [
+            2.146084796702516,
+            3.375547369740546
+          ],
+          "straight_s": 3.3630337557656045,
+          "ground_speed": 12.78607445621994
+        },
+        "refused_s": 1.13,
+        "vetoes": {
+          "coverage": 53,
+          "moving_contact": 59
+        },
+        "avoids": 7,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.484
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1007,
+        "wind": "tail",
+        "side": -1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "6f0201585597b1b4e3e22a6c5d80f5f77d9645a30e86652e72e7993558536515",
+        "trace": "0a53be27fd120b332db8e4ef7d92cc3d74cbc4da6a86b2ae12eb31f442ed91ab",
+        "fixture": {
+          "t": 58.721000000000004,
+          "origin": [
+            -207.81631244531135,
+            450.311370419566
+          ],
+          "velocity": [
+            -2.5831984845595217,
+            -3.054027764996479
+          ],
+          "straight_s": 3.4198748410116826,
+          "ground_speed": 12.573559559647379
+        },
+        "refused_s": 1.135,
+        "vetoes": {
+          "moving_contact": 67,
+          "coverage": 45
+        },
+        "avoids": 7,
+        "events": {
+          "echo_s": 0.11,
+          "motion_veto_s": 0.425,
+          "avoid_s": 0.484,
+          "px4_course_s": 0.494
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1008,
+        "wind": "tail",
+        "side": 1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "e26c8f0633ddb284e56489387201417f83c672e3ad534817e403ad0184ca3632",
+        "trace": "5c8eedb735da3600e9e750919c61633c9630042d4fbb26f63854aa0122bc6d9f",
+        "fixture": {
+          "t": 58.626,
+          "origin": [
+            -224.70280568416857,
+            429.431262548152
+          ],
+          "velocity": [
+            2.5326063598010484,
+            3.0961112748567814
+          ],
+          "straight_s": 3.4031897959826587,
+          "ground_speed": 12.635204786626925
+        },
+        "refused_s": 0.72,
+        "vetoes": {
+          "moving_contact": 58,
+          "coverage": 54
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.42,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.489
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1009,
+        "wind": "gust",
+        "side": -1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "b8213e3b30799200e8bbee749a93af86cd3944cffcf404bbeaf313f9f91685e2",
+        "trace": "e24de8f4787bd91229d5b7db952e1c06a643bec34c0da34a3cc4ef1e93bdbc90",
+        "fixture": {
+          "t": 56.436,
+          "origin": [
+            -215.63185042643477,
+            460.33126779013446
+          ],
+          "velocity": [
+            -2.494641447344555,
+            -3.126781739934955
+          ],
+          "straight_s": 3.314882022120391,
+          "ground_speed": 12.971804037989473
+        },
+        "refused_s": 1.63,
+        "vetoes": {
+          "moving_contact": 78,
+          "coverage": 34
+        },
+        "avoids": 12,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.459,
+          "px4_course_s": 0.459
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1010,
+        "wind": "gust",
+        "side": 1,
+        "error_m": 0.25,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "ac45374ad5448eeab694a8e3b287f6a1c99be7d22dbfeb39a71342167e49a739",
+        "trace": "e8e7e4e63c92a2cc819b04f9310cf6e62253f5988dea917a2584bb39f1064869",
+        "fixture": {
+          "t": 56.826,
+          "origin": [
+            -231.3565538669461,
+            450.76168701928987
+          ],
+          "velocity": [
+            2.657455355319679,
+            2.9896372747346383
+          ],
+          "straight_s": 3.368826069538508,
+          "ground_speed": 12.764090253519834
+        },
+        "refused_s": 1.055,
+        "vetoes": {
+          "coverage": 55,
+          "moving_contact": 57
+        },
+        "avoids": 6,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.42,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.504
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      }
+    ],
+    "crossing50": [
+      {
+        "aligned": false,
+        "id": 1001,
+        "wind": "calm",
+        "side": -1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "933825908fd379617297bea8ec535f0056ab562ea117ed2b47baca1decf8d673",
+        "trace": "e006a61cc02e505b224174c7c181d11c763d4990aab7053ecfe4edb4c0ac1aaa",
+        "fixture": {
+          "t": 58.396,
+          "origin": [
+            -205.31532755434498,
+            468.14982895981007
+          ],
+          "velocity": [
+            -2.666528285106423,
+            -2.981547736449544
+          ],
+          "straight_s": 3.4206657595338954,
+          "ground_speed": 12.570652329931013
+        },
+        "refused_s": 0.71,
+        "vetoes": {
+          "moving_contact": 60,
+          "coverage": 52
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.489
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1002,
+        "wind": "calm",
+        "side": 1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "7612d96797471bd3d45ad25079d65b6e06ed18fa896aa638db0cc9585fd1e563",
+        "trace": "52e325c3ae214ab9fff8801b69e7682d94759c69e51887de0c1045723dc3ff56",
+        "fixture": {
+          "t": 58.121,
+          "origin": [
+            -223.731954563434,
+            447.4435056507545
+          ],
+          "velocity": [
+            2.726670704959978,
+            2.9266477182457504
+          ],
+          "straight_s": 3.4123061790826266,
+          "ground_speed": 12.601448329458007
+        },
+        "refused_s": 0.72,
+        "vetoes": {
+          "coverage": 59,
+          "moving_contact": 53
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.41,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.479
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1003,
+        "wind": "head",
+        "side": -1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "af1317dcdd550f8ffcad161e665a34978fb3fcbde11f64e6acffa59cce58ce3d",
+        "trace": "2ed7241e11bb17486c30fbd2c4eec2ac84bce602ed2ee172a7672cd40e449d38",
+        "fixture": {
+          "t": 57.791000000000004,
+          "origin": [
+            -203.10947185438297,
+            474.23043025302775
+          ],
+          "velocity": [
+            -2.7638291975690272,
+            -2.8915822946381704
+          ],
+          "straight_s": 3.3496238865690016,
+          "ground_speed": 12.837262169169872
+        },
+        "refused_s": 0.915,
+        "vetoes": {
+          "moving_contact": 63,
+          "coverage": 49
+        },
+        "avoids": 5,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.41,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.494
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1004,
+        "wind": "head",
+        "side": 1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "fabdc2e26fa8819361a98a4653fab1f9d6d1406aea03817545e868ff5504e09e",
+        "trace": "ecf892ba6fe12206208e95e915152c6397b5af2a946e4af520d37d95ec19e291",
+        "fixture": {
+          "t": 58.436,
+          "origin": [
+            -230.95498044717965,
+            447.53749808040806
+          ],
+          "velocity": [
+            2.6445914276248517,
+            3.0010225225634595
+          ],
+          "straight_s": 3.421102027312534,
+          "ground_speed": 12.569049287833984
+        },
+        "refused_s": 0.93,
+        "vetoes": {
+          "coverage": 63,
+          "moving_contact": 49
+        },
+        "avoids": 5,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.41,
+          "avoid_s": 0.469,
+          "px4_course_s": 0.474
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1005,
+        "wind": "cross",
+        "side": -1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "1e8f6ed1cff41cb4360914d4747248bef7b764e27f1f85d04ced5a6be491b5bc",
+        "trace": "d67c873d950db5e1fe7d207c18ce92f670e6c39b32bfffe0fe1e0532d8fe7c2a",
+        "fixture": {
+          "t": 56.036,
+          "origin": [
+            -214.15284559169658,
+            472.5795333236613
+          ],
+          "velocity": [
+            -2.6395492493815955,
+            -3.0054583277911298
+          ],
+          "straight_s": 3.361985122138881,
+          "ground_speed": 12.790062548713356
+        },
+        "refused_s": 1.43,
+        "vetoes": {
+          "moving_contact": 74,
+          "coverage": 38
+        },
+        "avoids": 10,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.41,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.469
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1006,
+        "wind": "cross",
+        "side": 1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "57cc67b5ddced2e2fe26537649066fe4f4e05d94e9b33fa9761f7f991223b220",
+        "trace": "e5de8566e1daa3865ebef44db3e5e5a8355cf6a998e3bd7686a56507f335f557",
+        "fixture": {
+          "t": 55.651,
+          "origin": [
+            -223.28710441607225,
+            463.8899934026414
+          ],
+          "velocity": [
+            2.894768825394069,
+            2.7604915228137616
+          ],
+          "straight_s": 3.3569325645076855,
+          "ground_speed": 12.809313018269169
+        },
+        "refused_s": 0.825,
+        "vetoes": {
+          "coverage": 60,
+          "moving_contact": 52
+        },
+        "avoids": 4,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.415,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.504
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1007,
+        "wind": "tail",
+        "side": -1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "be19128118123a5532e0b4ba1b13d4b96c1f3673dba7024aa5f6ec0541071215",
+        "trace": "d3216e4ea89b1956d5e5a4213a81a26ef75cbedf1e3726478dd84a4951d4db86",
+        "fixture": {
+          "t": 58.371,
+          "origin": [
+            -181.22472746581278,
+            481.4228873610346
+          ],
+          "velocity": [
+            -3.0939997480402988,
+            -2.53518550783302
+          ],
+          "straight_s": 3.393928295044205,
+          "ground_speed": 12.669684289673521
+        },
+        "refused_s": 0.405,
+        "vetoes": {
+          "moving_contact": 110,
+          "static_contact": 2
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1008,
+        "wind": "tail",
+        "side": 1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "fe4542356fdf88def041399b664d63147c2fb58ed478ea65eb3e77b1ffaeae4b",
+        "trace": "779b1af1cab018853d504c928de42718588dc261f5f8057f22bf698b33033873",
+        "fixture": {
+          "t": 57.951,
+          "origin": [
+            -227.66712452232517,
+            415.93721912143565
+          ],
+          "velocity": [
+            2.258622732881545,
+            3.301306309706917
+          ],
+          "straight_s": 3.3863590486020376,
+          "ground_speed": 12.698003780122292
+        },
+        "refused_s": 0.715,
+        "vetoes": {
+          "moving_contact": 57,
+          "coverage": 55
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.405,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.494
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1009,
+        "wind": "gust",
+        "side": -1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "47458f74d117db286ea9cb18ff8206163a873e9397b80c7812aa36976b6d07d2",
+        "trace": "dfc068b1aa22a68f3ee3fd93c96abd50953abf411073ad15ce6d3ece5a0c76d6",
+        "fixture": {
+          "t": 56.131,
+          "origin": [
+            -213.29757059466948,
+            459.91648599151256
+          ],
+          "velocity": [
+            -2.5731204011875497,
+            -3.0625236980295223
+          ],
+          "straight_s": 3.2276597797860163,
+          "ground_speed": 13.322345889519609
+        },
+        "refused_s": 0.715,
+        "vetoes": {
+          "moving_contact": 60,
+          "coverage": 52
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.41,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.469
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": false,
+        "id": 1010,
+        "wind": "gust",
+        "side": 1,
+        "error_m": 0.5,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "040102c08a91d0c50d3ad7f2400764033b39a61c6e406f10eae46da98b131eac",
+        "trace": "44adde59b7ef98b3f48f34c5bfa947ed0cca99c346843a8b613d7e114705b02e",
+        "fixture": {
+          "t": 56.466,
+          "origin": [
+            -235.90403041824476,
+            433.5365195940938
+          ],
+          "velocity": [
+            2.332082576222569,
+            3.249829358240076
+          ],
+          "straight_s": 3.378691063934315,
+          "ground_speed": 12.726822069943463
+        },
+        "refused_s": 1.13,
+        "vetoes": {
+          "coverage": 69,
+          "moving_contact": 43
+        },
+        "avoids": 7,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.42,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.499
+        },
+        "final_geometry": null,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      }
+    ],
+    "aligned": [
+      {
+        "aligned": true,
+        "id": 1001,
+        "wind": "calm",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "a413d70e37beb25477f7b42ecf624e844ce33603d8e7c1e2d8dd64609fc1b36b",
+        "trace": "6817c0bfdbca623b716379f16240e020880c81c3666f52c8420d58ef4a42b244",
+        "fixture": {
+          "t": 58.246,
+          "origin": [
+            -201.01921079876706,
+            470.078135213424
+          ],
+          "velocity": [
+            -2.764387271929301,
+            -2.8910487735068178
+          ],
+          "straight_s": 3.40402785489576,
+          "ground_speed": 12.632094046515013
+        },
+        "refused_s": 0.62,
+        "vetoes": {
+          "moving_contact": 67,
+          "coverage": 35,
+          "static_contact": 10
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.62
+        },
+        "final_geometry": {
+          "velocity": [
+            -2.538727541671814,
+            -3.128418157123224
+          ],
+          "bounds": [
+            -228.69351231111594,
+            439.7713436171493,
+            -196.45290871139045,
+            472.01194721687483
+          ],
+          "pose": [
+            -185.1550481250132,
+            436.089993001934,
+            -9.47,
+            8.54
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1002,
+        "wind": "calm",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "a6235b262dbec7efa6f06c0906e24334daba425540385e31bbaabf93d81138a0",
+        "trace": "fa2f2932c2535f751d813704a2eb0e83cc1b8bac0ba55d74439c459b2e55f92a",
+        "fixture": {
+          "t": 58.351,
+          "origin": [
+            -235.85702398733966,
+            418.70398492650247
+          ],
+          "velocity": [
+            2.3047326670216113,
+            3.269282388164634
+          ],
+          "straight_s": 3.422082343989271,
+          "ground_speed": 12.565448658921813
+        },
+        "refused_s": 0.605,
+        "vetoes": {
+          "coverage": 37,
+          "moving_contact": 73,
+          "static_contact": 2
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.1,
+          "avoid_s": 0.359,
+          "px4_course_s": 0.389,
+          "motion_veto_s": 0.605
+        },
+        "final_geometry": {
+          "velocity": [
+            2.3075353982678597,
+            3.278677504321257
+          ],
+          "bounds": [
+            -242.18464809038946,
+            416.8921990633096,
+            -208.06619761858272,
+            451.0106495351163
+          ],
+          "pose": [
+            -199.18090335190476,
+            409.485395941326,
+            -10.65,
+            6.95
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1003,
+        "wind": "head",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "8defed0081bf28444dd1c31070c9f254fbab0472afd13cdaabe2c5a662f5a01a",
+        "trace": "88bcf7b48fec3fb38ae06c8504c67b5889f7f4da3a9de6df58f4958770632db1",
+        "fixture": {
+          "t": 58.381,
+          "origin": [
+            -195.95509121052686,
+            483.6635886679605
+          ],
+          "velocity": [
+            -2.944290044069984,
+            -2.70761078007722
+          ],
+          "straight_s": 3.392402783896284,
+          "ground_speed": 12.675381651058874
+        },
+        "refused_s": 0.615,
+        "vetoes": {
+          "moving_contact": 67,
+          "coverage": 32,
+          "static_contact": 13
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.615
+        },
+        "final_geometry": {
+          "velocity": [
+            -3.0149225300206246,
+            -2.787038381778787
+          ],
+          "bounds": [
+            -224.92197775874283,
+            455.67100545484385,
+            -193.42369276704383,
+            487.1692904465429
+          ],
+          "pose": [
+            -182.25607258744589,
+            448.48632447243415,
+            -8.4,
+            8.62
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1004,
+        "wind": "head",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "19ffe77972f9a7906af277691669c82d9c6bdad16a6c0ff5dee724e08e1edfec",
+        "trace": "f03b6a6fac3e4d0371014d8513630ea58c71408871e32b23b01d49151d1d4c2d",
+        "fixture": {
+          "t": 58.246,
+          "origin": [
+            -220.4739318358034,
+            456.47264119481883
+          ],
+          "velocity": [
+            2.7425340563319214,
+            2.911787586665548
+          ],
+          "straight_s": 3.3693989834935034,
+          "ground_speed": 12.761919918256813
+        },
+        "refused_s": 0.615,
+        "vetoes": {
+          "coverage": 39,
+          "moving_contact": 59,
+          "static_contact": 14
+        },
+        "avoids": 2,
+        "events": {
+          "echo_s": 0.1,
+          "avoid_s": 0.464,
+          "px4_course_s": 0.464,
+          "motion_veto_s": 0.615
+        },
+        "final_geometry": {
+          "velocity": [
+            2.7472447023962943,
+            2.921143705391115
+          ],
+          "bounds": [
+            -224.1549978864606,
+            453.55878072257264,
+            -192.46287692364064,
+            485.25090168539265
+          ],
+          "pose": [
+            -185.419054901641,
+            442.0380603365967,
+            -8.85,
+            8.27
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1005,
+        "wind": "cross",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "470540208f3f562c9cca793d61365243e136d46df437958bf2e93560cdd6132c",
+        "trace": "8f1d486703a881d87c1bf6630bbfbcf2d9782f71762536711126063289534789",
+        "fixture": {
+          "t": 55.791000000000004,
+          "origin": [
+            -215.6712687040741,
+            468.25421740393324
+          ],
+          "velocity": [
+            -2.583355350790277,
+            -3.0538950753985055
+          ],
+          "straight_s": 3.306079764404223,
+          "ground_speed": 13.006340761336373
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 70,
+          "coverage": 32,
+          "static_contact": 10
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.105,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -2.692226665190451,
+            -2.9467133657673386
+          ],
+          "bounds": [
+            -242.86660564065303,
+            439.94269249072624,
+            -211.5935353897573,
+            471.2157627416219
+          ],
+          "pose": [
+            -197.21744025866678,
+            435.3010169192738,
+            -9.49,
+            7.73
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1006,
+        "wind": "cross",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "e8063d90b312570db9f99e888cb385d7656f77ac999ab3822254f29a8bc49d33",
+        "trace": "6b83c06a47162f23b1b2a3e2b84fe8c1423f8b8290577af6c1e43f5501a51c4f",
+        "fixture": {
+          "t": 55.956,
+          "origin": [
+            -226.94591592354777,
+            459.5658234370139
+          ],
+          "velocity": [
+            2.8175217158617567,
+            2.8392906474412625
+          ],
+          "straight_s": 3.3430859211383974,
+          "ground_speed": 12.86236758921156
+        },
+        "refused_s": 0.625,
+        "vetoes": {
+          "coverage": 38,
+          "moving_contact": 61,
+          "static_contact": 13
+        },
+        "avoids": 2,
+        "events": {
+          "echo_s": 0.105,
+          "avoid_s": 0.474,
+          "px4_course_s": 0.499,
+          "motion_veto_s": 0.625
+        },
+        "final_geometry": {
+          "velocity": [
+            2.8222614132799766,
+            2.84845609431216
+          ],
+          "bounds": [
+            -229.92986523603298,
+            456.6923962350463,
+            -199.95605960467378,
+            486.6662018664056
+          ],
+          "pose": [
+            -192.5597730208758,
+            444.3063349588234,
+            -8.63,
+            8.33
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1007,
+        "wind": "tail",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "80b1dca7c2bb81607c47ea9fb13eb09d702578eaadbd5461122672a38e750ea5",
+        "trace": "b4cbc320d68078901d84dec1cc6392cbca9a480097e89796adc0bc2ef27aff9a",
+        "fixture": {
+          "t": 58.426,
+          "origin": [
+            -194.90350259395296,
+            467.03979508796664
+          ],
+          "velocity": [
+            -2.8660508168986345,
+            -2.790296169755939
+          ],
+          "straight_s": 3.3931769032665553,
+          "ground_speed": 12.672489889520529
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 70,
+          "coverage": 32,
+          "static_contact": 10
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -2.6579643278557787,
+            -3.041090732305233
+          ],
+          "bounds": [
+            -224.47358287660498,
+            435.954724492939,
+            -190.46829311377448,
+            469.9600142557696
+          ],
+          "pose": [
+            -179.8561843314734,
+            432.0762783466979,
+            -9.24,
+            8.87
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1008,
+        "wind": "tail",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "e10593068f32bc6b02fd982e352f1b20c0781c738e9766f384e9fefb491d9838",
+        "trace": "225dd51572342590dbd9ef5a7e8c2438272a432a457ba62f1325e9e1d0d008e7",
+        "fixture": {
+          "t": 58.371,
+          "origin": [
+            -231.51755240910902,
+            409.16496808359386
+          ],
+          "velocity": [
+            2.1280317613734936,
+            3.3869574580418966
+          ],
+          "straight_s": 3.4348861013160743,
+          "ground_speed": 12.518610146497894
+        },
+        "refused_s": 0.62,
+        "vetoes": {
+          "moving_contact": 49,
+          "coverage": 29,
+          "static_contact": 11
+        },
+        "avoids": 1,
+        "events": {
+          "echo_s": 0.1,
+          "avoid_s": 0.569,
+          "px4_course_s": 0.584,
+          "motion_veto_s": 0.62
+        },
+        "final_geometry": {
+          "velocity": [
+            2.1279489812610834,
+            3.3868096610181184
+          ],
+          "bounds": [
+            -238.85976308453021,
+            408.18897877660606,
+            -202.65433246146839,
+            444.3944093996679
+          ],
+          "pose": [
+            -194.21426991720588,
+            402.05849470375745,
+            -10.63,
+            6.61
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1009,
+        "wind": "gust",
+        "side": -1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "d566989590d9294f60d265342781ffc141d8e885119972585daf287bb8ecf440",
+        "trace": "f7c0c03bab0576862d90c8fc06509f30f42c1bf44549b7785e9c622109b1a901",
+        "fixture": {
+          "t": 56.616,
+          "origin": [
+            -197.93977203652636,
+            479.14404540036395
+          ],
+          "velocity": [
+            -2.8799069531755896,
+            -2.7759927847620376
+          ],
+          "straight_s": 3.1916494584162467,
+          "ground_speed": 13.472657495832067
+        },
+        "refused_s": 0.61,
+        "vetoes": {
+          "moving_contact": 71,
+          "coverage": 31,
+          "static_contact": 10
+        },
+        "avoids": 0,
+        "events": {
+          "echo_s": 0.1,
+          "motion_veto_s": 0.61
+        },
+        "final_geometry": {
+          "velocity": [
+            -2.863423751070879,
+            -2.7682058869575092
+          ],
+          "bounds": [
+            -225.47291611135284,
+            452.0164207667747,
+            -194.79398962872284,
+            482.6953472494047
+          ],
+          "pose": [
+            -183.0185775091515,
+            444.7396268478857,
+            -9.05,
+            8.37
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      },
+      {
+        "aligned": true,
+        "id": 1010,
+        "wind": "gust",
+        "side": 1,
+        "error_m": 1.0,
+        "phase": "SURVEY CONFIRMED",
+        "mission": "FAIL",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "log": "ff27961b072a73bc9b61a690c9394abea357f28323e13b6d3b8afa9c805b53d9",
+        "trace": "82b9542d1a4419ab2002c2821d60cc499a59769de65fea24fa459d60976f7532",
+        "fixture": {
+          "t": 56.511,
+          "origin": [
+            -233.6581632568552,
+            435.0661898866391
+          ],
+          "velocity": [
+            2.4143361974655217,
+            3.189197504954456
+          ],
+          "straight_s": 3.2161231874540714,
+          "ground_speed": 13.370134629090314
+        },
+        "refused_s": 0.62,
+        "vetoes": {
+          "coverage": 39,
+          "moving_contact": 71,
+          "static_contact": 2
+        },
+        "avoids": 3,
+        "events": {
+          "echo_s": 0.105,
+          "avoid_s": 0.364,
+          "px4_course_s": 0.374,
+          "motion_veto_s": 0.62
+        },
+        "final_geometry": {
+          "velocity": [
+            2.425570075003247,
+            3.116061621766588
+          ],
+          "bounds": [
+            -238.73111120417335,
+            433.09557899590897,
+            -207.17061268107048,
+            464.65607751901183
+          ],
+          "pose": [
+            -198.38782000002618,
+            424.18318917696126,
+            -10.71,
+            7.19
+          ]
+        },
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "review": null
+      }
+    ]
+  },
+  "probe_sources": {
+    "app/local_guidance.py": "57b4a52b6b5c2525927dbbf28905ba47d9c45c2d91a8551145bceb2deea80f2e",
+    "app/flight_dynamics.py": "be5c3c49cdd43de1ccdd27695d3735db48e4785e741b6753c821575263dae595",
+    "app/avoidance_motion.py": "20522276f81a2a00a90a5d5bdc90b8e4efbcfb32357baacd9bb9cfa9ed1bb531",
+    "sitl/mission.py": "9ebc7194e1f00520c383ab61864fcfd4bb7826097ac17081cd2d107031855f71"
+  },
+  "binary": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+  "controller": {
+    "app/local_guidance.py": "2a4ad72102b67fe77baa3d25968ad9dd7f9611ab816c1a83ca73762c9deaa30a",
+    "app/flight_dynamics.py": "5b5c5ea295bf97ba377af11761d70b2d16f688af501d99a2d81f0cfc5a5d5fb4",
+    "app/avoidance_motion.py": "20522276f81a2a00a90a5d5bdc90b8e4efbcfb32357baacd9bb9cfa9ed1bb531",
+    "sitl/mission.py": "9ebc7194e1f00520c383ab61864fcfd4bb7826097ac17081cd2d107031855f71"
+  },
+  "baseline": "f533dea46379c12594949dc69945d70c1207993d8ff7d838c7939019df5bad74",
+  "fixture": {
+    "sitl/crossing59.py": "c2a451638a55b205770627c13a6134ee12bc892195daa7cac0cffca6a3d283ff",
+    "sitl/fresh58.py": "907ca319f0873acad0ef2f66c70c799f570105affd87c5136ba18b1bf5805166"
+  },
+  "summary": {
+    "additional_attempts": 65,
+    "probe": {
+      "attempts": 5,
+      "passed": 5,
+      "active": 5
+    },
+    "confirm": {
+      "attempts": 5,
+      "passed": 4,
+      "active": 5
+    },
+    "crossings": {
+      "crossing": {
+        "turns": {
+          "1001": {
+            "proved": true,
+            "station_m": 26.5,
+            "overlap_lower_bound_m": 2.4999,
+            "radius_m": 16.2802,
+            "along_m": 36.8878,
+            "across_m": -3.8987
+          },
+          "1002": {
+            "proved": true,
+            "station_m": 25.3,
+            "overlap_lower_bound_m": 2.9849,
+            "radius_m": 17.1739,
+            "along_m": 35.7115,
+            "across_m": 5.7317
+          },
+          "1003": {
+            "proved": true,
+            "station_m": 27.2,
+            "overlap_lower_bound_m": 2.4949,
+            "radius_m": 15.4827,
+            "along_m": 37.0731,
+            "across_m": -2.4789
+          },
+          "1004": {
+            "proved": true,
+            "station_m": 25.0,
+            "overlap_lower_bound_m": 3.4246,
+            "radius_m": 15.1113,
+            "along_m": 33.6407,
+            "across_m": 4.2593
+          },
+          "1005": {
+            "proved": true,
+            "station_m": 26.2,
+            "overlap_lower_bound_m": 2.3794,
+            "radius_m": 15.7901,
+            "along_m": 36.2915,
+            "across_m": -4.005
+          },
+          "1006": {
+            "proved": true,
+            "station_m": 25.0,
+            "overlap_lower_bound_m": 5.2154,
+            "radius_m": 16.4054,
+            "along_m": 33.2023,
+            "across_m": 3.9928
+          },
+          "1007": {
+            "proved": true,
+            "station_m": 24.3,
+            "overlap_lower_bound_m": 7.3954,
+            "radius_m": 17.7891,
+            "along_m": 31.8133,
+            "across_m": -4.2029
+          },
+          "1008": {
+            "proved": true,
+            "station_m": 24.9,
+            "overlap_lower_bound_m": 2.4232,
+            "radius_m": 18.9537,
+            "along_m": 36.8692,
+            "across_m": 7.8759
+          },
+          "1009": {
+            "proved": true,
+            "station_m": 25.1,
+            "overlap_lower_bound_m": 6.2097,
+            "radius_m": 16.3036,
+            "along_m": 32.5357,
+            "across_m": -3.1121
+          },
+          "1010": {
+            "proved": false,
+            "station_m": 24.6,
+            "overlap_lower_bound_m": -0.9394,
+            "radius_m": 12.8307,
+            "along_m": 34.5567,
+            "across_m": 6.2659
+          }
+        },
+        "attempts": 10,
+        "appeared": 10,
+        "refused_after_appearance": 10,
+        "motion_veto": 10,
+        "started_avoidance": 3,
+        "with_echo": 10,
+        "with_px4_course": 3,
+        "first_motion_veto_at_refusal": 10,
+        "mission_pass": 0,
+        "verified": 0,
+        "first_refusal_s": 0.605,
+        "last_refusal_s": 0.715
+      },
+      "crossing25": {
+        "turns": {},
+        "attempts": 10,
+        "appeared": 9,
+        "refused_after_appearance": 9,
+        "motion_veto": 9,
+        "started_avoidance": 9,
+        "with_echo": 9,
+        "with_px4_course": 9,
+        "first_motion_veto_at_refusal": 0,
+        "mission_pass": 0,
+        "verified": 0,
+        "first_refusal_s": 0.72,
+        "last_refusal_s": 1.75
+      },
+      "crossing50": {
+        "turns": {},
+        "attempts": 10,
+        "appeared": 10,
+        "refused_after_appearance": 10,
+        "motion_veto": 10,
+        "started_avoidance": 9,
+        "with_echo": 10,
+        "with_px4_course": 9,
+        "first_motion_veto_at_refusal": 1,
+        "mission_pass": 0,
+        "verified": 0,
+        "first_refusal_s": 0.405,
+        "last_refusal_s": 1.43
+      },
+      "aligned": {
+        "turns": {
+          "1001": {
+            "proved": true,
+            "station_m": 25.3,
+            "overlap_lower_bound_m": 4.8411,
+            "radius_m": 16.0858,
+            "along_m": 33.6228,
+            "across_m": -3.6567
+          },
+          "1002": {
+            "proved": true,
+            "station_m": 24.8,
+            "overlap_lower_bound_m": 2.8481,
+            "radius_m": 17.0227,
+            "along_m": 35.0982,
+            "across_m": 6.3103
+          },
+          "1003": {
+            "proved": true,
+            "station_m": 26.1,
+            "overlap_lower_bound_m": 3.5963,
+            "radius_m": 15.7154,
+            "along_m": 35.2103,
+            "across_m": -3.2717
+          },
+          "1004": {
+            "proved": true,
+            "station_m": 25.7,
+            "overlap_lower_bound_m": 2.7953,
+            "radius_m": 15.8121,
+            "along_m": 35.4093,
+            "across_m": 4.3671
+          },
+          "1005": {
+            "proved": true,
+            "station_m": 26.5,
+            "overlap_lower_bound_m": 2.8718,
+            "radius_m": 15.6031,
+            "along_m": 36.0766,
+            "across_m": -3.2319
+          },
+          "1006": {
+            "proved": true,
+            "station_m": 25.7,
+            "overlap_lower_bound_m": 2.3006,
+            "radius_m": 14.9548,
+            "along_m": 35.115,
+            "across_m": 4.15
+          },
+          "1007": {
+            "proved": true,
+            "station_m": 25.4,
+            "overlap_lower_bound_m": 4.899,
+            "radius_m": 16.9662,
+            "along_m": 34.3818,
+            "across_m": -4.06
+          },
+          "1008": {
+            "proved": true,
+            "station_m": 24.8,
+            "overlap_lower_bound_m": 3.5419,
+            "radius_m": 18.064,
+            "along_m": 35.3369,
+            "across_m": 6.5629
+          },
+          "1009": {
+            "proved": true,
+            "station_m": 26.8,
+            "overlap_lower_bound_m": 4.1301,
+            "radius_m": 15.3066,
+            "along_m": 35.2625,
+            "across_m": -1.8069
+          },
+          "1010": {
+            "proved": true,
+            "station_m": 24.2,
+            "overlap_lower_bound_m": 1.8471,
+            "radius_m": 15.7465,
+            "along_m": 34.1568,
+            "across_m": 6.8103
+          }
+        },
+        "attempts": 10,
+        "appeared": 10,
+        "refused_after_appearance": 10,
+        "motion_veto": 10,
+        "started_avoidance": 5,
+        "with_echo": 10,
+        "with_px4_course": 5,
+        "first_motion_veto_at_refusal": 10,
+        "mission_pass": 0,
+        "verified": 0,
+        "first_refusal_s": 0.605,
+        "last_refusal_s": 0.625
+      }
+    },
+    "wind": {
+      "all": {
+        "standard": {
+          "attempts": 45,
+          "passed": 45,
+          "landed": 45,
+          "air_audited": 45,
+          "air_outside_samples": 0,
+          "observation_attempts": 30,
+          "paired_flights": 30,
+          "before": {
+            "mean_flight_mae_m": 2.9068,
+            "clips": 96,
+            "qualified_s": 2143.995,
+            "active_s": 3596.685,
+            "qualified_pct": 59.61,
+            "follow_s": 3261.255,
+            "supported_s": 2290.155,
+            "shortfall_s": 675.03,
+            "mean_drop_m": 3.7922,
+            "min_mps": 9.40528,
+            "air_audited": 30,
+            "battery_pairs": 30,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 2.9094,
+            "clips": 98,
+            "qualified_s": 2164.93,
+            "active_s": 3597.01,
+            "qualified_pct": 60.19,
+            "follow_s": 3263.655,
+            "supported_s": 2312.06,
+            "shortfall_s": 654.88,
+            "mean_drop_m": 4.0664,
+            "min_mps": 9.40498,
+            "air_audited": 30,
+            "battery_pairs": 30,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            901,
+            902,
+            903,
+            904,
+            905,
+            906,
+            907,
+            908,
+            909,
+            910,
+            911,
+            912,
+            913,
+            914,
+            915
+          ],
+          "improved": 9,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 3.2689,
+            "median_flight_mae_m": 2.638,
+            "follow_s": 913.345,
+            "supported_s": 545.735,
+            "supported_percent": 59.75,
+            "speed_shortfall_s": 120.585,
+            "minimum_obstacle_m": 6.947,
+            "minimum_calibrated_mps": 9.42133,
+            "maximum_interval_ms": 130.0,
+            "interruptions": 35,
+            "clips": 33,
+            "qualified_s": 415.39,
+            "active_s": 1048.625,
+            "qualified_percent": 39.61,
+            "mean_drop_m": 2.4055,
+            "mean_stop_m": 1.9771
+          },
+          "after": {
+            "mean_flight_mae_m": 3.2068,
+            "median_flight_mae_m": 2.433,
+            "follow_s": 912.115,
+            "supported_s": 575.055,
+            "supported_percent": 63.05,
+            "speed_shortfall_s": 120.975,
+            "minimum_obstacle_m": 6.528,
+            "minimum_calibrated_mps": 9.38616,
+            "maximum_interval_ms": 120.0,
+            "interruptions": 35,
+            "clips": 37,
+            "qualified_s": 443.305,
+            "active_s": 1048.385,
+            "qualified_percent": 42.28,
+            "mean_drop_m": 1.8119,
+            "mean_stop_m": 1.9602
+          }
+        },
+        "additional": {
+          "attempts": 15,
+          "passed": 15,
+          "landed": 15,
+          "failed": []
+        }
+      },
+      "calm": {
+        "standard": {
+          "attempts": 9,
+          "passed": 9,
+          "landed": 9,
+          "air_audited": 9,
+          "air_outside_samples": 0,
+          "observation_attempts": 6,
+          "paired_flights": 6,
+          "before": {
+            "mean_flight_mae_m": 0.875,
+            "clips": 24,
+            "qualified_s": 638.265,
+            "active_s": 719.37,
+            "qualified_pct": 88.73,
+            "follow_s": 652.755,
+            "supported_s": 652.755,
+            "shortfall_s": 0.0,
+            "mean_drop_m": 1.7515,
+            "min_mps": 10.54042,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 0.9105,
+            "clips": 24,
+            "qualified_s": 636.66,
+            "active_s": 719.37,
+            "qualified_pct": 88.5,
+            "follow_s": 651.625,
+            "supported_s": 651.625,
+            "shortfall_s": 0.0,
+            "mean_drop_m": 1.7198,
+            "min_mps": 10.85253,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            901,
+            906,
+            911
+          ],
+          "improved": 3,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 2.1077,
+            "median_flight_mae_m": 1.947,
+            "follow_s": 182.755,
+            "supported_s": 135.88,
+            "supported_percent": 74.35,
+            "speed_shortfall_s": 3.02,
+            "minimum_obstacle_m": 8.918,
+            "minimum_calibrated_mps": 10.08639,
+            "maximum_interval_ms": 120.0,
+            "interruptions": 7,
+            "clips": 7,
+            "qualified_s": 93.6,
+            "active_s": 209.795,
+            "qualified_percent": 44.61,
+            "mean_drop_m": 1.1503,
+            "mean_stop_m": 1.631
+          },
+          "after": {
+            "mean_flight_mae_m": 1.9977,
+            "median_flight_mae_m": 1.883,
+            "follow_s": 182.295,
+            "supported_s": 148.675,
+            "supported_percent": 81.56,
+            "speed_shortfall_s": 2.145,
+            "minimum_obstacle_m": 8.502,
+            "minimum_calibrated_mps": 10.36145,
+            "maximum_interval_ms": 115.0,
+            "interruptions": 7,
+            "clips": 10,
+            "qualified_s": 98.995,
+            "active_s": 209.705,
+            "qualified_percent": 47.21,
+            "mean_drop_m": 1.4627,
+            "mean_stop_m": 2.7202
+          }
+        },
+        "additional": {
+          "attempts": 3,
+          "passed": 3,
+          "landed": 3,
+          "failed": []
+        }
+      },
+      "head": {
+        "standard": {
+          "attempts": 9,
+          "passed": 9,
+          "landed": 9,
+          "air_audited": 9,
+          "air_outside_samples": 0,
+          "observation_attempts": 6,
+          "paired_flights": 6,
+          "before": {
+            "mean_flight_mae_m": 2.8965,
+            "clips": 18,
+            "qualified_s": 438.21,
+            "active_s": 719.205,
+            "qualified_pct": 60.93,
+            "follow_s": 650.295,
+            "supported_s": 462.975,
+            "shortfall_s": 170.16,
+            "mean_drop_m": 4.586,
+            "min_mps": 9.40528,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 2.9777,
+            "clips": 19,
+            "qualified_s": 448.785,
+            "active_s": 719.45,
+            "qualified_pct": 62.38,
+            "follow_s": 652.895,
+            "supported_s": 474.415,
+            "shortfall_s": 161.255,
+            "mean_drop_m": 4.2572,
+            "min_mps": 9.40498,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            902,
+            907,
+            912
+          ],
+          "improved": 2,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 2.4403,
+            "median_flight_mae_m": 2.24,
+            "follow_s": 182.705,
+            "supported_s": 147.475,
+            "supported_percent": 80.72,
+            "speed_shortfall_s": 6.685,
+            "minimum_obstacle_m": 8.123,
+            "minimum_calibrated_mps": 9.58248,
+            "maximum_interval_ms": 130.0,
+            "interruptions": 7,
+            "clips": 9,
+            "qualified_s": 121.345,
+            "active_s": 209.76,
+            "qualified_percent": 57.85,
+            "mean_drop_m": 1.3057,
+            "mean_stop_m": 0.8575
+          },
+          "after": {
+            "mean_flight_mae_m": 2.3893,
+            "median_flight_mae_m": 2.226,
+            "follow_s": 183.08,
+            "supported_s": 151.88,
+            "supported_percent": 82.96,
+            "speed_shortfall_s": 5.345,
+            "minimum_obstacle_m": 7.007,
+            "minimum_calibrated_mps": 9.38616,
+            "maximum_interval_ms": 115.0,
+            "interruptions": 7,
+            "clips": 11,
+            "qualified_s": 138.205,
+            "active_s": 209.6,
+            "qualified_percent": 65.94,
+            "mean_drop_m": 0.894,
+            "mean_stop_m": 1.0814
+          }
+        },
+        "additional": {
+          "attempts": 3,
+          "passed": 3,
+          "landed": 3,
+          "failed": []
+        }
+      },
+      "cross": {
+        "standard": {
+          "attempts": 9,
+          "passed": 9,
+          "landed": 9,
+          "air_audited": 9,
+          "air_outside_samples": 0,
+          "observation_attempts": 6,
+          "paired_flights": 6,
+          "before": {
+            "mean_flight_mae_m": 4.424,
+            "clips": 15,
+            "qualified_s": 273.63,
+            "active_s": 719.325,
+            "qualified_pct": 38.04,
+            "follow_s": 652.11,
+            "supported_s": 303.42,
+            "shortfall_s": 286.8,
+            "mean_drop_m": 5.4455,
+            "min_mps": 9.8734,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 4.3467,
+            "clips": 16,
+            "qualified_s": 273.79,
+            "active_s": 719.415,
+            "qualified_pct": 38.06,
+            "follow_s": 652.68,
+            "supported_s": 308.36,
+            "shortfall_s": 272.895,
+            "mean_drop_m": 7.2002,
+            "min_mps": 9.79093,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            903,
+            908,
+            913
+          ],
+          "improved": 2,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 3.6133,
+            "median_flight_mae_m": 2.638,
+            "follow_s": 182.395,
+            "supported_s": 100.555,
+            "supported_percent": 55.13,
+            "speed_shortfall_s": 43.67,
+            "minimum_obstacle_m": 6.947,
+            "minimum_calibrated_mps": 9.64181,
+            "maximum_interval_ms": 115.0,
+            "interruptions": 7,
+            "clips": 6,
+            "qualified_s": 75.395,
+            "active_s": 209.69,
+            "qualified_percent": 35.96,
+            "mean_drop_m": 3.711,
+            "mean_stop_m": 2.5617
+          },
+          "after": {
+            "mean_flight_mae_m": 3.602,
+            "median_flight_mae_m": 2.629,
+            "follow_s": 182.555,
+            "supported_s": 105.385,
+            "supported_percent": 57.73,
+            "speed_shortfall_s": 43.465,
+            "minimum_obstacle_m": 6.911,
+            "minimum_calibrated_mps": 9.46944,
+            "maximum_interval_ms": 115.0,
+            "interruptions": 7,
+            "clips": 5,
+            "qualified_s": 74.46,
+            "active_s": 209.64,
+            "qualified_percent": 35.52,
+            "mean_drop_m": 1.4257,
+            "mean_stop_m": 2.0892
+          }
+        },
+        "additional": {
+          "attempts": 3,
+          "passed": 3,
+          "landed": 3,
+          "failed": []
+        }
+      },
+      "tail": {
+        "standard": {
+          "attempts": 9,
+          "passed": 9,
+          "landed": 9,
+          "air_audited": 9,
+          "air_outside_samples": 0,
+          "observation_attempts": 6,
+          "paired_flights": 6,
+          "before": {
+            "mean_flight_mae_m": 2.7975,
+            "clips": 18,
+            "qualified_s": 452.91,
+            "active_s": 719.325,
+            "qualified_pct": 62.96,
+            "follow_s": 652.59,
+            "supported_s": 472.545,
+            "shortfall_s": 118.935,
+            "mean_drop_m": 2.625,
+            "min_mps": 10.33539,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 2.9833,
+            "clips": 19,
+            "qualified_s": 462.0,
+            "active_s": 719.36,
+            "qualified_pct": 64.22,
+            "follow_s": 653.155,
+            "supported_s": 476.43,
+            "shortfall_s": 125.18,
+            "mean_drop_m": 3.5298,
+            "min_mps": 10.18762,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            904,
+            909,
+            914
+          ],
+          "improved": 1,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 5.166,
+            "median_flight_mae_m": 4.833,
+            "follow_s": 182.535,
+            "supported_s": 50.855,
+            "supported_percent": 27.86,
+            "speed_shortfall_s": 49.215,
+            "minimum_obstacle_m": 7.303,
+            "minimum_calibrated_mps": 10.69044,
+            "maximum_interval_ms": 115.0,
+            "interruptions": 7,
+            "clips": 3,
+            "qualified_s": 32.985,
+            "active_s": 209.7,
+            "qualified_percent": 15.73,
+            "mean_drop_m": 4.13,
+            "mean_stop_m": 3.1979
+          },
+          "after": {
+            "mean_flight_mae_m": 5.0437,
+            "median_flight_mae_m": 4.557,
+            "follow_s": 181.425,
+            "supported_s": 53.87,
+            "supported_percent": 29.69,
+            "speed_shortfall_s": 50.16,
+            "minimum_obstacle_m": 6.528,
+            "minimum_calibrated_mps": 10.22422,
+            "maximum_interval_ms": 120.0,
+            "interruptions": 7,
+            "clips": 4,
+            "qualified_s": 36.165,
+            "active_s": 209.68,
+            "qualified_percent": 17.25,
+            "mean_drop_m": 3.4763,
+            "mean_stop_m": 2.2924
+          }
+        },
+        "additional": {
+          "attempts": 3,
+          "passed": 3,
+          "landed": 3,
+          "failed": []
+        }
+      },
+      "gust": {
+        "standard": {
+          "attempts": 9,
+          "passed": 9,
+          "landed": 9,
+          "air_audited": 9,
+          "air_outside_samples": 0,
+          "observation_attempts": 6,
+          "paired_flights": 6,
+          "before": {
+            "mean_flight_mae_m": 3.541,
+            "clips": 21,
+            "qualified_s": 340.98,
+            "active_s": 719.46,
+            "qualified_pct": 47.39,
+            "follow_s": 653.505,
+            "supported_s": 398.46,
+            "shortfall_s": 99.135,
+            "mean_drop_m": 4.553,
+            "min_mps": 9.80069,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          },
+          "after": {
+            "mean_flight_mae_m": 3.3287,
+            "clips": 20,
+            "qualified_s": 343.695,
+            "active_s": 719.415,
+            "qualified_pct": 47.77,
+            "follow_s": 653.3,
+            "supported_s": 401.23,
+            "shortfall_s": 95.55,
+            "mean_drop_m": 3.6252,
+            "min_mps": 9.54171,
+            "air_audited": 6,
+            "battery_pairs": 6,
+            "mean_battery_drop_pp": 10.0
+          }
+        },
+        "fresh": {
+          "ids": [
+            905,
+            910,
+            915
+          ],
+          "improved": 1,
+          "unchanged": 0,
+          "before": {
+            "mean_flight_mae_m": 3.017,
+            "median_flight_mae_m": 2.688,
+            "follow_s": 182.955,
+            "supported_s": 110.97,
+            "supported_percent": 60.65,
+            "speed_shortfall_s": 17.995,
+            "minimum_obstacle_m": 8.581,
+            "minimum_calibrated_mps": 9.42133,
+            "maximum_interval_ms": 120.0,
+            "interruptions": 7,
+            "clips": 8,
+            "qualified_s": 92.065,
+            "active_s": 209.68,
+            "qualified_percent": 43.91,
+            "mean_drop_m": 1.7307,
+            "mean_stop_m": 1.6376
+          },
+          "after": {
+            "mean_flight_mae_m": 3.0013,
+            "median_flight_mae_m": 2.273,
+            "follow_s": 182.76,
+            "supported_s": 115.245,
+            "supported_percent": 63.06,
+            "speed_shortfall_s": 19.86,
+            "minimum_obstacle_m": 7.481,
+            "minimum_calibrated_mps": 9.60088,
+            "maximum_interval_ms": 120.0,
+            "interruptions": 7,
+            "clips": 7,
+            "qualified_s": 95.48,
+            "active_s": 209.76,
+            "qualified_percent": 45.52,
+            "mean_drop_m": 1.8007,
+            "mean_stop_m": 1.6176
+          }
+        },
+        "additional": {
+          "attempts": 3,
+          "passed": 3,
+          "landed": 3,
+          "failed": []
+        }
+      }
+    }
+  }
+}

@@ -2,11 +2,17 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 5.9
+
+**[Results](RESULTS59.md)** · [Flight dashboard](Flight_study59.html) · [Case table](records59/results59.csv) · [Reproduction](CAMPAIGN59.md) · [Moving obstacles](CROSSING59.md)
+
+The full campaign passed 881/900 checks. These include 706/725 flights and 175/175 withheld launches. In 85 additional PX4 attempts we checked wind response, tracking recovery, direct crossings and earlier warning. None of ten direct crossing trials at the original uncertainty produced a verified pass. Open the dashboard locally for matched wind comparisons and individual failures. Use `python3 sitl/campaign59.py --check-source` and `python3 sitl/brief59.py --check` to validate this checkout.
+
 ## Flight study in 5.8
 
 **[Results and reproduction](RESULTS58.md)** · [Flight dashboard](Flight_study58.html) · [Attempt records](qualification58.json) · [Telemetry](DEADLINE58.md) · [Combined sensor tests](SENSING58.md) · [Aircraft lift](LIFT59.md)
 
-The main set passed 79 of 80 flights. The full archive counts 118 flight attempts including comparisons and repeats, plus five ground checks. Download the HTML and open it locally to compare observation time and distance by wind. From the repository root, run `python3 sitl/qualification58.py --check-source` and `python3 sitl/brief58.py --check`. The [5.5 archive](RESULTS55.md) remains the most recent full 900-case PX4 campaign.
+The main set passed 79 of 80 flights. The full archive counts 118 flight attempts including comparisons and repeats, plus five ground checks. Download the HTML and open it locally to compare observation time and distance by wind. From the repository root, run `python3 sitl/qualification58.py` and `python3 sitl/brief58.py --check`. Use `--check-source` only in the [5.8 checkout](https://github.com/hyvvs/RaptorBench/commit/d9674f6a53d1fc362f1e940c831c0c6bd1a14353).
 
 ## Flight study in 5.7
 
@@ -18,7 +24,7 @@ The final 5.7 B test passed 63 of 65 flight scenarios and five separate ground c
 
 **[PX4 flight comparison](RESULTS56.md)** · [Per-attempt evidence](comparison56.json) · [Telemetry review](TELEMETRY56.md) · [Scanner tests](LIDAR56.md) · [Distance controller](../app/DISTANCE56.md)
 
-Run `python3 sitl/review56.py` to verify the historical comparison. Only use its `--check-source` option in the [5.6 checkout](https://github.com/hyvvs/RaptorBench/commit/7670b5e657a917be41271965f105b6be671d51a0). The 5.5 archive below remains the last complete 900-case campaign.
+Run `python3 sitl/review56.py` to verify the historical comparison. Only use its `--check-source` option in the [5.6 checkout](https://github.com/hyvvs/RaptorBench/commit/7670b5e657a917be41271965f105b6be671d51a0).
 
 ## Flight tests in 5.5
 

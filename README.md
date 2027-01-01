@@ -1,8 +1,16 @@
-# Raptor Bench 5.8 development · Fixed-wing bird study
+# Raptor Bench 5.9 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight study in 5.9
+
+**[Full PX4 results](sitl/RESULTS59.md)** · [Flight dashboard](sitl/Flight_study59.html) · [All 900 cases](sitl/records59/results59.csv) · [Moving obstacles](sitl/CROSSING59.md) · [Development plan](ROADMAP.md)
+
+**881/900 scheduled PX4 cases passed**, including 706/725 flight attempts and all 175 ground challenges. The [planner](app/INTEGRATED.md#flight-behaviour-in-59) now has a way to resume the survey course after a moving obstruction. It favours a consistent turn when close to the bird. [Speed control](app/WIND59.md) responds to persistent lag and acceleration. Across 15 extra wind trials, mean distance error fell from 3.27 to 3.21 m. Standard wind results were mixed. Camera and YOLO selection are unchanged.
+
+**Experimental.** In [short geometric tests](sitl/SENSING59.md), 42 of 72 late crossings finished with tracking, up from zero. In a separate PX4 test **0 of 10 direct crossings** verified safe passage at the original uncertainty setting. The main campaign checks a stationary post. None of these trials used a physical aircraft or real birds.
 
 ## Recovery and observation quality in 5.8
 

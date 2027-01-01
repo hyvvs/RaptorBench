@@ -1,0 +1,1535 @@
+{
+  "files": {
+    "cases-001-225.json": "f5d32c07dc5f1d703d258b9c79719743ae12966f2ab6ffa3cfb9b4d6ad1a8607",
+    "cases-226-450.json": "068fb7a49e966d43c4ed706fa5064ded11780016e12e6c0b913e0b9eebc88970",
+    "cases-451-675.json": "1dcf4498416f355c77c1bc2854bb3cae8effd6dc3fb854fd23df12ca8c7c52df",
+    "cases-676-900.json": "95dadcb55ff5efb35e9c1f19214c9c04ae5f78aae6cd3fd83c14be9e292816d2",
+    "results59.csv": "0763a98ed25310d13cafdb934b7a9c3f72cd74de769db9f33d6b0ed6ea87d2d4"
+  },
+  "modules": {
+    "flight": {
+      "app/avoidance_motion.py": "20522276f81a2a00a90a5d5bdc90b8e4efbcfb32357baacd9bb9cfa9ed1bb531",
+      "app/flight_dynamics.py": "5b5c5ea295bf97ba377af11761d70b2d16f688af501d99a2d81f0cfc5a5d5fb4",
+      "app/flight_health.py": "ec8b7ba52e525ed487c82709bd2beb5d734970992dd4b7ed162a832f769b9345",
+      "app/flight_input.py": "1723cd02a72552008f329f7a892194b16b38c2142144b4a352d224d73b56cd46",
+      "app/horizon_scan.py": "ea6b42d4e985549cf3ae790d6a307dae2c47632bca71bb321e526be3f7701fca",
+      "app/integrated_session.py": "c3a926cf7236b1abb969e0fe0327f8352e9f1dffbb1153432e2e3842cdcbe0a6",
+      "app/local_guidance.py": "2a4ad72102b67fe77baa3d25968ad9dd7f9611ab816c1a83ca73762c9deaa30a",
+      "app/observation_time.py": "3dd2a20bed0a2567f4e3f5267a63fcbff8c16bf4aeff67da3092ae21f655f0e1",
+      "app/route_recovery.py": "6512ee024db88814e5bc6e6348855ae6e2dbc9e3789d45d02133e8865f9a4bdf",
+      "app/survey_link.py": "e9e30c200c9eaa8fb0c3f33b0a47329c7aa86c5f19bdd0adcbb7fb1257885883",
+      "app/vertical_guidance.py": "7df7bdfe2a07763c61dd08d93a956db59d62276a32a787dc054802fec93e8c78",
+      "app/watchdog58.py": "70ff7ae4fca06b90fc53f16a4c1ff81d749348626cf9f100bf1f90c10ecaa3f5",
+      "sitl/camera_loop55.py": "27b3f37d5c36f1016e453602a67502d2f009b4a0186e9c5541388c503876aa22",
+      "sitl/campaign.py": "c951b840acc0bf311d37ffe2e9622157ffe506a92269db0663de6b69fec07e2f",
+      "sitl/flight55.py": "6fdde48b722874a55e644f3ba34d64a3c3538f6e8e506d84cfba5d3ab24d8430",
+      "sitl/landing_series.py": "f5218b00ad1d61d2af7376ef58ac9d799a4f6c58842a85189dbdabc89fe9b1b7",
+      "sitl/lateral_exercise.py": "de3db5658ed9c3ae62e8a7582da12b57b5b9b2d8cf7c56b99b3f8cef8882275e",
+      "sitl/long_survey.py": "524412a660ce13224b939dbadb8da9af1616fc69ee23f902c68de96b158fcd96",
+      "sitl/mission.py": "9ebc7194e1f00520c383ab61864fcfd4bb7826097ac17081cd2d107031855f71",
+      "sitl/performance57.py": "06fbbca04c183ea4af0ca6a9243d57fcd2fd25778a12d05339d87992c560f898",
+      "sitl/physics55.py": "f84a909e341c9a51b6c80b446119ca1af50759a14bb879206397a0091dc526e7",
+      "sitl/range_report.py": "9c530baa71aace85fcfa4b9d5fb952cf18b5f0161a474c7dac6ec53c0ef5b0f4",
+      "sitl/speed_audit.py": "55acd1f2a2989cf882f4af30af0f8231e6e7433dab52f5fdf5f45d085e46e47f",
+      "sitl/startup_health.py": "e9c9cb3b1661d621b2443eea9520ca84189aebebcf99b34a4611770dd2d4f3b9",
+      "sitl/sweep55.py": "ec6e54333775a935e8101365a7e993dfb3bde507c426be070483247c8918c2b0",
+      "sitl/ulog_timeline.py": "af48993ab3e9384a2177ed4617363fa23a33b29647325bb883aea86e59e692fa",
+      "sitl/validate.py": "bf02d1c7e5e29596cadbe7395802711709e945f263f389bc10f2584c49fd7550",
+      "sitl/vertical_report.py": "bc7ba522fe3fc2381d4a8cdb996d7cd04c25fb30ae29b0baf69c3f756195a513"
+    },
+    "ground": {
+      "app/flight_health.py": "ec8b7ba52e525ed487c82709bd2beb5d734970992dd4b7ed162a832f769b9345",
+      "app/flight_input.py": "1723cd02a72552008f329f7a892194b16b38c2142144b4a352d224d73b56cd46",
+      "app/integrated_session.py": "c3a926cf7236b1abb969e0fe0327f8352e9f1dffbb1153432e2e3842cdcbe0a6",
+      "app/survey_link.py": "e9e30c200c9eaa8fb0c3f33b0a47329c7aa86c5f19bdd0adcbb7fb1257885883",
+      "sitl/faults55.py": "80258c081d44e382acbc4fad60f2d4c37b81cf64cc8b846b4288ad5dcf9386f3",
+      "sitl/mission.py": "9ebc7194e1f00520c383ab61864fcfd4bb7826097ac17081cd2d107031855f71",
+      "sitl/sensor_dropout.py": "aeec1a932a7b79740af572a3e57f7153f7c63ff49dabfd2a40a31db09de3b734",
+      "sitl/startup_health.py": "e9c9cb3b1661d621b2443eea9520ca84189aebebcf99b34a4611770dd2d4f3b9",
+      "sitl/sweep55.py": "ec6e54333775a935e8101365a7e993dfb3bde507c426be070483247c8918c2b0",
+      "sitl/ulog_timeline.py": "af48993ab3e9384a2177ed4617363fa23a33b29647325bb883aea86e59e692fa"
+    }
+  },
+  "references": {
+    "qualification58.json": "f533dea46379c12594949dc69945d70c1207993d8ff7d838c7939019df5bad74",
+    "results55.csv": "889341800c729b5dd906e1efa8ae5f381ef489da8fefa08cc0ea99bb6cacc80d"
+  },
+  "summary": {
+    "attempts": 900,
+    "by_group": {
+      "airframe": {
+        "attempts": 100,
+        "failed_after_landing": 2,
+        "flight_attempts": 100,
+        "flight_passes": 97,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 99,
+        "logs": 100,
+        "passed": 97,
+        "vs55": {
+          "after": {
+            "follow_s": 2204.695,
+            "mean_flight_mae_m": 2.1673,
+            "median_flight_mae_m": 1.237,
+            "speed_shortfall_s": 295.095,
+            "supported_pct": 83.98,
+            "supported_s": 1851.515,
+            "time_pairs": 89
+          },
+          "attempts": 100,
+          "before": {
+            "follow_s": 2206.87,
+            "mean_flight_mae_m": 2.2589,
+            "median_flight_mae_m": 1.355,
+            "speed_shortfall_s": 305.445,
+            "supported_pct": 83.41,
+            "supported_s": 1840.72,
+            "time_pairs": 89
+          },
+          "distance_pairs": 89,
+          "gained": [
+            541,
+            549,
+            572,
+            577,
+            584,
+            601,
+            604,
+            612
+          ],
+          "improved": 51,
+          "lost": [
+            543,
+            559,
+            574
+          ],
+          "passed": 97,
+          "prior_passed": 92,
+          "unchanged": 0
+        }
+      },
+      "camera": {
+        "attempts": 100,
+        "failed_after_landing": 1,
+        "flight_attempts": 100,
+        "flight_passes": 99,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 100,
+        "logs": 100,
+        "passed": 99,
+        "vs55": {
+          "after": {
+            "follow_s": 2327.535,
+            "mean_flight_mae_m": 2.21,
+            "median_flight_mae_m": 2.1545,
+            "speed_shortfall_s": 3.57,
+            "supported_pct": 82.99,
+            "supported_s": 1931.545,
+            "time_pairs": 94
+          },
+          "attempts": 100,
+          "before": {
+            "follow_s": 2331.635,
+            "mean_flight_mae_m": 2.1231,
+            "median_flight_mae_m": 2.1405,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": 83.86,
+            "supported_s": 1955.395,
+            "time_pairs": 94
+          },
+          "distance_pairs": 94,
+          "gained": [
+            257,
+            278,
+            286,
+            303,
+            314
+          ],
+          "improved": 43,
+          "lost": [],
+          "passed": 99,
+          "prior_passed": 94,
+          "unchanged": 0
+        }
+      },
+      "extended": {
+        "attempts": 30,
+        "failed_after_landing": 1,
+        "flight_attempts": 30,
+        "flight_passes": 28,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 29,
+        "logs": 30,
+        "passed": 28,
+        "vs55": {
+          "after": {
+            "follow_s": 4035.715,
+            "mean_flight_mae_m": 2.7165,
+            "median_flight_mae_m": 2.6265,
+            "speed_shortfall_s": 620.84,
+            "supported_pct": 74.03,
+            "supported_s": 2987.525,
+            "time_pairs": 24
+          },
+          "attempts": 30,
+          "before": {
+            "follow_s": 4037.17,
+            "mean_flight_mae_m": 3.5279,
+            "median_flight_mae_m": 2.944,
+            "speed_shortfall_s": 716.655,
+            "supported_pct": 67.65,
+            "supported_s": 2731.18,
+            "time_pairs": 24
+          },
+          "distance_pairs": 24,
+          "gained": [
+            622,
+            631,
+            641,
+            643
+          ],
+          "improved": 19,
+          "lost": [
+            639,
+            647
+          ],
+          "passed": 28,
+          "prior_passed": 26,
+          "unchanged": 0
+        }
+      },
+      "link": {
+        "attempts": 50,
+        "failed_after_landing": 0,
+        "flight_attempts": 0,
+        "flight_passes": 0,
+        "ground_attempts": 50,
+        "ground_passes": 50,
+        "landed": 0,
+        "logs": 50,
+        "passed": 50,
+        "vs55": {
+          "after": null,
+          "attempts": 50,
+          "before": null,
+          "distance_pairs": 0,
+          "gained": [],
+          "improved": 0,
+          "lost": [],
+          "passed": 50,
+          "prior_passed": 50,
+          "unchanged": 0
+        }
+      },
+      "mixed": {
+        "attempts": 250,
+        "failed_after_landing": 3,
+        "flight_attempts": 250,
+        "flight_passes": 245,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 248,
+        "logs": 250,
+        "passed": 245,
+        "vs55": {
+          "after": {
+            "follow_s": 11557.495,
+            "mean_flight_mae_m": 4.9394,
+            "median_flight_mae_m": 3.551,
+            "speed_shortfall_s": 2952.72,
+            "supported_pct": 54.7,
+            "supported_s": 6321.415,
+            "time_pairs": 215
+          },
+          "attempts": 250,
+          "before": {
+            "follow_s": 11576.78,
+            "mean_flight_mae_m": 5.3524,
+            "median_flight_mae_m": 4.039,
+            "speed_shortfall_s": 3211.965,
+            "supported_pct": 50.8,
+            "supported_s": 5881.495,
+            "time_pairs": 215
+          },
+          "distance_pairs": 215,
+          "gained": [
+            662,
+            672,
+            674,
+            683,
+            685,
+            686,
+            692,
+            704,
+            705,
+            710,
+            711,
+            720,
+            725,
+            726,
+            759,
+            767,
+            769,
+            773,
+            774,
+            777,
+            807,
+            811,
+            813,
+            816,
+            828,
+            830,
+            841,
+            851,
+            857,
+            892
+          ],
+          "improved": 152,
+          "lost": [
+            790,
+            796,
+            827,
+            833
+          ],
+          "passed": 245,
+          "prior_passed": 219,
+          "unchanged": 0
+        }
+      },
+      "power": {
+        "attempts": 50,
+        "failed_after_landing": 0,
+        "flight_attempts": 0,
+        "flight_passes": 0,
+        "ground_attempts": 50,
+        "ground_passes": 50,
+        "landed": 0,
+        "logs": 50,
+        "passed": 50,
+        "vs55": {
+          "after": null,
+          "attempts": 50,
+          "before": null,
+          "distance_pairs": 0,
+          "gained": [],
+          "improved": 0,
+          "lost": [],
+          "passed": 50,
+          "prior_passed": 50,
+          "unchanged": 0
+        }
+      },
+      "regression": {
+        "attempts": 45,
+        "failed_after_landing": 0,
+        "flight_attempts": 45,
+        "flight_passes": 45,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 45,
+        "logs": 45,
+        "passed": 45,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 2.9094,
+            "median_flight_mae_m": 3.103,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 45,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 3.1659,
+            "median_flight_mae_m": 3.2555,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 30,
+          "gained": [],
+          "improved": 21,
+          "lost": [],
+          "passed": 45,
+          "prior_passed": 45,
+          "unchanged": 0
+        }
+      },
+      "sensor": {
+        "attempts": 75,
+        "failed_after_landing": 0,
+        "flight_attempts": 0,
+        "flight_passes": 0,
+        "ground_attempts": 75,
+        "ground_passes": 75,
+        "landed": 0,
+        "logs": 75,
+        "passed": 75,
+        "vs55": {
+          "after": null,
+          "attempts": 75,
+          "before": null,
+          "distance_pairs": 0,
+          "gained": [
+            381,
+            385,
+            388
+          ],
+          "improved": 0,
+          "lost": [],
+          "passed": 75,
+          "prior_passed": 72,
+          "unchanged": 0
+        }
+      },
+      "surface": {
+        "attempts": 100,
+        "failed_after_landing": 1,
+        "flight_attempts": 100,
+        "flight_passes": 99,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 100,
+        "logs": 100,
+        "passed": 99,
+        "vs55": {
+          "after": {
+            "follow_s": 2304.59,
+            "mean_flight_mae_m": 1.2608,
+            "median_flight_mae_m": 1.231,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": 99.97,
+            "supported_s": 2303.975,
+            "time_pairs": 93
+          },
+          "attempts": 100,
+          "before": {
+            "follow_s": 2307.375,
+            "mean_flight_mae_m": 1.3561,
+            "median_flight_mae_m": 1.312,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": 99.98,
+            "supported_s": 2306.855,
+            "time_pairs": 93
+          },
+          "distance_pairs": 93,
+          "gained": [
+            148,
+            156,
+            168,
+            188,
+            201,
+            221
+          ],
+          "improved": 49,
+          "lost": [
+            218
+          ],
+          "passed": 99,
+          "prior_passed": 94,
+          "unchanged": 0
+        }
+      },
+      "weather": {
+        "attempts": 100,
+        "failed_after_landing": 7,
+        "flight_attempts": 100,
+        "flight_passes": 93,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 100,
+        "logs": 100,
+        "passed": 93,
+        "vs55": {
+          "after": {
+            "follow_s": 2103.69,
+            "mean_flight_mae_m": 4.4715,
+            "median_flight_mae_m": 2.504,
+            "speed_shortfall_s": 508.065,
+            "supported_pct": 63.23,
+            "supported_s": 1330.26,
+            "time_pairs": 85
+          },
+          "attempts": 100,
+          "before": {
+            "follow_s": 2108.395,
+            "mean_flight_mae_m": 4.7509,
+            "median_flight_mae_m": 2.958,
+            "speed_shortfall_s": 548.245,
+            "supported_pct": 58.74,
+            "supported_s": 1238.38,
+            "time_pairs": 85
+          },
+          "distance_pairs": 85,
+          "gained": [
+            49,
+            62,
+            74,
+            78,
+            93,
+            108,
+            129,
+            135
+          ],
+          "improved": 57,
+          "lost": [
+            75,
+            79,
+            84,
+            96,
+            102,
+            104,
+            122
+          ],
+          "passed": 93,
+          "prior_passed": 92,
+          "unchanged": 0
+        }
+      }
+    },
+    "by_wind_kind": {
+      "calm": {
+        "attempts": 235,
+        "failed_after_landing": 2,
+        "flight_attempts": 235,
+        "flight_passes": 233,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 235,
+        "logs": 235,
+        "passed": 233,
+        "vs55": {
+          "after": {
+            "follow_s": 5745.07,
+            "mean_flight_mae_m": 1.6736,
+            "median_flight_mae_m": 1.579,
+            "speed_shortfall_s": 3.57,
+            "supported_pct": 93.1,
+            "supported_s": 5348.465,
+            "time_pairs": 209
+          },
+          "attempts": 235,
+          "before": {
+            "follow_s": 5755.425,
+            "mean_flight_mae_m": 1.6772,
+            "median_flight_mae_m": 1.583,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": 93.45,
+            "supported_s": 5378.665,
+            "time_pairs": 209
+          },
+          "distance_pairs": 215,
+          "gained": [
+            148,
+            156,
+            168,
+            188,
+            201,
+            221,
+            257,
+            278,
+            286,
+            303,
+            314,
+            541,
+            601,
+            631,
+            641
+          ],
+          "improved": 106,
+          "lost": [
+            218
+          ],
+          "passed": 233,
+          "prior_passed": 219,
+          "unchanged": 0
+        }
+      },
+      "cross": {
+        "attempts": 35,
+        "failed_after_landing": 0,
+        "flight_attempts": 35,
+        "flight_passes": 34,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 34,
+        "logs": 35,
+        "passed": 34,
+        "vs55": {
+          "after": {
+            "follow_s": 1308.755,
+            "mean_flight_mae_m": 2.1173,
+            "median_flight_mae_m": 1.216,
+            "speed_shortfall_s": 214.175,
+            "supported_pct": 70.3,
+            "supported_s": 920.075,
+            "time_pairs": 24
+          },
+          "attempts": 35,
+          "before": {
+            "follow_s": 1308.09,
+            "mean_flight_mae_m": 2.7154,
+            "median_flight_mae_m": 1.2515,
+            "speed_shortfall_s": 251.45,
+            "supported_pct": 60.92,
+            "supported_s": 796.84,
+            "time_pairs": 24
+          },
+          "distance_pairs": 30,
+          "gained": [
+            643
+          ],
+          "improved": 21,
+          "lost": [
+            543
+          ],
+          "passed": 34,
+          "prior_passed": 34,
+          "unchanged": 0
+        }
+      },
+      "field_combined": {
+        "attempts": 49,
+        "failed_after_landing": 2,
+        "flight_attempts": 49,
+        "flight_passes": 47,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 49,
+        "logs": 49,
+        "passed": 47,
+        "vs55": {
+          "after": {
+            "follow_s": 1855.705,
+            "mean_flight_mae_m": 3.9531,
+            "median_flight_mae_m": 2.388,
+            "speed_shortfall_s": 407.49,
+            "supported_pct": 59.63,
+            "supported_s": 1106.575,
+            "time_pairs": 41
+          },
+          "attempts": 49,
+          "before": {
+            "follow_s": 1857.585,
+            "mean_flight_mae_m": 4.1989,
+            "median_flight_mae_m": 3.214,
+            "speed_shortfall_s": 410.38,
+            "supported_pct": 58.14,
+            "supported_s": 1080.08,
+            "time_pairs": 41
+          },
+          "distance_pairs": 41,
+          "gained": [
+            62,
+            685,
+            692,
+            720,
+            769,
+            811
+          ],
+          "improved": 26,
+          "lost": [
+            104,
+            790
+          ],
+          "passed": 47,
+          "prior_passed": 43,
+          "unchanged": 0
+        }
+      },
+      "field_downdraft": {
+        "attempts": 50,
+        "failed_after_landing": 1,
+        "flight_attempts": 50,
+        "flight_passes": 49,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 50,
+        "logs": 50,
+        "passed": 49,
+        "vs55": {
+          "after": {
+            "follow_s": 2046.53,
+            "mean_flight_mae_m": 4.7511,
+            "median_flight_mae_m": 3.272,
+            "speed_shortfall_s": 548.03,
+            "supported_pct": 54.79,
+            "supported_s": 1121.275,
+            "time_pairs": 44
+          },
+          "attempts": 50,
+          "before": {
+            "follow_s": 2050.735,
+            "mean_flight_mae_m": 5.2075,
+            "median_flight_mae_m": 3.9895,
+            "speed_shortfall_s": 638.95,
+            "supported_pct": 50.3,
+            "supported_s": 1031.44,
+            "time_pairs": 44
+          },
+          "distance_pairs": 44,
+          "gained": [
+            93,
+            135,
+            674,
+            807,
+            828
+          ],
+          "improved": 29,
+          "lost": [
+            79
+          ],
+          "passed": 49,
+          "prior_passed": 45,
+          "unchanged": 0
+        }
+      },
+      "field_gust": {
+        "attempts": 50,
+        "failed_after_landing": 1,
+        "flight_attempts": 50,
+        "flight_passes": 49,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 50,
+        "logs": 50,
+        "passed": 49,
+        "vs55": {
+          "after": {
+            "follow_s": 1933.46,
+            "mean_flight_mae_m": 4.9755,
+            "median_flight_mae_m": 3.6375,
+            "speed_shortfall_s": 490.255,
+            "supported_pct": 51.24,
+            "supported_s": 990.645,
+            "time_pairs": 42
+          },
+          "attempts": 50,
+          "before": {
+            "follow_s": 1938.1,
+            "mean_flight_mae_m": 5.35,
+            "median_flight_mae_m": 4.144,
+            "speed_shortfall_s": 552.99,
+            "supported_pct": 45.95,
+            "supported_s": 890.49,
+            "time_pairs": 42
+          },
+          "distance_pairs": 42,
+          "gained": [
+            108,
+            129,
+            710,
+            759,
+            773,
+            857,
+            892
+          ],
+          "improved": 31,
+          "lost": [
+            122
+          ],
+          "passed": 49,
+          "prior_passed": 43,
+          "unchanged": 0
+        }
+      },
+      "field_shear": {
+        "attempts": 51,
+        "failed_after_landing": 1,
+        "flight_attempts": 51,
+        "flight_passes": 50,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 51,
+        "logs": 51,
+        "passed": 50,
+        "vs55": {
+          "after": {
+            "follow_s": 1717.855,
+            "mean_flight_mae_m": 8.7607,
+            "median_flight_mae_m": 4.224,
+            "speed_shortfall_s": 727.825,
+            "supported_pct": 41.43,
+            "supported_s": 711.74,
+            "time_pairs": 39
+          },
+          "attempts": 51,
+          "before": {
+            "follow_s": 1719.48,
+            "mean_flight_mae_m": 9.0796,
+            "median_flight_mae_m": 5.28,
+            "speed_shortfall_s": 767.775,
+            "supported_pct": 37.62,
+            "supported_s": 646.93,
+            "time_pairs": 39
+          },
+          "distance_pairs": 39,
+          "gained": [
+            74,
+            662,
+            683,
+            704,
+            711,
+            725,
+            767,
+            774,
+            816,
+            830,
+            851
+          ],
+          "improved": 27,
+          "lost": [
+            102
+          ],
+          "passed": 50,
+          "prior_passed": 40,
+          "unchanged": 0
+        }
+      },
+      "field_steady": {
+        "attempts": 50,
+        "failed_after_landing": 0,
+        "flight_attempts": 50,
+        "flight_passes": 49,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 49,
+        "logs": 50,
+        "passed": 49,
+        "vs55": {
+          "after": {
+            "follow_s": 2098.96,
+            "mean_flight_mae_m": 4.0652,
+            "median_flight_mae_m": 3.047,
+            "speed_shortfall_s": 486.225,
+            "supported_pct": 59.1,
+            "supported_s": 1240.55,
+            "time_pairs": 46
+          },
+          "attempts": 50,
+          "before": {
+            "follow_s": 2102.485,
+            "mean_flight_mae_m": 4.5943,
+            "median_flight_mae_m": 4.0955,
+            "speed_shortfall_s": 514.945,
+            "supported_pct": 53.0,
+            "supported_s": 1114.23,
+            "time_pairs": 46
+          },
+          "distance_pairs": 46,
+          "gained": [
+            78,
+            813,
+            841
+          ],
+          "improved": 38,
+          "lost": [
+            827
+          ],
+          "passed": 49,
+          "prior_passed": 47,
+          "unchanged": 0
+        }
+      },
+      "field_turbulence": {
+        "attempts": 50,
+        "failed_after_landing": 2,
+        "flight_attempts": 50,
+        "flight_passes": 47,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 49,
+        "logs": 50,
+        "passed": 47,
+        "vs55": {
+          "after": {
+            "follow_s": 2045.31,
+            "mean_flight_mae_m": 3.9174,
+            "median_flight_mae_m": 2.336,
+            "speed_shortfall_s": 448.745,
+            "supported_pct": 63.28,
+            "supported_s": 1294.175,
+            "time_pairs": 45
+          },
+          "attempts": 50,
+          "before": {
+            "follow_s": 2045.275,
+            "mean_flight_mae_m": 4.3194,
+            "median_flight_mae_m": 2.979,
+            "speed_shortfall_s": 496.615,
+            "supported_pct": 58.99,
+            "supported_s": 1206.535,
+            "time_pairs": 45
+          },
+          "distance_pairs": 45,
+          "gained": [
+            705,
+            726
+          ],
+          "improved": 32,
+          "lost": [
+            75,
+            96,
+            796
+          ],
+          "passed": 47,
+          "prior_passed": 48,
+          "unchanged": 0
+        }
+      },
+      "field_updraft": {
+        "attempts": 50,
+        "failed_after_landing": 3,
+        "flight_attempts": 50,
+        "flight_passes": 47,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 50,
+        "logs": 50,
+        "passed": 47,
+        "vs55": {
+          "after": {
+            "follow_s": 1963.365,
+            "mean_flight_mae_m": 3.6512,
+            "median_flight_mae_m": 3.356,
+            "speed_shortfall_s": 352.215,
+            "supported_pct": 60.44,
+            "supported_s": 1186.715,
+            "time_pairs": 43
+          },
+          "attempts": 50,
+          "before": {
+            "follow_s": 1971.515,
+            "mean_flight_mae_m": 3.9252,
+            "median_flight_mae_m": 3.689,
+            "speed_shortfall_s": 378.555,
+            "supported_pct": 58.34,
+            "supported_s": 1150.17,
+            "time_pairs": 43
+          },
+          "distance_pairs": 43,
+          "gained": [
+            49,
+            672,
+            686,
+            777
+          ],
+          "improved": 26,
+          "lost": [
+            84,
+            833
+          ],
+          "passed": 47,
+          "prior_passed": 45,
+          "unchanged": 0
+        }
+      },
+      "gust": {
+        "attempts": 35,
+        "failed_after_landing": 0,
+        "flight_attempts": 35,
+        "flight_passes": 35,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 35,
+        "logs": 35,
+        "passed": 35,
+        "vs55": {
+          "after": {
+            "follow_s": 1510.395,
+            "mean_flight_mae_m": 1.8516,
+            "median_flight_mae_m": 1.43,
+            "speed_shortfall_s": 89.03,
+            "supported_pct": 83.46,
+            "supported_s": 1260.545,
+            "time_pairs": 26
+          },
+          "attempts": 35,
+          "before": {
+            "follow_s": 1512.385,
+            "mean_flight_mae_m": 1.9862,
+            "median_flight_mae_m": 1.4365,
+            "speed_shortfall_s": 94.08,
+            "supported_pct": 82.03,
+            "supported_s": 1240.54,
+            "time_pairs": 26
+          },
+          "distance_pairs": 32,
+          "gained": [],
+          "improved": 21,
+          "lost": [],
+          "passed": 35,
+          "prior_passed": 35,
+          "unchanged": 0
+        }
+      },
+      "head": {
+        "attempts": 35,
+        "failed_after_landing": 0,
+        "flight_attempts": 35,
+        "flight_passes": 34,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 34,
+        "logs": 35,
+        "passed": 34,
+        "vs55": {
+          "after": {
+            "follow_s": 1096.975,
+            "mean_flight_mae_m": 2.1706,
+            "median_flight_mae_m": 2.228,
+            "speed_shortfall_s": 220.325,
+            "supported_pct": 75.23,
+            "supported_s": 825.285,
+            "time_pairs": 21
+          },
+          "attempts": 35,
+          "before": {
+            "follow_s": 1095.285,
+            "mean_flight_mae_m": 2.404,
+            "median_flight_mae_m": 2.052,
+            "speed_shortfall_s": 252.985,
+            "supported_pct": 68.93,
+            "supported_s": 755.03,
+            "time_pairs": 21
+          },
+          "distance_pairs": 27,
+          "gained": [
+            572,
+            577,
+            612,
+            622
+          ],
+          "improved": 18,
+          "lost": [
+            647
+          ],
+          "passed": 34,
+          "prior_passed": 31,
+          "unchanged": 0
+        }
+      },
+      "tail": {
+        "attempts": 35,
+        "failed_after_landing": 3,
+        "flight_attempts": 35,
+        "flight_passes": 32,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 35,
+        "logs": 35,
+        "passed": 32,
+        "vs55": {
+          "after": {
+            "follow_s": 1211.34,
+            "mean_flight_mae_m": 4.9681,
+            "median_flight_mae_m": 5.958,
+            "speed_shortfall_s": 392.405,
+            "supported_pct": 59.45,
+            "supported_s": 720.19,
+            "time_pairs": 20
+          },
+          "attempts": 35,
+          "before": {
+            "follow_s": 1211.865,
+            "mean_flight_mae_m": 5.2254,
+            "median_flight_mae_m": 6.065,
+            "speed_shortfall_s": 423.585,
+            "supported_pct": 54.72,
+            "supported_s": 663.075,
+            "time_pairs": 20
+          },
+          "distance_pairs": 26,
+          "gained": [
+            549,
+            584,
+            604
+          ],
+          "improved": 17,
+          "lost": [
+            559,
+            574,
+            639
+          ],
+          "passed": 32,
+          "prior_passed": 32,
+          "unchanged": 0
+        }
+      }
+    },
+    "complete": true,
+    "failed": [
+      75,
+      79,
+      84,
+      96,
+      102,
+      104,
+      122,
+      218,
+      339,
+      543,
+      559,
+      574,
+      639,
+      647,
+      790,
+      796,
+      812,
+      827,
+      833
+    ],
+    "failed_after_landing": 15,
+    "flight_attempts": 725,
+    "flight_passes": 706,
+    "ground_attempts": 175,
+    "ground_passes": 175,
+    "landed": 721,
+    "logs": 900,
+    "longest_recovery_s": 0.97,
+    "mean_recovery_s": 0.8727,
+    "missing_logs": [],
+    "passed": 881,
+    "passed_flight_metrics": {
+      "contact_m": {
+        "max": 6.408,
+        "mean": 2.1117,
+        "min": 0.04,
+        "n": 706,
+        "p95": 4.307
+      },
+      "down_10cm_mps": {
+        "max": 1.229,
+        "mean": 0.7709,
+        "min": 0.509,
+        "n": 706,
+        "p95": 0.943
+      },
+      "max_air_mps": {
+        "max": 14.67486,
+        "mean": 13.4665,
+        "min": 12.56779,
+        "n": 706,
+        "p95": 14.32826
+      },
+      "max_command_gap_ms": {
+        "max": 145.0,
+        "mean": 115.2691,
+        "min": 110.0,
+        "n": 706,
+        "p95": 120.0
+      },
+      "max_drop_m": {
+        "max": 19.705,
+        "mean": 2.9236,
+        "min": 0.0,
+        "n": 661,
+        "p95": 10.763
+      },
+      "min_air_mps": {
+        "max": 12.23433,
+        "mean": 10.8608,
+        "min": 9.19516,
+        "n": 706,
+        "p95": 12.03225
+      },
+      "min_post_m": {
+        "max": 11.549,
+        "mean": 8.5468,
+        "min": 5.559,
+        "n": 691,
+        "p95": 10.27
+      },
+      "min_separation_m": {
+        "max": 58.068,
+        "mean": 53.781,
+        "min": 37.899,
+        "n": 691,
+        "p95": 57.671
+      },
+      "range_mae_m": {
+        "max": 26.56,
+        "mean": 3.4592,
+        "min": 0.494,
+        "n": 691,
+        "p95": 10.257
+      },
+      "slide_m": {
+        "max": 10.65,
+        "mean": 5.6761,
+        "min": 1.72,
+        "n": 706,
+        "p95": 8.67
+      },
+      "stop_m": {
+        "max": 9.655,
+        "mean": 4.4261,
+        "min": 0.163,
+        "n": 706,
+        "p95": 7.852
+      }
+    },
+    "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+    "reasons": {
+      "ValueError: Bird separation unresolved after visual loss. Pilot take over.": 2,
+      "ValueError: Contact or stop outside 10 m": 2,
+      "ValueError: Invalid vehicle_local_position clock": 3,
+      "ValueError: Missing flown leftward diversion before pass": 4,
+      "ValueError: Missing lateral post observation": 1,
+      "ValueError: Missing or interrupted PX4 vehicle_air_data across arming": 1,
+      "ValueError: PX4 pose did not catch up with the scan and camera in time. 4 reads, elapsed 55.00 ms, sweep minus pose 166.00 ms, frame minus pose 215.00 ms.": 1,
+      "ValueError: PX4 pose did not catch up with the scan and camera in time. 6 reads, elapsed 55.00 ms, sweep minus pose 191.00 ms, frame minus pose 130.00 ms.": 1,
+      "ValueError: Unverified replay inputs ['Energy: Conflicting actuator_servos timestamp in timestamp_sample']": 1,
+      "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in current.alt']": 3
+    },
+    "recoveries": 1052,
+    "regression_by_wind": {
+      "calm": {
+        "attempts": 9,
+        "failed_after_landing": 0,
+        "flight_attempts": 9,
+        "flight_passes": 9,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 9,
+        "logs": 9,
+        "passed": 9,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 0.9105,
+            "median_flight_mae_m": 0.908,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 9,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 0.9445,
+            "median_flight_mae_m": 0.9695,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 6,
+          "gained": [],
+          "improved": 4,
+          "lost": [],
+          "passed": 9,
+          "prior_passed": 9,
+          "unchanged": 0
+        }
+      },
+      "cross": {
+        "attempts": 9,
+        "failed_after_landing": 0,
+        "flight_attempts": 9,
+        "flight_passes": 9,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 9,
+        "logs": 9,
+        "passed": 9,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 4.3467,
+            "median_flight_mae_m": 4.5185,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 9,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 5.0352,
+            "median_flight_mae_m": 4.998,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 6,
+          "gained": [],
+          "improved": 6,
+          "lost": [],
+          "passed": 9,
+          "prior_passed": 9,
+          "unchanged": 0
+        }
+      },
+      "gust": {
+        "attempts": 9,
+        "failed_after_landing": 0,
+        "flight_attempts": 9,
+        "flight_passes": 9,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 9,
+        "logs": 9,
+        "passed": 9,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 3.3287,
+            "median_flight_mae_m": 3.3545,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 9,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 3.3842,
+            "median_flight_mae_m": 3.3385,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 6,
+          "gained": [],
+          "improved": 3,
+          "lost": [],
+          "passed": 9,
+          "prior_passed": 9,
+          "unchanged": 0
+        }
+      },
+      "head": {
+        "attempts": 9,
+        "failed_after_landing": 0,
+        "flight_attempts": 9,
+        "flight_passes": 9,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 9,
+        "logs": 9,
+        "passed": 9,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 2.9777,
+            "median_flight_mae_m": 3.074,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 9,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 3.4463,
+            "median_flight_mae_m": 3.469,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 6,
+          "gained": [],
+          "improved": 5,
+          "lost": [],
+          "passed": 9,
+          "prior_passed": 9,
+          "unchanged": 0
+        }
+      },
+      "tail": {
+        "attempts": 9,
+        "failed_after_landing": 0,
+        "flight_attempts": 9,
+        "flight_passes": 9,
+        "ground_attempts": 0,
+        "ground_passes": 0,
+        "landed": 9,
+        "logs": 9,
+        "passed": 9,
+        "vs55": {
+          "after": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 2.9833,
+            "median_flight_mae_m": 2.8695,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "attempts": 9,
+          "before": {
+            "follow_s": 0.0,
+            "mean_flight_mae_m": 3.0195,
+            "median_flight_mae_m": 3.1375,
+            "speed_shortfall_s": 0.0,
+            "supported_pct": null,
+            "supported_s": 0.0,
+            "time_pairs": 0
+          },
+          "distance_pairs": 6,
+          "gained": [],
+          "improved": 3,
+          "lost": [],
+          "passed": 9,
+          "prior_passed": 9,
+          "unchanged": 0
+        }
+      }
+    },
+    "regression_stops_beyond_10m": [],
+    "tracking_passes": 691,
+    "vs55": {
+      "after": {
+        "follow_s": 24533.72,
+        "mean_flight_mae_m": 3.353,
+        "median_flight_mae_m": 2.191,
+        "speed_shortfall_s": 4380.29,
+        "supported_pct": 68.18,
+        "supported_s": 16726.235,
+        "time_pairs": 600
+      },
+      "attempts": 900,
+      "before": {
+        "follow_s": 24568.225,
+        "mean_flight_mae_m": 3.5888,
+        "median_flight_mae_m": 2.251,
+        "speed_shortfall_s": 4782.31,
+        "supported_pct": 64.94,
+        "supported_s": 15954.025,
+        "time_pairs": 600
+      },
+      "distance_pairs": 630,
+      "gained": [
+        49,
+        62,
+        74,
+        78,
+        93,
+        108,
+        129,
+        135,
+        148,
+        156,
+        168,
+        188,
+        201,
+        221,
+        257,
+        278,
+        286,
+        303,
+        314,
+        381,
+        385,
+        388,
+        541,
+        549,
+        572,
+        577,
+        584,
+        601,
+        604,
+        612,
+        622,
+        631,
+        641,
+        643,
+        662,
+        672,
+        674,
+        683,
+        685,
+        686,
+        692,
+        704,
+        705,
+        710,
+        711,
+        720,
+        725,
+        726,
+        759,
+        767,
+        769,
+        773,
+        774,
+        777,
+        807,
+        811,
+        813,
+        816,
+        828,
+        830,
+        841,
+        851,
+        857,
+        892
+      ],
+      "improved": 392,
+      "lost": [
+        75,
+        79,
+        84,
+        96,
+        102,
+        104,
+        122,
+        218,
+        543,
+        559,
+        574,
+        639,
+        647,
+        790,
+        796,
+        827,
+        833
+      ],
+      "passed": 881,
+      "prior_passed": 834,
+      "unchanged": 0
+    },
+    "vs58_focused": {
+      "after": {
+        "follow_s": 2601.745,
+        "mean_flight_mae_m": 8.1838,
+        "median_flight_mae_m": 4.1915,
+        "speed_shortfall_s": 901.075,
+        "supported_pct": 49.7,
+        "supported_s": 1293.02,
+        "time_pairs": 48
+      },
+      "attempts": 50,
+      "before": {
+        "follow_s": 2604.065,
+        "mean_flight_mae_m": 8.3152,
+        "median_flight_mae_m": 4.051,
+        "speed_shortfall_s": 900.75,
+        "supported_pct": 47.87,
+        "supported_s": 1246.465,
+        "time_pairs": 48
+      },
+      "distance_pairs": 48,
+      "gained": [
+        695
+      ],
+      "improved": 29,
+      "lost": [
+        812
+      ],
+      "passed": 49,
+      "prior_passed": 49,
+      "unchanged": 0
+    }
+  }
+}

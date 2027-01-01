@@ -1,0 +1,797 @@
+{
+  "attempts": [
+    {
+      "activated": 58.866,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1001,
+      "mission": "FAIL",
+      "observations": 30,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "e532457d3e5ef0731d66a3308c66685d21dc9ec72d1e5e340855846e4699a43b",
+      "ulog_sha256": "451a93cb826d8c911f318e1d931f824f30674199dc68fe7ad8a7201382962fc9",
+      "wind": "calm",
+      "fixture": {
+        "t": 58.351,
+        "origin": [
+          -221.19260587459394,
+          502.4640145806411
+        ],
+        "velocity": [
+          -2.7093191908094902,
+          -2.942718050087607
+        ],
+        "straight_s": 6.390591536810479,
+        "ground_speed": 12.682152814092724
+      },
+      "vetoes": {
+        "moving_contact": 66,
+        "coverage": 23
+      },
+      "refusal_s": 3.595
+    },
+    {
+      "activated": 58.876,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1001,
+      "mission": "FAIL",
+      "observations": 29,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 33,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "fbf5a70ee3114e3fcf8ab4aaa3d7d20b35be87ec725f3d86f806d5dc6de8f13d",
+      "ulog_sha256": "50428da7140401ed3c98437ec89947f0dd004f07572bcde5bc4e32e9895f5966",
+      "wind": "calm",
+      "fixture": {
+        "t": 58.366,
+        "origin": [
+          -239.8925658979319,
+          481.04419145127326
+        ],
+        "velocity": [
+          -2.3723610534205593,
+          -3.2205439031650065
+        ],
+        "straight_s": 6.427806629606319,
+        "ground_speed": 12.544464914853881
+      },
+      "vetoes": {
+        "coverage": 69,
+        "moving_contact": 43
+      },
+      "refusal_s": 3.82
+    },
+    {
+      "activated": 59.166000000000004,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1002,
+      "mission": "FAIL",
+      "observations": 30,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": 1,
+      "trace": "053a9994776a068429e91225e7108b51bfcbaf56fba06c7f26e0e0d9c77e08a5",
+      "ulog_sha256": "8d5a4780d6855e4f10c7e6145ac39e4c30c4d3bdebb23d57346627b4e47f256d",
+      "wind": "calm",
+      "fixture": {
+        "t": 58.651,
+        "origin": [
+          -253.83693527074507,
+          476.3224890066204
+        ],
+        "velocity": [
+          2.8549394310431366,
+          2.8016639422091814
+        ],
+        "straight_s": 6.368891205676588,
+        "ground_speed": 12.763843465038264
+      },
+      "vetoes": {
+        "coverage": 54,
+        "moving_contact": 33,
+        "static_contact": 25
+      },
+      "refusal_s": 4.235
+    },
+    {
+      "activated": 58.191,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1002,
+      "mission": "FAIL",
+      "observations": 29,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 57,
+      "problem": "ValueError: Missing midpoint bracket",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": 1,
+      "trace": "fbe4353ceaba22f3d5ced49b837b7081060b7d2e25111e2e6ed41b6fec7b6aad",
+      "ulog_sha256": "b1fd1553a7da20b504f2268684b2d5af2001752e3a578fc29f32c3e98721aac8",
+      "wind": "calm",
+      "fixture": {
+        "t": 57.686,
+        "origin": [
+          -264.85678188102963,
+          449.3864467125845
+        ],
+        "velocity": [
+          2.4968451917993324,
+          3.12502225403093
+        ],
+        "straight_s": 6.41055728231802,
+        "ground_speed": 12.607910215416352
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 58.896,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1003,
+      "mission": "FAIL",
+      "observations": 32,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "3be45c0316eeb9199be18e0daf5466b115901232bbc32760a4ff1e1028680554",
+      "ulog_sha256": "28e577c42444006187f05a0262cc80e5f2f260897067b65d82ed877de82fdfd4",
+      "wind": "head",
+      "fixture": {
+        "t": 58.381,
+        "origin": [
+          -219.57544722155814,
+          514.0342254455192
+        ],
+        "velocity": [
+          -2.7858065906399725,
+          -2.8704148897932673
+        ],
+        "straight_s": 6.368663762584893,
+        "ground_speed": 12.76470524532392
+      },
+      "vetoes": {
+        "moving_contact": 77,
+        "coverage": 29,
+        "static_contact": 6
+      },
+      "refusal_s": 3.77
+    },
+    {
+      "activated": 58.826,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1003,
+      "mission": "FAIL",
+      "observations": 31,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 34,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "d783205b39e05746ae3bed02cb5acea840c0fccef7621181ac7e83a18bbb4619",
+      "ulog_sha256": "8587e6525780dbbceab2528530f4b2cc1748761345858de96c14d7aefee3db38",
+      "wind": "head",
+      "fixture": {
+        "t": 58.316,
+        "origin": [
+          -219.8032459244546,
+          512.8035923707215
+        ],
+        "velocity": [
+          -2.823753335695752,
+          -2.833093203399266
+        ],
+        "straight_s": 6.34678592709254,
+        "ground_speed": 12.848147726423447
+      },
+      "vetoes": {
+        "moving_contact": 53,
+        "coverage": 45,
+        "static_contact": 14
+      },
+      "refusal_s": 3.885
+    },
+    {
+      "activated": 59.091,
+      "alert": false,
+      "id": 1004,
+      "mission": "PASS",
+      "observations": 50,
+      "phase": "LANDED AND DISARMED",
+      "preferences": 0,
+      "problem": null,
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "review": {
+        "closest_s": 5.8992,
+        "first_match_s": 4.574,
+        "fixture": {
+          "ground_speed": 13.117446397832165,
+          "origin": [
+            -245.80749441896444,
+            494.47491876085036
+          ],
+          "straight_s": 6.278077050660282,
+          "t": 58.576,
+          "velocity": [
+            3.064620870617287,
+            2.5706222825177836
+          ]
+        },
+        "follow_after_s": 0.8698,
+        "matched_requests": 1,
+        "minimum_m": 15.4588,
+        "motion_veto_scans": 0,
+        "observed": 1
+      },
+      "side": 1,
+      "trace": "d4772939e503e63a4f9ad75108758253bd91853049883b707a01d3c46eba9033",
+      "ulog_sha256": "ea6498bcac9ba0326a583aca8175dbde9432e60ab024d17d62128bec0d1bfa4a",
+      "wind": "head",
+      "fixture": {
+        "t": 58.576,
+        "origin": [
+          -245.80749441896444,
+          494.47491876085036
+        ],
+        "velocity": [
+          3.064620870617287,
+          2.5706222825177836
+        ],
+        "straight_s": 6.278077050660282,
+        "ground_speed": 13.117446397832165
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 58.866,
+      "alert": true,
+      "id": 1004,
+      "mission": "PASS",
+      "observations": 52,
+      "phase": "LANDED AND DISARMED",
+      "preferences": 59,
+      "problem": null,
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "review": {
+        "closest_s": 5.5982,
+        "first_match_s": null,
+        "fixture": {
+          "ground_speed": 12.687040632078073,
+          "origin": [
+            -256.96700929223664,
+            474.58940138134324
+          ],
+          "straight_s": 6.389285275186891,
+          "t": 58.346000000000004,
+          "velocity": [
+            2.7839431609209533,
+            2.872222219251402
+          ]
+        },
+        "follow_after_s": 0.0058,
+        "matched_requests": 0,
+        "minimum_m": 21.8416,
+        "motion_veto_scans": 0,
+        "observed": 2
+      },
+      "side": 1,
+      "trace": "f769c129065f4620f45412767de7607bd117d6d844c92556b9628349be0b28b2",
+      "ulog_sha256": "267f7de2f4b5e338a470e2b569e540a29f8dc1a8e4c406cad9ddfd52466aa303",
+      "wind": "head",
+      "fixture": {
+        "t": 58.346000000000004,
+        "origin": [
+          -256.96700929223664,
+          474.58940138134324
+        ],
+        "velocity": [
+          2.7839431609209533,
+          2.872222219251402
+        ],
+        "straight_s": 6.389285275186891,
+        "ground_speed": 12.687040632078073
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 56.281,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1005,
+      "mission": "FAIL",
+      "observations": 31,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "5820226c8153a109b3e707d7080f838100a74cd9608a0f1a5548873de2fe4e8d",
+      "ulog_sha256": "52ae625ade230215059287a6562543669da92d389e668e32461720570e67f691",
+      "wind": "cross",
+      "fixture": {
+        "t": 55.771,
+        "origin": [
+          -253.75316124352366,
+          477.821561028719
+        ],
+        "velocity": [
+          -2.2363715877090344,
+          -3.3164200761797002
+        ],
+        "straight_s": 6.279808263011203,
+        "ground_speed": 13.110522491495143
+      },
+      "vetoes": {
+        "moving_contact": 75,
+        "coverage": 29,
+        "static_contact": 8
+      },
+      "refusal_s": 3.705
+    },
+    {
+      "activated": 56.381,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1005,
+      "mission": "FAIL",
+      "observations": 31,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 32,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "46a953aefd5e312406e3e25ab56f5ec053b64daa6a24455a15c51f64911a7c85",
+      "ulog_sha256": "ab67343c400077a447572d87795cc138941ba52fa83660a4d82f59d2d78063f4",
+      "wind": "cross",
+      "fixture": {
+        "t": 55.856,
+        "origin": [
+          -246.66311121611662,
+          491.47051551054574
+        ],
+        "velocity": [
+          -2.437067136163362,
+          -3.1718612475694004
+        ],
+        "straight_s": 6.291265290672882,
+        "ground_speed": 13.064884232169835
+      },
+      "vetoes": {
+        "moving_contact": 63,
+        "coverage": 26
+      },
+      "refusal_s": 3.695
+    },
+    {
+      "activated": 56.036,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1006,
+      "mission": "FAIL",
+      "observations": 31,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": 1,
+      "trace": "261d7eb6b9b28b7114bdd3a8b07ea39153bc4a0f0f3b4478860377661fb09bf9",
+      "ulog_sha256": "9ace2ebac9edc0c029ffd1511b62c231d74904f67d6fe5269ad23b27d5ffea5c",
+      "wind": "cross",
+      "fixture": {
+        "t": 55.516,
+        "origin": [
+          -274.47442058254103,
+          454.6620181196553
+        ],
+        "velocity": [
+          2.438389204408199,
+          3.170845011637363
+        ],
+        "straight_s": 6.364914499022868,
+        "ground_speed": 12.77892796755659
+      },
+      "vetoes": {
+        "coverage": 78,
+        "static_contact": 34
+      },
+      "refusal_s": 4.555
+    },
+    {
+      "activated": 56.701,
+      "alert": true,
+      "id": 1006,
+      "mission": "PASS",
+      "observations": 57,
+      "phase": "LANDED AND DISARMED",
+      "preferences": 58,
+      "problem": null,
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "review": {
+        "closest_s": 5.675,
+        "first_match_s": null,
+        "fixture": {
+          "ground_speed": 13.345328770772191,
+          "origin": [
+            -252.6047000762738,
+            498.76841209074735
+          ],
+          "straight_s": 6.222101211487195,
+          "t": 56.191,
+          "velocity": [
+            3.0662414319547917,
+            2.5686890588321174
+          ]
+        },
+        "follow_after_s": 0.069,
+        "matched_requests": 0,
+        "minimum_m": 27.1676,
+        "motion_veto_scans": 0,
+        "observed": 3
+      },
+      "side": 1,
+      "trace": "73eabdf9f96f5663d5e3a5ea16010ede8c986a4702eed598fab8d5a5b85080d6",
+      "ulog_sha256": "a565293e8eaf0d77f2d73e13eb7ea2979fe143dca868449c3fe62f6f850cdf0b",
+      "wind": "cross",
+      "fixture": {
+        "t": 56.191,
+        "origin": [
+          -252.6047000762738,
+          498.76841209074735
+        ],
+        "velocity": [
+          3.0662414319547917,
+          2.5686890588321174
+        ],
+        "straight_s": 6.222101211487195,
+        "ground_speed": 13.345328770772191
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 59.201,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1007,
+      "mission": "FAIL",
+      "observations": 30,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "c04608fb3e34839e7e13bcdd6ba7b214c339e545359ede83ef395f12f230e141",
+      "ulog_sha256": "123cdfdbc005b8c745572c503f132391246e0a6e6984b100e44f5135e482e2ad",
+      "wind": "tail",
+      "fixture": {
+        "t": 58.691,
+        "origin": [
+          -227.82912950173892,
+          484.23814558172893
+        ],
+        "velocity": [
+          -2.544163090984702,
+          -3.0866218048978995
+        ],
+        "straight_s": 6.41019366933735,
+        "ground_speed": 12.609254537838469
+      },
+      "vetoes": {
+        "moving_contact": 65,
+        "coverage": 24
+      },
+      "refusal_s": 3.58
+    },
+    {
+      "activated": 59.221000000000004,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1007,
+      "mission": "FAIL",
+      "observations": 29,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 34,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "2a44a1e8cb864d4e53d1d207d5d1b34f04025496aa4a5ba5404847a2fb2c7d97",
+      "ulog_sha256": "5c0c2d8ff1a379bd46cb46aa574ae6eb3220b1675a50ef17cc8f09ca8a4f8aab",
+      "wind": "tail",
+      "fixture": {
+        "t": 58.716,
+        "origin": [
+          -236.06375656398782,
+          474.2526292637139
+        ],
+        "velocity": [
+          -2.4010256820511557,
+          -3.1992304815581485
+        ],
+        "straight_s": 6.44606489746995,
+        "ground_speed": 12.47800064112837
+      },
+      "vetoes": {
+        "coverage": 69,
+        "moving_contact": 43
+      },
+      "refusal_s": 3.9
+    },
+    {
+      "activated": 59.256,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1008,
+      "mission": "FAIL",
+      "observations": 29,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Missing midpoint bracket",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": 1,
+      "trace": "9839304cb50c277dc4d20b18ffb614bf3546ac0cdb7c9a5511e25cf2573aad20",
+      "ulog_sha256": "31c17030a833aaa88158bb9ade4617bab6bd37e5e493df90d46520ce84ca16b9",
+      "wind": "tail",
+      "fixture": {
+        "t": 58.746,
+        "origin": [
+          -265.4857803454977,
+          440.266918038466
+        ],
+        "velocity": [
+          2.420983445737635,
+          3.1841543862483066
+        ],
+        "straight_s": 6.447095634659547,
+        "ground_speed": 12.474269517691205
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 58.941,
+      "alert": true,
+      "id": 1008,
+      "mission": "PASS",
+      "observations": 54,
+      "phase": "LANDED AND DISARMED",
+      "preferences": 57,
+      "problem": null,
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "review": {
+        "closest_s": 5.6202,
+        "first_match_s": null,
+        "fixture": {
+          "ground_speed": 12.568122373688125,
+          "origin": [
+            -261.2359762000629,
+            449.8730134556698
+          ],
+          "straight_s": 6.421354337703001,
+          "t": 58.431,
+          "velocity": [
+            2.6225078830393236,
+            3.0203397827722305
+          ]
+        },
+        "follow_after_s": 0.1088,
+        "matched_requests": 0,
+        "minimum_m": 23.6117,
+        "motion_veto_scans": 0,
+        "observed": 0
+      },
+      "side": 1,
+      "trace": "c87cbb9199f301b4cd9070e48f7679596e7029037f8bf492eac0d476d11e932b",
+      "ulog_sha256": "ea493bb3cf6ea42bc81c95a13cfd204d771a4a9876a2638a43941ceb690f0aad",
+      "wind": "tail",
+      "fixture": {
+        "t": 58.431,
+        "origin": [
+          -261.2359762000629,
+          449.8730134556698
+        ],
+        "velocity": [
+          2.6225078830393236,
+          3.0203397827722305
+        ],
+        "straight_s": 6.421354337703001,
+        "ground_speed": 12.568122373688125
+      },
+      "vetoes": null,
+      "refusal_s": null
+    },
+    {
+      "activated": 56.681,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1009,
+      "mission": "FAIL",
+      "observations": 33,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "f5f14b503ad14387e5577f837d0a493dc9c9b529f456f639aa133f1bc1b7f7ea",
+      "ulog_sha256": "04182a778f96136eb35e143dbc61d009b785d98f15c99233d4aa05603c50e570",
+      "wind": "gust",
+      "fixture": {
+        "t": 56.161,
+        "origin": [
+          -228.73952037941504,
+          505.115755818425
+        ],
+        "velocity": [
+          -2.655956362666191,
+          -2.9909690402297673
+        ],
+        "straight_s": 6.244492147575176,
+        "ground_speed": 13.253229795034871
+      },
+      "vetoes": {
+        "moving_contact": 85,
+        "coverage": 21,
+        "static_contact": 6
+      },
+      "refusal_s": 3.92
+    },
+    {
+      "activated": 57.061,
+      "alert": true,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1009,
+      "mission": "FAIL",
+      "observations": 32,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 33,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": -1,
+      "trace": "ac0dde974c4814fdc4945a38ccf89daf7df69c743a035c29526bdb8c941bfee3",
+      "ulog_sha256": "21963635b6dde86544df67bceb7f286a779b7273ca0ef44de1e438d39ca07d2c",
+      "wind": "gust",
+      "fixture": {
+        "t": 56.551,
+        "origin": [
+          -237.54034195195226,
+          494.54078651649417
+        ],
+        "velocity": [
+          -2.5631580657556916,
+          -3.0708664461274675
+        ],
+        "straight_s": 6.307797023634295,
+        "ground_speed": 12.99958845502426
+      },
+      "vetoes": {
+        "moving_contact": 72,
+        "coverage": 34,
+        "static_contact": 6
+      },
+      "refusal_s": 3.785
+    },
+    {
+      "activated": 57.366,
+      "alert": false,
+      "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+      "id": 1010,
+      "mission": "FAIL",
+      "observations": 32,
+      "phase": "SURVEY CONFIRMED",
+      "preferences": 0,
+      "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "side": 1,
+      "trace": "98d97360c21f1f556c82803fb687482dca686d7925070f965728f2cf398942e1",
+      "ulog_sha256": "b8e623d602c8ec0b24bb3a0ac8f7e7c0599ee7583dd814c5c6d2a9ce2baa34e8",
+      "wind": "gust",
+      "fixture": {
+        "t": 56.851,
+        "origin": [
+          -257.9645434498029,
+          481.24673641042
+        ],
+        "velocity": [
+          2.7961580536151143,
+          2.8603321728784117
+        ],
+        "straight_s": 6.28510372419262,
+        "ground_speed": 13.089388832180058
+      },
+      "vetoes": {
+        "static_contact": 112
+      },
+      "refusal_s": 5.835
+    },
+    {
+      "activated": 57.366,
+      "alert": true,
+      "id": 1010,
+      "mission": "PASS",
+      "observations": 55,
+      "phase": "LANDED AND DISARMED",
+      "preferences": 60,
+      "problem": null,
+      "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+      "review": {
+        "closest_s": 5.8041,
+        "first_match_s": null,
+        "fixture": {
+          "ground_speed": 13.044052284470498,
+          "origin": [
+            -270.4961529564338,
+            462.87813770016976
+          ],
+          "straight_s": 6.296521591775075,
+          "t": 56.841,
+          "velocity": [
+            2.5237556000287324,
+            3.10333009383849
+          ]
+        },
+        "follow_after_s": 0.0049,
+        "matched_requests": 0,
+        "minimum_m": 24.838,
+        "motion_veto_scans": 0,
+        "observed": 2
+      },
+      "side": 1,
+      "trace": "b54a4dcc71258e08dc29e7dc1f59a85c10b739034f640935c45d023dbcb6a36c",
+      "ulog_sha256": "4babd1f18876069fede00f8be23341aedb23052f526e852227fc47d4caf80a24",
+      "wind": "gust",
+      "fixture": {
+        "t": 56.841,
+        "origin": [
+          -270.4961529564338,
+          462.87813770016976
+        ],
+        "velocity": [
+          2.5237556000287324,
+          3.10333009383849
+        ],
+        "straight_s": 6.296521591775075,
+        "ground_speed": 13.044052284470498
+      },
+      "vetoes": null,
+      "refusal_s": null
+    }
+  ],
+  "modules": {
+    "early59.py": "c2f37161f744b1a7977a9a2361643825b6e621929767400c6b49352b2da3ffb9",
+    "crossing59.py": "c2a451638a55b205770627c13a6134ee12bc892195daa7cac0cffca6a3d283ff"
+  },
+  "summary": {
+    "standard": {
+      "attempts": 10,
+      "passed": 1,
+      "appeared": 10,
+      "changed": 0,
+      "refused": 8,
+      "projected": 6,
+      "observed_clearance": 1
+    },
+    "advance": {
+      "attempts": 10,
+      "passed": 4,
+      "appeared": 10,
+      "changed": 10,
+      "refused": 5,
+      "projected": 5,
+      "observed_clearance": 4
+    }
+  }
+}
