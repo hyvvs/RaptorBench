@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="874" viewBox="0 0 1160 874" role="img" aria-labelledby="title description">
+<title id="title">Observation time within 5 metres of the 55 metre goal</title>
+<desc id="description">617 of 680 eligible flights passed. 0 passes had missing timings and 0 had invalid timings. Only complete passes count. Regression and ground tests are excluded. Support requires both uncertainty ranges within 50 to 60 metres. Shortfall requires at least two seconds beyond 60 metres with airspeed at least two metres per second below the request. Passed surveys. 617 measured out of 617 passed. 25,400.2 FOLLOW seconds, 16,433.1 supported seconds, 5,016.8 shortfall seconds. 64.7% supported. Weather. 92 measured out of 92 passed. 2,280.7 FOLLOW seconds, 1,282.6 supported seconds, 639.5 shortfall seconds. 56.2% supported. Landing surfaces. 94 measured out of 94 passed. 2,332.1 FOLLOW seconds, 2,331.6 supported seconds, 0.0 shortfall seconds. &gt;99.9% supported. Stereo camera. 94 measured out of 94 passed. 2,331.6 FOLLOW seconds, 1,955.4 supported seconds, 0.0 shortfall seconds. 83.9% supported. Aircraft settings. 92 measured out of 92 passed. 2,280.9 FOLLOW seconds, 1,866.8 supported seconds, 347.1 shortfall seconds. 81.8% supported. Longer survey. 26 measured out of 26 passed. 4,382.4 FOLLOW seconds, 2,953.1 supported seconds, 792.8 shortfall seconds. 67.4% supported. Combined. 219 measured out of 219 passed. 11,792.4 FOLLOW seconds, 6,043.6 supported seconds, 3,237.3 shortfall seconds. 51.3% supported.</desc>
+<defs><pattern id="lag" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#a3401f"/><path d="M-1 1L1 -1M0 6L6 0M5 7L7 5" stroke="white" stroke-width="1"/></pattern></defs>
+<rect width="1160" height="874" fill="#f3f6f1"/>
+<g font-family="DejaVu Sans, sans-serif">
+<rect x="0.000" y="0" width="1160.000" height="206" rx="0" fill="#103438"/>
+<text x="44" y="38" text-anchor="start" font-size="16" fill="#a1e2d0" font-weight="700">RAPTOR BENCH   /   5.5      •      PX4 SIH AIRPLANE   /   10041</text>
+<text x="44" y="89" text-anchor="start" font-size="39" fill="white" font-weight="700">Time within 5 m of the 55 m goal</text>
+<text x="44" y="146" text-anchor="start" font-size="30" fill="white" font-weight="700">25,400.2</text>
+<text x="44" y="175" text-anchor="start" font-size="16" fill="#d7eae6" font-weight="400">recorded FOLLOW seconds</text>
+<text x="348" y="146" text-anchor="start" font-size="30" fill="white" font-weight="700">16,433.1</text>
+<text x="348" y="175" text-anchor="start" font-size="16" fill="#d7eae6" font-weight="400">supported ±5 m (s)</text>
+<text x="608" y="146" text-anchor="start" font-size="30" fill="white" font-weight="700">64.7%</text>
+<text x="608" y="175" text-anchor="start" font-size="16" fill="#d7eae6" font-weight="400">share supported</text>
+<text x="845" y="146" text-anchor="start" font-size="30" fill="white" font-weight="700">5,016.8</text>
+<text x="845" y="175" text-anchor="start" font-size="16" fill="#d7eae6" font-weight="400">sustained speed shortfall (s)</text>
+<text x="44" y="245" text-anchor="start" font-size="22" fill="#103438" font-weight="700">Passed surveys only</text>
+<text x="1116" y="245" text-anchor="end" font-size="19" fill="#006758" font-weight="700">617 measured / 617 passed</text>
+<text x="44" y="273" text-anchor="start" font-size="16" fill="#436061" font-weight="400">The bars split recorded FOLLOW time. The percentage uses the summed seconds for each group.</text>
+<rect x="44.000" y="294" width="22.000" height="14" rx="0" fill="#006758"/>
+<text x="76" y="307" text-anchor="start" font-size="16" fill="#103438" font-weight="400">Supported ±5 m</text>
+<rect x="320.000" y="294" width="22.000" height="14" rx="0" fill="#cad8d4"/>
+<text x="352" y="307" text-anchor="start" font-size="16" fill="#103438" font-weight="400">Other FOLLOW time</text>
+<rect x="640.000" y="294" width="22.000" height="14" rx="0" fill="url(#lag)"/>
+<text x="672" y="307" text-anchor="start" font-size="16" fill="#103438" font-weight="400">Sustained speed shortfall</text>
+<text x="44" y="351" text-anchor="start" font-size="15" fill="#436061" font-weight="700">Test group</text>
+<text x="380" y="351" text-anchor="end" font-size="15" fill="#436061" font-weight="700">Measured / passed</text>
+<text x="505" y="351" text-anchor="end" font-size="15" fill="#436061" font-weight="700">FOLLOW (s)</text>
+<text x="650" y="351" text-anchor="end" font-size="15" fill="#436061" font-weight="700">Supported (s)</text>
+<text x="778" y="351" text-anchor="end" font-size="15" fill="#436061" font-weight="700">Shortfall (s)</text>
+<text x="1116" y="351" text-anchor="end" font-size="15" fill="#436061" font-weight="700">Share supported</text>
+<rect x="30.000" y="365" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="396" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Weather</text>
+<text x="380" y="396" text-anchor="end" font-size="17" fill="#103438" font-weight="400">92 / 92</text>
+<text x="505" y="396" text-anchor="end" font-size="17" fill="#103438" font-weight="700">2,280.7</text>
+<text x="650" y="396" text-anchor="end" font-size="17" fill="#006758" font-weight="700">1,282.6</text>
+<text x="778" y="396" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">639.5</text>
+<rect x="803.000" y="381" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="381" width="123.722" height="17" rx="0" fill="#006758"/>
+<rect x="961.313" y="381" width="61.687" height="17" rx="0" fill="url(#lag)"/>
+<text x="1116" y="396" text-anchor="end" font-size="17" fill="#103438" font-weight="700">56.2%</text>
+<rect x="30.000" y="420" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="451" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Landing surfaces</text>
+<text x="380" y="451" text-anchor="end" font-size="17" fill="#103438" font-weight="400">94 / 94</text>
+<text x="505" y="451" text-anchor="end" font-size="17" fill="#103438" font-weight="700">2,332.1</text>
+<text x="650" y="451" text-anchor="end" font-size="17" fill="#006758" font-weight="700">2,331.6</text>
+<text x="778" y="451" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">0.0</text>
+<rect x="803.000" y="436" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="436" width="219.951" height="17" rx="0" fill="#006758"/>
+<text x="1116" y="451" text-anchor="end" font-size="17" fill="#103438" font-weight="700">&gt;99.9%</text>
+<rect x="30.000" y="475" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="506" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Stereo camera</text>
+<text x="380" y="506" text-anchor="end" font-size="17" fill="#103438" font-weight="400">94 / 94</text>
+<text x="505" y="506" text-anchor="end" font-size="17" fill="#103438" font-weight="700">2,331.6</text>
+<text x="650" y="506" text-anchor="end" font-size="17" fill="#006758" font-weight="700">1,955.4</text>
+<text x="778" y="506" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">0.0</text>
+<rect x="803.000" y="491" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="491" width="184.500" height="17" rx="0" fill="#006758"/>
+<text x="1116" y="506" text-anchor="end" font-size="17" fill="#103438" font-weight="700">83.9%</text>
+<rect x="30.000" y="530" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="561" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Aircraft settings</text>
+<text x="380" y="561" text-anchor="end" font-size="17" fill="#103438" font-weight="400">92 / 92</text>
+<text x="505" y="561" text-anchor="end" font-size="17" fill="#103438" font-weight="700">2,280.9</text>
+<text x="650" y="561" text-anchor="end" font-size="17" fill="#006758" font-weight="700">1,866.8</text>
+<text x="778" y="561" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">347.1</text>
+<rect x="803.000" y="546" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="546" width="180.054" height="17" rx="0" fill="#006758"/>
+<rect x="989.521" y="546" width="33.479" height="17" rx="0" fill="url(#lag)"/>
+<text x="1116" y="561" text-anchor="end" font-size="17" fill="#103438" font-weight="700">81.8%</text>
+<rect x="30.000" y="585" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="616" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Longer survey</text>
+<text x="380" y="616" text-anchor="end" font-size="17" fill="#103438" font-weight="400">26 / 26</text>
+<text x="505" y="616" text-anchor="end" font-size="17" fill="#103438" font-weight="700">4,382.4</text>
+<text x="650" y="616" text-anchor="end" font-size="17" fill="#006758" font-weight="700">2,953.1</text>
+<text x="778" y="616" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">792.8</text>
+<rect x="803.000" y="601" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="601" width="148.247" height="17" rx="0" fill="#006758"/>
+<rect x="983.198" y="601" width="39.802" height="17" rx="0" fill="url(#lag)"/>
+<text x="1116" y="616" text-anchor="end" font-size="17" fill="#103438" font-weight="700">67.4%</text>
+<rect x="30.000" y="640" width="1100.000" height="49" rx="7" fill="white"/>
+<text x="44" y="671" text-anchor="start" font-size="17" fill="#103438" font-weight="700">Combined</text>
+<text x="380" y="671" text-anchor="end" font-size="17" fill="#103438" font-weight="400">219 / 219</text>
+<text x="505" y="671" text-anchor="end" font-size="17" fill="#103438" font-weight="700">11,792.4</text>
+<text x="650" y="671" text-anchor="end" font-size="17" fill="#006758" font-weight="700">6,043.6</text>
+<text x="778" y="671" text-anchor="end" font-size="17" fill="#a3401f" font-weight="700">3,237.3</text>
+<rect x="803.000" y="656" width="220.000" height="17" rx="0" fill="#cad8d4"/>
+<rect x="803.000" y="656" width="112.750" height="17" rx="0" fill="#006758"/>
+<rect x="962.604" y="656" width="60.396" height="17" rx="0" fill="url(#lag)"/>
+<text x="1116" y="671" text-anchor="end" font-size="17" fill="#103438" font-weight="700">51.3%</text>
+<text x="44" y="726" text-anchor="start" font-size="19" fill="#103438" font-weight="700">Reading the results</text>
+<text x="44" y="754" text-anchor="start" font-size="16" fill="#436061" font-weight="400">Flight checks passed in 617 of 680 eligible attempts. Of the passes, 0 had missing timings and 0 had invalid timings.</text>
+<text x="44" y="778" text-anchor="start" font-size="16" fill="#436061" font-weight="400">Only complete timings count. Original regression flights and ground tests are excluded. A dash means unavailable.</text>
+<text x="44" y="802" text-anchor="start" font-size="16" fill="#436061" font-weight="400">FOLLOW counts valid tracking intervals under 250 ms. For support, both readings must fit within 50–60 m,</text>
+<text x="44" y="826" text-anchor="start" font-size="16" fill="#436061" font-weight="400">including uncertainty. Shortfall counts periods of at least 2 s beyond 60 m with airspeed at least 2 m/s below</text>
+<text x="44" y="850" text-anchor="start" font-size="16" fill="#436061" font-weight="400">the request. These are simulated observations. A passing flight can spend little time in the observation band.</text>
+</g></svg>

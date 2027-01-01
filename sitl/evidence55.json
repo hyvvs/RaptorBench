@@ -1,0 +1,996 @@
+{
+  "attempts": 900,
+  "available_measurements": {
+    "below_plane_m": {
+      "max": 0.5058,
+      "mean": 0.0283,
+      "min": 0.0018,
+      "n": 709,
+      "p95": 0.1921
+    },
+    "contact_m": {
+      "max": 7.158,
+      "mean": 2.0988,
+      "min": 0.073,
+      "n": 709,
+      "p95": 4.28
+    },
+    "down_10cm_mps": {
+      "max": 1.138,
+      "mean": 0.7723,
+      "min": 0.562,
+      "n": 709,
+      "p95": 0.938
+    },
+    "max_air_mps": {
+      "max": 14.61641,
+      "mean": 13.4811,
+      "min": 12.46244,
+      "n": 705,
+      "p95": 14.38628
+    },
+    "max_command_gap_ms": {
+      "max": 120.0,
+      "mean": 114.9291,
+      "min": 110.0,
+      "n": 705,
+      "p95": 120.0
+    },
+    "max_speed_gap_ms": {
+      "max": 290.0,
+      "mean": 110.2908,
+      "min": 100.0,
+      "n": 705,
+      "p95": 125.0
+    },
+    "measurement_mae_m": {
+      "max": 0.668,
+      "mean": 0.3698,
+      "min": 0.211,
+      "n": 660,
+      "p95": 0.523
+    },
+    "min_air_mps": {
+      "max": 12.24065,
+      "mean": 10.8913,
+      "min": 9.31167,
+      "n": 705,
+      "p95": 12.03161
+    },
+    "min_post_m": {
+      "max": 11.673,
+      "mean": 8.5366,
+      "min": 5.707,
+      "n": 690,
+      "p95": 10.375
+    },
+    "min_separation_m": {
+      "max": 58.093,
+      "mean": 53.4928,
+      "min": 29.703,
+      "n": 690,
+      "p95": 57.721
+    },
+    "model_bounce_m": {
+      "max": 0.0078,
+      "mean": 0.0011,
+      "min": 0.0,
+      "n": 654,
+      "p95": 0.0033
+    },
+    "model_compression_n": {
+      "max": 285.4183,
+      "mean": 61.5898,
+      "min": 21.4071,
+      "n": 654,
+      "p95": 126.217
+    },
+    "model_observation_left_s": {
+      "max": 739.196,
+      "mean": 521.7882,
+      "min": 281.3052,
+      "n": 623,
+      "p95": 670.9742
+    },
+    "model_peak_c": {
+      "max": 40.7056,
+      "mean": 17.9637,
+      "min": -3.4538,
+      "n": 623,
+      "p95": 38.572
+    },
+    "model_prop_clearance_m": {
+      "max": 0.1047,
+      "mean": 0.0696,
+      "min": 0.0388,
+      "n": 654,
+      "p95": 0.0878
+    },
+    "model_tail_clearance_m": {
+      "max": 0.2487,
+      "mean": 0.2068,
+      "min": 0.1698,
+      "n": 654,
+      "p95": 0.2291
+    },
+    "model_wh": {
+      "max": 14.9669,
+      "mean": 8.9895,
+      "min": 7.2346,
+      "n": 623,
+      "p95": 10.5742
+    },
+    "model_wing_clearance_m": {
+      "max": 0.0904,
+      "mean": 0.083,
+      "min": 0.0635,
+      "n": 654,
+      "p95": 0.0886
+    },
+    "range_mae_m": {
+      "max": 24.231,
+      "mean": 3.6677,
+      "min": 0.452,
+      "n": 690,
+      "p95": 11.117
+    },
+    "shortfall_s": {
+      "max": 64.735,
+      "mean": 8.3621,
+      "min": 0.0,
+      "n": 664,
+      "p95": 46.67
+    },
+    "slide_m": {
+      "max": 10.56,
+      "mean": 5.7263,
+      "min": 1.71,
+      "n": 709,
+      "p95": 8.6
+    },
+    "stop_m": {
+      "max": 9.918,
+      "mean": 4.5096,
+      "min": 0.118,
+      "n": 709,
+      "p95": 8.079
+    },
+    "supported_s": {
+      "max": 172.835,
+      "mean": 26.7576,
+      "min": 0.0,
+      "n": 664,
+      "p95": 54.03
+    },
+    "survey_s": {
+      "max": 179.965,
+      "mean": 50.06,
+      "min": 29.92,
+      "n": 705,
+      "p95": 119.955
+    },
+    "to_disarm_s": {
+      "max": 361.33,
+      "mean": 234.412,
+      "min": 194.89,
+      "n": 705,
+      "p95": 265.165
+    }
+  },
+  "failures": {
+    "Bird separation unresolved after visual loss. Pilot take over.": [
+      221
+    ],
+    "Insufficient coverage or nearby Livox contact for automatic Return.": [
+      108,
+      828,
+      892
+    ],
+    "Livox and aircraft timing disagree.": [
+      257
+    ],
+    "Missing flown leftward diversion before pass": [
+      622
+    ],
+    "Missing lateral post observation": [
+      813
+    ],
+    "Missing single arm and disarm cycle or incomplete PX4 log": [
+      381,
+      388
+    ],
+    "No completed search, acquisition and follow after diversion": [
+      643,
+      774
+    ],
+    "PX4 telemetry did not settle in time. No transmission.": [
+      685
+    ],
+    "Response leaves the screened altitude band.": [
+      816
+    ],
+    "Unexpected PX4 state.": [
+      385
+    ],
+    "Unresolved bird observation prevents automatic Return.": [
+      662,
+      683,
+      704,
+      720,
+      725,
+      767,
+      812,
+      830,
+      851
+    ],
+    "Unverified replay inputs ['Energy: Invalid actuator_servos timeline', 'Landing: Invalid position_setpoint_triplet timeline']": [
+      584
+    ],
+    "Unverified replay inputs ['Energy: Invalid vehicle_status timeline']": [
+      49,
+      74,
+      78,
+      93,
+      129,
+      135,
+      156,
+      201,
+      278,
+      286,
+      303,
+      314,
+      339,
+      541,
+      549,
+      572,
+      577,
+      601,
+      604,
+      612,
+      631,
+      641,
+      672,
+      674,
+      692,
+      710,
+      711,
+      759,
+      769,
+      773,
+      777,
+      807,
+      811,
+      841,
+      857
+    ],
+    "Unverified replay inputs ['Energy: Missing vehicle status while armed']": [
+      686
+    ],
+    "Unverified replay inputs ['Invalid battery_status timeline']": [
+      705
+    ],
+    "Unverified replay inputs ['Landing: Invalid position_setpoint_triplet timeline']": [
+      62,
+      148,
+      168,
+      188,
+      726
+    ]
+  },
+  "flight_passes": 662,
+  "ground_passes": 172,
+  "groups": {
+    "airframe": {
+      "landed": 100,
+      "logs": 100,
+      "passed": 92,
+      "scheduled": 100
+    },
+    "camera": {
+      "landed": 99,
+      "logs": 100,
+      "passed": 94,
+      "scheduled": 100
+    },
+    "extended": {
+      "landed": 30,
+      "logs": 30,
+      "passed": 26,
+      "scheduled": 30
+    },
+    "link": {
+      "landed": 0,
+      "logs": 50,
+      "passed": 50,
+      "scheduled": 50
+    },
+    "mixed": {
+      "landed": 237,
+      "logs": 250,
+      "passed": 219,
+      "scheduled": 250
+    },
+    "power": {
+      "landed": 0,
+      "logs": 50,
+      "passed": 50,
+      "scheduled": 50
+    },
+    "regression": {
+      "landed": 45,
+      "logs": 45,
+      "passed": 45,
+      "scheduled": 45
+    },
+    "sensor": {
+      "landed": 0,
+      "logs": 75,
+      "passed": 72,
+      "scheduled": 75
+    },
+    "surface": {
+      "landed": 99,
+      "logs": 100,
+      "passed": 94,
+      "scheduled": 100
+    },
+    "weather": {
+      "landed": 99,
+      "logs": 100,
+      "passed": 92,
+      "scheduled": 100
+    }
+  },
+  "images55.csv_sha256": "3d0591bcff5616555a21eb17d278a107788b98be541f87a9107e61ff551e5de0",
+  "landed": 709,
+  "logs": 900,
+  "passed": 834,
+  "px4_sha256": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+  "regression": {
+    "calm": {
+      "contact_m": {
+        "max": 3.746,
+        "mean": 2.0726,
+        "min": 0.829,
+        "n": 9,
+        "p95": 3.746
+      },
+      "min_air_mps": {
+        "max": 12.14031,
+        "mean": 11.2649,
+        "min": 10.72805,
+        "n": 9,
+        "p95": 12.14031
+      },
+      "passed": 9,
+      "range_mae_m": {
+        "max": 1.022,
+        "mean": 0.9445,
+        "min": 0.854,
+        "n": 6,
+        "p95": 1.022
+      },
+      "recovered": 18,
+      "slide_m": {
+        "max": 9.27,
+        "mean": 8.2856,
+        "min": 7.69,
+        "n": 9,
+        "p95": 9.27
+      },
+      "stop_m": {
+        "max": 9.123,
+        "mean": 6.8892,
+        "min": 5.547,
+        "n": 9,
+        "p95": 9.123
+      }
+    },
+    "cross": {
+      "contact_m": {
+        "max": 2.611,
+        "mean": 1.4687,
+        "min": 0.29,
+        "n": 9,
+        "p95": 2.611
+      },
+      "min_air_mps": {
+        "max": 11.98553,
+        "mean": 10.6412,
+        "min": 9.61293,
+        "n": 9,
+        "p95": 11.98553
+      },
+      "passed": 9,
+      "range_mae_m": {
+        "max": 5.471,
+        "mean": 5.0352,
+        "min": 4.786,
+        "n": 6,
+        "p95": 5.471
+      },
+      "recovered": 18,
+      "slide_m": {
+        "max": 8.5,
+        "mean": 7.6022,
+        "min": 6.86,
+        "n": 9,
+        "p95": 8.5
+      },
+      "stop_m": {
+        "max": 8.669,
+        "mean": 7.5622,
+        "min": 6.534,
+        "n": 9,
+        "p95": 8.669
+      }
+    },
+    "gust": {
+      "contact_m": {
+        "max": 3.998,
+        "mean": 1.7849,
+        "min": 0.325,
+        "n": 9,
+        "p95": 3.998
+      },
+      "min_air_mps": {
+        "max": 11.8944,
+        "mean": 10.4483,
+        "min": 9.39403,
+        "n": 9,
+        "p95": 11.8944
+      },
+      "passed": 9,
+      "range_mae_m": {
+        "max": 3.785,
+        "mean": 3.3842,
+        "min": 3.06,
+        "n": 6,
+        "p95": 3.785
+      },
+      "recovered": 18,
+      "slide_m": {
+        "max": 8.6,
+        "mean": 8.0411,
+        "min": 6.84,
+        "n": 9,
+        "p95": 8.6
+      },
+      "stop_m": {
+        "max": 9.254,
+        "mean": 7.2176,
+        "min": 5.108,
+        "n": 9,
+        "p95": 9.254
+      }
+    },
+    "head": {
+      "contact_m": {
+        "max": 3.864,
+        "mean": 2.0096,
+        "min": 0.842,
+        "n": 9,
+        "p95": 3.864
+      },
+      "min_air_mps": {
+        "max": 12.07667,
+        "mean": 10.3992,
+        "min": 9.44166,
+        "n": 9,
+        "p95": 12.07667
+      },
+      "passed": 9,
+      "range_mae_m": {
+        "max": 3.683,
+        "mean": 3.4463,
+        "min": 3.076,
+        "n": 6,
+        "p95": 3.683
+      },
+      "recovered": 18,
+      "slide_m": {
+        "max": 8.55,
+        "mean": 7.7689,
+        "min": 7.04,
+        "n": 9,
+        "p95": 8.55
+      },
+      "stop_m": {
+        "max": 6.955,
+        "mean": 5.843,
+        "min": 4.427,
+        "n": 9,
+        "p95": 6.955
+      }
+    },
+    "tail": {
+      "contact_m": {
+        "max": 2.559,
+        "mean": 1.4353,
+        "min": 0.402,
+        "n": 9,
+        "p95": 2.559
+      },
+      "min_air_mps": {
+        "max": 12.24065,
+        "mean": 10.9308,
+        "min": 10.16995,
+        "n": 9,
+        "p95": 12.24065
+      },
+      "passed": 9,
+      "range_mae_m": {
+        "max": 3.265,
+        "mean": 3.0195,
+        "min": 2.506,
+        "n": 6,
+        "p95": 3.265
+      },
+      "recovered": 18,
+      "slide_m": {
+        "max": 8.59,
+        "mean": 8.0267,
+        "min": 7.06,
+        "n": 9,
+        "p95": 8.59
+      },
+      "stop_m": {
+        "max": 9.193,
+        "mean": 7.7927,
+        "min": 6.201,
+        "n": 9,
+        "p95": 9.193
+      }
+    }
+  },
+  "replay": {
+    "PX4 samples": {
+      "behaviour": {
+        "circle": 38,
+        "dive": 39,
+        "flap": 38,
+        "flock": 39,
+        "glide": 58,
+        "migrate": 39,
+        "perch": 59,
+        "soar": 38
+      },
+      "challenge": {
+        "branches": 47,
+        "clear": 39,
+        "crossing": 48,
+        "dropout": 40,
+        "latency": 40,
+        "passing": 40,
+        "single": 48,
+        "small": 46
+      },
+      "contrast_baseline": {
+        "detections": 16181,
+        "false_detections": 12532,
+        "frames": 4109,
+        "identity_switches": 0,
+        "linked_transitions": 16,
+        "matched": 3649,
+        "misses": 2774,
+        "objects": 6423,
+        "precision": 0.225511,
+        "recall": 0.568115
+      },
+      "contrast_baseline_stereo": {
+        "estimates": 552,
+        "mae_m": 0.7038
+      },
+      "delayed": 44,
+      "dropped": 67,
+      "environment": {
+        "cliffs": 43,
+        "fields": 44,
+        "forest": 44,
+        "hills": 42,
+        "rocks": 44,
+        "rural": 44,
+        "valley": 43,
+        "wetlands": 44
+      },
+      "label": "bird",
+      "missing_views": [
+        257,
+        685
+      ],
+      "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "reference_crop_stereo": {
+        "estimates": 5817,
+        "mae_m": 0.8535
+      },
+      "rendered": 4109,
+      "requested": 4176,
+      "scenes": 348,
+      "weather": {
+        "clear": 44,
+        "dusk": 42,
+        "fog": 43,
+        "glare": 44,
+        "overcast": 44,
+        "rain": 43,
+        "sun": 45,
+        "vibration": 43
+      },
+      "yolo": {
+        "detections": 435,
+        "false_detections": 14,
+        "frames": 4109,
+        "identity_switches": 0,
+        "linked_transitions": 3,
+        "matched": 421,
+        "misses": 6002,
+        "objects": 6423,
+        "precision": 0.967816,
+        "recall": 0.065546
+      },
+      "yolo_stereo": {
+        "estimates": 186,
+        "mae_m": 0.5013
+      }
+    },
+    "lidar": {
+      "attempts": 240,
+      "controls": 96,
+      "hazard_cases": 144,
+      "missed": 24,
+      "missed_with_forward_support": 0,
+      "passed": 240,
+      "seen": 120
+    },
+    "synthetic path": {
+      "behaviour": {
+        "circle": 11,
+        "dive": 11,
+        "flap": 11,
+        "flock": 11,
+        "glide": 16,
+        "migrate": 11,
+        "perch": 17,
+        "soar": 12
+      },
+      "challenge": {
+        "branches": 13,
+        "clear": 12,
+        "crossing": 14,
+        "dropout": 11,
+        "latency": 12,
+        "passing": 11,
+        "single": 14,
+        "small": 13
+      },
+      "contrast_baseline": {
+        "detections": 10261,
+        "false_detections": 8123,
+        "frames": 2372,
+        "identity_switches": 0,
+        "linked_transitions": 206,
+        "matched": 2138,
+        "misses": 1530,
+        "objects": 3668,
+        "precision": 0.208362,
+        "recall": 0.582879
+      },
+      "contrast_baseline_stereo": {
+        "estimates": 277,
+        "mae_m": 0.4221
+      },
+      "delayed": 22,
+      "dropped": 28,
+      "environment": {
+        "cliffs": 12,
+        "fields": 13,
+        "forest": 12,
+        "hills": 12,
+        "rocks": 13,
+        "rural": 13,
+        "valley": 13,
+        "wetlands": 12
+      },
+      "label": "bird",
+      "missing_views": [],
+      "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "reference_crop_stereo": {
+        "estimates": 3427,
+        "mae_m": 0.5038
+      },
+      "rendered": 2372,
+      "requested": 2400,
+      "scenes": 100,
+      "weather": {
+        "clear": 13,
+        "dusk": 12,
+        "fog": 12,
+        "glare": 13,
+        "overcast": 13,
+        "rain": 12,
+        "sun": 13,
+        "vibration": 12
+      },
+      "yolo": {
+        "detections": 592,
+        "false_detections": 6,
+        "frames": 2372,
+        "identity_switches": 0,
+        "linked_transitions": 43,
+        "matched": 586,
+        "misses": 3082,
+        "objects": 3668,
+        "precision": 0.989865,
+        "recall": 0.15976
+      },
+      "yolo_stereo": {
+        "estimates": 157,
+        "mae_m": 0.3554
+      }
+    }
+  },
+  "results55.csv_sha256": "889341800c729b5dd906e1efa8ae5f381ef489da8fefa08cc0ea99bb6cacc80d",
+  "surfaces": {
+    "dry_soil": {
+      "contact_m": {
+        "max": 4.597,
+        "mean": 1.8909,
+        "min": 0.551,
+        "n": 16,
+        "p95": 4.597
+      },
+      "model_stop_m": {
+        "max": 6.2122,
+        "mean": 4.9928,
+        "min": 3.9433,
+        "n": 16,
+        "p95": 6.2122
+      },
+      "slide_m": {
+        "max": 3.39,
+        "mean": 2.7106,
+        "min": 2.31,
+        "n": 16,
+        "p95": 3.39
+      },
+      "stop_m": {
+        "max": 2.646,
+        "mean": 1.6847,
+        "min": 0.782,
+        "n": 16,
+        "p95": 2.646
+      }
+    },
+    "gravel": {
+      "contact_m": {
+        "max": 4.046,
+        "mean": 1.6581,
+        "min": 0.313,
+        "n": 16,
+        "p95": 4.046
+      },
+      "model_stop_m": {
+        "max": 5.4948,
+        "mean": 4.1507,
+        "min": 3.2552,
+        "n": 16,
+        "p95": 5.4948
+      },
+      "slide_m": {
+        "max": 3.21,
+        "mean": 2.4844,
+        "min": 2.15,
+        "n": 16,
+        "p95": 3.21
+      },
+      "stop_m": {
+        "max": 2.946,
+        "mean": 1.4146,
+        "min": 0.283,
+        "n": 16,
+        "p95": 2.946
+      }
+    },
+    "long_grass": {
+      "contact_m": {
+        "max": 4.596,
+        "mean": 2.414,
+        "min": 0.205,
+        "n": 17,
+        "p95": 4.596
+      },
+      "model_stop_m": {
+        "max": 5.0008,
+        "mean": 3.6877,
+        "min": 3.0765,
+        "n": 17,
+        "p95": 5.0008
+      },
+      "slide_m": {
+        "max": 3.86,
+        "mean": 2.9353,
+        "min": 2.39,
+        "n": 17,
+        "p95": 3.86
+      },
+      "stop_m": {
+        "max": 3.318,
+        "mean": 1.6282,
+        "min": 0.139,
+        "n": 17,
+        "p95": 3.318
+      }
+    },
+    "sand": {
+      "contact_m": {
+        "max": 4.018,
+        "mean": 2.1189,
+        "min": 0.446,
+        "n": 16,
+        "p95": 4.018
+      },
+      "model_stop_m": {
+        "max": 4.4721,
+        "mean": 3.1847,
+        "min": 2.589,
+        "n": 15,
+        "p95": 4.4721
+      },
+      "slide_m": {
+        "max": 2.96,
+        "mean": 2.5012,
+        "min": 2.11,
+        "n": 16,
+        "p95": 2.96
+      },
+      "stop_m": {
+        "max": 2.811,
+        "mean": 1.4011,
+        "min": 0.59,
+        "n": 16,
+        "p95": 2.811
+      }
+    },
+    "short_grass": {
+      "contact_m": {
+        "max": 3.858,
+        "mean": 2.0311,
+        "min": 1.076,
+        "n": 17,
+        "p95": 3.858
+      },
+      "model_stop_m": {
+        "max": 8.4135,
+        "mean": 6.4519,
+        "min": 4.7371,
+        "n": 16,
+        "p95": 8.4135
+      },
+      "slide_m": {
+        "max": 4.5,
+        "mean": 3.5635,
+        "min": 3.07,
+        "n": 17,
+        "p95": 4.5
+      },
+      "stop_m": {
+        "max": 3.049,
+        "mean": 1.8956,
+        "min": 0.4,
+        "n": 17,
+        "p95": 3.049
+      }
+    },
+    "wet_grass": {
+      "contact_m": {
+        "max": 4.626,
+        "mean": 1.9964,
+        "min": 0.493,
+        "n": 17,
+        "p95": 4.626
+      },
+      "model_stop_m": {
+        "max": 16.2763,
+        "mean": 9.8521,
+        "min": 6.7488,
+        "n": 16,
+        "p95": 16.2763
+      },
+      "slide_m": {
+        "max": 5.29,
+        "mean": 4.3882,
+        "min": 3.91,
+        "n": 17,
+        "p95": 5.29
+      },
+      "stop_m": {
+        "max": 4.211,
+        "mean": 2.7102,
+        "min": 1.176,
+        "n": 17,
+        "p95": 4.211
+      }
+    }
+  },
+  "survey_coverage": {
+    "groups": {
+      "airframe": {
+        "attempts": 100,
+        "follow_s": 2280.935,
+        "invalid": 0,
+        "measured": 92,
+        "missing": 0,
+        "passed": 92,
+        "shortfall_s": 347.11,
+        "supported_fraction": 0.8184253387317044,
+        "supported_s": 1866.775
+      },
+      "camera": {
+        "attempts": 100,
+        "follow_s": 2331.635,
+        "invalid": 0,
+        "measured": 94,
+        "missing": 0,
+        "passed": 94,
+        "shortfall_s": 0.0,
+        "supported_fraction": 0.838636836383053,
+        "supported_s": 1955.395
+      },
+      "extended": {
+        "attempts": 30,
+        "follow_s": 4382.39,
+        "invalid": 0,
+        "measured": 26,
+        "missing": 0,
+        "passed": 26,
+        "shortfall_s": 792.845,
+        "supported_fraction": 0.6738514828666549,
+        "supported_s": 2953.08
+      },
+      "mixed": {
+        "attempts": 250,
+        "follow_s": 11792.435,
+        "invalid": 0,
+        "measured": 219,
+        "missing": 0,
+        "passed": 219,
+        "shortfall_s": 3237.335,
+        "supported_fraction": 0.5125018709028288,
+        "supported_s": 6043.645
+      },
+      "surface": {
+        "attempts": 100,
+        "follow_s": 2332.07,
+        "invalid": 0,
+        "measured": 94,
+        "missing": 0,
+        "passed": 94,
+        "shortfall_s": 0.0,
+        "supported_fraction": 0.9997770221305535,
+        "supported_s": 2331.55
+      },
+      "weather": {
+        "attempts": 100,
+        "follow_s": 2280.735,
+        "invalid": 0,
+        "measured": 92,
+        "missing": 0,
+        "passed": 92,
+        "shortfall_s": 639.505,
+        "supported_fraction": 0.5623735330934984,
+        "supported_s": 1282.625
+      }
+    },
+    "total": {
+      "attempts": 680,
+      "follow_s": 25400.2,
+      "invalid": 0,
+      "measured": 617,
+      "missing": 0,
+      "passed": 617,
+      "shortfall_s": 5016.795,
+      "supported_fraction": 0.6469661656207432,
+      "supported_s": 16433.07
+    }
+  }
+}
