@@ -95,6 +95,30 @@ def center_visible_course(preferred,line,course,yaw,trusted):
     return wrap(line+clip(wrap(preferred-line),-.35,.35))
 
 
+def recovery_course(preferred,line,course,yaw,previous_course,near,far,desired,minimum,limits):
+    """Leave a turn available if a close track disappears during roll-in.
+
+    At the speed floor a noisy turn estimate can switch sides and steer
+    straight through the last bearing. Use a side only when the aircraft
+    and the last request agree. Fade out at the edge of the risk region.
+    This is a soft preference, before smoothing and collision checks.
+    """
+    inside=desired-far
+    reserve=limits.horizon_m+minimum+limits.margin_m-near
+    if min(inside,reserve)<=0:
+        return preferred
+    ground=wrap(course-line)
+    last=wrap(previous_course-line)
+    if ground*last<=0 or max(abs(last),abs(ground))>math.pi/2:
+        return preferred
+    side=math.copysign(1.,ground)
+    room=clip(.35+side*wrap(course-yaw),0.,.35)
+    strength=clip(min(inside,reserve)/limits.margin_m,0.,1.)
+    strength*=clip(min(abs(last),abs(ground))/.10,0.,1.)
+    offset=side*wrap(preferred-line)
+    return wrap(preferred+side*strength*max(0.,room-offset))
+
+
 def limit_slowdown(requested,measured,last,limits,intervals):
     """Reserve up to four response intervals between a tracking request and the
     measured-speed trip. Never request acceleration to obtain this margin.
@@ -367,6 +391,13 @@ def crossing_angles(contacts,p,course,limits):
     return left,right
 
 
+@dataclass(frozen=True)
+class _Diversion:
+    course: float
+    until: float
+    moving: bool = False
+
+
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
     # Only the disposable SIH runner compares nonzero values. The flight
@@ -392,6 +423,7 @@ class Planner:
         self.contacts={}
         self.vertical=VerticalMap(limits)
         self.motion=MotionMap()
+        self._diversion=None
         self.pose_history=deque(maxlen=80)
         self.air=AirMotion()
         self.pending=[]
@@ -554,7 +586,7 @@ class Planner:
         pause=not active and (bool(self.pending) or
                               sample.state in ("ambiguous","uncertain","lost"))
         rate=None
-        view_adjustment=0.
+        view_adjustment=recovery_adjustment=0.
         if pause:
             # Stay with measured ground course. No extrapolated steering.
             target_eas=min(base_eas,p.eas)
@@ -599,6 +631,14 @@ class Planner:
             preferred=self.air.pace(preferred,line,course,p,self.track.linear_velocity,
                                     previous if not self.pending and self.vertical.goal is None else None,
                                     fix,gap,desired,l,reference_floor(base_eas,l))
+            if (previous and previous.state=="FOLLOW" and previous.track==fix.key
+                    and self.air.trust and self.vertical.goal is None
+                    and base_eas<=reference_floor(base_eas,l)+l.slew*l.response_s):
+                held=recovery_course(preferred,line,course,p.yaw,previous.course,
+                                     fix.distance-fix.error,fix.distance+fix.error,
+                                     desired,self.track.minimum,l)
+                recovery_adjustment=wrap(held-preferred)
+                preferred=held
             target_eas=clip(target_eas,l.min_eas,l.max_eas)
             if fix.distance-fix.error<=desired or self.pending:
                 target_eas=min(target_eas,p.eas,base_eas)
@@ -624,6 +664,7 @@ class Planner:
             target_eas=max(target_eas,floor)
         self.feedback=dict(**self.air.report(),range_rate_mps=rate,
                            view_adjustment_rad=view_adjustment,
+                           recovery_adjustment_rad=recovery_adjustment,
                            slowdown_limited=target_eas>before_reserve,
                            last_positions_held=len(self.pending),
                            range_error_m=fix.distance-desired if fix else None,
@@ -643,6 +684,16 @@ class Planner:
         if not visible.is_valid:
             raise ValueError("Invalid scanner footprint.")
         prepare(visible)
+        # Recover the incoming survey direction after a moving obstruction.
+        # This is an aircraft ground course, independent of any previous bird
+        # position. It is only a preference before the full corridor review.
+        if self._diversion and now>self._diversion.until:
+            self._diversion=None
+        resume=bool(self._diversion and self._diversion.moving and
+                    not pause and not fix and not self.vertical.refined)
+        if resume:
+            preferred=self._diversion.course
+        self.feedback['resume_survey_course']=resume
         if self.vertical.refined:
             # Keep the measured track while clearing a close column.
             # The normal visibility, path and separation tests still apply.
@@ -812,6 +863,19 @@ class Planner:
         if action:
             state="AVOID"
             detail="Checked vertical clearance ("+action.lower()+"). "+detail
+        # A separation veto or boundary turn alone must never initiate
+        # resumption. Only a sweep where a motion forecast actually ruled
+        # out a route arms the preference. Never extend the original expiry.
+        obstruction=any(abs(delta-want)<1e-8 and
+                        reason in ('coverage','moving_contact','static_contact')
+                        for _,delta,reason in rejected)
+        if state=='AVOID' and obstruction:
+            if self._diversion is None:
+                self._diversion=_Diversion(course,now+2*l.horizon_m/max(speed,l.min_eas))
+            if 'moving_contact' in self.feedback['turn_vetoes']:
+                self._diversion=replace(self._diversion,moving=True)
+        elif state=='FOLLOW' or resume and abs(wrap(preferred-course))<.04:
+            self._diversion=None
         self.last_t=now
         self.last=Command(best[1],altitude,eas,state,fix.distance if fix else None,
                           fix.key if fix else None,detail)

@@ -39,6 +39,7 @@ class AirMotion:
         self.speed_bias=0.
         self.distance_bias=0.
         self._trend=0.
+        self._reset_trim()
         self._shortfall_s=0.
         self._peak_alt=None
         self.height_guard=False
@@ -199,8 +200,51 @@ class AirMotion:
         # Approach rate matching gradually as fresh observations accumulate.
         # Increase gain only for the portion outside stereo uncertainty.
         beyond=math.copysign(max(0.,abs(gap)-error),gap)
+        self._wind_feedback(p,previous,gap,error,rate,dt,limits)
         return (.22*gap+.65*rate+self._settled*(.15*beyond+.33*rate)
-                +self.speed_bias+self.distance_bias)
+                +self.speed_bias+self.distance_bias+self.range_trim-self.accel_damping)
+
+    def _reset_trim(self):
+        self._lag_trim=0.
+        self._last_speed=None
+        self._accel=0.
+        self.accel_damping=0.
+        self.range_trim=0.
+
+    def _wind_feedback(self,p,previous,gap,error,rate,dt,limits):
+        """Respond to measured lag and acceleration as ground drift changes.
+
+        Wind is already present in the measured range rate. Learn a small
+        speed offset from sustained lag without integrating the range error.
+        Dampen the demand when the aircraft is gaining speed and closing.
+        """
+        if (gap<=error or not self.trust or self.height_guard or
+                not limits.min_eas<previous.eas<limits.max_eas):
+            self._reset_trim()
+            return
+        if self._last_speed is None or p.stamp-self._last_speed[0]>.35:
+            self._reset_trim()
+            self._last_speed=(p.stamp,p.eas)
+            return
+        stamp,eas=self._last_speed
+        elapsed=p.stamp-stamp
+        if elapsed>0. and dt>0.:
+            budget=limits.slew*limits.response_s
+            lag=bounded(previous.eas-p.eas,0.,budget)
+            self._lag_trim+=(lag-self._lag_trim)*(-math.expm1(-dt/1.5))
+            self._accel+=((p.eas-eas)/elapsed-self._accel)*(-math.expm1(-elapsed/.7))
+            self._last_speed=(p.stamp,p.eas)
+        # Withdraw the trim as the gap closes, height drops or the
+        # aircraft is accelerating fast enough to catch up on its own.
+        scale=self._settled*bounded((gap-error)/max(1.,error),0.,1.)
+        self.range_trim=0.
+        if (rate>=-.35 and not self.height_spent and p.climb>=-.15
+                and previous.eas>p.eas):
+            opening=bounded(1.+self._trend/.45,0.,1.)
+            slow=bounded(1.5-self._accel/(.45*limits.slew),0.,1.)
+            self.range_trim=.7*scale*self._lag_trim*opening*slow
+        closing=bounded(-.1-self._trend,0.,1.)
+        self.accel_damping=scale*closing*bounded(self._accel,0.,.5*limits.slew)
 
     def airspeed(self,p,relative,velocity,gap,error,desired,course,*,
                  previous=None,fix=None,limits=None):
@@ -307,6 +351,7 @@ class AirMotion:
                     line_adjustment_rad=self.line_adjustment,wind_change_mps=self.wind_change,
                     stable_drift=self.trust,speed_bias_mps=self.speed_bias,
                     distance_bias_mps=self.distance_bias,
+                    range_trim_mps=self.range_trim,accel_damping_mps=self.accel_damping,
                     height_guard=self.height_guard,height_guard_fraction=self.height_weight,
                     range_preview_m=self.range_preview,
                     pace_adjustment_rad=self.pace_adjustment)
