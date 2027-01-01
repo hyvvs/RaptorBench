@@ -94,3 +94,15 @@ Add `--partial` to inspect a checkpoint before completion. Restoration creates a
 ```bash
 python3 sitl/replay55.py "$OUT/checked" --model /trusted/yolo11n.pt --sweep "$OUT/restored/expanded" --archived
 ```
+
+### Reading a failed trial
+
+For a local sweep that retained every failed ULog, run the following command before freeing disk space.
+
+```bash
+python3 sitl/duplicates55.py "$OUT/expanded" --all-failures > "$OUT/timestamps.json"
+```
+
+The check compares each file's hash with the original audit, then examines adjacent samples for exact repeats, different values at one timestamp and reversed time. It checks all parsed columns of the listed topics for the first instance. Omit `--all-failures` to examine ground tests only. A nonzero exit indicates missing records or a failed inspection. A repeated row can explain a strict timestamp check and can also occur alongside an unrelated failure. This analysis never changes mission scores. It requires the raw logs, which are absent from restored checkpoints.
+
+The separate coverage chart counts only expanded flight passes with complete timing evidence. During a qualifying interval both reported distances and their uncertainty bounds must fit the 50–60 m study band. The denominator is eligible FOLLOW time, not total time airborne. A zero is retained. Missing records are counted separately. The camera report pools detections by scene conditions and separates the error of stereo matching on known crops from the detector's ability to locate a bird.

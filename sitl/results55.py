@@ -262,6 +262,12 @@ def main():
     save_csv(clips,out/'images55.csv')
     for f in ('results55.csv','images55.csv'):
         summary[f+'_sha256']=hashlib.sha256((out/f).read_bytes()).hexdigest()
+    from coverage55 import summarize as coverage, render as draw_coverage
+    summary['survey_coverage']=coverage(rows)
+    (out/'coverage55.svg').write_text(draw_coverage(rows),encoding='utf-8')
+    from vision_breakdown55 import read_clips, render as describe_vision
+    with (out/'images55.csv').open(encoding='utf-8',newline='') as stream:
+        (out/'Camera55.md').write_text(describe_vision(read_clips(stream)),encoding='utf-8')
     write(out/'evidence55.json',summary)
     from overview55 import render
     (out/'overview55.svg').write_text(render(summary,rows))

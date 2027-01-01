@@ -101,6 +101,8 @@ class CampaignAudit(unittest.TestCase):
         self.assertEqual([c.args[0] for c in reader.call_args_list], [b'381', b'421', b'471'])
         self.assertEqual(report['inspected'], 3)
         self.assertEqual(report['totals']['identical'], 3)
+        self.assertEqual(set(report['summary']), {'ground'})
+        self.assertEqual(report['summary']['ground']['records_with_repeats'], 3)
         self.assertEqual([r['original_outcome'] for r in report['cases']], ['FAIL']*3)
         self.assertEqual([p.read_bytes() for p in paths], before)
         self.assertEqual(len(report['missing_record_ids']), 171)
@@ -116,8 +118,40 @@ class CampaignAudit(unittest.TestCase):
         reader.assert_not_called()
         self.assertEqual(report['failed_records'], 3)
         self.assertEqual(report['inspected'], 0)
+        summary = report['summary']['ground']
+        self.assertEqual(summary['missing_ulogs'], 1)
+        self.assertEqual(summary['ambiguous_ulogs'], 1)
+        self.assertEqual(summary['unverified_ulogs'], 1)
         self.assertTrue(all('unavailable' in row and not row['hash_verified']
                             for row in report['cases']))
+
+    def test_expanded_scope_counts_records_once_per_category(self):
+        self.record(1, raw=b'regression')
+        self.record(46, raw=b'flight')
+        self.record(381, raw=b'ground')
+        self.record(421, raw=None)
+        self.record(662, raw=None)
+        self.record(900, outcome='PASS')
+        status = topic('vehicle_status', timestamp=[1, 2, 2, 3], arming_state=[1, 2, 2, 1])
+        actuator = topic('actuator_motors', timestamp=[3, 3, 3, 2], control=[1, 1, 2, 2])
+        with patch.object(diagnostic, 'read_log', return_value=log(status, actuator)) as reader:
+            report = diagnostic.audit(self.root, all_failures=True)
+        self.assertEqual([c.args[0] for c in reader.call_args_list], [b'flight', b'ground'])
+        self.assertEqual([r['id'] for r in report['cases']], [46, 381, 421, 662])
+        ground, flight = (report['summary'][k] for k in ('ground', 'flight'))
+        self.assertEqual(ground['scheduled'], 175)
+        self.assertEqual(flight['scheduled'], 680)
+        self.assertEqual(len(report['missing_record_ids']), 850)
+        self.assertEqual(report['totals']['same_timestamp'], 4)
+        for summary in (ground, flight):
+            self.assertEqual(summary['missing_ulogs'], 1)
+            self.assertEqual(summary['records_with_repeats'], 1)
+            self.assertEqual(summary['records_with_status_repeats'], 1)
+            self.assertEqual(summary['records_with_identical_repeats'], 1)
+        self.assertEqual(ground['records_with_conflicts'], 0)
+        self.assertEqual(ground['records_with_reversals'], 0)
+        self.assertEqual(flight['records_with_conflicts'], 1)
+        self.assertEqual(flight['records_with_reversals'], 1)
 
     def test_wrong_seed_is_rejected(self):
         path = self.record(381)
@@ -134,6 +168,7 @@ class CampaignAudit(unittest.TestCase):
             report = diagnostic.audit(self.root)
         first, second = report['cases']
         self.assertEqual(report['inspected'], 1)
+        self.assertEqual(report['summary']['ground']['unreadable_ulogs'], 1)
         self.assertTrue(first['hash_verified'])
         self.assertIn('bad log', first['unavailable'])
         self.assertEqual(second['missing_topics'], list(diagnostic.TOPICS))
