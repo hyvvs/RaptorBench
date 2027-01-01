@@ -49,6 +49,7 @@ class Driver:
         self.planner = local_guidance.Planner(pilot.area, limits, camera.cfg, return_margin=return_margin)
         self.cloud = self.sent = None
         self._hold_sync = None
+        self.watch = flight_health.LinkWatch(flight_input._TIMES)
 
     def _live(self):
         self.guard()
@@ -213,6 +214,11 @@ class Driver:
             blocked.scan, blocked.pose = scan, p
             blocked.camera, blocked.cloud = camera, raw
             raise blocked
+        try:
+            self.watch.check(self.pilot, c, time.monotonic(), oldest, l.response_s)
+        except ValueError:
+            _write(self.log, watchdog_fault=self.watch.report, sweep=raw.ordinal)
+            raise
         c.send(cmd)
         self.sent = cmd
         _write(self.log, seq=c.seq, bridge=c.state, mode=c.mode_id, sent_s=c.sent,
@@ -221,7 +227,8 @@ class Driver:
                alignment_wait_s=alignment_wait, sampled_sectors=scan.known,
                nearest_m=scan.nearest_m, command=asdict(cmd),
                feedback=self.planner.feedback,
-               health=flight_health.diagnostics(self.pilot,c.sent,p,mid,camera.capture_s),
+               health=flight_health.diagnostics(self.pilot,c.sent,p,mid,camera.capture_s,
+                                               watchdog=self.watch.report),
                environment=horizon_scan.log_fields(scan,l.horizon_m,l.half_height_m))
         return cmd
 

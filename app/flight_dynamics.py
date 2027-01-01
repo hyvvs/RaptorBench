@@ -47,6 +47,69 @@ class AirMotion:
         self._headings=deque(maxlen=80)
         self._turn_vote=0.
         self.pace_adjustment=0.
+        self._response=deque(maxlen=40)
+        self.response_time=0.
+        self.lag_limit=None
+        self.speed_trend=None
+        self.response_weight=0.
+        self.line_adjustment=0.
+        self.height_spent=0.
+        self.wind_change=0.
+
+    def _response_limit(self,p,previous,fix,gap,error,dt,limits):
+        """Track persistent lag while the range exceeds the uncertainty band.
+
+        A high request alone is not evidence that the motor has run out
+        of power. Compare fresh pose pairs and account for height spent
+        gaining speed. This can only lower demand, never change the envelope.
+        """
+        self.line_adjustment=0.
+        self.wind_change=0.
+        if (gap<=error or not self.trust or previous.eas-p.eas<1. or
+                getattr(previous,'altitude',-math.inf)<p.alt or
+                (self._response and p.stamp-self._response[-1][0]>.35)):
+            self._response.clear()
+            self.response_time=self.response_weight=self.height_spent=0.
+            self.speed_trend=None
+            self.lag_limit=None
+            return
+        # A new frame paired with the same pose, or a new pose paired
+        # with the same frame, adds no evidence about speed response.
+        if dt<=0 or (self._response and p.stamp<=self._response[-1][0]):
+            return
+        self._response.append((p.stamp,p.eas,p.alt,previous.eas-p.eas))
+        self.lag_limit=None
+        while p.stamp-self._response[0][0]>3.:
+            self._response.popleft()
+        start,initial,alt,_=self._response[0]
+        self.response_time=p.stamp-start
+        if self.response_time<1.5:
+            return
+        self.speed_trend=(p.eas-initial)/self.response_time
+        self.height_spent=max(0.,alt-p.alt)
+        avg_lag=sum(v[3] for v in self._response)/len(self._response)
+        # Fade out the preference if speed recovers or the lag clears.
+        stall=bounded(1.-self.speed_trend/max(.1,limits.slew*.35),0.,1.)
+        lag=bounded((avg_lag-1.)/2.,0.,1.)
+        target=lag*stall
+        self.response_weight+=(target-self.response_weight)*(-math.expm1(-dt/.7))
+        # Reduce outstanding demand only for an uncommanded loss of
+        # height, keeping a response margin for changes in wind.
+        loss=bounded(self.height_spent/limits.half_height_m,0.,1.)
+        available=max(0.,limits.max_eas-p.eas)
+        shoulder=min(available,max(limits.response_s*limits.slew*3.,.32*(limits.max_eas-limits.min_eas)))
+        self.lag_limit=available-self.response_weight*loss*(available-shoulder)
+
+    def efficient_course(self,preferred,line,gap,desired):
+        """Limit wasted cross-track motion when ground speed cannot keep up.
+
+        Blend only toward the current measured bearing, within the original
+        sightline cone and before any geometry or separation checks.
+        """
+        weight=self.response_weight*bounded(gap/(.12*desired),0.,1.)
+        change=math.remainder(line-preferred,math.tau)
+        self.line_adjustment=weight*bounded(change,-.14,.14)
+        return math.remainder(preferred+self.line_adjustment,math.tau)
 
     def observe(self,p):
         self.speed_bias=0.
@@ -83,6 +146,7 @@ class AirMotion:
             return .22*gap+.65*rate
         dt=fix.t-self._last_fix
         self._last_fix=fix.t
+        self._response_limit(p,previous,fix,gap,error,dt,limits)
         self._settled=min(1.,self._settled+dt/.6)
         self._trend+=(rate-self._trend)*(-math.expm1(-dt/.45))
         # A speed target above achievable level flight can cause PX4 to
@@ -169,9 +233,12 @@ class AirMotion:
             e,n=self.drift
             along=lambda a:e*math.sin(a)+n*math.cos(a)
             if self.trust:
-                correction=max(0.,correction-max(0.,along(course)-along(course-turn)))
+                self.wind_change=along(course)-along(course-turn)
+                correction=max(0.,correction-max(0.,self.wind_change))
             # Dampen acceleration in gusts, rapid turns and uncertain range.
             correction/=1.+self.variation/max(p.eas,1.)+min(1.,abs(turn)) + error/desired
+            if self.lag_limit is not None:
+                correction=min(correction,self.lag_limit)
         return p.eas+correction,rate
 
     def pace(self,preferred,line,course,p,velocity,previous,fix,gap,desired,limits,floor):
@@ -211,10 +278,11 @@ class AirMotion:
                 turn=math.remainder(after-before,math.tau)
                 if max(.04,2.*fix.error/desired)<abs(turn)<math.pi/2:
                     observation=-math.copysign(1.,turn)
-        # Repeated use of one frame cannot add votes. Even a full vote
-        # expires after 0.21 s without current evidence in the two windows.
+        # Brief fluctuations around the turn threshold should not snap
+        # the course back. Loss, change of track and reversal remain fast.
         if dt>0.:
-            self._turn_vote+=(observation-self._turn_vote)*(-math.expm1(-dt/.25))
+            tau=bounded(2.*limits.response_s,.25,.85) if observation==0. else .25
+            self._turn_vote+=(observation-self._turn_vote)*(-math.expm1(-dt/tau))
         strength=bounded((abs(self._turn_vote)-.45)/.4,0.,1.)
         if strength>0.:
             # Keep the existing sightline cone, including room for crab.
@@ -228,6 +296,10 @@ class AirMotion:
 
     def report(self):
         return dict(drift_east_north_mps=self.drift,drift_spread_mps=self.variation,
+                    speed_response_s=self.response_time,measured_acceleration_mps2=self.speed_trend,
+                    response_limited=self.response_weight>.5,response_weight=self.response_weight,
+                    height_spent_m=self.height_spent,lag_cap_mps=self.lag_limit,
+                    line_adjustment_rad=self.line_adjustment,wind_change_mps=self.wind_change,
                     stable_drift=self.trust,speed_bias_mps=self.speed_bias,
                     distance_bias_mps=self.distance_bias,
                     height_guard=self.height_guard,height_guard_fraction=self.height_weight,

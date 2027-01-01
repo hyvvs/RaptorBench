@@ -1,0 +1,481 @@
+{
+  "schema": "raptorbench.airframe/1",
+  "scope": "Unmeasured sensitivity study only",
+  "inputs_sha256": {
+    "profile": "be689d9610bf479316f6a45e48b72072f9e30a29c4579177974a9e597fc45889",
+    "parts": "74086f5d5cdac550d94c926cc0f7e19a05b0174e8e574c652951e85dfc6ff97d",
+    "audit": "69f469115a03894b3aa8d4a0d61abd537a7db5df9c3416bf54f6e3d01c2c8f26"
+  },
+  "survey_speed_records": 37,
+  "rows": [
+    {
+      "name": "Light set",
+      "parts": [
+        "B1",
+        "C1",
+        "L1",
+        "P1"
+      ],
+      "mass_kg": 2.48,
+      "payload_kg": 0.41,
+      "cg_x_m": -0.00127016,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 59.2,
+      "electronics_w": 25.0,
+      "polar": "A",
+      "level_floor_eas_mps": 13.45412164,
+      "reserve_wh": 11.84,
+      "starting_wh": 59.2,
+      "turn_floor_eas_mps": 14.13245119,
+      "logged_max_below": 17,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 6,
+          "longest_survey_min": 11.10853432,
+          "issues": [
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 6,
+          "longest_survey_min": 10.87110031,
+          "issues": [
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "return_wind",
+            "tail_lift",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Light set",
+      "parts": [
+        "B1",
+        "C1",
+        "L1",
+        "P1"
+      ],
+      "mass_kg": 2.48,
+      "payload_kg": 0.41,
+      "cg_x_m": -0.00127016,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 59.2,
+      "electronics_w": 25.0,
+      "polar": "B",
+      "level_floor_eas_mps": 15.17829625,
+      "reserve_wh": 11.84,
+      "starting_wh": 59.2,
+      "turn_floor_eas_mps": 15.94355519,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 4,
+          "longest_survey_min": 6.68269649,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 4,
+          "longest_survey_min": 6.44719492,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "return_wind",
+            "tail_lift",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heavier sensors",
+      "parts": [
+        "B1",
+        "C2",
+        "L2",
+        "P2"
+      ],
+      "mass_kg": 2.85,
+      "payload_kg": 0.78,
+      "cg_x_m": 0.005,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 59.2,
+      "electronics_w": 38.0,
+      "polar": "A",
+      "level_floor_eas_mps": 14.53583828,
+      "reserve_wh": 11.84,
+      "starting_wh": 59.2,
+      "turn_floor_eas_mps": 15.26870579,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 6,
+          "longest_survey_min": 8.25646799,
+          "issues": [
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 6,
+          "longest_survey_min": 8.08738082,
+          "issues": [
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "return_wind",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heavier sensors",
+      "parts": [
+        "B1",
+        "C2",
+        "L2",
+        "P2"
+      ],
+      "mass_kg": 2.85,
+      "payload_kg": 0.78,
+      "cg_x_m": 0.005,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 59.2,
+      "electronics_w": 38.0,
+      "polar": "B",
+      "level_floor_eas_mps": 16.39863721,
+      "reserve_wh": 11.84,
+      "starting_wh": 59.2,
+      "turn_floor_eas_mps": 17.22542326,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 2,
+          "longest_survey_min": 4.87946802,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 2,
+          "longest_survey_min": 4.71207379,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "return_wind",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Larger pack",
+      "parts": [
+        "B2",
+        "C1",
+        "L1",
+        "P1"
+      ],
+      "mass_kg": 2.78,
+      "payload_kg": 0.41,
+      "cg_x_m": -0.0043705,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 90.0,
+      "electronics_w": 25.0,
+      "polar": "A",
+      "level_floor_eas_mps": 14.18916603,
+      "reserve_wh": 18.0,
+      "starting_wh": 90.0,
+      "turn_floor_eas_mps": 14.90455503,
+      "logged_max_below": 22,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 6,
+          "longest_survey_min": 16.41508958,
+          "issues": [
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 6,
+          "longest_survey_min": 16.22965464,
+          "issues": [
+            "tail_lift",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "return_wind",
+            "tail_lift",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Larger pack",
+      "parts": [
+        "B2",
+        "C1",
+        "L1",
+        "P1"
+      ],
+      "mass_kg": 2.78,
+      "payload_kg": 0.41,
+      "cg_x_m": -0.0043705,
+      "mass_ok": true,
+      "cg_ok": null,
+      "capacity_wh": 90.0,
+      "electronics_w": 25.0,
+      "polar": "B",
+      "level_floor_eas_mps": 16.00753816,
+      "reserve_wh": 18.0,
+      "starting_wh": 90.0,
+      "turn_floor_eas_mps": 16.8146058,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 3,
+          "longest_survey_min": 10.12199513,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 3,
+          "longest_survey_min": 9.92340965,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "motor_power",
+            "pack_current",
+            "return_wind",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heavy set",
+      "parts": [
+        "B2",
+        "C2",
+        "L2",
+        "P2"
+      ],
+      "mass_kg": 3.15,
+      "payload_kg": 0.78,
+      "cg_x_m": 0.00166667,
+      "mass_ok": false,
+      "cg_ok": null,
+      "capacity_wh": 90.0,
+      "electronics_w": 38.0,
+      "polar": "A",
+      "level_floor_eas_mps": 15.21872656,
+      "reserve_wh": 18.0,
+      "starting_wh": 90.0,
+      "turn_floor_eas_mps": 15.98602391,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "return_wind",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Heavy set",
+      "parts": [
+        "B2",
+        "C2",
+        "L2",
+        "P2"
+      ],
+      "mass_kg": 3.15,
+      "payload_kg": 0.78,
+      "cg_x_m": 0.00166667,
+      "mass_ok": false,
+      "cg_ok": null,
+      "capacity_wh": 90.0,
+      "electronics_w": 38.0,
+      "polar": "B",
+      "level_floor_eas_mps": 17.16903908,
+      "reserve_wh": 18.0,
+      "starting_wh": 90.0,
+      "turn_floor_eas_mps": 18.03466724,
+      "logged_max_below": 37,
+      "logged_min_below": 37,
+      "by_wind": [
+        {
+          "wind": "Still",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Return headwind",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "motor_power",
+            "pack_current",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        },
+        {
+          "wind": "Blocked return",
+          "within_assumptions": 0,
+          "longest_survey_min": null,
+          "issues": [
+            "mass_ceiling",
+            "motor_power",
+            "pack_current",
+            "return_wind",
+            "tail_lift",
+            "thrust",
+            "wing_lift"
+          ]
+        }
+      ]
+    }
+  ]
+}

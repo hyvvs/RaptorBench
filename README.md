@@ -1,8 +1,18 @@
-# Raptor Bench 5.6 development · Fixed-wing bird study
+# Raptor Bench 5.7 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight control and observation quality in 5.7
+
+**[Development plan](ROADMAP.md)** · **[PX4 results](sitl/RESULTS57.md)** · [Flight dashboard](sitl/Flight_study57.html) · [Software exercises](sitl/GRID57.md)
+
+**Experimental.** The controller now checks how the aircraft responds to sustained speed requests. It also checks for delays and missing messages before sending survey guidance. The camera and YOLO selection are unchanged. In **Analysis → Flight review**, choose a distance tolerance and minimum observation length to see the intervals that qualify and why each ended.
+
+Of 65 final PX4 flight attempts, **63 passed**. The other two stopped without confirmed landing and disarm. One exceeded the telemetry deadline. The other ran out of local routes during recovery from an interrupted observation. All five separate ground faults prevented takeoff. In 36 difficult flights completed on both versions, mean distance error fell from 9.35 to 9.14 m. Time within the 55 ± 5 m test band rose from 46.28% to 48.21% of follow time.
+
+The [4,500 software exercises](sitl/GRID57.md) cover ten areas and include 84 failures. The PX4 flights used a generic airplane, a simulated bird and synthetic scanner inputs. The [V-tail estimates](sitl/AIRFRAME59.md) and [socket tests](ros2/raptor_px4/BENCH61.md) still need hardware verification.
 
 ## Flight control in 5.6
 

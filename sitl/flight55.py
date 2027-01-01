@@ -23,6 +23,9 @@ def assess(work,case,record):
         timeline,goal = guidance_review.read(path)
         record['observation'] = observation_time.measure(timeline,goal)
         record['min_pose_mps'] = min(r['pose']['eas'] for r in rows)
+        if 'speed_response_s' in rows[0]['feedback']:
+            from performance57 import profile
+            record['response57'] = profile(rows)
     # Keep independent landing evidence even when another check fails.
     opened = []
     try:

@@ -1,0 +1,27 @@
+{
+  "schema": "raptorbench.airframe/1",
+  "description": "Unmeasured examples for comparing design assumptions. No physical operating limits.",
+  "airframes": [
+    {"name": "Light set", "parts": ["B1", "C1", "L1", "P1"], "geometry": {"span_m": 0.70, "chord_m": 0.21, "tail_cant_deg": 40, "tail_half_span_m": 0.12}},
+    {"name": "Heavier sensors", "parts": ["B1", "C2", "L2", "P2"], "geometry": {}},
+    {"name": "Larger pack", "parts": ["B2", "C1", "L1", "P1"], "geometry": {}},
+    {"name": "Heavy set", "parts": ["B2", "C2", "L2", "P2"], "geometry": {}}
+  ],
+  "polar": [
+    {"name": "A", "wing_cl_limit": 1.4, "tail_cl_limit": 0.8, "wing_body_cd0": 0.038, "tail_cd0": 0.016, "span_efficiency": 0.75, "propeller_efficiency": 0.72},
+    {"name": "B", "wing_cl_limit": 1.1, "tail_cl_limit": 0.65, "wing_body_cd0": 0.050, "tail_cd0": 0.024, "span_efficiency": 0.60, "propeller_efficiency": 0.58}
+  ],
+  "tail_chord_m": 0.08,
+  "max_thrust_by_tas": [[10, 10], [18, 8], [26, 6], [32, 3]],
+  "motor_input_limit_w": 310,
+  "pack_current_limit_a": 26,
+  "tas_mps": [12, 14, 16, 18, 20, 22, 24, 26],
+  "bank_deg": 25,
+  "one_way_m": 1000,
+  "launch_and_landing_wh": 8,
+  "winds": [
+    {"name": "Still", "outbound_tail_mps": 0, "cross_mps": 0},
+    {"name": "Return headwind", "outbound_tail_mps": 6, "cross_mps": 3},
+    {"name": "Blocked return", "outbound_tail_mps": 28, "cross_mps": 0}
+  ]
+}

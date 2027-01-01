@@ -588,6 +588,8 @@ class Planner:
                                               gap,fix.error,desired,preferred,
                                               previous=previous if not self.pending else None,
                                               fix=fix,limits=l)
+            if not self.pending and self.vertical.goal is None:
+                preferred=self.air.efficient_course(preferred,line,gap,desired)
             preferred=self.air.pace(preferred,line,course,p,self.track.velocity,
                                     previous if not self.pending and self.vertical.goal is None else None,
                                     fix,gap,desired,l,reference_floor(base_eas,l))

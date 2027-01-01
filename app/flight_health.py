@@ -48,7 +48,93 @@ class Budget:
         return self.triggered
 
 
-def diagnostics(pilot,now,pose,scan_mid,camera_time):
+class LinkWatch:
+    """One-session, pre-send watchdog. Reading its report grants no authority.
+
+    Compare local receipt time against the PX4 boot clock separately for
+    attitude and position. Only *extra* latency relative to the quickest
+    observed packet is measurable, without assuming synchronized clocks.
+    """
+    def __init__(self, deadlines):
+        self.deadlines = dict(deadlines)
+        self._previous = {}
+        self._source = {}
+        self._seq = self._now = None
+        self.failure = self.report = None
+
+    def _stop(self, reason):
+        self.failure = "Survey watchdog stopped. " + reason
+        self.report = dict(state='stop', reason=reason)
+        raise ValueError(self.failure)
+
+    def check(self, pilot, channel, now, oldest, response_s):
+        if self.failure:
+            raise ValueError(self.failure)
+        def finite(x):
+            return type(x) in (float, int) and math.isfinite(x)
+        if not (finite(now) and finite(response_s) and response_s>0
+                and (self._now is None or now>=self._now)):
+            self._stop('Invalid companion clock or response budget.')
+        if (type(channel.seq) is not int or
+                channel.seq != (0 if self._seq is None else self._seq+1)):
+            self._stop('Missing or repeated guidance transmission.')
+        margins, delays, tight = {}, {}, []
+
+        def check_age(name, stamp, budget, extra=0., exclusive=False):
+            if not (finite(stamp) and self._previous.get(name, stamp)<=stamp<=now):
+                self._stop(f'{name} missing or timestamp reversed.')
+            age = now-stamp+extra
+            if age>budget or (exclusive and age>=budget):
+                self._stop(f'{name} age {age*1000:.2f} ms exceeds available {budget*1000:g} ms.')
+            self._previous[name] = stamp
+            margins[name] = budget-age
+            if age>=.8*budget:
+                tight.append(name)
+
+        check_age('bridge', channel.received, .35)
+        check_age('evidence', oldest, min(.35, response_s))
+        if channel.seq:
+            check_age('guidance', channel.sent, .25, exclusive=True)
+            if channel.sent < self._now:
+                self._stop('Guidance timestamp precedes its review.')
+        seen = getattr(getattr(pilot, 'link', None), 'seen', None)
+        if not isinstance(seen, dict):
+            self._stop('No MAVLink observations.')
+        for kind, budget in self.deadlines.items():
+            row = seen.get(kind)
+            if not (isinstance(row, tuple) and len(row)==3 and finite(row[0])
+                    and type(row[1]) is int and row[1]>0 and row[2] is not None):
+                self._stop(f'{kind} observation missing or invalid.')
+            stamp, counter, packet = row
+            delay = 0.
+            if kind in ('ATTITUDE', 'GLOBAL_POSITION_INT'):
+                boot = getattr(packet, 'time_boot_ms', None)
+                if type(boot) is not int or not 0<=boot<=0xffffffff:
+                    self._stop(f'{kind} missing source clock.')
+                offset = stamp-boot/1000.
+                prior = self._source.get(kind)
+                if prior:
+                    last_count, last_boot, best = prior
+                    if (counter<last_count or
+                            (counter==last_count and (boot!=last_boot or stamp!=self._previous[kind])) or
+                            (counter>last_count and boot<=last_boot)):
+                        self._stop(f'{kind} inconsistent source clock.')
+                    best = min(offset, best)
+                else:
+                    best = offset
+                self._source[kind] = counter, boot, best
+                delay = offset-best
+                delays[kind] = round(delay*1000, 3)
+                budget = min(budget, response_s)
+            check_age(kind, stamp, budget, delay)
+        limiting = min(margins, key=margins.get)
+        self.report = dict(state='tight' if tight else 'within',
+                           limiting=limiting, margin_ms=round(margins[limiting]*1000, 3),
+                           tight=tight, extra_delay_ms=delays)
+        self._seq, self._now = channel.seq, now
+
+
+def diagnostics(pilot,now,pose,scan_mid,camera_time,*,watchdog=None):
     """Report available fields only. Missing optional sensors yield no reading."""
     seen=getattr(getattr(pilot,'link',None),'seen',{})
     def sample(kind):
@@ -81,4 +167,6 @@ def diagnostics(pilot,now,pose,scan_mid,camera_time):
                 energy=getattr(getattr(pilot,'budget',None),'report',None))
     if result['voltage_v'] is not None and result['current_a'] is not None:
         result['electrical_w']=result['voltage_v']*result['current_a']
+    if watchdog is not None:
+        result['watchdog']=watchdog
     return result

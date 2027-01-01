@@ -1,4 +1,4 @@
-# Integrated survey · 5.6 development
+# Integrated survey · 5.7 development
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,13 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.7
+
+- [Aircraft response](flight_dynamics.py) monitors speed gain and height change during a sustained shortfall. On a continuous track with trusted wind estimates it can ease a high speed request when height is being lost. It can also adjust the preferred direction slightly towards the observed bearing. [The planner](local_guidance.py) still checks each candidate against the area, sensor coverage, obstacles, separation and turn space. Earlier speed and altitude limits remain in force.
+- The [timing watchdog](WATCHDOG58.md) checks the selected telemetry, source timestamps, bridge sequence and oldest evidence just before sending guidance. A stopped watchdog stays stopped for the session. A second valid reading cannot authorize a retry.
+- [Flight review](OBSERVATION60.md) separates uninterrupted periods that meet the study criteria from total survey time. Its distance tolerance and minimum duration only affect the report. The chosen flight distance remains in the Field settings.
+- The [simulator comparison](../sitl/RESULTS57.md) recorded a missed telemetry deadline and a rejected Return after a brief ambiguous view. The aircraft can still require pilot intervention. These tests used synthetic observations.
 
 ## Flight behaviour in 5.6
 

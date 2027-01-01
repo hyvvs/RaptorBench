@@ -43,14 +43,22 @@ class Commands(unittest.TestCase):
         self.cloud = self.background
         self.here = pose()
         self.pilot = NS(area=area(), snapshot=lambda *args: self.here, check=lambda *args: self.here)
+        self.pilot.link = NS(seen={})
+        self.receipts(0)
         self.driver = session.Driver(self.pilot,self.c,NS(snapshot=lambda:self.cloud),
                                      self.cam,limits(),lambda:None,self.log)
         peer.send(b"PRIMING 23 1")
+
+    def receipts(self, i):
+        boot = round(self.here.stamp*1000)
+        for n, kind in enumerate(session.flight_input._TIMES, 1):
+            self.pilot.link.seen[kind] = (self.here.stamp, i*10+n, NS(time_boot_ms=boot))
 
     def frame(self, i, xyz=None, status=b"PRIMING 23 1", background=None):
         self.now = 100.01+i*.1
         self.image = camera(i,xyz)
         self.here = pose(self.now-.01)
+        self.receipts(i)
         self.cloud = replace(background or self.background,received=self.here.stamp,ordinal=i+1,
                              stamp_ns=1_000_000_000+i*100_000_000)
         self.peer.send(status)

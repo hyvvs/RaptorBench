@@ -7,9 +7,9 @@ from pathlib import Path
 import webbrowser
 
 if __package__:
-    from . import observation_time
+    from . import observation_time, observation60
 else:
-    import observation_time
+    import observation_time, observation60
 
 COLOURS = dict(FOLLOW='#147361', SEARCH='#577893', ACQUIRE='#8a6cba',
                LOST='#aa4033', AVOID='#bc7505')
@@ -23,12 +23,16 @@ def read(path):
     rows=[]
     goal=None
     origin=None
+    previous=None
+    interrupted=False
     with Path(path).open(encoding='utf-8') as f:
         for i,line in enumerate(f,1):
             event=json.loads(line)
             if not isinstance(event,dict):
                 raise ValueError(f'Invalid record at line {i}.')
             if event.get('bridge')!='ACTIVE':
+                if previous is not None and ('bridge' in event or 'rejected' in event or 'watchdog_fault' in event):
+                    interrupted=True
                 if 'desired_m' in event:
                     goal=event['desired_m']
                 continue
@@ -55,7 +59,16 @@ def read(path):
             vertical=feedback.get('vertical_action')
             if vertical not in (None,'CLIMB','DESCEND','HOLD'):
                 raise ValueError(f'Unrecognised vertical action at line {i}.')
-            rows.append(dict(vertical=vertical,height=relative(height),
+            continuity=observation60.continuity(previous,event)
+            continuity['sample_gap'] |= interrupted
+            previous=event
+            interrupted=False
+            watchdog=h.get('watchdog') or {}
+            rows.append(dict(**continuity, speed_response_s=feedback.get('speed_response_s'),
+                             response_weight=feedback.get('response_weight'),
+                             measured_acceleration_mps2=feedback.get('measured_acceleration_mps2'),
+                             watchdog_margin_ms=watchdog.get('margin_ms') if isinstance(watchdog,dict) else None,
+                             vertical=vertical,height=relative(height),
                              requested_height=relative(c.get('altitude')),t=t,state=state,d=d,requested=c['eas'],actual=event['pose']['eas'],
                              battery=h.get('battery_pct'),budget=energy.get('survey_budget_s'),
                              age=h.get('camera_age_ms'),scan=h.get('scan_age_ms'),
@@ -104,7 +117,8 @@ def plot(rows,series,ref=None):
             if not numeric(value):
                 prev=None
                 continue
-            move=prev is None or r['t']-prev>.35
+            move=(prev is None or r['t']-prev>=.25-1.e-9 or r.get('sample_gap')
+                  or key=='d' and r.get('identity_break'))
             points.append(f'{"M" if move else "L"}{x(r["t"]):.2f} {y(value):.2f}')
             if move:
                 points.append('l.01 0')
@@ -113,7 +127,7 @@ def plot(rows,series,ref=None):
     return ''.join(svg)+'</svg>'
 
 
-def render(rows,goal,synthetic=False,tolerance=5.):
+def render(rows,goal,synthetic=False,tolerance=5.,minimum_s=5.):
     coverage=observation_time.measure(rows,goal,tolerance)
     def seconds(k):
         value=coverage[k]
@@ -144,6 +158,20 @@ def render(rows,goal,synthetic=False,tolerance=5.):
              ('Lowest battery',stat('battery','%',min)),('Least survey time to reserve after recovery',stat('budget','s',min)),
              ('Largest reported GPS error',stat('gps','m')),('Peak electrical draw',stat('power','W')),
              ('Peak battery temperature',stat('temperature','°C'))]
+    response=[]
+    for key,title,unit,fn in (
+            ('speed_response_s','Longest speed response window','s',max),
+            ('response_weight','Peak response correction weight','',max),
+            ('measured_acceleration_mps2','Lowest measured airspeed change','m/s²',min),
+            ('measured_acceleration_mps2','Highest measured airspeed change','m/s²',max),
+            ('watchdog_margin_ms','Smallest watchdog time margin','ms',min)):
+        values=[r[key] for r in rows if numeric(r.get(key))]
+        if values:
+            response.append(f'<div>{title}<strong>{fn(values):.3f} {unit}</strong></div>')
+    overview=('<section><h2>Aircraft response and timing</h2><article>'+''.join(response)+
+              '</article><p>Speed response measures the recent window of observed airspeed lag. '
+              'The weight ranges from zero to one. The watchdog margin is the time left before '
+              'the tightest monitored deadline.</p></section>' if response else '')
     cards=''.join(f'<div>{k}<strong>{v}</strong></div>' for k,v in metrics)
     label='PX4 SIMULATION · SYNTHETIC SENSOR INPUTS' if synthetic else 'RECORDED REQUESTS · SENSOR ESTIMATES'
     goal_text='The distance goal was unavailable.' if goal is None else f'The dashed line shows the {goal:g} m goal.'
@@ -156,7 +184,10 @@ h1{{font-size:clamp(28px,5vw,44px);margin:10px 0}}h2,p{{margin:.4em 0}}small{{fo
 b{{display:inline-block;margin-right:14px}}article{{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin:15px 0}}
 strong{{display:block;font-size:1.2em}}aside{{display:flex;height:24px;margin:16px 0;border-radius:6px;overflow:hidden}}
 span{{flex:1}}svg{{display:block;width:100%;font-size:14px;fill:#3a525c}}@media print{{body{{padding:0}}*{{print-color-adjust:exact}}}}
-</style><header><small>RAPTOR BENCH 5.5 · {label}</small><h1>Flight review</h1>
+table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}
+th,td{{padding:.5em;text-align:left;border-bottom:1px solid #d3e1dd;white-space:nowrap}}
+th{{background:#e5f4ed}}tr{{break-inside:avoid}}
+</style><header><small>RAPTOR BENCH · {label}</small><h1>Flight review</h1>
 {len(rows)} active requests over {duration:.2f} seconds · {sum(r['weak'] for r in rows)} weak observations</header>
 <section><h2>How guidance changed</h2><aside>{timeline}</aside>{legend}
 <p>Each strip represents one request in order. A diversion can override another state. The charts below use seconds from the first active request.</p></section>
@@ -168,6 +199,8 @@ This setting changes only the report.</p><article>{intervals}</article>
 <p>Time counts between consecutive readings less than 250 ms apart. Both must meet the condition.
 Band times require following. The stricter measure also requires both reported uncertainty intervals
 to fit in the band. Without uncertainty data that time stays at zero. Review footage separately for identity and behaviour.</p></section>
+{observation60.section(rows,goal,tolerance,minimum_s)}
+{overview}
 <section><h2>Equivalent airspeed · m/s</h2>
 {plot(rows,[('requested','#7d49a5','Requested'),('actual','#147361','Reported by aircraft')])}
 <p>Measured airspeed can lag a request. The shortfall counter includes follow periods of at least two continuous seconds with the bird beyond the review band and reported airspeed at least 2 m/s below the request. It cannot diagnose the cause. This chart excludes the launch, return and landing phases.</p></section>
@@ -182,8 +215,8 @@ to fit in the band. Without uncertainty data that time stays at zero. Review foo
 <p>Drift variation includes sensor and aircraft motion effects. Energy estimates depend on recent draw and the recovery allowance. Missing values are left unavailable.</p></section></html>"""
 
 
-def export(source,destination,synthetic=False,tolerance=5.):
-    data=render(*read(source),synthetic=synthetic,tolerance=tolerance)
+def export(source,destination,synthetic=False,tolerance=5.,minimum_s=5.):
+    data=render(*read(source),synthetic=synthetic,tolerance=tolerance,minimum_s=minimum_s)
     with Path(destination).open('x',encoding='utf-8') as out:
         out.write(data+'\n')
 
@@ -194,9 +227,11 @@ def main():
     parser.add_argument('output',type=Path,nargs='?')
     parser.add_argument('--synthetic',action='store_true')
     parser.add_argument('--tolerance',type=float,default=5.,help='Metres either side of the goal, for this report only')
+    parser.add_argument('--minimum-seconds',type=float,default=5.,
+                        help='Shortest continuous observation to count in the report (default 5 seconds)')
     args=parser.parse_args()
     if args.log:
-        export(args.log,args.output or args.log.with_suffix('.review.html'),args.synthetic,args.tolerance)
+        export(args.log,args.output or args.log.with_suffix('.review.html'),args.synthetic,args.tolerance,args.minimum_seconds)
         return
     from tkinter import Tk, filedialog, messagebox, simpledialog
     root=Tk()
@@ -209,9 +244,13 @@ def main():
                                         initialvalue=args.tolerance,minvalue=.001,parent=root)
         if tolerance is None:
             return
+        minimum=simpledialog.askfloat('Observation clips','Minimum continuous observation length in seconds',
+                                      initialvalue=args.minimum_seconds,minvalue=0.,parent=root)
+        if minimum is None:
+            return
         dest=filedialog.asksaveasfilename(title='Save a new flight review',initialfile='Flight_review.html',defaultextension='.html')
         if dest:
-            export(log,dest,Path(log).name=='sortie.jsonl',tolerance)
+            export(log,dest,Path(log).name=='sortie.jsonl',tolerance,minimum)
             webbrowser.open(Path(dest).resolve().as_uri())
     except (ValueError,OSError,KeyError,TypeError,AttributeError) as e:
         messagebox.showerror('Cannot build flight review',str(e))

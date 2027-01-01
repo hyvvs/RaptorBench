@@ -2,11 +2,17 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 5.7
+
+**[Results and reproduction](RESULTS57.md)** · [Flight dashboard](Flight_study57.html) · [Attempt records](qualification57.json) · [Throttle analysis](THRUST57.md) · [Aircraft estimates](AIRFRAME59.md)
+
+The final 5.7 B test passed 63 of 65 flight scenarios and five separate ground checks. The larger archive keeps all 162 flight attempts across revisions and repeats plus the five ground checks. Run `python3 sitl/qualification57.py --check-source` to validate the comparison and `python3 sitl/brief57.py --check` to verify the dashboard. Download the HTML and open it locally to inspect individual cases. The [4,500 component and geometric exercises](GRID57.md) are separate.
+
 ## Focused tests in 5.6
 
 **[PX4 flight comparison](RESULTS56.md)** · [Per-attempt evidence](comparison56.json) · [Telemetry review](TELEMETRY56.md) · [Scanner tests](LIDAR56.md) · [Distance controller](../app/DISTANCE56.md)
 
-Run `python3 sitl/review56.py --check-source` to check the published comparison against the controller and analysis modules. The 5.5 archive below remains the last complete 900-case campaign.
+Run `python3 sitl/review56.py` to verify the historical comparison. Only use its `--check-source` option in the [5.6 checkout](https://github.com/hyvvs/RaptorBench/commit/7670b5e657a917be41271965f105b6be671d51a0). The 5.5 archive below remains the last complete 900-case campaign.
 
 ## Flight tests in 5.5
 

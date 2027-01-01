@@ -1,0 +1,153 @@
+{
+  "bird": {
+    "different_outcomes": 0,
+    "new": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 1.714,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "bird": 500
+      },
+      "sha256": "83c9b18f4cbef4816c54a9abf6f7631ab29abd9180e5d4be0f0d561408abcc00"
+    },
+    "old": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 1.7141,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "bird": 500
+      },
+      "sha256": "9b62546afcca4aa4f3ac58b7d72c425a7eba46717793ab14f574f43fe4a7229a"
+    }
+  },
+  "combined": {
+    "different_outcomes": 0,
+    "new": {
+      "attempts": 700,
+      "failures_by_reason": {
+        "rejected: Bird separation unresolved after visual loss. Pilot take over.": 38,
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 4,
+        "tracking not restored": 36
+      },
+      "mean_error_on_passing_tracks_m": 3.2876,
+      "passed": 622,
+      "reserved": 140,
+      "reserved_passes": 120,
+      "scenarios": {
+        "combined": 700
+      },
+      "sha256": "e329281097736cd70a5469169ee0b3822fa786d9a5f912ed2ec0c446454df394"
+    },
+    "old": {
+      "attempts": 700,
+      "failures_by_reason": {
+        "rejected: Bird separation unresolved after visual loss. Pilot take over.": 38,
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 4,
+        "tracking not restored": 36
+      },
+      "mean_error_on_passing_tracks_m": 3.289,
+      "passed": 622,
+      "reserved": 140,
+      "reserved_passes": 120,
+      "scenarios": {
+        "combined": 700
+      },
+      "sha256": "f16b4fb9fa2df3e816a1631c49f668dda4339d1e4dd70c15d344213f815631e1"
+    }
+  },
+  "distance": {
+    "different_outcomes": 0,
+    "new": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "final second over 3 m": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.6849,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "distance": 500
+      },
+      "sha256": "4ae86250ec3a04cc7441f71eb3979e519d6df1b903c430649885da185aab450e"
+    },
+    "old": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "final second over 3 m": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.6849,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "distance": 500
+      },
+      "sha256": "4ae86250ec3a04cc7441f71eb3979e519d6df1b903c430649885da185aab450e"
+    }
+  },
+  "obstacle": {
+    "different_outcomes": 0,
+    "new": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.6552,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "obstacle": 500
+      },
+      "sha256": "575985c7988b34a1cbc6384bb2f5945160ef40421ed035689ef147e34f28352c"
+    },
+    "old": {
+      "attempts": 500,
+      "failures_by_reason": {
+        "rejected: No local path meets coverage, separation and turn checks. Pilot take over.": 3
+      },
+      "mean_error_on_passing_tracks_m": 1.6552,
+      "passed": 497,
+      "reserved": 100,
+      "reserved_passes": 99,
+      "scenarios": {
+        "obstacle": 500
+      },
+      "sha256": "575985c7988b34a1cbc6384bb2f5945160ef40421ed035689ef147e34f28352c"
+    }
+  },
+  "wind": {
+    "different_outcomes": 0,
+    "new": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 1.9978,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "wind": 500
+      },
+      "sha256": "9fa6214d002ae61f5c00742201012f8f151655bec677e807d605657fcfbe058e"
+    },
+    "old": {
+      "attempts": 500,
+      "failures_by_reason": {},
+      "mean_error_on_passing_tracks_m": 1.9978,
+      "passed": 500,
+      "reserved": 100,
+      "reserved_passes": 100,
+      "scenarios": {
+        "wind": 500
+      },
+      "sha256": "9fa6214d002ae61f5c00742201012f8f151655bec677e807d605657fcfbe058e"
+    }
+  }
+}
