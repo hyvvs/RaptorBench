@@ -1,0 +1,350 @@
+{
+  "scope": "Simulated read and decode delays on an isolated MAVLink peer",
+  "start_ns": 44000000000,
+  "examples": [
+    {
+      "name": "tick",
+      "late_ns": 0,
+      "outcome": "reviewed",
+      "reason": null,
+      "eas": 16.0,
+      "injected_arrivals_ns": [
+        0,
+        20000000
+      ],
+      "trace": {
+        "elapsed_ns": 20000000,
+        "budget_ns": 20000000,
+        "read_ns": 5000000,
+        "decode_ns": 10000000,
+        "review_ns": 5000000,
+        "packets": 2,
+        "drains": 2,
+        "reviews": 2,
+        "superseded": 1,
+        "peak_bytes": 31,
+        "reads": 2,
+        "arrivals": [
+          [
+            5000000,
+            31,
+            31,
+            1
+          ],
+          [
+            20000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "edge",
+      "late_ns": -1,
+      "outcome": "reviewed",
+      "reason": null,
+      "eas": 16.0,
+      "injected_arrivals_ns": [
+        5000000
+      ],
+      "trace": {
+        "elapsed_ns": 19999999,
+        "budget_ns": 20000000,
+        "read_ns": 4000000,
+        "decode_ns": 6000000,
+        "review_ns": 9999999,
+        "packets": 1,
+        "drains": 1,
+        "reviews": 2,
+        "superseded": 1,
+        "peak_bytes": 31,
+        "reads": 1,
+        "arrivals": [
+          [
+            9000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "edge",
+      "late_ns": 0,
+      "outcome": "reviewed",
+      "reason": null,
+      "eas": 16.0,
+      "injected_arrivals_ns": [
+        5000000
+      ],
+      "trace": {
+        "elapsed_ns": 20000000,
+        "budget_ns": 20000000,
+        "read_ns": 4000000,
+        "decode_ns": 6000000,
+        "review_ns": 10000000,
+        "packets": 1,
+        "drains": 1,
+        "reviews": 2,
+        "superseded": 1,
+        "peak_bytes": 31,
+        "reads": 1,
+        "arrivals": [
+          [
+            9000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "edge",
+      "late_ns": 1,
+      "outcome": "refused",
+      "reason": "PX4 telemetry did not settle in time",
+      "eas": null,
+      "injected_arrivals_ns": [
+        5000000
+      ],
+      "trace": {
+        "elapsed_ns": 20000001,
+        "budget_ns": 20000000,
+        "read_ns": 4000000,
+        "decode_ns": 6000000,
+        "review_ns": 10000001,
+        "packets": 1,
+        "drains": 1,
+        "reviews": 2,
+        "superseded": 1,
+        "peak_bytes": 31,
+        "reads": 1,
+        "arrivals": [
+          [
+            9000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "read_stall",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "PX4 telemetry did not settle in time",
+      "eas": null,
+      "injected_arrivals_ns": [
+        0
+      ],
+      "trace": {
+        "elapsed_ns": 21000000,
+        "budget_ns": 20000000,
+        "read_ns": 21000000,
+        "decode_ns": 0,
+        "review_ns": 0,
+        "packets": 1,
+        "drains": 1,
+        "reviews": 0,
+        "superseded": 0,
+        "peak_bytes": 31,
+        "reads": 1,
+        "arrivals": [
+          [
+            21000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "decode_stall",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "PX4 telemetry did not settle in time",
+      "eas": null,
+      "injected_arrivals_ns": [
+        0
+      ],
+      "trace": {
+        "elapsed_ns": 21000000,
+        "budget_ns": 20000000,
+        "read_ns": 0,
+        "decode_ns": 21000000,
+        "review_ns": 0,
+        "packets": 1,
+        "drains": 1,
+        "reviews": 0,
+        "superseded": 0,
+        "peak_bytes": 31,
+        "reads": 1,
+        "arrivals": [
+          [
+            0,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "continuous",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "PX4 telemetry did not settle in time",
+      "eas": null,
+      "injected_arrivals_ns": [
+        1000000,
+        2000000,
+        3000000,
+        4000000,
+        5000000,
+        6000000,
+        7000000,
+        8000000
+      ],
+      "trace": {
+        "elapsed_ns": 8000000,
+        "budget_ns": 20000000,
+        "read_ns": 0,
+        "decode_ns": 0,
+        "review_ns": 8000000,
+        "packets": 7,
+        "drains": 7,
+        "reviews": 8,
+        "superseded": 8,
+        "peak_bytes": 31,
+        "reads": 7,
+        "arrivals": [
+          [
+            1000000,
+            31,
+            31,
+            1
+          ],
+          [
+            2000000,
+            31,
+            31,
+            1
+          ],
+          [
+            3000000,
+            31,
+            31,
+            1
+          ],
+          [
+            4000000,
+            31,
+            31,
+            1
+          ],
+          [
+            5000000,
+            31,
+            31,
+            1
+          ],
+          [
+            6000000,
+            31,
+            31,
+            1
+          ],
+          [
+            7000000,
+            31,
+            31,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "name": "veto",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "Airspeed 99.000 m/s outside the approved 12 to 22 m/s range",
+      "eas": null,
+      "injected_arrivals_ns": [
+        5000000
+      ],
+      "trace": {
+        "elapsed_ns": 5000000,
+        "budget_ns": 20000000,
+        "read_ns": 0,
+        "decode_ns": 0,
+        "review_ns": 5000000,
+        "packets": 2,
+        "drains": 1,
+        "reviews": 1,
+        "superseded": 1,
+        "peak_bytes": 62,
+        "reads": 1,
+        "arrivals": [
+          [
+            5000000,
+            62,
+            62,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "backlog",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "PX4 telemetry backlog",
+      "eas": null,
+      "injected_arrivals_ns": [
+        0
+      ],
+      "trace": {
+        "elapsed_ns": 0,
+        "budget_ns": 20000000,
+        "read_ns": 0,
+        "decode_ns": 0,
+        "review_ns": 0,
+        "packets": 0,
+        "drains": 1,
+        "reviews": 0,
+        "superseded": 0,
+        "peak_bytes": 0,
+        "reads": 0,
+        "arrivals": []
+      }
+    },
+    {
+      "name": "reverse",
+      "late_ns": 0,
+      "outcome": "refused",
+      "reason": "PX4 review clock reversed",
+      "eas": null,
+      "injected_arrivals_ns": [],
+      "trace": {
+        "elapsed_ns": 0,
+        "budget_ns": 20000000,
+        "read_ns": 0,
+        "decode_ns": 0,
+        "review_ns": 0,
+        "packets": 0,
+        "drains": 0,
+        "reviews": 1,
+        "superseded": 0,
+        "peak_bytes": 0,
+        "reads": 0,
+        "arrivals": []
+      }
+    }
+  ]
+}

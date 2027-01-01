@@ -2,11 +2,17 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 5.8
+
+**[Results and reproduction](RESULTS58.md)** · [Flight dashboard](Flight_study58.html) · [Attempt records](qualification58.json) · [Telemetry](DEADLINE58.md) · [Combined sensor tests](SENSING58.md) · [Aircraft lift](LIFT59.md)
+
+The main set passed 79 of 80 flights. The full archive counts 118 flight attempts including comparisons and repeats, plus five ground checks. Download the HTML and open it locally to compare observation time and distance by wind. From the repository root, run `python3 sitl/qualification58.py --check-source` and `python3 sitl/brief58.py --check`. The [5.5 archive](RESULTS55.md) remains the most recent full 900-case PX4 campaign.
+
 ## Flight study in 5.7
 
 **[Results and reproduction](RESULTS57.md)** · [Flight dashboard](Flight_study57.html) · [Attempt records](qualification57.json) · [Throttle analysis](THRUST57.md) · [Aircraft estimates](AIRFRAME59.md)
 
-The final 5.7 B test passed 63 of 65 flight scenarios and five separate ground checks. The larger archive keeps all 162 flight attempts across revisions and repeats plus the five ground checks. Run `python3 sitl/qualification57.py --check-source` to validate the comparison and `python3 sitl/brief57.py --check` to verify the dashboard. Download the HTML and open it locally to inspect individual cases. The [4,500 component and geometric exercises](GRID57.md) are separate.
+The final 5.7 B test passed 63 of 65 flight scenarios and five separate ground checks. The larger archive keeps all 162 flight attempts across revisions and repeats plus the five ground checks. Run `python3 sitl/qualification57.py` to validate the comparison (add `--check-source` only in the [5.7 checkout](https://github.com/hyvvs/RaptorBench/commit/34f3903b138fe2d8b01645b49c6a7ecc7c10a9ec)) and `python3 sitl/brief57.py --check` to verify the dashboard. Download the HTML and open it locally to inspect individual cases. The [4,500 component and geometric exercises](GRID57.md) are separate.
 
 ## Focused tests in 5.6
 

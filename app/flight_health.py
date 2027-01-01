@@ -169,4 +169,7 @@ def diagnostics(pilot,now,pose,scan_mid,camera_time,*,watchdog=None):
         result['electrical_w']=result['voltage_v']*result['current_a']
     if watchdog is not None:
         result['watchdog']=watchdog
+    timing = getattr(pilot, 'settle_trace', None)
+    if timing is not None:
+        result['settle'] = timing.report()
     return result

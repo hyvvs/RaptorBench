@@ -538,7 +538,10 @@ class Planner:
         loc=self._cell(p.east,p.north)
         self.visits[loc]=self.visits.get(loc,0)+dt
         fix=self.track.history[-1] if self.track.history else None
-        active=bool(fix and self.track.velocity is not None)
+        # A new velocity fit alone cannot transfer control to a different
+        # individual. Until all previous positions clear, use fresh fixes
+        # for separation only. No turn, speed or altitude follows a guess.
+        active=bool(fix and self.track.velocity is not None and not self.pending)
         if not active:
             self.air.clear_track()
         desired=self.track.desired
@@ -590,7 +593,10 @@ class Planner:
                                               fix=fix,limits=l)
             if not self.pending and self.vertical.goal is None:
                 preferred=self.air.efficient_course(preferred,line,gap,desired)
-            preferred=self.air.pace(preferred,line,course,p,self.track.velocity,
+            # For turn persistence use the whole-window fit. Instantaneous
+            # tangents are useful for aiming but can reverse rapidly on a
+            # noisy track. Both estimates still constrain separation.
+            preferred=self.air.pace(preferred,line,course,p,self.track.linear_velocity,
                                     previous if not self.pending and self.vertical.goal is None else None,
                                     fix,gap,desired,l,reference_floor(base_eas,l))
             target_eas=clip(target_eas,l.min_eas,l.max_eas)
@@ -659,13 +665,27 @@ class Planner:
         # A distant loss already leaves a full horizon plus clearance.
         # Extra lateral steering there can induce a needless course reversal
         # when visual contact returns. All losses still get the hard checks.
-        pending_points = [(points(*item.fix.position[:2]),
-                           self.track.minimum+item.expanded(now+l.response_s,l)
-                           +speed*l.response_s) for item in self.pending
-                          if item.fix.distance-item.fix.error <
-                          l.horizon_m+self.track.minimum+l.margin_m]
+        pending_points = []
+        for item in self.pending:
+            if item.fix.distance-item.fix.error>=l.horizon_m+self.track.minimum+l.margin_m:
+                continue
+            # Reserve enough room for a second response interval during
+            # the hold. A fixed wing may still be rolling out of the prior
+            # manoeuvre. Rank only paths that pass all the hard checks.
+            delay=min(2*l.response_s,max(l.response_s,1.-(now-item.fix.t)))
+            pending_points.append((points(*item.fix.position[:2]),
+                                   self.track.minimum+item.expanded(now+delay,l)+speed*delay))
         left,right=crossing_angles(contacts,p,course,l)
-        self.feedback.update(column_retry=False,reserve_turn=False)
+        rejected=[]
+        self.feedback.update(column_retry=False,reserve_turn=False,turn_vetoes={})
+
+        def veto(delta, reason):
+            # One entry per tested course, with the first failed condition.
+            # Only a complete rejection needs a list of individual angles.
+            rejected.append((depth,delta,reason))
+            counts=self.feedback['turn_vetoes']
+            counts[reason]=counts.get(reason,0)+1
+            return None
 
         def evaluate(delta):
             nonlocal blocked_by_motion
@@ -675,29 +695,31 @@ class Planner:
                     for delay in (0.,l.lead/2,l.lead)]
             hull=MultiPoint([(p.east+x,p.north+y) for path in tracks for x,y,_ in path]).convex_hull
             corridor=hull.buffer((l.margin_m+.012)/math.cos(math.pi/96),quad_segs=24)
-            if not contains_properly(self.zone,corridor) or not contains_properly(visible,corridor):
-                return None
+            if not contains_properly(self.zone,corridor):
+                return veto(delta,'boundary')
+            if not contains_properly(visible,corridor):
+                return veto(delta,'coverage')
             room=math.inf
             if contacts is not None:
                 room=float((distance(contacts[0],corridor)-contacts[1]).min())
                 if not math.isfinite(room) or room<=0:
-                    return None
+                    return veto(delta,'static_contact')
             if self.motion.blocks(corridor):
                 if abs(delta-want)<1e-8:
                     blocked_by_motion=True
-                return None
+                return veto(delta,'moving_contact')
             if fix and not self._separation(p,fix,tracks,now,speed,eas,base_eas):
-                return None
+                return veto(delta,'current_sighting')
             for lost in self.pending:
                 prior=replace(lost.fix,error=lost.expanded(now,l))
                 if not self._separation(p,prior,tracks,now,speed,eas,base_eas,
                                         ((0.,0.,0.),*lost.velocities)):
-                    return None
+                    return veto(delta,'previous_sighting')
             x,y,_=tracks[-1][-1]
             end=p.east+x,p.north+y
             # Require mapped room for a continuation turn near the boundary.
             if not self._exit(end,course+delta):
-                return None
+                return veto(delta,'turn_space')
             penalty=0.
             if contacts is not None:
                 # Score the direct path too. A barely legal straight route
@@ -708,7 +730,12 @@ class Planner:
                     penalty+=2*math.atan2(l.cell_m+l.uncertainty_m+l.margin_m,l.radius_m)
             for position,reserve in pending_points:
                 deficit=max(0.,reserve-hull.distance(position))
-                penalty+=3*math.atan2(deficit,l.radius_m)
+                penalty+=4*math.atan2(deficit,l.radius_m)
+                if deficit and previous and previous.state=='AVOID':
+                    # Discourage changing diversion sides during roll-in.
+                    prior_turn=wrap(previous.course-course)
+                    if delta*prior_turn<0:
+                        penalty+=min(.4,abs(prior_turn))
             score=abs(wrap(course+delta-preferred))+penalty
             if not active and not pause:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
@@ -761,6 +788,7 @@ class Planner:
             if best is not None:
                 break
         if best is None:
+            self.feedback['rejected_turns']=rejected
             raise NoLocalRoute("No local path meets coverage, separation and turn checks. Pilot take over.")
         state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
         if pause and not fix:

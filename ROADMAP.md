@@ -2,6 +2,18 @@
 
 The first measure of success is useful observation time at the researcher's chosen distance. Record all launches, incomplete surveys and lost observations too. A successful landing alone cannot establish that the video supports a study.
 
+## Current decision after the 5.8 trials
+
+**Keep 5.8 experimental.** [The flight results](sitl/RESULTS58.md) show that the extra room during recovery helped in repeated tests. The aircraft still ran out of acceptable turns once. Distance error improved on the new scenarios and worsened on the standard tracking set. The lift study also calls the example aircraft design into question. Vision changes remain deferred.
+
+| Priority | What we did | Evidence and next decision |
+| --- | --- | --- |
+| 1 · Recovery | Replayed five failed approaches, recorded each rejected turn and changed how early the aircraft leaves room for recovery. | [Case 767](sitl/RESULTS58.md#recovery-after-an-interruption) passed two of three confirmation flights. Review the remaining refusal at the earlier decision points. Compare with frozen 5.8 over independent timings and both turn directions. Retain the identity and separation checks. |
+| 2 · Telemetry | Isolated a rounding issue at 20 ms. Logged the review phases and ran case 59 alone and under load. | [Timing tests](sitl/DEADLINE58.md) passed. Keep the 20 ms deadline. Trace the [duplicate startup timestamp](sitl/clock58.json) separately and repeat under load with full logs. Require unambiguous approach data. |
+| 3 · Obstacles | Rechecked 4,500 exercises and added 162 combined coverage, interruption, terrain and moving obstacle tests. | [No late crossing finished with tracking](sitl/SENSING58.md). Separate the 28 late route refusals from the 44 losses of view. Replay the four false-open sector readings. Require verified clearance for every new route and retain all 84 earlier failures. |
+| 4 · Speed and distance | Compared 15 new scenarios on both revisions and repeated all five wind profiles. | [Compare both sets](sitl/Flight_study58.html). Measure recovery delay and time at the speed limit in tailwinds before retuning. Require improvement across both sets without new separation or speed violations before scaling up. Reserve new seeds for the next evaluation. |
+| 5 · Aircraft | Applied the bank-adjusted lift model to the earlier wind flights. | [The optimistic example met the test for 8.62% of tracking survey time](sitl/LIFT59.md). Reassess wing area, mass and speed range before committing to parts. Measure the actual airframe and calibrate the dynamics. |
+
 ## Order of work
 
 | Stage | Deliverable | How we decide whether to advance |
@@ -32,7 +44,7 @@ The first measure of success is useful observation time at the researcher's chos
 | 6.0 · Separate completed missions from continuous observations | [Flight review](app/OBSERVATION60.md) and [wind study](sitl/clips57.json) | Match video to the flight clock and evaluate independent recordings. Changes to YOLO and the camera pipeline are deferred. |
 | 6.1 · Exercise the production message format and socket handover | [Bridge tests](ros2/raptor_px4/BENCH61.md) | Test actual ROS 2 delivery, PX4, sensor timing, pilot takeover and the complete bench setup. |
 
-## Next work in order
+## Work scheduled after 5.7
 
 1. **Identify why turns run out after an interruption.** Record the first reason each turn failed during case 767, including clearance, past positions, turn space and sensor coverage. Replay the five failed traces summarized in the [attempt records](sitl/qualification57.json). Keep separation checks active, including when a second bird appears. A useful fix must reduce unresolved cases without introducing a wrong-identity continuation, a separation violation or guidance after rejection.
 2. **Isolate telemetry scheduling.** Reproduce case 59 under single-worker and concurrent load with a recorded sequence of packet arrival times. Account separately for packets waiting in the queue, decoding and the final check. Require an on-time decision or a recorded refusal on every injected delay. Preserve the existing deadline.

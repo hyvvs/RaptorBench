@@ -1,0 +1,76 @@
+{
+  "case": 695,
+  "outcome": "FAIL",
+  "reason": "ValueError: Invalid vehicle_local_position clock",
+  "ulog_sha256": "c07898a4eeb1c021837eede36e99ac7be24719722a4d8d5e97d9b80e01ab4845",
+  "arm_review_s": 7.24,
+  "land_us": 195365000,
+  "equal_stamps": [
+    {
+      "publication_us": 405000,
+      "sample_us": [
+        390000,
+        405000
+      ],
+      "different": [
+        "ax",
+        "ay",
+        "az",
+        "eph",
+        "epv",
+        "evh",
+        "evv",
+        "heading",
+        "heading_var",
+        "tilt_var",
+        "timestamp_sample",
+        "unaided_heading",
+        "vx",
+        "vy",
+        "vz",
+        "x",
+        "y",
+        "z",
+        "z_deriv"
+      ]
+    }
+  ],
+  "first_retained_us": 195355000,
+  "contact": {
+    "first_ground_sample_us": 240620000,
+    "offset_m_east_north": [
+      1.64,
+      1.35
+    ],
+    "radial_error_m": 2.12,
+    "allowed_radius_m": 35.0,
+    "inside_touchdown_radius": true,
+    "post_contact_path_m": 2.31,
+    "allowed_slide_m": 65.0,
+    "inside_slide_limit": true
+  },
+  "glide": {
+    "terrain_mode": 2,
+    "height_rate_feedforward": 0.3,
+    "land_waypoint_minus_patch_m": 0.3059,
+    "max_glide_lead_m": 0.4232,
+    "uncorrected_terrain_setpoint_mae_m": 0.2604,
+    "glide_samples": 2170,
+    "valid_range_samples": 2213,
+    "flare_samples": 43,
+    "glide_reference_distinguished": true,
+    "terrain_glide_setpoint_mae_m": 0.0008,
+    "waypoint_glide_setpoint_mae_m": 0.5239,
+    "range_mean_error_m": 0.1444,
+    "range_mae_m": 0.1444,
+    "range_peak_abs_error_m": 0.2684,
+    "mean_estimated_altitude_above_request_m": 0.5913,
+    "mean_truth_above_glide_m": 0.1845,
+    "along_position_mae_m": 0.0857,
+    "cross_position_mae_m": 0.157,
+    "seconds_from_flare_to_contact": 0.855,
+    "flare_truth_height_m": 0.4739,
+    "flare_truth_along_m": -5.2609,
+    "flare_truth_cross_m": -1.4758
+  }
+}

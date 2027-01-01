@@ -259,7 +259,7 @@ class AirMotion:
         dt=fix.t-samples[-1][0] if samples else 0.
         if not samples or dt>0:
             samples.append((fix.t,ve,vn))
-        while samples and fix.t-samples[0][0]>3.:
+        while samples and fix.t-samples[0][0]>3.5:
             samples.popleft()
         deficit=-gap-fix.error
         if deficit<=0. or previous.eas>floor+limits.slew*limits.response_s:
@@ -273,10 +273,15 @@ class AirMotion:
                 if math.hypot(e,n)>len(rows)*max(.5,2.*fix.error):
                     return math.atan2(e,n)
             before=heading([v for v in samples if fix.t-v[0]>=1.5])
-            after=heading([v for v in samples if fix.t-v[0]<=1.])
+            after=heading([v for v in samples if fix.t-v[0]<=1.2])
             if before is not None and after is not None:
                 turn=math.remainder(after-before,math.tau)
-                if max(.04,2.*fix.error/desired)<abs(turn)<math.pi/2:
+                threshold=max(.04,2.*fix.error/desired)
+                # Retain direction on a shallow turn near the decision
+                # boundary, but require full evidence for a new direction.
+                if turn*self._turn_vote<0. and abs(self._turn_vote)>.45:
+                    threshold*=.65
+                if threshold<abs(turn)<math.pi/2:
                     observation=-math.copysign(1.,turn)
         # Brief fluctuations around the turn threshold should not snap
         # the course back. Loss, change of track and reversal remain fast.

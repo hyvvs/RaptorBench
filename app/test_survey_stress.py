@@ -60,6 +60,7 @@ class SurveyStress(unittest.TestCase):
             with self.subTest(wind_sign=direction):
                 prev = lim.cruise_eas
                 states,errors,courses = [],[],[]
+                captures,fitted,held=[],[],[]
                 for i,p,bird,image,cmd,planner in disturbed_flight(direction):
                     true_distance = math.dist((p.east,p.north),bird)
                     self.assertGreater(true_distance,sim.cfg().minimum)
@@ -81,12 +82,23 @@ class SurveyStress(unittest.TestCase):
                         self.assertEqual(cmd.track[0],image.generation)
                     prev = cmd.eas
                     states.append(cmd.state)
+                    captures.append(image.capture_s)
+                    fitted.append(planner.track.velocity is not None)
+                    held.append(bool(planner.pending))
                     errors.append(abs(true_distance-sim.cfg().desired))
                     courses.append(cmd.course)
                 for start,end,_ in GAPS:
                     self.assertEqual(states[start-1],"FOLLOW")
                     self.assertEqual(states[end:end+4],["ACQUIRE"]*4)
-                    self.assertEqual(states[end+4],"FOLLOW")
+                    # The fit still arrives on the fifth fresh frame. An
+                    # unresolved earlier position must block FOLLOW until
+                    # the first sample at least 1 s after the pre-gap fix.
+                    self.assertEqual(fitted[end:end+5],[False]*4+[True])
+                    release=next(i for i in range(end,end+8)
+                                 if captures[i]-captures[start-1]>=1.)
+                    self.assertEqual(held[end:release+1],[True]*(release-end)+[False])
+                    self.assertEqual(states[end:release],["ACQUIRE"]*(release-end))
+                    self.assertEqual(states[release],"FOLLOW")
                 self.assertFalse(planner.pending)
                 self.assertEqual(states[-30:],["FOLLOW"]*30)
                 self.assertLess(max(errors[-30:]),2.)

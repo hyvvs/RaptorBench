@@ -1,8 +1,16 @@
-# Raptor Bench 5.7 development · Fixed-wing bird study
+# Raptor Bench 5.8 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Recovery and observation quality in 5.8
+
+**[Development plan](ROADMAP.md)** · **[Flight results](sitl/RESULTS58.md)** · [Flight dashboard](sitl/Flight_study58.html) · [Telemetry](sitl/DEADLINE58.md) · [Obstacle and terrain tests](sitl/SENSING58.md)
+
+**Experimental.** After a tracking interruption the controller now waits for previous sightings to clear before resuming following. It leaves more turning room during that wait and records why each rejected path failed. Telemetry review uses integer nanoseconds and keeps the original deadline. Camera and YOLO selection are unchanged.
+
+**79 of 80 main PX4 scenarios passed** in simulation. All 80 landed and disarmed. One log contained conflicting timestamps. A separate recovery repeat ran out of acceptable turns. In the 15 new scenarios, time in uninterrupted observation clips rose from 37.34% to 39.61% of the survey. In ten standard tracking scenarios it fell from 61.49% to 59.61%. The [aircraft comparison](sitl/LIFT59.md) found a large discrepancy between the simulated speeds and the example V-tail's estimated lift requirements. Hardware validation remains open.
 
 ## Flight control and observation quality in 5.7
 

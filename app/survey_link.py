@@ -148,6 +148,7 @@ class Link:
         self.codec.robust_parsing = True
         self.seen = {}
         self.counter = 0
+        self.review_timer = None
         self.plan = None
         self.monitor = None
         self.mission_type = c.MAV_MISSION_TYPE_MISSION
@@ -216,10 +217,19 @@ class Link:
     def pump(self):
         if self.cancel.is_set() or self.locked:
             raise InterruptedError("Link stopped.")
-        data = self.port.read(max(1, min(4096, self.port.in_waiting)))
+        timer = self.review_timer
+        if timer is not None:
+            before = timer.now()
+        waiting = self.port.in_waiting
+        data = self.port.read(max(1, min(4096, waiting)))
+        if timer is not None:
+            received = timer.now()
         if self.monitor is not None and data:
             self.monitor.ingest(data,time.monotonic())
-        for m in self.codec.parse_buffer(data) or ():
+        messages = self.codec.parse_buffer(data) or ()
+        if timer is not None:
+            timer.read(before, received, waiting, len(data), len(messages))
+        for m in messages:
             kind = m.get_type()
             if kind == 'BAD_DATA' or m.get_srcComponent() != 1:
                 continue

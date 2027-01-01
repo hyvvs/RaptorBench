@@ -63,6 +63,44 @@ class _PoseSkew(ValueError):
     """Both packets are fresh individually but cannot be used together."""
 
 
+class _ReviewTiming:
+    """One bounded trace per outer review. Format reports only after dispatch."""
+    def __init__(self, budget):
+        self.start = self.last = round(time.monotonic()*1e9)
+        self.budget = round(budget*1e9)
+        self.read_ns = self.decode_ns = self.review_ns = self.peak = 0
+        self.drains = self.reviews = self.superseded = self.packets = 0
+        self.arrivals = []
+        self.reads = 0
+
+    def now(self):
+        stamp = round(time.monotonic()*1e9)
+        if stamp < self.last:
+            raise ValueError("PX4 review clock reversed.")
+        self.last = stamp
+        return stamp
+
+    def in_time(self):
+        # The 5 ms SIH ticks can differ by exactly the inclusive 20 ms
+        # budget, but a float subtraction can give 0.020000000000003126.
+        return self.now()-self.start <= self.budget
+
+    def read(self, before, received, waiting, size, frames):
+        self.read_ns += received-before
+        self.decode_ns += self.now()-received
+        self.peak = max(self.peak, waiting)
+        self.reads += 1
+        if len(self.arrivals)<32:
+            self.arrivals.append((received-self.start, waiting, size, frames))
+
+    def report(self):
+        return dict(elapsed_ns=self.last-self.start, budget_ns=self.budget,
+                    read_ns=self.read_ns, decode_ns=self.decode_ns, review_ns=self.review_ns,
+                    packets=self.packets, drains=self.drains, reviews=self.reviews,
+                    superseded=self.superseded, peak_bytes=self.peak, reads=self.reads,
+                    arrivals=self.arrivals)
+
+
 class PilotLink:
     wire_type = _Readback
 
@@ -79,6 +117,7 @@ class PilotLink:
         self._review = self._before = self._mode = self._active_at = None
         self._fault = None
         self._confirmed = False
+        self.settle_trace = None
         self._watch = None
         self._last, self._source = {}, {}
         # Observe every decoded packet, even if a newer one overwrites it
@@ -365,36 +404,58 @@ class PilotLink:
         of a burst cannot disappear. A guard may itself read another frame.
         Only repeat unsent checks, never the command or its acknowledgement.
         """
-        start = time.monotonic()
-        initial = self.link.counter
-        drains = reviews = superseded = 0
-        for _ in range(8):
-            self._require_open()
-            if not 0 <= time.monotonic()-start <= budget:
-                break
-            if self._waiting():
-                drains += 1
-                self.pump()
+        timer = _ReviewTiming(budget)
+        wire = self.link
+        initial = wire.counter
+        # A mode request can perform its own pose check. The outer
+        # request still has one deadline covering all the nested work.
+        outer = wire.review_timer
+        if outer is None:
+            wire.review_timer = timer
+        try:
+            for _ in range(8):
+                self._require_open()
+                if not timer.in_time():
+                    break
                 if self._waiting():
+                    timer.drains += 1
+                    self.pump()
+                    if self._waiting():
+                        continue
+                counter = wire.counter
+                before = timer.now()
+                if before-timer.start > timer.budget:
+                    break
+                previous_io = timer.read_ns + timer.decode_ns
+                timer.reviews += 1
+                result = review()
+                timer.review_ns += timer.now()-before-(timer.read_ns+timer.decode_ns-previous_io)
+                self._require_open()
+                if wire.counter != counter or self._waiting():
+                    timer.superseded += 1
                     continue
-            counter = self.link.counter
-            reviews += 1
-            result = review()
-            self._require_open()
-            if self.link.counter != counter or self._waiting():
-                superseded += 1
-                continue
-            self._require_open()
-            if 0 <= time.monotonic()-start <= budget:
-                return result
-            break
-        # Do not touch the serial port again to diagnose a failed review.
-        elapsed = time.monotonic()-start
+                self._require_open()
+                if timer.in_time():
+                    return result
+                break
+        except Exception as exc:
+            self._fault = self._fault or str(exc) or "PX4 review failed."
+            raise
+        finally:
+            timer.packets = wire.counter-initial
+            if outer is None:
+                wire.review_timer = None
+                self.settle_trace = timer
+        # No additional I/O or decoded values in a failed review report.
+        elapsed = (timer.last-timer.start)/1e6
         self._fault = ("PX4 telemetry did not settle in time. No transmission. "
-                       f"Elapsed {elapsed*1000:.2f} ms of {budget*1000:g} ms, "
-                       f"{self.link.counter-initial} packets, {drains} drains, "
-                       f"{reviews} reviews, {superseded} superseded, "
-                       f"{self.link.codec.buf_len()} undecoded bytes.")
+                       f"Elapsed {elapsed:.2f} ms of {budget*1000:g} ms, "
+                       f"{timer.packets} packets, {timer.drains} drains, "
+                       f"{timer.reviews} reviews, {timer.superseded} superseded, "
+                       f"{wire.codec.buf_len()} undecoded bytes. "
+                       f"Read {timer.read_ns} ns, decode {timer.decode_ns} ns, "
+                       f"review {timer.review_ns} ns, peak {timer.peak} queued bytes, "
+                       f"total {timer.last-timer.start} ns. Reads {timer.arrivals!r}")
         raise ValueError(self._fault)
 
     def check(self, mode_id, active: bool) -> Pose:

@@ -177,7 +177,10 @@ class Driver:
         except ValueError as exc:
             # Keep the rejected sweep for diagnosis. No sequence number or
             # ACTIVE marker, since the planner transmitted no request.
-            _write(self.log, rejected=str(exc), sweep=raw.ordinal, scan_mid_s=mid,
+            diagnostic = {}
+            if isinstance(exc, local_guidance.NoLocalRoute):
+                diagnostic['route_review'] = dict(self.planner.feedback)
+            _write(self.log, rejected=str(exc), sweep=raw.ordinal, scan_mid_s=mid, **diagnostic,
                    pose=asdict(p), vision=camera.state, capture_s=camera.capture_s,
                    alignment_wait_s=alignment_wait, sampled_sectors=scan.known,
                    nearest_m=scan.nearest_m,
