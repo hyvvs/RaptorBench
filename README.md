@@ -6,7 +6,13 @@
 
 ## What's new in 5.5
 
-The [900-case PX4 test programme](sitl/CAMPAIGN55.md) covers 725 flight attempts and 175 ground fault challenges. The new planner limits slowdown when banking or climbing and corrects persistent excess distance on a stable track. **Flight review** measures time near the chosen distance with an editable tolerance. The 5.4 measurements below are the comparison baseline.
+**[900 PX4 cases completed](sitl/RESULTS55.md)** · **[Flight explorer](sitl/Flight_study55.html)** · **[Case results](sitl/results55.csv)** · **[Repeat the tests](sitl/CAMPAIGN55.md)**
+
+Of 725 simulated flight attempts, 709 landed and disarmed and 662 passed all checks. Another 172 of 175 ground challenges passed. [All 45 regression missions](sitl/wind55repeat.svg) passed on this build. Sixteen flights ended without confirmed landing and disarm.
+
+The [5.5 planner](app/INTEGRATED.md#flight-behaviour-in-55) limits slowdown during bank and climb and corrects persistent excess distance on stable tracks. **Flight review** lets the researcher select a reporting tolerance. Across 617 passing expansion flights, the reported distance and uncertainty fit the 55 ± 5 m test band for [64.7% of recorded follow time](sitl/coverage55.svg).
+
+**The flights used simulated measurements.** In [separate rendered images](sitl/Camera55.md) based on flight paths, YOLO found 6.55% of bird references. These tests do not establish end-to-end tracking from a real camera.
 
 - [Aircraft, payload and power comparison](sitl/PHYSICS55.md) and [landing repeatability](sitl/APPROACH55.md)
 - [Camera and stereo experiments](sitl/VISION55.md), [Livox coverage](sitl/LIDAR55.md) and [launch fault tests](sitl/FAULTS55.md)

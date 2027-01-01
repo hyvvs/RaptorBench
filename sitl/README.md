@@ -4,7 +4,9 @@ This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airpla
 
 ## Flight tests in 5.5
 
-See the [900-case schedule, instructions, checks and limits](CAMPAIGN55.md). The default campaign runner now writes 5.5 records. To reproduce an older binary exactly, use its original revision.
+**[Full results](RESULTS55.md)** · [900-case map](overview55.svg) · [Study time](coverage55.svg) · [Camera results](Camera55.md) · [Landing analysis](Landing55.md) · [Test instructions](CAMPAIGN55.md)
+
+The completed campaign produced 662 flight passes from 725 attempts and 172 verified ground responses from 175 challenges. The [case table](results55.csv) retains all 66 failures, including the 47 flights that landed and disarmed but failed another check. Download [Flight_study55.html](Flight_study55.html) and open it locally to explore the results by ID, outcome, group or measurement. Run `python3 sitl/verify55.py` from the repository root to verify the published reports.
 
 ### Replacement campaign regression
 

@@ -1,5 +1,7 @@
 # Raptor Bench 5.5 · PX4 campaign
 
+[Read the completed campaign results](RESULTS55.md) · [Inspect individual cases](results55.csv) · [Verify the archive](#verify-the-published-report-without-a-simulator)
+
 These are development tests of a patched PX4 **v1.17.0** SIH airplane (10041). Every scheduled case starts its own local PX4 process. None connects to a vehicle. An attempt can stop before its intended challenge. The test ID, seed, executable hash, ULog digest when available, outcome and first error travel together. Extra tuning runs, replays, unit tests and reruns do not add to the denominator.
 
 ## What changes in 5.5
