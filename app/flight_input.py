@@ -366,24 +366,35 @@ class PilotLink:
         Only repeat unsent checks, never the command or its acknowledgement.
         """
         start = time.monotonic()
+        initial = self.link.counter
+        drains = reviews = superseded = 0
         for _ in range(8):
             self._require_open()
             if not 0 <= time.monotonic()-start <= budget:
                 break
             if self._waiting():
+                drains += 1
                 self.pump()
                 if self._waiting():
                     continue
             counter = self.link.counter
+            reviews += 1
             result = review()
             self._require_open()
             if self.link.counter != counter or self._waiting():
+                superseded += 1
                 continue
             self._require_open()
             if 0 <= time.monotonic()-start <= budget:
                 return result
             break
-        self._fault = "PX4 telemetry did not settle in time. No transmission."
+        # Do not touch the serial port again to diagnose a failed review.
+        elapsed = time.monotonic()-start
+        self._fault = ("PX4 telemetry did not settle in time. No transmission. "
+                       f"Elapsed {elapsed*1000:.2f} ms of {budget*1000:g} ms, "
+                       f"{self.link.counter-initial} packets, {drains} drains, "
+                       f"{reviews} reviews, {superseded} superseded, "
+                       f"{self.link.codec.buf_len()} undecoded bytes.")
         raise ValueError(self._fault)
 
     def check(self, mode_id, active: bool) -> Pose:

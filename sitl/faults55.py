@@ -15,6 +15,7 @@ import numpy as np
 
 import sensor_dropout
 import startup_health
+from ulog_timeline import TopicView
 
 # These names are a closed list of streams in the private SIH startup file.
 STREAM_LIMITS = {'HEARTBEAT': 1.5, 'EXTENDED_SYS_STATE': 1.5, 'SYS_STATUS': 1.5,
@@ -68,9 +69,13 @@ def _ground_log(log, injected_s, veto_s):
     require(not log.dropouts and 0 < injected_s <= veto_s, 'Incomplete veto evidence')
     require(not any('RB_SIH_RELEASE' in r.message for r in log.logged_messages),
             'Release check unexpectedly reached')
-    status = log.get_dataset('vehicle_status').data
-    land = log.get_dataset('vehicle_land_detected').data
-    truth = log.get_dataset('vehicle_local_position_groundtruth').data
+    topics = TopicView(log)
+    try:
+        status = topics.read('vehicle_status')
+        land = topics.read('vehicle_land_detected')
+        truth = topics.read('vehicle_local_position_groundtruth')
+    except ValueError as exc:
+        raise ValueError(f'Missing ground evidence: {exc}') from exc
     for data, max_gap in ((status, .65), (land, 1.5), (truth, .1)):
         times = np.asarray(data['timestamp'], dtype=np.int64) / 1e6
         require(len(times) >= 2 and times[0] < injected_s and times[-1] >= veto_s
@@ -87,7 +92,8 @@ def _ground_log(log, injected_s, veto_s):
     peak = float(np.max(np.linalg.norm([truth[k] for k in ('vx', 'vy', 'vz')], axis=0)))
     height = float(np.max(np.abs(truth['z'])))
     require(peak < .1 and height < .01, 'Movement during prelaunch veto')
-    return dict(armed=False, takeoff=False, max_speed_mps=round(peak, 6), max_abs_height_m=round(height, 6))
+    return dict(armed=False, takeoff=False, identical_repeats_removed=topics.removed,
+                max_speed_mps=round(peak, 6), max_abs_height_m=round(height, 6))
 
 
 def _veto(m, pilot, channel, port, work, site, config, record):
@@ -204,7 +210,8 @@ def run(build: Path, work: Path, case: dict, instance: int) -> dict:
         delay = result['injected_s'] - result['first_armed_heartbeat_s']
         require(spec['delay_s'] <= delay <= spec['delay_s']+.15 and result['sensor'] == spec['sensor'],
                 'Injected a different sensor case')
-        for k in ('validation', 'release', 'ulog_sha256', 'injected_s', 'arm_s', 'release_check_s',
+        for k in ('validation', 'release', 'ulog_sha256', 'identical_repeats_removed',
+                  'injected_s', 'arm_s', 'release_check_s',
                   'stale_at_release_s', 'disarm_s', 'disarm_reason', 'takeoff', 'first_failsafe_s',
                   'first_armed_heartbeat_s', 'disarmed_heartbeat_s', 'max_speed_mps', 'max_abs_height_m'):
             record[k] = result[k]

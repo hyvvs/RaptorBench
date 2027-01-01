@@ -1,4 +1,4 @@
-# Integrated survey · 5.5 experimental
+# Integrated survey · 5.6 development
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,16 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 5.6
+
+The bird selection and camera model work as before. [Distance control](DISTANCE56.md) uses closing speed to slow earlier, allows a longer path around a sustained turn when further slowing is limited and reduces an excessive speed demand if the aircraft is losing height.
+
+The [local planner](local_guidance.py) scores the preferred path and alternatives for clearance at the next scan. It can start a diversion before the direct route becomes blocked. A recent lost sighting can rule out a route. It cannot provide a steering target. The pilot can still take over.
+
+If all three turn searches fail, the planner can make **one additional check** of trusted three-dimensional obstacle columns. It uses all retained measured points and the largest uncertainty in the column to distinguish map rounding from actual occupied space. It runs the route checks again on the same scan, without acceleration. A tagged or unmeasured obstacle cannot be cleared this way. If the route is still blocked, the separate [automatic Return check](route_recovery.py) can reject recovery, for example when bird separation remains unresolved.
+
+The flight log records `reserve_turn` for early diversion and `column_retry` when the planner checks the stored point extents after exhausting local routes. [Partial obstacle returns](../sitl/LIDAR56.md) and [time alignment](../sitl/TELEMETRY56.md) have separate checks. See the [5.6 experiment](../sitl/RESULTS56.md) for what was measured in simulation.
 
 ## Flight behaviour in 5.5
 

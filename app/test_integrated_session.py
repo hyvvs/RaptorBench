@@ -194,6 +194,100 @@ class Commands(unittest.TestCase):
             self.driver.tick()
         self.silent()
 
+    def hold_frame(self, background=None):
+        self.frame(0, background=background)
+        self.now=100.11
+        self.here=pose(self.now)
+        self.pilot.at_anchor=lambda:True
+        self.driver=session.Driver(self.pilot,self.c,NS(snapshot=lambda:self.cloud),
+                                   self.cam,limits(),lambda:None,self.log,return_margin=3.)
+
+    def test_initial_hold_waits_once_for_a_fresh_sweep_without_priming(self):
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.assertIsNone(self.driver.tick())
+        self.assertIsNone(self.driver.planner.last_t)
+        self.assertFalse(self.driver.planner.contacts)
+        self.silent()
+        event=json.loads(self.log.getvalue())
+        self.assertIn('hold_sync',event)
+        self.assertNotIn('seq',event)
+        self.assertEqual(event['sweep'],1)
+        self.frame(1)
+        self.now=100.12
+        self.here=pose(self.now)
+        self.assertEqual(self.driver.tick().state,'SEARCH')
+        self.packet()
+        self.assertEqual(self.c.seq,1)
+        self.assertEqual(self.driver.cloud.ordinal,2)
+        self.silent()
+
+    def test_initial_wait_does_not_skip_an_echo_or_camera_contact(self):
+        points=ring()+[(30.,0.,12.)]
+        for background in (fixture(points),fixture(points,[0]*(len(points)-1)+[255]),fixture([])):
+            self.hold_frame(background)
+            with self.assertRaisesRegex(ValueError,'timing disagree'):
+                self.driver.tick()
+        self.hold_frame()
+        self.image=replace(self.image,near_m=11.)
+        with self.assertRaisesRegex(ValueError,'timing disagree'):
+            self.driver.tick()
+        self.silent()
+
+    def test_initial_wait_preserves_hold_age_and_continuity_vetoes(self):
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.frame(2)
+        with self.assertRaisesRegex(ValueError,'Interrupted'):
+            self.driver.tick()
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.now+=.051
+        with self.assertRaisesRegex(ValueError,'timed out'):
+            self.driver.tick()
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.pilot.at_anchor=lambda:False
+        with self.assertRaisesRegex(ValueError,'verified hold'):
+            self.driver.tick()
+        self.silent()
+
+    def test_second_misaligned_sweep_cannot_restart_the_wait(self):
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.frame(1)
+        self.now=100.14
+        self.here=pose(self.now)
+        self.cloud=replace(self.cloud,delivery_s=.08)
+        with self.assertRaisesRegex(ValueError,'timing disagree'):
+            self.driver.tick()
+        self.silent()
+
+    def test_initial_wait_cannot_hide_a_camera_change_or_expired_cloud(self):
+        self.hold_frame()
+        self.now=100.27
+        self.here=pose(self.now)
+        with self.assertRaisesRegex(ValueError,'Stale Livox'):
+            self.driver.tick()
+        self.hold_frame()
+        self.assertIsNone(self.driver.tick())
+        self.frame(1,(10.,0.,0.))
+        with self.assertRaisesRegex(ValueError,'camera changed'):
+            self.driver.tick()
+        self.silent()
+
+    def test_misalignment_after_priming_never_reenters_initial_wait(self):
+        self.hold_frame()
+        self.frame(0)
+        self.driver.tick()
+        self.packet()
+        self.frame(1)
+        self.now=100.21
+        self.here=pose(self.now)
+        with self.assertRaisesRegex(ValueError,'timing disagree'):
+            self.driver.tick()
+        self.silent()
+
     def test_alignment_waits_for_real_pose_and_sends_only_once(self):
         self.frame(0,(55.,0.,0.))
         self.here=pose(99.82)
@@ -236,10 +330,42 @@ class Commands(unittest.TestCase):
     def test_frozen_clock_does_not_spin_on_unsynchronized_pose(self):
         self.frame(0,(55.,0.,0.))
         self.here=pose(99.82)
-        with patch.object(self.pilot,'pump',create=True) as pump:
-            with self.assertRaisesRegex(ValueError,'catch up'):
+        with patch.object(self.pilot,'pump',create=True) as pump, patch.object(session,'_yield_reader') as wait:
+            with self.assertRaisesRegex(ValueError,'32 reads, elapsed.*sweep minus pose'):
                 self.driver.tick()
             self.assertEqual(pump.call_count,32)
+            self.assertEqual(wait.call_count,31)
+        self.silent()
+
+    def test_idle_reads_allow_a_fresh_packet_before_deadline(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def wait(dt):
+            self.silent()
+            self.assertLessEqual(dt,.0015)
+            self.now+=dt
+        def pump():
+            if self.now>=100.035:
+                self.here=pose(self.now)
+        self.pilot.pump=pump
+        with patch.object(session,'_yield_reader',side_effect=wait):
+            self.assertEqual(self.driver.tick().state,'ACQUIRE')
+        self.packet()
+        self.silent()
+        self.assertGreaterEqual(json.loads(self.log.getvalue())['alignment_wait_s'],.025)
+
+    def test_idle_wait_cannot_extend_deadline_or_send_old_data(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def oversleep(_):
+            self.now+=.055
+            self.here=pose(self.now)
+        with patch.object(self.pilot,'pump',create=True) as pump, patch.object(
+                session,'_yield_reader',side_effect=oversleep):
+            with self.assertRaisesRegex(ValueError,'1 reads, elapsed 55'):
+                self.driver.tick()
+            pump.assert_called_once()
+        self.assertIsNone(self.driver.planner.last_t)
         self.silent()
 
     def test_cannot_wait_for_a_future_frame_to_become_valid(self):

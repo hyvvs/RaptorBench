@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="968" height="1033" viewBox="0 0 968 1033" role="img" aria-labelledby="title description">
+<title id="title">Error in distance from the simulated bird</title>
+<desc id="description">Mean absolute error by flight, sorted by 5.6 error. Of 25 cases passing both revisions, 15 had lower error.</desc>
+<rect width="968" height="1033" fill="#ffffff"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="32" font-size="13" fill="#006f66" font-weight="700" text-anchor="start">RAPTOR BENCH    /    PX4 SIMULATION</text>
+<text x="26" y="68" font-size="28" fill="#132e3b" font-weight="700" text-anchor="start">How close did the aircraft stay to the 55 m goal?</text>
+<text x="26" y="96" font-size="16" fill="#132e3b" font-weight="400" text-anchor="start">Mean absolute distance error per flight. Only the 25 cases that passed both versions are shown.</text>
+<text x="26" y="130" font-size="15" fill="#132e3b" font-weight="700" text-anchor="start">A smaller error is better</text>
+<text x="315" y="130" font-size="15" fill="#51667a" font-weight="700" text-anchor="start">5.5 mean    9.36 m</text>
+<text x="505" y="130" font-size="15" fill="#006f66" font-weight="700" text-anchor="start">5.6 mean    9.09 m</text>
+<text x="942" y="130" font-size="15" fill="#132e3b" font-weight="700" text-anchor="end">15 of 25 improved</text>
+<line x1="26" y1="151" x2="942" y2="151" stroke="#dce5ec" stroke-width="1"/>
+<text x="25" y="190" font-size="13" fill="#51667a" font-weight="700" text-anchor="start">Case</text>
+<text x="80" y="190" font-size="13" fill="#51667a" font-weight="700" text-anchor="start">Scenario</text>
+<text x="192" y="174" font-size="13" fill="#51667a" font-weight="700" text-anchor="start">Absolute error (m)</text>
+<text x="753" y="190" font-size="13" fill="#51667a" font-weight="700" text-anchor="end">5.5 (m)</text>
+<text x="835" y="190" font-size="13" fill="#006f66" font-weight="700" text-anchor="end">5.6 (m)</text>
+<text x="942" y="190" font-size="13" fill="#132e3b" font-weight="700" text-anchor="end">Change (m)</text>
+<rect x="17" y="218" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="276" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="334" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="392" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="450" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="508" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="566" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="624" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="682" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="740" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="798" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="856" width="934" height="29" fill="#f3f7fa"/>
+<rect x="17" y="914" width="934" height="29" fill="#f3f7fa"/>
+<text x="192.0" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">0</text>
+<line x1="192.0" y1="211" x2="192.0" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="271.17" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">5</text>
+<line x1="271.17" y1="211" x2="271.17" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="350.33" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">10</text>
+<line x1="350.33" y1="211" x2="350.33" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="429.5" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">15</text>
+<line x1="429.5" y1="211" x2="429.5" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="508.67" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">20</text>
+<line x1="508.67" y1="211" x2="508.67" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="587.83" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">25</text>
+<line x1="587.83" y1="211" x2="587.83" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="667.0" y="201" font-size="12" fill="#51667a" font-weight="400" text-anchor="middle">30</text>
+<line x1="667.0" y1="211" x2="667.0" y2="943" stroke="#dce5ec" stroke-width="1"/>
+<text x="25" y="238" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">621</text>
+<text x="80" y="238" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Extended</text>
+<line x1="206.33" y1="233" x2="204.65" y2="233" stroke="#8296a3" stroke-width="2"/>
+<circle cx="206.33" cy="233" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="204.65" cy="233" r="3.9" fill="#006f66"/>
+<text x="753" y="238" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">0.91</text>
+<text x="835" y="238" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">0.80</text>
+<text x="942" y="238" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.11</text>
+<text x="25" y="267" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">221</text>
+<text x="80" y="267" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Surface</text>
+<line x1="218.28" y1="262" x2="205.11" y2="262" stroke="#8296a3" stroke-width="2"/>
+<circle cx="218.28" cy="262" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="205.11" cy="262" r="3.9" fill="#006f66"/>
+<text x="753" y="267" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">1.66</text>
+<text x="835" y="267" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">0.83</text>
+<text x="942" y="267" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.83</text>
+<text x="25" y="296" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">521</text>
+<text x="80" y="296" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Airframe</text>
+<line x1="215.81" y1="291" x2="209.29" y2="291" stroke="#8296a3" stroke-width="2"/>
+<circle cx="215.81" cy="291" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="209.29" cy="291" r="3.9" fill="#006f66"/>
+<text x="753" y="296" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">1.50</text>
+<text x="835" y="296" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">1.09</text>
+<text x="942" y="296" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.41</text>
+<text x="25" y="325" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">146</text>
+<text x="80" y="325" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Surface</text>
+<line x1="212.46" y1="320" x2="213.23" y2="320" stroke="#8296a3" stroke-width="2"/>
+<circle cx="212.46" cy="320" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="213.23" cy="320" r="3.9" fill="#006f66"/>
+<text x="753" y="325" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">1.29</text>
+<text x="835" y="325" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">1.34</text>
+<text x="942" y="325" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.05</text>
+<text x="25" y="354" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">828</text>
+<text x="80" y="354" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="224.92" y1="349" x2="216.97" y2="349" stroke="#8296a3" stroke-width="2"/>
+<circle cx="224.92" cy="349" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="216.97" cy="349" r="3.9" fill="#006f66"/>
+<text x="753" y="354" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">2.08</text>
+<text x="835" y="354" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">1.58</text>
+<text x="942" y="354" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.50</text>
+<text x="25" y="383" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">246</text>
+<text x="80" y="383" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Camera</text>
+<line x1="239.25" y1="378" x2="222.88" y2="378" stroke="#8296a3" stroke-width="2"/>
+<circle cx="239.25" cy="378" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="222.88" cy="378" r="3.9" fill="#006f66"/>
+<text x="753" y="383" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">2.98</text>
+<text x="835" y="383" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">1.95</text>
+<text x="942" y="383" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-1.03</text>
+<text x="25" y="412" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">651</text>
+<text x="80" y="412" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="230.46" y1="407" x2="231.27" y2="407" stroke="#8296a3" stroke-width="2"/>
+<circle cx="230.46" cy="407" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="231.27" cy="407" r="3.9" fill="#006f66"/>
+<text x="753" y="412" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">2.43</text>
+<text x="835" y="412" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">2.48</text>
+<text x="942" y="412" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.05</text>
+<text x="25" y="441" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">257</text>
+<text x="80" y="441" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Camera</text>
+<line x1="224.55" y1="436" x2="233.48" y2="436" stroke="#8296a3" stroke-width="2"/>
+<circle cx="224.55" cy="436" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="233.48" cy="436" r="3.9" fill="#006f66"/>
+<text x="753" y="441" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">2.06</text>
+<text x="835" y="441" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">2.62</text>
+<text x="942" y="441" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.56</text>
+<text x="25" y="470" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">108</text>
+<text x="80" y="470" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Weather</text>
+<line x1="247.86" y1="465" x2="240.23" y2="465" stroke="#8296a3" stroke-width="2"/>
+<circle cx="247.86" cy="465" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="240.23" cy="465" r="3.9" fill="#006f66"/>
+<text x="753" y="470" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">3.53</text>
+<text x="835" y="470" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">3.05</text>
+<text x="942" y="470" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.48</text>
+<text x="25" y="499" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">683</text>
+<text x="80" y="499" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="269.28" y1="494" x2="245.04" y2="494" stroke="#8296a3" stroke-width="2"/>
+<circle cx="269.28" cy="494" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="245.04" cy="494" r="3.9" fill="#006f66"/>
+<text x="753" y="499" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">4.88</text>
+<text x="835" y="499" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">3.35</text>
+<text x="942" y="499" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-1.53</text>
+<text x="25" y="528" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">851</text>
+<text x="80" y="528" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="232.75" y1="523" x2="246.56" y2="523" stroke="#8296a3" stroke-width="2"/>
+<circle cx="232.75" cy="523" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="246.56" cy="523" r="3.9" fill="#006f66"/>
+<text x="753" y="528" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">2.57</text>
+<text x="835" y="528" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">3.45</text>
+<text x="942" y="528" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.87</text>
+<text x="25" y="557" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">685</text>
+<text x="80" y="557" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="268.41" y1="552" x2="255.57" y2="552" stroke="#8296a3" stroke-width="2"/>
+<circle cx="268.41" cy="552" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="255.57" cy="552" r="3.9" fill="#006f66"/>
+<text x="753" y="557" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">4.83</text>
+<text x="835" y="557" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">4.01</text>
+<text x="942" y="557" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.81</text>
+<text x="25" y="586" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">622</text>
+<text x="80" y="586" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Extended</text>
+<line x1="258.9" y1="581" x2="260.38" y2="581" stroke="#8296a3" stroke-width="2"/>
+<circle cx="258.9" cy="581" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="260.38" cy="581" r="3.9" fill="#006f66"/>
+<text x="753" y="586" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">4.22</text>
+<text x="835" y="586" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">4.32</text>
+<text x="942" y="586" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.09</text>
+<text x="25" y="615" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">643</text>
+<text x="80" y="615" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Extended</text>
+<line x1="277.85" y1="610" x2="260.92" y2="610" stroke="#8296a3" stroke-width="2"/>
+<circle cx="277.85" cy="610" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="260.92" cy="610" r="3.9" fill="#006f66"/>
+<text x="753" y="615" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">5.42</text>
+<text x="835" y="615" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">4.35</text>
+<text x="942" y="615" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-1.07</text>
+<text x="25" y="644" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">648</text>
+<text x="80" y="644" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Extended</text>
+<line x1="312.73" y1="639" x2="264.5" y2="639" stroke="#8296a3" stroke-width="2"/>
+<circle cx="312.73" cy="639" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="264.5" cy="639" r="3.9" fill="#006f66"/>
+<text x="753" y="644" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">7.62</text>
+<text x="835" y="644" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">4.58</text>
+<text x="942" y="644" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-3.05</text>
+<text x="25" y="673" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">813</text>
+<text x="80" y="673" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="256.87" y1="668" x2="276.83" y2="668" stroke="#8296a3" stroke-width="2"/>
+<circle cx="256.87" cy="668" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="276.83" cy="668" r="3.9" fill="#006f66"/>
+<text x="753" y="673" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">4.10</text>
+<text x="835" y="673" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">5.36</text>
+<text x="942" y="673" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+1.26</text>
+<text x="25" y="702" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">892</text>
+<text x="80" y="702" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="393.81" y1="697" x2="378.71" y2="697" stroke="#8296a3" stroke-width="2"/>
+<circle cx="393.81" cy="697" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="378.71" cy="697" r="3.9" fill="#006f66"/>
+<text x="753" y="702" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">12.75</text>
+<text x="835" y="702" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">11.79</text>
+<text x="942" y="702" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.95</text>
+<text x="25" y="731" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">758</text>
+<text x="80" y="731" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="468.15" y1="726" x2="457.64" y2="726" stroke="#8296a3" stroke-width="2"/>
+<circle cx="468.15" cy="726" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="457.64" cy="726" r="3.9" fill="#006f66"/>
+<text x="753" y="731" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">17.44</text>
+<text x="835" y="731" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">16.78</text>
+<text x="942" y="731" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.66</text>
+<text x="25" y="760" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">900</text>
+<text x="80" y="760" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="464.41" y1="755" x2="458.32" y2="755" stroke="#8296a3" stroke-width="2"/>
+<circle cx="464.41" cy="755" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="458.32" cy="755" r="3.9" fill="#006f66"/>
+<text x="753" y="760" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">17.20</text>
+<text x="835" y="760" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">16.82</text>
+<text x="942" y="760" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.38</text>
+<text x="25" y="789" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">858</text>
+<text x="80" y="789" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="487.59" y1="784" x2="500.97" y2="784" stroke="#8296a3" stroke-width="2"/>
+<circle cx="487.59" cy="784" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="500.97" cy="784" r="3.9" fill="#006f66"/>
+<text x="753" y="789" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">18.67</text>
+<text x="835" y="789" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">19.51</text>
+<text x="942" y="789" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.84</text>
+<text x="25" y="818" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">88</text>
+<text x="80" y="818" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Weather</text>
+<line x1="490.3" y1="813" x2="505.34" y2="813" stroke="#8296a3" stroke-width="2"/>
+<circle cx="490.3" cy="813" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="505.34" cy="813" r="3.9" fill="#006f66"/>
+<text x="753" y="818" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">18.84</text>
+<text x="835" y="818" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">19.79</text>
+<text x="942" y="818" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.95</text>
+<text x="25" y="847" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">46</text>
+<text x="80" y="847" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Weather</text>
+<line x1="552.72" y1="842" x2="551.92" y2="842" stroke="#8296a3" stroke-width="2"/>
+<circle cx="552.72" cy="842" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="551.92" cy="842" r="3.9" fill="#006f66"/>
+<text x="753" y="847" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">22.78</text>
+<text x="835" y="847" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">22.73</text>
+<text x="942" y="847" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-0.05</text>
+<text x="25" y="876" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">795</text>
+<text x="80" y="876" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="518.67" y1="871" x2="553.1" y2="871" stroke="#8296a3" stroke-width="2"/>
+<circle cx="518.67" cy="871" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="553.1" cy="871" r="3.9" fill="#006f66"/>
+<text x="753" y="876" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">20.63</text>
+<text x="835" y="876" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">22.81</text>
+<text x="942" y="876" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+2.17</text>
+<text x="25" y="905" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">774</text>
+<text x="80" y="905" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="623.97" y1="900" x2="587.47" y2="900" stroke="#8296a3" stroke-width="2"/>
+<circle cx="623.97" cy="900" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="587.47" cy="900" r="3.9" fill="#006f66"/>
+<text x="753" y="905" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">27.28</text>
+<text x="835" y="905" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">24.98</text>
+<text x="942" y="905" font-size="14" fill="#006f66" font-weight="400" text-anchor="end">-2.30</text>
+<text x="25" y="934" font-size="14" fill="#132e3b" font-weight="700" text-anchor="start">816</text>
+<text x="80" y="934" font-size="13" fill="#132e3b" font-weight="400" text-anchor="start">Mixed</text>
+<line x1="607.83" y1="929" x2="616.38" y2="929" stroke="#8296a3" stroke-width="2"/>
+<circle cx="607.83" cy="929" r="5.6" fill="white" stroke="#51667a" stroke-width="2"/>
+<circle cx="616.38" cy="929" r="3.9" fill="#006f66"/>
+<text x="753" y="934" font-size="14" fill="#51667a" font-weight="400" text-anchor="end">26.26</text>
+<text x="835" y="934" font-size="14" fill="#006f66" font-weight="700" text-anchor="end">26.80</text>
+<text x="942" y="934" font-size="14" fill="#98421f" font-weight="400" text-anchor="end">+0.54</text>
+<text x="25" y="993" font-size="14" fill="#51667a" font-weight="400" text-anchor="start">Change is 5.6 minus 5.5, calculated before rounding. Circles show 5.5 in outline and 5.6 in green.</text>
+<text x="25" y="1017" font-size="14" fill="#51667a" font-weight="400" text-anchor="start">These selected flights used synthetic observations. Camera detection accuracy was not measured here.</text>
+</g>
+</svg>

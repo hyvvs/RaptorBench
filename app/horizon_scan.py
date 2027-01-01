@@ -10,7 +10,9 @@ station we require angular and vertical coverage, including rays above and
 below the protected band. The original scan treats every return as a
 potential horizontal obstruction. An explicitly requested layer can omit a
 hit only when its measured height clears the entire candidate altitude band.
-Tagged points can veto, but cannot supply positive evidence.
+Tagged points can veto, but cannot supply positive evidence. Aligned near
+returns on both sides of a short gap can veto apparent background clearance.
+That hypothesis never creates a hit, a tracked echo or a map point.
 
 start_m excludes the inner region from sampling. With zero start the first
 station is one radial increment out. The near field always requires separate
@@ -80,6 +82,7 @@ class Evidence:
     midpoint: float | None = None  # estimated host monotonic seconds
     review: Review | None = None
     vertical: _Geometry | None = field(default=None,repr=False,compare=False)
+    span_veto: tuple[int, ...] = ()  # sampled sectors clipped by a possible thin span
 
 
 def _review(radius, height, bearing, lengths, tags, total, max_m, half_height):
@@ -112,7 +115,7 @@ def log_fields(scan, horizon_m, half_height_m):
     return dict(schema=1, total=review.total, nulls=review.nulls, tagged=review.tagged,
                 limit_m=review.limit_m, half_height_m=half_height_m, horizon_m=horizon_m,
                 ranges_cm=tuple(math.floor(d*100) for d in scan.ranges),
-                samples_fru_cm_tag=review.points)
+                samples_fru_cm_tag=review.points, span_veto=scan.span_veto)
 
 
 def _finite(*values):
@@ -172,19 +175,85 @@ def _level(points, roll, pitch):
     return radius, height, bearing
 
 
-def _echoes(radius, bearing, max_m):
-    """Nearest physical echo in each bin, including tagged veto points."""
+def _nearest_rows(radius, bearing, max_m):
+    """Nearest physical echo in each bin, ties resolved by acquisition order."""
     bins = bearing.astype(int)
     nearest = np.full(_BINS, np.inf)
     np.minimum.at(nearest, bins, radius)
     chosen = np.flatnonzero((radius <= max_m) & (radius == nearest[bins]))
-    if not len(chosen):
+    return chosen[np.unique(bins[chosen], return_index=True)[1]] if len(chosen) else chosen
+
+
+def _echoes(radius, bearing, use):
+    """Unsmeared XY measurements, including tagged veto points."""
+    if not len(use):
         return ()
-    # Resolve exact ties by acquisition order.
-    use = chosen[np.unique(bins[chosen], return_index=True)[1]]
     angle = (bearing[use]-.5)*_WIDTH
     return tuple((float(x), float(y)) for x, y in
                  zip(radius[use]*np.cos(angle), radius[use]*np.sin(angle)))
+
+
+def _span_caps(radius, bearing, height, use, uncertainty):
+    """Veto-only check for a possible line crossing a background gap.
+
+    Two adjacent sectors at each end must support the same 3D line.
+    No single pair, inferred sky ray or smooth background can supply the
+    four end measurements and the intervening depth discontinuity. Two
+    separate but aligned edges may still cause a conservative false veto.
+    Thresholds describe a bounded geometric hypothesis, not wire detection
+    specifications. No more than 72 nearest measurements are tested.
+    """
+    caps = np.full(_BINS, np.inf)
+    if len(use) < 4:
+        return caps
+    ids = bearing[use].astype(int)
+    depth = np.full(_BINS, np.inf)
+    np.minimum.at(depth, bearing.astype(int), radius)
+    anchor = np.zeros(_BINS, dtype=bool)
+    anchor[ids] = True
+    theta = (bearing[use]-.5)*_WIDTH
+    xyz = np.empty((_BINS, 3))
+    xyz[ids] = np.column_stack((radius[use]*np.cos(theta),
+                                radius[use]*np.sin(theta), height[use]))
+    tolerance = min(.25, .08+uncertainty)
+    # At most five intervening 5-degree sectors and a twelve-metre chord.
+    # Require at least one metre of extra depth inside the opening.
+    for left in ids:
+        before = (left-1) % _BINS
+        if not anchor[before]:
+            continue
+        through = math.inf
+        for gap in range(2, 7):
+            right = (left+gap) % _BINS
+            after = (right+1) % _BINS
+            through = min(through, depth[right-1])
+            if through <= depth[left]+1.:
+                break
+            if (not anchor[after] or not anchor[right]
+                    or through <= depth[right]+1.):
+                continue
+            a, b = xyz[left], xyz[right]
+            vec = b-a
+            length = math.hypot(*vec)
+            if not .5 <= length <= 12.:
+                continue
+            axis = vec/length
+            # Both flanking measurements must extend the line, with a
+            # resolvable baseline and small cross-track and height residuals.
+            outside = (a-xyz[before], xyz[after]-b)
+            if any(not .25 <= (along := float(d@axis)) <= 4.5 or
+                   math.hypot(*(d-along*axis)) > tolerance for d in outside):
+                continue
+            delta = vec[:2]
+            denom = float(delta@delta)
+            if denom < .25:
+                continue
+            f = max(0., min(1., -float(a[:2]@delta)/denom))
+            bound = max(0., math.hypot(*(a[:2]+f*delta))-uncertainty-tolerance)
+            for i in range(1, gap):
+                k = (left+i) % _BINS
+                caps[k] = min(caps[k], bound)
+    return caps
 
 
 def _contacts(radius, bearing, uncertainty):
@@ -317,17 +386,18 @@ def _bounds(g,midpoint,review,lower=None,upper=None):
     pad = g.half_height_m + uncertainty_m
     if lower is None:
         floor,ceiling = -pad,pad
-        hr,ha = radius,bearing
+        hr,ha,hz = radius,bearing,height
     else:
         floor,ceiling = lower-pad,upper+pad
         # Count touching returns on both boundaries. Radial occlusion is
         # handled below on the actual ray, including out-of-band endpoints.
         relevant = g.untrusted() | ((height>=floor-1e-8) & (height<=ceiling+1e-8))
-        hr,ha = radius[relevant],bearing[relevant]
+        hr,ha,hz = radius[relevant],bearing[relevant],height[relevant]
     cap = _contacts(hr,ha,uncertainty_m)
     hits = tuple(float(d) if math.isfinite(d) else None for d in cap)
     nearest = float(cap.min()) if len(hr) else None
-    echoes = _echoes(hr,ha,max_m)
+    use = _nearest_rows(hr,ha,max_m)
+    echoes = _echoes(hr,ha,use)
     blocked = Evidence(_ZERO, nearest, 0, hits, echoes, midpoint, review, g)
 
     # A positive echo beyond the usable range may support a shorter ray,
@@ -383,5 +453,15 @@ def _bounds(g,midpoint,review,lower=None,upper=None):
         active &= ((top - low) > 1e-6).reshape(_BINS, subdivisions).all(axis=1)
         if distance > start_m:
             supported[active] = distance
+    veto = ()
+    if len(use) >= 4 and supported.any():
+        caps = _span_caps(hr, ha, hz, use, uncertainty_m)
+        # Retain only the originally witnessed station strictly before the
+        # bound. An unknown sector stays unknown, even between solid edges.
+        clipped = (supported > 0) & (supported >= caps)
+        if clipped.any():
+            idx = np.searchsorted(stations, caps[clipped], side="left")-1
+            supported[clipped] = np.where(idx > 0, stations[np.maximum(idx,0)], 0.)
+            veto = tuple(np.flatnonzero(clipped).tolist())
     return Evidence(tuple(map(float, supported)), nearest,
-                    int(np.count_nonzero(supported)), hits, echoes, midpoint, review, g)
+                    int(np.count_nonzero(supported)), hits, echoes, midpoint, review, g, veto)

@@ -407,10 +407,17 @@ class PilotTests(unittest.TestCase):
         def slow():
             nonlocal now
             now+=.021
-        with patch.object(time,"monotonic",lambda:now),self.assertRaisesRegex(ValueError,"did not settle"):
+        with patch.object(time,"monotonic",lambda:now),self.assertRaisesRegex(
+                ValueError,"did not settle.*21.00 ms of 20 ms.*1 reviews, 0 superseded"):
             self.pilot._settle(slow)
         with self.assertRaisesRegex(ValueError,"did not settle"):
             self.pilot.check(23,True)
+
+    def test_settle_counts_superseded_reviews_without_retrying_a_write(self):
+        self.activate()
+        with patch.object(time,"monotonic",return_value=time.monotonic()),self.assertRaisesRegex(
+                ValueError,"No transmission.*7 packets, 7 drains, 8 reviews, 8 superseded"):
+            self.pilot._settle(self.hud)
 
     def test_partial_frame(self):
         self.activate()

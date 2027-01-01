@@ -2,6 +2,12 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Focused tests in 5.6
+
+**[PX4 flight comparison](RESULTS56.md)** · [Per-attempt evidence](comparison56.json) · [Telemetry review](TELEMETRY56.md) · [Scanner tests](LIDAR56.md) · [Distance controller](../app/DISTANCE56.md)
+
+Run `python3 sitl/review56.py --check-source` to check the published comparison against the controller and analysis modules. The 5.5 archive below remains the last complete 900-case campaign.
+
 ## Flight tests in 5.5
 
 **[Full results](RESULTS55.md)** · [900-case map](overview55.svg) · [Study time](coverage55.svg) · [Camera results](Camera55.md) · [Landing analysis](Landing55.md) · [Test instructions](CAMPAIGN55.md)

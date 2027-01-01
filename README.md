@@ -1,8 +1,18 @@
-# Raptor Bench 5.5 experimental · Fixed-wing bird study
+# Raptor Bench 5.6 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight control in 5.6
+
+**[PX4 results](sitl/RESULTS56.md)** · **[Distance chart](sitl/range56.svg)** · [Distance control](app/DISTANCE56.md) · [Automatic recovery](app/INTEGRATED.md#flight-behaviour-in-56) · [Telemetry](sitl/TELEMETRY56.md) · [Obstacle detection](sitl/LIDAR56.md)
+
+The controller now slows earlier when closing, can take a longer arc around a turn and reduces excessive speed requests when height is running out. It can reconsider an apparent blockage caused by map rounding. The scanner checks for partial spans and one missed moving echo. The camera model and selection workflow are unchanged.
+
+**37 of 38 difficult simulated flights passed**, compared with 25 on a fresh 5.5 run. All 38 landed and disarmed. One log contained conflicting altitude setpoints. In 25 paired passes, mean distance error fell from 9.36 to 9.09 m at a 55 m goal. The full uncertainty interval fit inside 50–60 m for 48.37% of follow time. Sustained airspeed shortfalls remain a major limitation.
+
+All 15 additional wind missions and five ground fault checks passed. These focused PX4 tests used simulated observations. They do not measure camera accuracy or field performance. The 900-case results below belong to 5.5.
 
 ## What's new in 5.5
 

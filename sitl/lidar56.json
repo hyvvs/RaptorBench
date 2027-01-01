@@ -1,0 +1,90 @@
+{
+  "scope": "Offline sensor-only tests. Same inputs with and without added vetoes.",
+  "static_metric": "Centre sample support ends before test depth, including false vetoes.",
+  "motion_metric": "Motion exclusion covers a later crossing at the centreline.",
+  "static": {
+    "partial": {
+      "cases": 24,
+      "original": 0,
+      "revised": 24,
+      "centre_vetoes": 24,
+      "zero_echo_cases": 0
+    },
+    "partial_tagged": {
+      "cases": 24,
+      "original": 0,
+      "revised": 24,
+      "centre_vetoes": 24,
+      "zero_echo_cases": 0
+    },
+    "direct": {
+      "cases": 24,
+      "original": 24,
+      "revised": 24,
+      "centre_vetoes": 0,
+      "zero_echo_cases": 0
+    },
+    "between_beams": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0,
+      "centre_vetoes": 0,
+      "zero_echo_cases": 24
+    },
+    "clear": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0,
+      "centre_vetoes": 0,
+      "zero_echo_cases": 24
+    },
+    "one_edge": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0,
+      "centre_vetoes": 0,
+      "zero_echo_cases": 0
+    },
+    "staggered_edges": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0,
+      "centre_vetoes": 0,
+      "zero_echo_cases": 0
+    },
+    "aligned_opening": {
+      "cases": 24,
+      "original": 0,
+      "revised": 24,
+      "centre_vetoes": 24,
+      "zero_echo_cases": 0
+    }
+  },
+  "moving": {
+    "intermittent": {
+      "cases": 24,
+      "original": 0,
+      "revised": 24
+    },
+    "continuous": {
+      "cases": 24,
+      "original": 24,
+      "revised": 24
+    },
+    "stationary": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0
+    },
+    "disappeared": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0
+    },
+    "ambiguous": {
+      "cases": 24,
+      "original": 0,
+      "revised": 0
+    }
+  }
+}

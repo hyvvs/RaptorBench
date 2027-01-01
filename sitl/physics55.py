@@ -17,6 +17,11 @@ import struct
 
 import numpy as np
 
+if __package__:
+    from .ulog_timeline import TopicView
+else:
+    from ulog_timeline import TopicView
+
 
 G = 9.80665
 TOPICS = ('vehicle_status', 'vehicle_local_position_groundtruth', 'vehicle_attitude_groundtruth',
@@ -269,7 +274,7 @@ def _angles(q):
 
 def _stream(log, name, *fields):
     try:
-        data = log.get_dataset(name).data
+        data = log.read(name)
         t = np.asarray(data['timestamp'], dtype=float)*1.e-6
         series = [np.asarray(data[k], dtype=float) for k in fields]
     except (KeyError, IndexError, StopIteration, AttributeError) as exc:
@@ -362,7 +367,7 @@ def _phase(nav):
 
 def _actuators(log, mid):
     """Use normalized simulator outputs when logged, otherwise allocator setpoints."""
-    if any(d.name=='actuator_outputs_sim' for d in log.data_list):
+    if log.has('actuator_outputs_sim'):
         *servos, motor = _samples(log, 'actuator_outputs_sim', mid, .35,
                                   *[f'output[{i}]' for i in range(4)])
         source = 'actuator_outputs_sim'
@@ -588,18 +593,20 @@ def analyse(source, *, seed=0, surface='short_grass', slope_deg=0., ambient_c=20
     if any(name in SIH_DEFAULTS and value != log.initial_parameters.get(name)
            for _, name, value in getattr(log, 'changed_parameters', [])):
         missing.append('SIH parameters changed in flight')
+    topics = TopicView(log)
+    result['identical_repeats_removed'] = topics.removed
     try:
-        sih['battery'] = _battery_observations(log)
+        sih['battery'] = _battery_observations(topics)
     except ValueError as exc:
         missing.append(str(exc))
     try:
-        result['energy'] = _energy(log, airframe, battery, loads, sih, cycles, ambient_c, usable_s, return_s)
+        result['energy'] = _energy(topics, airframe, battery, loads, sih, cycles, ambient_c, usable_s, return_s)
         if not result['energy']['through_disarm']:
             missing.append('Energy interval ended before disarm')
     except ValueError as exc:
         missing.append('Energy: '+str(exc))
     try:
-        result['landing'] = _land(log, twin, airframe, surface, slope_deg, seed)
+        result['landing'] = _land(topics, twin, airframe, surface, slope_deg, seed)
     except ValueError as exc:
         missing.append('Landing: '+str(exc))
     if sih or result['energy'] or result['landing']:

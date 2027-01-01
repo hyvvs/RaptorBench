@@ -1,0 +1,522 @@
+{
+  "scope": "Reanalysis of retained ULogs from 5.5. No mission outcomes changed.",
+  "reviewed": 45,
+  "complete": 41,
+  "incomplete": [
+    168,
+    584,
+    686,
+    705
+  ],
+  "identical_repeats_removed": {
+    "vehicle_status": 38,
+    "position_setpoint_triplet": 5
+  },
+  "cases": [
+    {
+      "id": 49,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "313cdd3d1ad78913bcb0072ec34c343e4ae4f09aba75f927125bbde6686b36ff",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 62,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "3dbe0cdb661348d7aa929afacf1a508cedf370c74ea200fa15b5b67fa9063d9d",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "position_setpoint_triplet": 1
+      }
+    },
+    {
+      "id": 74,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "745fedb5ac650989694f2651ea34a8a322840e95692e937b29a76490141e22f2",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 78,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "05735588798089503502f48efe1debebe7a392fa919a2ef7b98479bc321e2b2f",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 93,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "6aa7fdb67a4d7e54cc2816067631d6d458db705002a662fa21ea2760c276bb9a",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 129,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "8850d2a133ac22f546c146b26e4d3743526809c1a399f300f7d84a2881f11733",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 135,
+      "group": "weather",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "7bf960aba2ca9e0fc237a2d8379fe3409be28e1a18fd4443fd81bfc79cc59e61",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 148,
+      "group": "surface",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "474c3b63a7f9accbfc524e9ed982270f5e73263201a69bf052dce5e3bb446828",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "position_setpoint_triplet": 1
+      }
+    },
+    {
+      "id": 156,
+      "group": "surface",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "b78f014ce5fee791e63dde1d81e61f54afba50d68cdc24f50b4532a96c4d892c",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 168,
+      "group": "surface",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "97ece0971395ada7a79997a5a9b4d4d09d37f3380a8798aecce507a1aa377a18",
+      "evidence": "partial",
+      "missing": [
+        "Landing: Conflicting position_setpoint_triplet timestamp in current.alt"
+      ],
+      "identical_repeats_removed": {}
+    },
+    {
+      "id": 188,
+      "group": "surface",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "265dafa9c6b0858a5fd1608e9401a39305a4e30cd0b4816729096334ffedbea0",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "position_setpoint_triplet": 1
+      }
+    },
+    {
+      "id": 201,
+      "group": "surface",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "004dbed0527f0ec1f8c22a86839109c6a7cff4f0df917d78e58c99fa4144bd03",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 278,
+      "group": "camera",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "3029f698f5546cf4f90f3f880ae63430195794ee27ad26a0dff65a4a02d1b5f2",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 286,
+      "group": "camera",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "66911d2193d508084b733cee0a6c842dd2871b57ba2281a3f9c3a0e763112bec",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 303,
+      "group": "camera",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "afa4089e6553b040b70efec035b7bfa7f5969cc1c826e54c3711b56e241b7f8d",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 314,
+      "group": "camera",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "a0e77fd694f08010564affc31fc4ab6487693819a947da1751d7ff637a3aa6a6",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 339,
+      "group": "camera",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "28602cb4a45b704590b9ed6942eaac9f8eccd4ec9bf43024872376f812d015cb",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 381,
+      "group": "sensor",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "2442196d82856c69013265cf871a3739dd9943bf665ad1cf5d2479d000921359",
+      "evidence": "complete",
+      "injection_sha256": "c22beaf9495e4d6afac394354e654c9140e13ecf381c71cd48b35528134bc375",
+      "console_sha256": "59d14e74fb1a08c4335f3f0912730e34ef7ac56572cf85c9fafd1fe2436ea6d2",
+      "release": "WITHHELD",
+      "takeoff": false,
+      "disarm_s": 25.395,
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 388,
+      "group": "sensor",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "eb9044cb2dbd18c4e240fb661f923412224f1317136340fd9b65e7569d0cd5f7",
+      "evidence": "complete",
+      "injection_sha256": "eaee83e19a26ab822b39cd26ad8e8f41acfd6d17f2aaf8cca86be45d266ed18d",
+      "console_sha256": "3408b0e61c53c5f4191af91c7e8c2aaf6f737411e22004fe30b0db9255f989e5",
+      "release": "WITHHELD",
+      "takeoff": false,
+      "disarm_s": 25.225,
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 541,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "d7fe1de09525a784ffca305d67e7bc4e1803d7bdc94d540acdffe10b7479b25f",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 549,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "f8e5fcff46b803e7fcb88c8bc57024822b970a341bef3bebe2f37f063da0e4fe",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 572,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "e9fd633f83b19c7240790579966689c61cf4b0ac38ba0ad819c898b57bbc46cd",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 577,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "f1208cfd7e3e62e733311b2b4fe8a5e2d483997f75e35c0a88bf939c351c799e",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 584,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "6acfeed0dbd7297b17cac344d68096ada589cec552788c6ae7ad3befccab408f",
+      "evidence": "partial",
+      "missing": [
+        "Energy: Conflicting actuator_servos timestamp in timestamp_sample"
+      ],
+      "identical_repeats_removed": {
+        "position_setpoint_triplet": 1
+      }
+    },
+    {
+      "id": 601,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "4ccc6de39d0ae438fddd657521b4497a89036d89f7abe36d69cc302573c634c1",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 604,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "d6e04d7d07af823f1cfb78b24b8b437376eb421a935322d22cdbe3b9dfcb0b9e",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 612,
+      "group": "airframe",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "0cfd3642bf0056cb172aaf39861b5811ae0d638551adf7f8b9439a6bd3ff20da",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 631,
+      "group": "extended",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "b80a4ed4b688fa55621f66e8be65910d98c8ffa1b28ea164350bb2197ee0647c",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 641,
+      "group": "extended",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "4dd5f722921e4da0ddd022c055243e38a86ee851e731ad978bc62564059ef06d",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 672,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "28947c9cb8e26ca4c2e950831033080255f3203a9a042f222696e137eb23c360",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 674,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "e9a8e7f50062eaed766288e9de1d7a783c11da7fb1b85c97ff5b1e139525a5d9",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 2
+      }
+    },
+    {
+      "id": 686,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "268dc7526dd14224de21c27d2d0650ebea82d60b0aa23626a66201b81de98965",
+      "evidence": "partial",
+      "missing": [
+        "Energy: Missing vehicle status while armed"
+      ],
+      "identical_repeats_removed": {}
+    },
+    {
+      "id": 692,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "e686a5e2069cc6517899bec1c3f910ff9fba6e2ca922926ec6a3052428188e0c",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 705,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "8ca23c2f7e4e62dde59ad7b35f62020463dc61072ce5b13aed1f75fac8d60174",
+      "evidence": "partial",
+      "missing": [
+        "Conflicting battery_status timestamp in remaining"
+      ],
+      "identical_repeats_removed": {}
+    },
+    {
+      "id": 710,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "3c14f1ce3764c12e014eed563a61abbc26bec02cff4df2bee60e0051419ed7d9",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 711,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "0c2ad02c2e310503d3ac9482fa7204826eeb825a38a77923d879ae0e0b5ebc58",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 726,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "9d74f4f81c60c46c43b6b533cdea68eb9aa632ae3f384c2e477fcee64bf43a15",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "position_setpoint_triplet": 1
+      }
+    },
+    {
+      "id": 759,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "8a28610f65c99fa20d3bd319018c99773785a6b67de0b877b36dc6b60a3311f3",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 769,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "1347bff60f970ece2f5964481968e64b0da54b6d083eea2efe84fbf34c5aa1b9",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 773,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "1abeae693bba4a3ce28de143237a211f81ec822b8b962cff758b9b2d419d87e3",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 777,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "c58c6c535c5517f6445c7337274f8c785862371f973336631845455bebac1534",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 807,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "754830cda9b37b98aabebf9301f9104e6dd5ce5299fae359c85b967a0a84d4a1",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 811,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "ad44d5ab5218873e1d67e46530733661cfbedc32f058cf765da90289b0ab592a",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 841,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "30f8b7fdd21a6b73231b8976cf8c19681be181421953e3c11509c84e3e7d4411",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    },
+    {
+      "id": 857,
+      "group": "mixed",
+      "original_outcome": "FAIL",
+      "ulog_sha256": "8839ad77ede0b058cfb8e1d03e6398aaf396901244036497cde91735dd832211",
+      "evidence": "complete",
+      "missing": [],
+      "identical_repeats_removed": {
+        "vehicle_status": 1
+      }
+    }
+  ]
+}

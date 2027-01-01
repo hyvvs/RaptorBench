@@ -16,6 +16,7 @@ from unittest.mock import patch
 import numpy as np
 
 from startup_health import STREAMS, _check_stream
+from ulog_timeline import TopicView
 
 
 FAULTS={'baro':(b'sensor_baro_sim stop\n','vehicle_air_data'),
@@ -104,8 +105,8 @@ def run(build,work,sensor,instance,*,delay_s=0.,sim_speed=1.25,campaign=False):
 
 def verify(log,record):
     """Prove the injected stream stopped, release was refused and PX4 disarmed."""
-    data=lambda name:log.get_dataset(name).data
-    status=data('vehicle_status')
+    topics=TopicView(log)
+    status=topics.read('vehicle_status')
     states=np.asarray(status['arming_state'])
     times=np.asarray(status['timestamp'],dtype=np.int64)
     changes=np.flatnonzero(np.diff(states)!=0)+1
@@ -132,18 +133,18 @@ def verify(log,record):
     _require(not len(failsafe) or failsafe[0]>gate,'Failsafe already active at release check')
     selected=FAULTS[record['sensor']][1]
     before=_check_stream(log,selected,STREAMS[selected],armed-2_000_000,injected)
-    last=int(data(selected)['timestamp'][-1])
+    last=int(log.get_dataset(selected).data['timestamp'][-1])
     _require(abs(last-injected)<=350_000 and gate-last>350_000,
              'Expected the injected stream to stop before release and remain stopped')
     others={name:_check_stream(log,name,fields,armed-2_000_000,gate+500_000)
             for name,fields in STREAMS.items() if name!=selected}
-    land=data('vehicle_land_detected')
+    land=topics.read('vehicle_land_detected')
     land_t=np.asarray(land['timestamp'],dtype=np.int64)
     _require(not any(status['takeoff_time']) and all(land['landed'])
              and np.all((np.diff(land_t)>0)&(np.diff(land_t)<1_500_000))
              and land['timestamp'][0]<armed and land['timestamp'][-1]>=disarmed-1_000_000,
              'Missing ground evidence or takeoff observed')
-    position=data('vehicle_local_position_groundtruth')
+    position=topics.read('vehicle_local_position_groundtruth')
     stamps=np.asarray(position['timestamp'],dtype=np.int64)
     _require(stamps[0]<armed and stamps[-1]>=disarmed and
              np.all((np.diff(stamps)>0)&(np.diff(stamps)<100_000)),
@@ -153,6 +154,7 @@ def verify(log,record):
     altitude=float(np.max(np.abs(position['z'])))
     _require(peak<.1 and altitude<.01,'Aircraft moved during withheld release')
     return dict(validation='PASS',scope='PX4 SIH post-arm dropout, no release or flight',
+                identical_repeats_removed=topics.removed,
                 **record,arm_s=armed/1e6,release='WITHHELD',release_check_s=gate/1e6,
                 missing_topic=selected,last_publication_s=last/1e6,
                 stale_at_release_s=(gate-last)/1e6,before_loss=before,other_streams=others,

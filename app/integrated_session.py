@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 import threading
 import time
+from time import sleep as _yield_reader
 
 import serial
 
@@ -47,6 +48,7 @@ class Driver:
         self.automatic = return_margin is not None
         self.planner = local_guidance.Planner(pilot.area, limits, camera.cfg, return_margin=return_margin)
         self.cloud = self.sent = None
+        self._hold_sync = None
 
     def _live(self):
         self.guard()
@@ -71,10 +73,13 @@ class Driver:
         if not late():
             return p, 0.
         start = time.monotonic()
+        attempts = 0
         for _ in range(32):
             self._live()
             if not 0 <= time.monotonic()-start < POSE_WAIT_S:
                 break
+            previous = p.stamp
+            attempts += 1
             self.pilot.pump()
             self._live()
             p = self.pilot.snapshot(channel.mode_id, channel.active)
@@ -83,13 +88,43 @@ class Driver:
                 break
             if not late():
                 return p, elapsed
-        raise ValueError("PX4 pose did not catch up with the scan and camera in time.")
+            if p.stamp == previous and attempts < 32 and elapsed < POSE_WAIT_S:
+                # Empty, nonblocking serial reads can exhaust the attempt
+                # cap before the next packet arrives. Yield only on a stall.
+                # The next iteration rechecks the interlocks and deadline.
+                _yield_reader(min(.0015, POSE_WAIT_S-elapsed))
+        raise ValueError("PX4 pose did not catch up with the scan and camera in time. "
+                         f"{attempts} reads, elapsed {(time.monotonic()-start)*1000:.2f} ms, "
+                         f"sweep minus pose {(mid-p.stamp)*1000:.2f} ms, "
+                         f"frame minus pose {(camera.capture_s-p.stamp)*1000:.2f} ms.")
+
+    def _empty_view(self, sample):
+        return (sample.state == "searching" and
+                (sample.digest, sample.class_id, sample.label) == self.planner.track.selection and
+                all(value is None for value in (sample.near_m, sample.range_m, sample.far_m,
+                    sample.identity, sample.ray_frd, sample.xyz_frd, sample.encounter)))
+
+    def _verify_hold_sync(self):
+        start, previous = self._hold_sync
+        if self.channel.active or self.channel.seq or not self.pilot.at_anchor():
+            raise ValueError("Left the verified hold during initial scan alignment.")
+        current = self.camera.snapshot()
+        now = time.monotonic()
+        if not (0 <= now-start <= POSE_WAIT_S and 0 <= now-current.capture_s <= .35
+                and self._empty_view(current) and _same_view(previous, current)
+                and (current is previous or
+                     current.frame > previous.frame and current.capture_s > previous.capture_s)):
+            raise ValueError("Initial scan alignment timed out or camera changed at hold.")
+        self._hold_sync = start, current
 
     def tick(self):
         self._live()
         c, l = self.channel, self.limits
         raw = self.scanner.snapshot()
         horizon_scan.continuity(self.cloud, raw)
+        first = self.cloud is None
+        if self._hold_sync is not None:
+            self._verify_hold_sync()
         if raw is self.cloud:
             return None
         if self.planner.last_t == time.monotonic():
@@ -104,11 +139,30 @@ class Driver:
         if not (raw.received <= now and 0 <= now-camera.capture_s <= .35):
             raise ValueError("Invalid scan clock or stale camera frame.")
         p, alignment_wait = self._aligned_pose(mid, camera)
-        if abs(p.stamp-mid) > .15:
-            raise ValueError("Livox and aircraft timing disagree.")
+        skew = p.stamp-mid
+        may_wait = (skew > .15 and first and self.automatic and not c.active and not c.seq
+                    and self.sent is None and self.planner.last_t is None and not self.planner.contacts
+                    and self._empty_view(camera))
+        if abs(skew) > .15 and not may_wait:
+            raise ValueError(f"Livox and aircraft timing disagree. Pose minus sweep {skew*1000:.2f} ms.")
         scan = horizon_scan.evidence(raw, roll=p.roll, pitch=p.pitch, now=time.monotonic(),
                                      max_m=l.scan_range_m, half_height_m=l.half_height_m,
                                      cell_m=l.cell_m, uncertainty_m=l.uncertainty_m, start_m=l.mapped_m)
+        if may_wait:
+            # The first snapshot may predate the airborne review. Use its
+            # geometry only as a veto, never as clearance for a command.
+            # Keep raw as the continuity baseline for exactly one successor.
+            if (not scan.known or len(horizon_scan.occupied(scan)) or
+                    not 0 <= time.monotonic()-min(mid-raw.span_s/2, camera.capture_s)
+                    <= min(.35, l.response_s)):
+                raise ValueError(f"Livox and aircraft timing disagree. Pose minus sweep {skew*1000:.2f} ms.")
+            self._hold_sync = now, camera
+            self._verify_hold_sync()
+            _write(self.log, hold_sync="Awaiting first aligned Livox sweep", sweep=raw.ordinal,
+                   scan_mid_s=mid, pose_stamp_s=p.stamp, capture_s=camera.capture_s,
+                   sampled_sectors=scan.known, nearest_m=scan.nearest_m)
+            return None
+        self._hold_sync = None
         if (self.automatic and not c.active and not scan.known and
                 (scan.nearest_m is None or scan.nearest_m > l.scan_range_m)):
             raise NoSurveyCoverage("No supported scan sectors at survey hold.")

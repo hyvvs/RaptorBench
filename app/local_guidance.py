@@ -343,6 +343,30 @@ class NoLocalRoute(ValueError):
     """No screened candidate survived. Only a separate return review can act."""
 
 
+def crossing_angles(contacts,p,course,limits):
+    """Closest definite obstacle bearing on each side of the current path.
+
+    At the edge of the horizon a turn across a post's bearing can fit on
+    either side in the model. Prefer the side the aircraft is already on.
+    A centreline measurement within its error radius gives no side cue.
+    """
+    left,right=-math.inf,math.inf
+    if contacts is None:
+        return left,right
+    s,c=math.sin(course),math.cos(course)
+    for point,radius in zip(*contacts):
+        x,y=point.x-p.east,point.y-p.north
+        along,across=x*s+y*c,x*c-y*s
+        if (limits.lead<along<=limits.horizon_m+limits.margin_m+radius
+                and radius<abs(across)<radius+limits.margin_m+limits.cell_m+limits.uncertainty_m):
+            angle=math.atan2(across,along)
+            if angle>0:
+                right=min(right,angle)
+            else:
+                left=max(left,angle)
+    return left,right
+
+
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
     # Only the disposable SIH runner compares nonzero values. The flight
@@ -515,6 +539,8 @@ class Planner:
         self.visits[loc]=self.visits.get(loc,0)+dt
         fix=self.track.history[-1] if self.track.history else None
         active=bool(fix and self.track.velocity is not None)
+        if not active:
+            self.air.clear_track()
         desired=self.track.desired
         target_alt=l.survey_amsl
         target_eas=l.cruise_eas
@@ -562,6 +588,9 @@ class Planner:
                                               gap,fix.error,desired,preferred,
                                               previous=previous if not self.pending else None,
                                               fix=fix,limits=l)
+            preferred=self.air.pace(preferred,line,course,p,self.track.velocity,
+                                    previous if not self.pending and self.vertical.goal is None else None,
+                                    fix,gap,desired,l,reference_floor(base_eas,l))
             target_eas=clip(target_eas,l.min_eas,l.max_eas)
             if fix.distance-fix.error<=desired or self.pending:
                 target_eas=min(target_eas,p.eas,base_eas)
@@ -620,7 +649,21 @@ class Planner:
             options.add(clip(wrap(previous.course-course),-turn_cap,turn_cap))
         best=None
         direct_ok=False
+        direct_penalty=0.
         blocked_by_motion=False
+        # A previous observation is an exclusion, never a steering target.
+        # Rank already admissible corridors by the room they leave if the
+        # observation is still unresolved one response interval from now.
+        # A distant loss already leaves a full horizon plus clearance.
+        # Extra lateral steering there can induce a needless course reversal
+        # when visual contact returns. All losses still get the hard checks.
+        pending_points = [(points(*item.fix.position[:2]),
+                           self.track.minimum+item.expanded(now+l.response_s,l)
+                           +speed*l.response_s) for item in self.pending
+                          if item.fix.distance-item.fix.error <
+                          l.horizon_m+self.track.minimum+l.margin_m]
+        left,right=crossing_angles(contacts,p,course,l)
+        self.feedback.update(column_retry=False,reserve_turn=False)
 
         def evaluate(delta):
             nonlocal blocked_by_motion
@@ -653,20 +696,24 @@ class Planner:
             # Require mapped room for a continuation turn near the boundary.
             if not self._exit(end,course+delta):
                 return None
-            score=abs(wrap(course+delta-preferred))
-            if not direct_ok and abs(delta-want)>=1e-8:
-                # When already diverting, avoid grazing the inflated cell.
-                # Aim to retain one additional map cell plus measurement
-                # uncertainty as room for the next sweep. The angle over a
-                # turn radius trades this reserve against course error.
+            penalty=0.
+            if contacts is not None:
+                # Score the direct path too. A barely legal straight route
+                # can consume the room needed to turn on the next sweep.
                 shortfall=max(0.,l.cell_m+l.uncertainty_m-room)
-                score+=2*math.atan2(shortfall,l.radius_m)
+                penalty+=2*math.atan2(shortfall,l.radius_m)
+                if delta<=left or delta>=right:
+                    penalty+=2*math.atan2(l.cell_m+l.uncertainty_m+l.margin_m,l.radius_m)
+            for position,reserve in pending_points:
+                deficit=max(0.,reserve-hull.distance(position))
+                penalty+=3*math.atan2(deficit,l.radius_m)
+            score=abs(wrap(course+delta-preferred))+penalty
             if not active and not pause:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
                 score+=max(0.,2*l.radius_m+self.edge-self.area._clearance(end))/l.radius_m
             if previous:
                 score+=.15*abs(wrap(course+delta-previous.course))
-            return score,wrap(course+delta)
+            return score,wrap(course+delta),penalty
 
         # The coarse grid can miss an entire narrow turn window. Only if it
         # finds no path, try the intervening angles with identical checks.
@@ -677,7 +724,20 @@ class Planner:
         quarters=[a+f*(b-a) for a,b in zip(ordered,ordered[1:]) if b-a>1e-6
                   for f in (.25,.75)]
         self.feedback["candidates_checked"]=0
-        for depth,candidates in enumerate((ordered,midpoints,quarters)):
+        # One extra coarse pass is permitted on a genuine map dead end.
+        # Reuse the very same scan, view, time, height and motion bounds.
+        # No second read or command, and no retry of a denied Return.
+        for depth,candidates in enumerate((ordered,midpoints,quarters,ordered)):
+            if depth==3:
+                if contacts is None:
+                    break
+                tighter=self.vertical.retry_columns(p)
+                if tighter is None:
+                    break
+                contacts=tighter
+                left,right=crossing_angles(contacts,p,course,l)
+                eas=min(eas,base_eas)
+                self.feedback.update(column_retry=True,refined_columns=self.vertical.refined)
             self.feedback["refinement"]=depth
             for delta in sorted(candidates,key=lambda d:(abs(d-want),abs(d),d)):
                 # Course error is a lower bound. All additional score terms
@@ -693,6 +753,7 @@ class Planner:
                     continue
                 if abs(delta-want)<1e-8:
                     direct_ok=True
+                    direct_penalty=result[2]
                 if best is None or best[0]>result[0]:
                     best=result
             if best is not None:
@@ -703,10 +764,15 @@ class Planner:
         if pause and not fix:
             state="LOST"
         detail=("Visual contact interrupted. Screening prior positions." if pause else "Local path checked")
-        if not direct_ok:
+        reserve_turn=direct_ok and best[2]+1.e-8<direct_penalty
+        if not direct_ok or reserve_turn:
             state="AVOID"
-            detail=("Projected moving contact. Checked a local alternative." if blocked_by_motion
-                    else "Preferred course blocked. Checked a local alternative.")
+            if reserve_turn:
+                self.feedback["reserve_turn"]=True
+                detail="Checked a turn with more clearance for the next sweep."
+            else:
+                detail=("Projected moving contact. Checked a local alternative." if blocked_by_motion
+                        else "Preferred course blocked. Checked a local alternative.")
             # Do not accelerate while the preferred path is obstructed.
             eas=min(eas,base_eas)
         if self.vertical.refined:

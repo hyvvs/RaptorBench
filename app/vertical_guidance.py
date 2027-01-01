@@ -31,6 +31,7 @@ class VerticalMap:
         self.extents = {}
         self.refined = 0
         self.flat = False
+        self.window = None
         self.goal = self.key = self.sign = None
 
     def _remember(self, scan, at, contacts):
@@ -95,7 +96,7 @@ class VerticalMap:
             return None
         return key,sign,goal
 
-    def _contacts(self,p,bottom,top,course=None):
+    def _contacts(self,p,bottom,top,course=None,*,tight=False):
         l = self.l
         self.refined = 0
         near = []
@@ -121,7 +122,7 @@ class VerticalMap:
             # endpoints in the same column. Only replace the quantization
             # term. Keep the largest sensor and time uncertainty ever seen.
             # Untrusted returns still veto the full column at every height.
-            if (clearance(x,y)<=l.margin_m+r+.012 and math.isfinite(lo) and math.isfinite(hi)
+            if ((tight or clearance(x,y)<=l.margin_m+r+.012) and math.isfinite(lo) and math.isfinite(hi)
                     and key in self.extents and not self.flat):
                 west,south,neg_east,neg_north = self.extents[key]
                 cx,cy = (west-neg_east)/2,(south-neg_north)/2
@@ -137,9 +138,26 @@ class VerticalMap:
         a = np.array(near)
         return points(a[:,:2]),a[:,2]
 
+    def retry_columns(self,p):
+        """Tighten cell rounding only, after the normal search is exhausted.
+
+        Include every retained endpoint and the worst timing and sensor
+        padding. A flat or tagged observation can never be cleared this way.
+        No changes are made to the persistent map or the Return footprint.
+        """
+        if self.window is None or self.flat:
+            return None
+        original = self.refined
+        contacts = self._contacts(p,*self.window,tight=True)
+        if contacts is None or self.refined <= original:
+            self.refined = original
+            return None
+        return contacts
+
     def plan(self, p, at, course, scan, remembered, horizontal, base, nominal, dt):
         l = self.l
         self.refined = 0
+        self.window = None
         if scan.vertical is None:
             # Never lose the height-independent veto of an older flat scan.
             self.flat |= bool(remembered)
@@ -178,6 +196,7 @@ class VerticalMap:
             if bottom<l.low_amsl+l.half_height_m or top>l.high_amsl-l.half_height_m:
                 raise ValueError("Response leaves the screened altitude band.")
             band = horizon_scan.layer(scan,float(bottom-at.alt),float(top-at.alt))
+            self.window = bottom,top
             return band,self._contacts(p,bottom,top,course)
         band,contacts = screen(alt)
         hold = max(lower,min(upper,p.alt))
