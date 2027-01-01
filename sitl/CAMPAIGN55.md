@@ -70,13 +70,13 @@ python3 sitl/parts55.py --html "$OUT/parts.html"
 
 ### Comparing grid effects separately
 
-The [optional sensitivity test](sensitivity55.py) reruns a camera case with and without a more precise bound for an occupied grid cell intersecting the straight response segment common to all tested paths. Both versions use all stored endpoints, uncertainty, time padding, route checks and height vetoes. Field operation and the original campaign keep the default geometry. The [six additional flights](sensitivity55.json) all passed, and none used the new refinement. The original failure in case 246 was not reproduced. These extra flights establish no improvement and are excluded from the campaign total.
+The [optional sensitivity test](sensitivity55.py) reruns a camera case with and without a more precise bound for an occupied grid cell intersecting the straight response segment common to all tested paths. Both versions use all stored endpoints, uncertainty, time padding, route checks and height vetoes. Field operation and the original campaign keep the default geometry. The [six additional flights](sensitivity55.json) all passed, and none used the new refinement. Those extra trials followed the first, interrupted run. Case 246 passed in the full replacement run. These extra flights establish no improvement and are excluded from the campaign total.
 
 ```bash
 python3 sitl/sensitivity55.py "$OUT/response" --build "$BUILD" --instance 61 --ids 246 --repeat 3
 ```
 
-The review also counts sustained airspeed shortfalls. A period qualifies when a tracked bird is beyond the upper review band and the airplane reports at least 2 m/s less airspeed than requested throughout two or more continuous seconds of following. It is an indicator of a possible performance limitation, not an estimate of motor output. In weather case 46, 22.48 of 25.14 follow seconds qualified. The 23.03 m mean absolute distance error makes this a poor study interval even though it passed the flight checks.
+The review also counts sustained airspeed shortfalls. A period qualifies when a tracked bird is beyond the upper review band and the airplane reports at least 2 m/s less airspeed than requested throughout two or more continuous seconds of following. It is an indicator of a possible performance limitation, not an estimate of motor output. For example, combined case 900 passed the flight checks while reporting 47.16 seconds of sustained shortfall. Its mean absolute separation error was 15.92 m, compared with a 0.53 m mean absolute measurement error. Accurate measurements can coexist with poor distance control.
 
 ### Saving and checking a campaign
 
@@ -106,3 +106,30 @@ python3 sitl/duplicates55.py "$OUT/expanded" --all-failures > "$OUT/timestamps.j
 The check compares each file's hash with the original audit, then examines adjacent samples for exact repeats, different values at one timestamp and reversed time. It checks all parsed columns of the listed topics for the first instance. Omit `--all-failures` to examine ground tests only. A nonzero exit indicates missing records or a failed inspection. A repeated row can explain a strict timestamp check and can also occur alongside an unrelated failure. This analysis never changes mission scores. It requires the raw logs, which are absent from restored checkpoints.
 
 The separate coverage chart counts only expanded flight passes with complete timing evidence. During a qualifying interval both reported distances and their uncertainty bounds must fit the 50–60 m study band. The denominator is eligible FOLLOW time, not total time airborne. A zero is retained. Missing records are counted separately. The camera report pools detections by scene conditions and separates the error of stereo matching on known crops from the detector's ability to locate a bird.
+
+### Verify the published report without a simulator
+
+From the repository root, install the [application and test dependencies](TEST_PLAN.md) and run
+
+```bash
+python3 sitl/verify55.py
+```
+
+The command restores the [expansion batches](records55) to a temporary directory, checks the schedule and reconciles the [second regression set](wind55repeat.json), its [speed samples](speed55repeat.json) and the [LiDAR tests](lidar55.jsonl). It compares nine generated files with the published copies byte for byte. It uses no camera, trained model, network connection or running PX4 process. Use `--export /new/directory` to write the same reports separately. No export can recover a deleted raw log.
+
+To regenerate just the image review from the archived flight samples, replace `"$OUT/records"` in the restore command above with `sitl/records55`. Use the archived model hash and rendering dependencies to compare detector scores. The measured wall time of inference varies with the host. The 12-sample replay checks image hashes before accepting a new result. The separately generated clips use 24 frames each.
+
+### Replacement run setup
+
+The executable was built from the pinned PX4 v1.17.0 source and its matching submodule archives. The build used local revision metadata and moved the POSIX lock and daemon socket paths into writable scratch storage. The flight changes and SIH fixtures came from the [5.5 source snapshot](https://github.com/hyvvs/RaptorBench/commit/5d626d88e1a4963d58a0f824a7d36defa09d7444). The expanded runs used compact storage for passes and kept failed ULogs locally for inspection. Processor load, run order and the request to run faster than real time can affect the measurements.
+
+| Cases | Workers | First PX4 instance | Requested simulation pace |
+| --- | ---: | ---: | ---: |
+| 1–45 | 2 | 31 | 4× |
+| 46–245 | 4 | 51 | 4× |
+| 246–345 | 3 | 61 | 4× |
+| 346–520 | 2 | 40 | 6× |
+| 521–650 | 4 | 71 | 4× |
+| 651–900 | 7 | 11 | 4× |
+
+The regression pair started after the ground tests finished. Other groups overlapped. A queued command to start already scheduled groups stopped at the runner's existing-directory check before creating any trial. Results were joined by ID and executable hash. No earlier outcome was substituted.
