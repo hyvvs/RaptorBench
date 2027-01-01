@@ -6,7 +6,15 @@ This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airpla
 
 See the [900-case schedule, instructions, checks and limits](CAMPAIGN55.md). The default campaign runner now writes 5.5 records. To reproduce an older binary exactly, use its original revision.
 
-### Regression comparison
+### Replacement campaign regression
+
+[45-case matrix](wind55repeat.svg) · [Flight audit](wind55repeat.json) · [Airspeed audit](speed55repeat.json)
+
+All 45 missions in the replacement run passed, landed and disarmed, including all nine headwind cases. The logged surveys contained 42,622 calibrated speed samples between 9.394 and 14.378 m/s. All 90 planned tracking interruptions had confirmed recovery. The 30 following missions averaged 3.166 m absolute distance error at the 55 m goal. Mean contact and stop errors were 1.754 and 7.061 m, respectively. Worst stop error was 9.254 m.
+
+The original and replacement runs used the same PX4 source revision and settings. The rebuilt binary has a different hash, and scheduling and sensor noise vary between runs. Keep both results when interpreting repeatability. Only the replacement run contributes to the complete 900-case study.
+
+### First 5.5 regression comparison
 
 [45-case matrix](wind55.svg) · [Flight audit](wind55.json) · [Airspeed audit](speed55.json) · [Independent Livox replays](lidar55.jsonl)
 

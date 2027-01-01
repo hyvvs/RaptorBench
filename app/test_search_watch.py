@@ -7,6 +7,7 @@ import json
 import math
 import time
 import unittest
+from unittest.mock import patch
 
 if __package__:
     from . import search_watch as sw, search_plan as sp
@@ -96,19 +97,33 @@ class SearchTests(unittest.TestCase):
         self.assertIsNotNone(self.watch.authorization)
         self.assertEqual(self.port.skips,[])
 
-    def test_skip_confirm_and_no_repeat(self):
+    def _confirm_after(self, delay):
         self.ready()
-        self.feed.hazard()
-        self.watch.tick()
-        self.assertEqual(self.port.skips,[6],self.watch.message)
-        self.assertIsNotNone(self.watch.pending)
-        self.watch.tick()
-        self.assertEqual(self.port.skips,[6])
-        self.hear(6)
-        self.watch.tick()
+        # Model a single scanner sweep and an explicit wire delay. Scheduling
+        # on the PX4 test host must not determine when this fake peer replies.
+        with patch.object(time,"monotonic",return_value=time.monotonic()) as now:
+            self.feed.hazard()
+            self.watch.tick()
+            self.assertEqual(self.port.skips,[6],self.watch.message)
+            self.assertIsNotNone(self.watch.pending)
+            self.watch.tick()
+            self.assertEqual(self.port.skips,[6])
+            now.return_value+=delay
+            self.hear(6)
+            self.watch.tick()
         self.assertIsNone(self.watch.pending)
-        self.assertEqual(self.watch.rejoin,6)
+        self.assertEqual(self.port.skips,[6])
         self.assertFalse(self.port.commands)
+
+    def test_skip_confirm_and_no_repeat(self):
+        self._confirm_after(.077)
+        self.assertEqual(self.watch.rejoin,6,self.watch.message)
+
+    def test_stale_scan_at_confirmation(self):
+        self._confirm_after(.36)
+        self.assertIsNone(self.watch.rejoin)
+        self.assertIsNone(self.watch.authorization)
+        self.assertIn("stale",self.watch.message.lower())
 
     def test_unconfirmed_timeout_never_retries(self):
         self.ready()
