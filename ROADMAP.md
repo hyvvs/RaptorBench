@@ -2,6 +2,18 @@
 
 The first measure of success is useful observation time at the researcher's chosen distance. Record all launches, incomplete surveys and lost observations too. A successful landing alone cannot establish that the video supports a study.
 
+## Decisions from the 6.1 tests
+
+The [flight study](sitl/RESULTS61.md) verified 28/30 direct crossings and recorded a lower campaign score than 6.0. The next tests should keep both outcomes visible.
+
+| Priority | Observed result | Next experiment |
+| --- | --- | --- |
+| Tailwind crossing | Run 2 of 1008 exhausted all 89 candidate turns. The other repetitions passed. | Match the entry bank and speed, then vary scan timing. Log the first rejected distance and delay interval. Keep the 1 m uncertainty and 4 m crossing check. |
+| Speed estimate | The measured travel was shorter than the lower estimate in 18 overlapping windows. Two started to diverge before closest approach. | Compare the continuous estimate with the exact delay bins at the first discrepancy. Measure the slowdown and response distributions on a representative airframe before relying on them. |
+| Visual recovery | Headwind crossing 1004 and campaign cases 738 and 830 stopped after visual loss. | Compare sightlines, time without a supported observation and remaining separation at the last accepted command. Retain the separation check. |
+| Timing and sensor evidence | The [recorded failures](sitl/failures61.json) include two position updates that missed the deadline by 5 ms, sample gaps and conflicting timestamps. | Compare serialized and concurrent simulator runs with both host and PX4 clocks. Capture transmission and receipt times alongside estimator publication times. |
+| Fixed posts | Case 738 cleared the post but stopped later in its survey. | Continue reporting minimum clearance and displacement separately from the end-to-end grade. |
+
 ## Decisions from the 6.0 tests
 
 The [flight study](sitl/RESULTS60.md) and [crossing recordings](sitl/Flight_study60.html) separate repeated outcomes from inferred causes. The controller now demonstrates active turns around late crossing points in PX4. Results vary enough across repeats that this still needs simulator work.

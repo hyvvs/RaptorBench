@@ -14,6 +14,7 @@ python3 sitl/trials61.py --check-source
 python3 sitl/trials61.py --paths --check-source
 python3 sitl/trials61.py --joint --check-source
 python3 sitl/arrival61.py
+python3 sitl/failures61.py
 python3 sitl/development61.py --joint
 python3 sitl/brief61.py --check
 node sitl/test_replay60.js sitl/Flight_study61.html
@@ -26,6 +27,8 @@ The campaign verifier rebuilds the summary, the CSV and four batches of 225 case
 The verifiers reject reuse of any of the 1,029 logged 6.0 attempts, including development flights and crossing repeats. The optional `--check-source` also compares the listed modules with this checkout. Omit it when examining historical data from a later code version. The compact records preserve the audit outputs and hashes. Repeating the raw log analysis requires the original PX4 recordings.
 
 The [arrival check](arrival61.py) summarizes complete and partial speed windows independently of the grades. The [development audit](development61.py) checks for overlap with the experimental trials. The [offline report](Flight_study61.html) uses the recorded points and does not need a connection to PX4. The Node test exercises the same viewer used for 6.0.
+
+The [failure review](failures61.py) checks the published list against the failures and corresponding PX4 log identifiers. With the original retained logs, run `python3 sitl/failures61.py --root "$OUT" | cmp - sitl/failures61.json` to regenerate the diagnostic values. This review targets the observed 6.1 failures and assumes all 45 standard flights passed.
 
 ## Read the comparisons
 
@@ -57,6 +60,10 @@ done
 ```
 
 Some batches exit nonzero when individual checks fail. Check the records and retain every outcome. The compact setting removes large raw streams on passing expansion trials after grading. Keep the 45 standard and 30 crossing logs through collection. For a progress check use `python3 sitl/campaign61.py --root "$OUT" --partial`. Partial data cannot be exported.
+
+## Restart in the published run
+
+A workspace restart stopped 20 processes before they had written a grade. [Five](interrupted61.json) had recorded landing and disarm. We applied the original `flight55.assess` to their saved logs and kept those outcomes. Fourteen campaign slots and one crossing were incomplete, including one startup without a ULog. We kept partial files separately, used `--resume` for the campaign batches and flew only 1010 again in the third crossing batch. The restart changed process scheduling. The PX4 binary, flight modules, scenario definitions and grading stayed fixed. All completed outcomes, including failures, are in the scored studies.
 
 ## Collect and check the new results
 

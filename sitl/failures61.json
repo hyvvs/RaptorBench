@@ -1,0 +1,282 @@
+{
+  "207": {
+    "console_sha256": "3ac317ca684f79252638405524625587d39950a9d06a01a6e123ea425e824005",
+    "limit_ns": 350000000,
+    "phase": "LAUNCH EVENT",
+    "problem": "ValueError: Missing or stale GLOBAL_POSITION_INT. Check the dedicated MAVLink stream.",
+    "receipt_age_ns": 355000000,
+    "rejected": [],
+    "ulog_sha256": "ee3a9db14a6bff0b50124c72ed88b526cee3a47208ecfd14f8855ebafd213e45"
+  },
+  "301": {
+    "phase": "LANDED AND DISARMED",
+    "post": {
+      "closest_s": 3.0417,
+      "distance_m": 7.8257,
+      "first_command_s": 0.015,
+      "first_echo": {
+        "in_band_s": 0.01,
+        "scored_s": 0.01
+      },
+      "left_after_m": 2.1959,
+      "left_m": 2.1883,
+      "matched": 21,
+      "peak_left_deg": 16.6544
+    },
+    "problem": "ValueError: Missing, unordered or substituted PX4 airspeed samples. 292 samples, maximum gap 510000 us from 59935000 to 60445000 us, 0 non-increasing, 0 non-finite, 0 alternate source",
+    "rejected": [],
+    "ulog_sha256": "43bd9bda5b8b1b543b48201fdd3f6910a62341acfbee39e5791ddb967c5fc94c"
+  },
+  "319": {
+    "phase": "LANDED AND DISARMED",
+    "post": {
+      "closest_s": 3.042,
+      "distance_m": 7.844,
+      "first_command_s": 0.035,
+      "first_echo": {
+        "in_band_s": 0.01,
+        "scored_s": 0.01
+      },
+      "left_after_m": 2.0566,
+      "left_m": 2.0515,
+      "matched": 19,
+      "peak_left_deg": 13.0216
+    },
+    "problem": "ValueError: Missing or interrupted PX4 vehicle_air_data across arming, 130 distinct samples, maximum gap 420000 us",
+    "rejected": [],
+    "ulog_sha256": "1fb232af6bda287b5f0281d3ab3b0b1cf705ba91d51346ff5afb139c3f6c9b3c"
+  },
+  "365": {
+    "arming_us": [
+      [
+        20000,
+        1
+      ],
+      [
+        12265000,
+        2
+      ],
+      [
+        25280000,
+        1
+      ]
+    ],
+    "failsafe_us": [
+      [
+        20000,
+        0
+      ],
+      [
+        18020000,
+        1
+      ],
+      [
+        20830000,
+        0
+      ]
+    ],
+    "injection": {
+      "delay_s": 0.334,
+      "disarmed_heartbeat_s": 25.525,
+      "first_armed_heartbeat_s": 12.525,
+      "injected_s": 12.86,
+      "instance": 8,
+      "sensor": "gps",
+      "sim_speed": 6.0
+    },
+    "landed_us": [
+      [
+        85000,
+        1
+      ]
+    ],
+    "mag_gaps_us": [],
+    "phase": null,
+    "problem": "ValueError: Unexpected PX4 state.",
+    "rejected": [],
+    "ulog_sha256": "f04e492a1ad3bc97714fd28397006567b2970396fd0be267fbbc722d76d392df"
+  },
+  "390": {
+    "arming_us": [
+      [
+        25000,
+        1
+      ],
+      [
+        12185000,
+        2
+      ],
+      [
+        25195000,
+        1
+      ]
+    ],
+    "failsafe_us": [
+      [
+        25000,
+        0
+      ]
+    ],
+    "injection": {
+      "delay_s": 0.899,
+      "disarmed_heartbeat_s": 26.03,
+      "first_armed_heartbeat_s": 12.53,
+      "injected_s": 13.435,
+      "instance": 15,
+      "sensor": "baro",
+      "sim_speed": 6.0
+    },
+    "landed_us": [
+      [
+        80000,
+        1
+      ]
+    ],
+    "mag_gaps_us": [
+      [
+        15170000,
+        16195000
+      ]
+    ],
+    "phase": null,
+    "problem": "ValueError: Missing or interrupted PX4 vehicle_magnetometer across arming, 72 distinct samples, maximum gap 530000 us",
+    "rejected": [],
+    "ulog_sha256": "9d68091cbd248e03e9bff1c42ff314c5c6b700b619254cf1fcc11e6ff0237158"
+  },
+  "650": {
+    "phase": "LANDED AND DISARMED",
+    "position_sample_us": [
+      265000,
+      280000
+    ],
+    "post": {
+      "closest_s": 2.9332,
+      "distance_m": 8.2707,
+      "first_command_s": 0.03,
+      "first_echo": {
+        "in_band_s": 0.005,
+        "scored_s": 0.005
+      },
+      "left_after_m": 2.6204,
+      "left_m": 2.6054,
+      "matched": 23,
+      "peak_left_deg": 18.3495
+    },
+    "problem": "ValueError: Conflicting vehicle_local_position timestamp in timestamp_sample at 280000 us",
+    "rejected": [],
+    "ulog_sha256": "52ca0d70ec7a33801f571a270e2324c7b368ebe880164e7aa1b9956ce992cb4b"
+  },
+  "738": {
+    "phase": "SURVEY CONFIRMED",
+    "post": {
+      "closest_s": 3.1595,
+      "distance_m": 7.0092,
+      "first_command_s": 0.025,
+      "first_echo": {
+        "in_band_s": 0.01,
+        "scored_s": 0.01
+      },
+      "left_after_m": 1.3943,
+      "left_m": 1.374,
+      "matched": 23,
+      "peak_left_deg": 19.3674
+    },
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "rejected": [
+      [
+        94.485,
+        "Bird separation unresolved after visual loss. Pilot take over."
+      ]
+    ],
+    "ulog_sha256": "a5cb6d57e069ee0b7d055f0093566972cf80e5862685852bb67a2918b2299730"
+  },
+  "744": {
+    "console_sha256": "bb1468fb1ee010a7df0f19383c9dad6f234e6e5509d745c04b46da0bfc15e81e",
+    "limit_ns": 350000000,
+    "phase": null,
+    "problem": "ValueError: Missing or stale GLOBAL_POSITION_INT. Check the dedicated MAVLink stream.",
+    "receipt_age_ns": 355000000,
+    "ulog_sha256": "4ffcb9f2222b028bd488554bc83ef0dcd7a3ad397e2b48c23d75e99afff1bbc9"
+  },
+  "773": {
+    "phase": "LANDED AND DISARMED",
+    "post": {
+      "closest_s": 3.1732,
+      "distance_m": 9.8265,
+      "first_command_s": 0.145,
+      "first_echo": {
+        "in_band_s": 0.005,
+        "scored_s": 0.115
+      },
+      "left_after_m": 3.5836,
+      "left_m": 3.5904,
+      "matched": 23,
+      "peak_left_deg": 12.0197
+    },
+    "problem": "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in current.alt at 102320000 us (528.492920 and 534.344727 m)']",
+    "rejected": [],
+    "ulog_sha256": "f18cdba1ce38002d5fa382e777737ee2972eaa7049c0f5eb8683bef14894ede3"
+  },
+  "809": {
+    "phase": "LANDED AND DISARMED",
+    "post": {
+      "closest_s": 3.0818,
+      "distance_m": 7.9656,
+      "first_command_s": 0.035,
+      "first_echo": {
+        "in_band_s": 0.01,
+        "scored_s": 0.01
+      },
+      "left_after_m": 2.396,
+      "left_m": 2.3768,
+      "matched": 21,
+      "peak_left_deg": 18.2639
+    },
+    "problem": "ValueError: Missing, unordered or substituted PX4 airspeed samples. 596 samples, maximum gap 200000 us from 95235000 to 95435000 us, 1 non-increasing, 0 non-finite, 0 alternate source",
+    "rejected": [],
+    "ulog_sha256": "6b40e0f0f39ea543753e667a185885224e565cbcb86454d610613967abaa497b"
+  },
+  "830": {
+    "phase": "SURVEY CONFIRMED",
+    "post": {
+      "closest_s": 2.9387,
+      "distance_m": 9.0393,
+      "first_command_s": 0.015,
+      "first_echo": {
+        "in_band_s": 0.01,
+        "scored_s": 0.01
+      },
+      "left_after_m": 3.0471,
+      "left_m": 3.0452,
+      "matched": 21,
+      "peak_left_deg": 14.7809
+    },
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "rejected": [
+      [
+        94.42,
+        "Bird separation unresolved after visual loss. Pilot take over."
+      ]
+    ],
+    "ulog_sha256": "8c8cb1c8cd3dd45a9724bebf589997078a9444b25d2cf85ca0e601c39845bc44"
+  },
+  "883": {
+    "phase": "SURVEY CONFIRMED",
+    "post": {
+      "closest_s": 2.9678,
+      "distance_m": 8.4623,
+      "first_command_s": 0.22,
+      "first_echo": {
+        "in_band_s": 0.005,
+        "scored_s": 0.215
+      },
+      "left_after_m": 2.4609,
+      "left_m": 2.4076,
+      "matched": 18,
+      "peak_left_deg": 17.771
+    },
+    "problem": "ValueError: PX4 pose did not catch up with the scan and camera in time. 6 reads, elapsed 50.00 ms, sweep minus pose 186.00 ms, frame minus pose 135.00 ms.",
+    "rejected": [],
+    "ulog_sha256": "66163a6e0691b7a4704a52ef3aaddb5279aed23508f6e0cb561a937ee2b9c7d0"
+  }
+}

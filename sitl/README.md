@@ -2,6 +2,16 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 6.1
+
+**[Results](RESULTS61.md)** · [Flight replay](Flight_study61.html) · [All 900 cases](records61/results61.csv) · [Moving obstacles](CROSSING61.md) · [Reproduction](CAMPAIGN61.md)
+
+**28/30 direct crossings verified, up from 18/30.** Tailwind crossings improved from 1/6 to 5/6. A tailwind route refusal and a headwind visual-loss stop remain. Open the flight replay locally to see the recorded PX4 paths, including where both attempts stopped.
+
+**888/900 scheduled cases passed, down from 890/900.** Of the ten previous failures, nine passed. Case 738 cleared the fixed post but later lost visual contact. 11 previously passing cases failed. The campaign includes 715/725 flight passes and 173/175 ground passes. The moving crossings are separate.
+
+The generic fixed-wing simulator used synthetic Livox and camera data. The [arrival-time check](CROSSING61.md#testing-the-speed-assumption) found 18 speed-model deviations in 1,358 overlapping windows. Aircraft and scanner performance remain unverified on hardware.
+
 ## Flight study in 6.0
 
 **[Results](RESULTS60.md)** · [Flight replay](Flight_study60.html) · [All 900 cases](records60/results60.csv) · [Moving obstacles](CROSSING60.md) · [Reproduction](CAMPAIGN60.md)

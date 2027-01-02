@@ -1,8 +1,18 @@
-# Raptor Bench 6.0 development · Fixed-wing bird study
+# Raptor Bench 6.1 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight study in 6.1
+
+**[Results](sitl/RESULTS61.md)** · [Flight replay](sitl/Flight_study61.html) · [All 900 cases](sitl/records61/results61.csv) · [Moving obstacles](sitl/CROSSING61.md) · [Reproduction](sitl/CAMPAIGN61.md)
+
+**28/30 direct crossings verified, up from 18/30.** Tailwind crossings improved from 1/6 to 5/6. A tailwind route refusal and a headwind visual-loss stop remain. Open the flight replay locally to see the recorded PX4 paths, including where both attempts stopped.
+
+**888/900 scheduled cases passed, down from 890/900.** Of the ten previous failures, nine passed. Case 738 cleared the fixed post but later lost visual contact. 11 previously passing cases failed. The campaign includes 715/725 flight passes and 173/175 ground passes. The moving crossings are separate.
+
+The generic fixed-wing simulator used synthetic Livox and camera data. The [arrival-time check](sitl/CROSSING61.md#testing-the-speed-assumption) found 18 speed-model deviations in 1,358 overlapping windows. Aircraft and scanner performance remain unverified on hardware.
 
 ## Flight study in 6.0
 
