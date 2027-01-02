@@ -6,6 +6,10 @@ parameters from this module. The recorded ULog is checked separately.
 """
 import math
 import numpy as np
+if __package__:
+    from .ulog_timeline import TopicView
+else:
+    from ulog_timeline import TopicView
 
 
 def _require(test,reason):
@@ -85,15 +89,17 @@ STREAMS={
 
 
 def _check_stream(log,name,fields,begin,end):
-    data=log.get_dataset(name).data
-    stamps=np.asarray(data['timestamp'],dtype=np.int64)
-    window=(stamps>=begin)&(stamps<=end)
-    t=stamps[window]
+    # Match the replay's all-field equality rule, including samples on
+    # both interval endpoints. A copied row is never evidence of coverage.
+    view=TopicView(log,window_us=(begin,end))
+    data=view.read(name)
+    t=np.asarray(data['timestamp'],dtype=np.int64)
     dt=np.diff(np.r_[begin,t,end])
     _require(len(t)>=2 and np.all(np.diff(t)>0) and dt.max()<=350_000,
-             f'Missing or interrupted PX4 {name} across arming')
+             f'Missing or interrupted PX4 {name} across arming, '
+             f'{len(t)} distinct samples, maximum gap {int(dt.max())} us')
     def values(field):
-        return np.asarray(data[field])[window]
+        return data[field]
     _require(all(np.isfinite(values(k)).all() for k in fields),f'Invalid {name} value')
     if 'timestamp_sample' in data:
         source=values('timestamp_sample').astype(np.int64)
@@ -107,7 +113,10 @@ def _check_stream(log,name,fields,begin,end):
     if name=='manual_control_setpoint':
         _require(np.all((values('valid')==1)&(values('data_source')==1)),
                  'Missing simulated RC at launch')
-    return dict(samples=len(t),max_gap_ms=int(dt.max())/1000)
+    result=dict(samples=len(t),max_gap_ms=int(dt.max())/1000)
+    if view.removed:
+        result['identical_repeats_removed']=view.removed[name]
+    return result
 
 
 def verify(log,startup):

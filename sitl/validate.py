@@ -10,6 +10,10 @@ import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
 from survey_map import _plane
+if __package__:
+    from . import landing_aim60
+else:
+    import landing_aim60
 
 PHASES=("HAND LAUNCH REVIEW","MISSION START REQUESTED","HOLD","AIRBORNE REVIEW",
         "SURVEY REQUESTED","SURVEY CONFIRMED","RETURN REQUESTED","RETURN CONFIRMED",
@@ -26,7 +30,7 @@ def contact(log,review):
     Take the first simulated truth fix within 1 cm of that plane after LAND.
     Never apply this assumption to an aircraft log.
     """
-    plan,site=review['plan'],review['site']
+    plan,site=landing_aim60.reference(review['plan']),review['site']
     frames=log.get_dataset('position_setpoint_triplet').data
     stamp=next(int(t) for t,v in zip(frames['timestamp'],frames['current.type']) if v==4)
     project=_plane(plan['land'][:2])
@@ -53,7 +57,7 @@ def approach(log,review,work):
     A stopped aircraft inside the patch does not imply it flew the approach.
     Use the original survey tangent, not the previous point reported by PX4.
     """
-    plan,site=review['plan'],review['site']
+    plan,site=landing_aim60.reference(review['plan']),review['site']
     frames=log.get_dataset('position_setpoint_triplet').data
     active=[i for i,v in enumerate(frames['current.type'])
             if v==4 and frames['current.valid'][i]]
@@ -360,6 +364,7 @@ def inspect(work,*,baseline_50=False,log_observer=None):
     eas=survey_values('fixed_wing_longitudinal_setpoint','equivalent_airspeed')
     survey_values('fixed_wing_lateral_setpoint','course')
     require(min(eas)>0 and (blocked or max(eas)-min(eas)>.1),'Invalid PX4 airspeed setpoints')
+    landing_aim60.confirm(phases[0]['plan'],fixture,log.get_dataset('position_setpoint_triplet').data)
     path=approach(log,phases[0],work)
     ground=contact(log,phases[0])
     failed=[name for name,ok in (('APPROACH_CORRIDOR',path['inside_lateral_limit']),

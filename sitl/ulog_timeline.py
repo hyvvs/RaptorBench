@@ -9,8 +9,11 @@ import numpy as np
 class TopicView:
     """One view per analysis. Preserve the underlying ULog and its row order."""
 
-    def __init__(self, log):
+    def __init__(self, log, *, window_us=None):
         self._log = log
+        # A fixed inclusive interval is useful for the preflight sensor
+        # gate. Never use a window for interpolation or full-flight audits.
+        self._window = window_us
         self.removed = {}
         self._data = {}
 
@@ -36,11 +39,22 @@ class TopicView:
         # must not look like a long positive time interval.
         if np.any(t[1:] < t[:-1]):
             raise ValueError(f'Reversed {name} timeline')
+        if self._window is not None:
+            begin,end = self._window
+            if not 0 <= begin <= end:
+                raise ValueError(f'Invalid {name} window')
+            span = slice(np.searchsorted(t, begin), np.searchsorted(t, end, side='right'))
+            values = {k:v[span] for k,v in values.items()}
+            t = values['timestamp']
         repeated = np.flatnonzero(t[1:] == t[:-1]) + 1
         if repeated.size:
             for field, column in values.items():
                 if not np.array_equal(column[repeated-1], column[repeated], equal_nan=True):
-                    raise ValueError(f'Conflicting {name} timestamp in {field}')
+                    # Preserve the actual publication time for investigations
+                    # even if compact logging discards the raw file.
+                    i = next(i for i in repeated if not np.array_equal(
+                        column[i-1], column[i], equal_nan=True))
+                    raise ValueError(f'Conflicting {name} timestamp in {field} at {int(t[i])} us')
             keep = np.ones(len(t), dtype=bool)
             keep[repeated] = False
             values = {k: v[keep] for k, v in values.items()}

@@ -27,6 +27,9 @@ class Shadow:
     end: float
     velocity: tuple[float, float]
     outline: object
+    origin: tuple[float, float]
+    growth: float
+    error: float
 
 
 def _circle(x, y, r):
@@ -62,7 +65,8 @@ def _project(history, until):
     b = _circle(last.east + vx*dt, last.north + vy*dt, error)
     outline = a.union(b).convex_hull
     prepare(outline)
-    return Shadow(t1, until, (vx, vy), outline)
+    return Shadow(t1, until, (vx, vy), outline, (last.east,last.north),
+                  (first.error+last.error)/span, last.error)
 
 
 def _pairs(old, new):
@@ -137,6 +141,7 @@ class MotionMap:
     disappear because a later return is moving or no longer detected.
     """
     def __init__(self):
+        self.alert = None
         self.stamp = None
         self._now = None
         self._series = []
@@ -198,6 +203,7 @@ class MotionMap:
         # became ambiguous, or the new sample contradicted linear motion.
         self._orphaned.extend(v for i, v in self._active.items() if i not in replaced)
         self._orphaned = [s for s in self._orphaned if now <= s.end]
+        self.alert = None
         self.stamp, self._now, self._series, self._active = stamp, now, next_series, active
         self.shadows = (*active.values(), *self._orphaned)
         if len(self.shadows) > 256:
@@ -206,3 +212,109 @@ class MotionMap:
 
     def blocks(self, corridor):
         return bool(self.shadows and intersects(self._outlines, corridor).any())
+
+    def anticipate(self, p, limits, now):
+        """A low-confidence crossing hint can rank turns, never certify them.
+
+        A single pair well off the nose may be moving into the flight path.
+        A full forecast still requires displacement beyond both error discs.
+        Only use this hint if that test is likely to take longer than the
+        minimum fit interval. Ambiguous associations do not supply a side.
+        """
+        self.alert=None
+        if self.shadows or len(self._series)!=1 or len(self._series[0])<2:
+            return
+        history=self._series[0]
+        t0,a=history[0]
+        t1,b=history[-1]
+        dt=t1-t0
+        speed=math.hypot(p.east_mps,p.north_mps)
+        if dt<.075 or not speed>0:
+            return
+        si,co=p.east_mps/speed,p.north_mps/speed
+        x,y=b.east-p.east,b.north-p.north
+        along,side=x*si+y*co,x*co-y*si
+        cross=((b.east-a.east)*co-(b.north-a.north)*si)/dt
+        width=limits.margin_m+2*limits.cell_m
+        if (.85*limits.horizon_m<along<=limits.scan_range_m and abs(side)>width
+                and side*cross<0 and .55*limits.uncertainty_m/limits.response_s<abs(cross)
+                and abs(cross)*.25<a.error+b.error
+                and abs(side+cross*(along/speed+now-t1))<width):
+            self.alert=math.copysign(1.,-side)
+
+    def conflict(self,corridor,p,limits,delta,now):
+        """Refine a broad overlap only for an uninterrupted fresh track."""
+        if not self.blocks(corridor):
+            return False
+        if (len(self.shadows)!=1 or self._orphaned or not self._active
+                or self._now!=now or self.stamp!=self.shadows[0].start):
+            return True
+        return not timed_clearance(self.shadows[0],p,limits,delta,now)
+
+
+def timed_clearance(shadow,p,limits,delta,now):
+    """Bound the *whole* arc and rollout against a moving uncertainty disc.
+
+    Like the turn and separation models, assume a constant ground speed per
+    trajectory. Cover the continuous speed range, including the minimum EAS
+    under current drift, and every response delay up to response_s. No
+    observed return, static map entry or coverage limit is removed.
+    """
+    speed=math.hypot(p.east_mps,p.north_mps)
+    slow=max(.1,speed+limits.min_eas-p.eas)
+    age=now-shadow.start
+    if (not 0<speed<=limits.max_ground or not 0<slow<=limits.max_ground
+            or not 0<=age<=.35 or not abs(delta)<math.pi/2
+            or now+limits.horizon_m/slow>shadow.end):
+        return False
+    si,co=p.east_mps/speed,p.north_mps/speed
+    side=math.copysign(1.,delta)
+
+    def frame(e,n):
+        return side*(e*co-n*si),e*si+n*co
+
+    x,y=frame(shadow.origin[0]-p.east,shadow.origin[1]-p.north)
+    vx,vy=frame(*shadow.velocity)
+    # Bin delay *distance*, with a boundary at the slowest full response.
+    # A speed v can coast at most v * response_s before it has to turn.
+    d=limits.response_s*np.r_[np.linspace(0,slow,6,endpoint=False),
+                              np.linspace(slow,limits.max_ground,24)][None,:]
+    s=np.linspace(0,limits.horizon_m,98)[:,None]
+    s0,s1=s[:-1],s[1:]
+    d0,d1=d[:,:-1],d[:,1:]
+
+    def position(station,delay):
+        z=np.maximum(station-delay,0.)
+        angle=np.minimum(z/limits.radius_m,abs(delta))
+        roll=z-limits.radius_m*angle
+        return (limits.radius_m*(1.-np.cos(angle))+roll*np.sin(angle),
+                station-z+limits.radius_m*np.sin(angle)+roll*np.cos(angle))
+
+    # Both coordinates grow with distance. Delaying a turn reduces its
+    # lateral travel and increases its forward travel for turns below 90°.
+    xmin=position(s0,d1)[0]
+    xmax=position(s1,d0)[0]
+    ymin=position(s0,d0)[1]
+    ymax=position(s1,d1)[1]
+    t0=age+s0/limits.max_ground
+    t1=age+s1/np.maximum(slow,d0/limits.response_s)
+    clear=np.zeros_like(xmin,dtype=bool)
+    # Try separating directions from the box to the forecast. One direction
+    # must separate BOTH endpoint discs from the box. Convexity then covers
+    # the entire time interval, including between all the samples.
+    for t in (t1,(t1+t0)*.5,t0):
+        dx=x+vx*t
+        dy=y+vy*t
+        nx=dx-np.clip(dx,xmin,xmax)
+        ny=dy-np.clip(dy,ymin,ymax)
+        norm=np.hypot(nx,ny)
+        dot=vx*nx+vy*ny
+
+        def outside(z):
+            radius=shadow.error+shadow.growth*z+limits.margin_m+.012
+            return norm*norm+dot*(z-t)>radius*norm
+
+        clear |= outside(t1)&outside(t0)
+        if clear.all():
+            return True
+    return False

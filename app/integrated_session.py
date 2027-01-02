@@ -73,29 +73,33 @@ class Driver:
                     (camera.state == "tracking" and camera.capture_s-p.stamp > .16))
         if not late():
             return p, 0.
-        start = time.monotonic()
+        # Compare ticks in the same integer timebase as the pre-send
+        # review. A 50 ms interval can round above .050 in float seconds.
+        start = last = round(time.monotonic()*1e9)
+        limit = round(POSE_WAIT_S*1e9)
         attempts = 0
         for _ in range(32):
             self._live()
-            if not 0 <= time.monotonic()-start < POSE_WAIT_S:
+            before = round(time.monotonic()*1e9)
+            if not last <= before < start+limit:
                 break
             previous = p.stamp
             attempts += 1
             self.pilot.pump()
             self._live()
             p = self.pilot.snapshot(channel.mode_id, channel.active)
-            elapsed = time.monotonic()-start
-            if not 0 <= elapsed <= POSE_WAIT_S:
+            last = round(time.monotonic()*1e9)
+            if not before <= last <= start+limit:
                 break
             if not late():
-                return p, elapsed
-            if p.stamp == previous and attempts < 32 and elapsed < POSE_WAIT_S:
-                # Empty, nonblocking serial reads can exhaust the attempt
-                # cap before the next packet arrives. Yield only on a stall.
-                # The next iteration rechecks the interlocks and deadline.
-                _yield_reader(min(.0015, POSE_WAIT_S-elapsed))
+                return p, (last-start)/1e9
+            # Only top up an empty nonblocking read. A blocking read has
+            # already yielded, and another sleep wastes the next packet.
+            pause = min(1_500_000-(last-before), start+limit-last)
+            if p.stamp == previous and attempts < 32 and pause > 0:
+                _yield_reader(pause/1e9)
         raise ValueError("PX4 pose did not catch up with the scan and camera in time. "
-                         f"{attempts} reads, elapsed {(time.monotonic()-start)*1000:.2f} ms, "
+                         f"{attempts} reads, elapsed {(round(time.monotonic()*1e9)-start)/1e6:.2f} ms, "
                          f"sweep minus pose {(mid-p.stamp)*1000:.2f} ms, "
                          f"frame minus pose {(camera.capture_s-p.stamp)*1000:.2f} ms.")
 

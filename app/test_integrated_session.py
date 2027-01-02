@@ -312,6 +312,47 @@ class Commands(unittest.TestCase):
         self.assertEqual(record['capture_s'],100.)
         self.assertAlmostEqual(record['alignment_wait_s'],.015)
 
+    def test_alignment_blocking_read_does_not_sleep_again(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        arrivals=iter((100.025,100.045,100.060))
+        def pump():
+            self.silent()
+            self.now=next(arrivals)
+            if self.now==100.060:
+                self.here=pose(self.now)
+        self.pilot.pump=pump
+        with patch.object(session,'_yield_reader') as wait:
+            self.assertEqual(self.driver.tick().state,'ACQUIRE')
+            wait.assert_not_called()
+        self.packet()
+        self.assertEqual(json.loads(self.log.getvalue())['alignment_wait_s'],.05)
+
+    def test_alignment_overrun_by_one_ns_still_fails(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        def pump():
+            self.now=100.060000001
+            self.here=pose(self.now)
+        self.pilot.pump=pump
+        with patch.object(session.time,'monotonic',side_effect=lambda:self.now):
+            with self.assertRaisesRegex(ValueError,'catch up'):
+                self.driver.tick()
+        self.silent()
+
+    def test_alignment_reverse_clock_sends_nothing(self):
+        self.frame(0,(55.,0.,0.))
+        self.here=pose(99.82)
+        arrivals=iter((100.03,100.02))
+        def pump():
+            self.now=next(arrivals)
+            if self.now==100.02:
+                self.here=pose(self.now)
+        self.pilot.pump=pump
+        with self.assertRaisesRegex(ValueError,'catch up'):
+            self.driver.tick()
+        self.silent()
+
     def test_delayed_pose_cannot_mask_pilot_intervention(self):
         self.frame(0,(55.,0.,0.))
         self.here=pose(99.82)

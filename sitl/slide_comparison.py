@@ -21,9 +21,11 @@ import numpy as np
 
 if __package__:
     from .landing_series import GROUND_AMSL, positions
+    from . import landing_aim60
     from .validate import contact, require
 else:
     from landing_series import GROUND_AMSL, positions
+    import landing_aim60
     from validate import contact, require
 
 
@@ -93,10 +95,11 @@ def _measure(folder, path, digest, record):
         review=json.loads(next(stream))
         slot=next(r['mode'] for r in map(json.loads,stream) if r.get('bridge')=='ACTIVE')
     require(review['site']['landing_height_m']==GROUND_AMSL and
-            review['plan']['land'][:2]==[47.3962129,8.5479784],'Expected the original SIH landing point')
+            landing_aim60.reference(review['plan'])['land'][:2]==[47.3962129,8.5479784],'Expected the original SIH landing point')
     log=ULog(str(path),message_name_filter_list=[
         'vehicle_status','vehicle_land_detected','position_setpoint_triplet',
         'vehicle_global_position_groundtruth','vehicle_local_position_groundtruth'])
+    landing_aim60.confirm(review['plan'],cfg,log.get_dataset('position_setpoint_triplet').data)
     td=contact(log,review)
     first,stop=positions(log,td,slot)
     stamps=log.get_dataset('position_setpoint_triplet').data

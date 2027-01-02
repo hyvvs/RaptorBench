@@ -8,6 +8,10 @@ from pathlib import Path
 import sys
 
 import numpy as np
+if __package__:
+    from .ulog_timeline import TopicView
+else:
+    from ulog_timeline import TopicView
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
 from survey_map import _plane
@@ -18,9 +22,9 @@ def _check(condition,message):
         raise ValueError(message)
 
 
-def _samples(log,topic,times,fields):
+def _samples(topics,topic,times,fields):
     """Align the estimator and truth topics with the setpoint stream."""
-    data=log.get_dataset(topic).data
+    data=topics.read(topic)
     t=np.asarray(data['timestamp'],dtype=np.int64)
     _check(len(t)>1 and np.all(np.diff(t)>0),f'Invalid {topic} clock')
     i=max(0,int(np.searchsorted(t,times[0]))-1)
@@ -79,13 +83,14 @@ def report(log,review,contact_us,*,bounded_lead=False):
     _check(len(flare)>0 and flare[0]>0 and np.isnan(rate[:flare[0]]).all()
            and np.isfinite(rate[flare[0]:]).all(),'Missing or discontinuous flare')
     j=int(flare[0])
+    topics=TopicView(log)
     def position(topic):
-        lat,lon,alt=_samples(log,topic,times,('lat','lon','alt'))
+        lat,lon,alt=_samples(topics,topic,times,('lat','lon','alt'))
         xy=np.array([project((float(y),float(x)),topic) for y,x in zip(lat,lon)])-end
         return xy@axis,xy@right,alt
     along,cross,alt=position('vehicle_global_position')
     truth_along,truth_cross,truth_alt=position('vehicle_global_position_groundtruth')
-    distance,_=_samples(log,'vehicle_local_position',times,('dist_bottom','dist_bottom_valid'))
+    distance,_=_samples(topics,'vehicle_local_position',times,('dist_bottom','dist_bottom_valid'))
     _check(np.all(distance>=0),'Negative bottom range')
     relative=np.minimum(-along*slope,rise)
     # Match the PX4 level-until-intercept rule for both candidate references.
@@ -121,6 +126,7 @@ def report(log,review,contact_us,*,bounded_lead=False):
                'No sustained evidence of bounded glide lead')
     error=distance-(truth_alt-ground)
     return dict(terrain_mode=int(mode),height_rate_feedforward=round(float(params['FW_T_HRATE_FF']),3),
+                identical_repeats_removed=topics.removed,
                 land_waypoint_minus_patch_m=round(landing-ground,4),
                 max_glide_lead_m=round(float(lead[:j].max()),4),
                 uncorrected_terrain_setpoint_mae_m=round(plain_error,4),

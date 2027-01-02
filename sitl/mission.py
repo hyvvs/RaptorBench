@@ -229,7 +229,9 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
     (etc/'init.d-posix/px4-rc.mavlink').write_text(
         f'mavlink start -x -u {port.peer} -r 1000000 -m custom -f -o {port.socket.getsockname()[1]} -t 127.0.0.1\n'+
         ''.join(f'mavlink stream -r {rate} -s {name} -u {port.peer}\n' for name,rate in
-                 [('HEARTBEAT',2),('GLOBAL_POSITION_INT',30),('ATTITUDE',30),('VFR_HUD',10),('SYS_STATUS',3),
+                 # Request fresh pose evidence every 20 ms on the private
+                 # simulated link. Retain the normal source and age checks.
+                 [('HEARTBEAT',2),('GLOBAL_POSITION_INT',50),('ATTITUDE',50),('VFR_HUD',10),('SYS_STATUS',3),
                   ('EXTENDED_SYS_STATE',5),('HOME_POSITION',2),('BATTERY_STATUS',3)]))
     parent,child=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
     env={k:v for k,v in os.environ.items() if not k.startswith(('PX4_', 'RAPTOR_', 'SIH_'))}
@@ -259,12 +261,15 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
         while not link.mode_id:
             if time.monotonic()>until or proc.poll() is not None: raise TimeoutError('No SIH fixture')
             link.poll()
-            wall.sleep(.025)
+            # A 25 ms host sleep at 4x or 6x outlasts the 40 ms simulated
+            # preflight lockstep window. Acknowledge more frequently while
+            # PX4 starts the estimator and its boot logger.
+            wall.sleep(.004)
         # Mode registration can precede MAVLink start. Observe the actual child first.
         while not port.in_waiting:
             if time.monotonic()>until: raise TimeoutError('No simulated MAVLink')
             link.poll()
-            wall.sleep(.01)
+            wall.sleep(.004)
         yield port,link
     finally:
         if proc.poll() is None:
@@ -445,6 +450,9 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
         site=replace(site,terrain_glide=True)
     if wind is not None and not precision:
         raise ValueError('The wind comparison requires --precision.')
+    if wind is not None:
+        import landing_aim60
+        landing_aim=landing_aim60.prepare(doc)
     if vertical_test and blocked_return:
         raise ValueError('The vertical and blocked-return scenarios are separate flights.')
     weak_track=(weak_track or vertical_test) and not blocked_return
@@ -473,6 +481,7 @@ def fly(build,work,descent_test=False,weak_track=False,higher_approach=False,sur
         extra={}
         if wind is not None:
             extra.update(wind=wind,speed_weight=speed_weight,release_check=True,standby_wait_s=standby_wait,
+                         landing_aim=landing_aim,
                          flare_height=flare_height,flare_pitch=flare_pitch,sim_speed=sim_speed,
                          pose_wait_s=integrated_session.POSE_WAIT_S,home_filter=True,view_compensation=True,
                          retain_point_extents=True,px4_sha256=binary_hash,

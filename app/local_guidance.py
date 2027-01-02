@@ -119,6 +119,46 @@ def recovery_course(preferred,line,course,yaw,previous_course,near,far,desired,m
     return wrap(preferred+side*strength*max(0.,room-offset))
 
 
+def rollout_view(line,p,speed,limits):
+    """Weight for retaining the view as the bank carries the nose away.
+
+    The level-turn estimate is a ranking hint, never a clearance test.
+    Compare to the existing sightline cone, not a particular camera FOV.
+    """
+    bearing=wrap(line-p.yaw)
+    roll=9.80665*math.tan(p.roll)*limits.response_s/speed
+    widening=clip(-math.copysign(1.,bearing)*roll,0.,.14)
+    return clip((abs(bearing)+widening-.35)/.14,0.,1.)
+
+
+def steady_diversion(series,p,course,limits):
+    """Extra roll-in room for a single persistent return off one side.
+
+    A shallow safe turn can still leave the aircraft banking toward the
+    contact. Estimate the course change needed to regain two cells of
+    lateral room beyond the margin, after the full turn response. This
+    only ranks screened options. Motion forecasts remain independent.
+    """
+    if len(series)!=1 or len(series[0])<4:
+        return 0.
+    samples=series[0][-4:]
+    first=samples[0][1]
+    if (not .25<=samples[-1][0]-samples[0][0]<=.5 or
+            any(math.hypot(obs.east-first.east,obs.north-first.north)>limits.uncertainty_m
+                for _,obs in samples)):
+        return 0.
+    hit=samples[-1][1]
+    dx,dy=hit.east-p.east,hit.north-p.north
+    s,c=math.sin(course),math.cos(course)
+    along,across=dx*s+dy*c,dx*c-dy*s
+    if (not .65*limits.horizon_m<=along<=limits.horizon_m+limits.margin_m
+            or along<=limits.lead or abs(across)<=hit.error):
+        return 0.
+    width=limits.margin_m+limits.uncertainty_m+2*limits.cell_m
+    need=math.atan2(max(0.,width-abs(across)),along-limits.lead)
+    return -math.copysign(min(.24,need),across)
+
+
 def limit_slowdown(requested,measured,last,limits,intervals):
     """Reserve up to four response intervals between a tracking request and the
     measured-speed trip. Never request acceleration to obtain this margin.
@@ -398,6 +438,23 @@ class _Diversion:
     moving: bool = False
 
 
+@dataclass(frozen=True)
+class _Crossing:
+    """Short roll-in preference and its incoming survey line, in ground coordinates."""
+    at: float
+    until: float
+    side: float
+    course: float
+    east: float
+    north: float
+    confirmed: bool=False
+
+    def intercept(self,p,limits):
+        error=((p.east-self.east)*math.cos(self.course)
+               -(p.north-self.north)*math.sin(self.course))
+        return wrap(self.course-clip(math.atan2(error,limits.radius_m),-.65,.65))
+
+
 class Planner:
     """Replan at each sweep. No future waypoints or bird identity inferred."""
     # Only the disposable SIH runner compares nonzero values. The flight
@@ -423,6 +480,7 @@ class Planner:
         self.contacts={}
         self.vertical=VerticalMap(limits)
         self.motion=MotionMap()
+        self._crossing=None
         self._diversion=None
         self.pose_history=deque(maxlen=80)
         self.air=AirMotion()
@@ -566,6 +624,7 @@ class Planner:
             _envelope(p,scan,l)
         contacts=self._remember(p,scan)
         self._motion(p,scan,now,speed)
+        self.motion.anticipate(p,l,now)
         course=math.atan2(p.east_mps,p.north_mps)
         loc=self._cell(p.east,p.north)
         self.visits[loc]=self.visits.get(loc,0)+dt
@@ -693,6 +752,16 @@ class Planner:
                     not pause and not fix and not self.vertical.refined)
         if resume:
             preferred=self._diversion.course
+        # A confirmed obstacle diversion can finish with an intercept of
+        # the aircraft's own incoming line. Do not extrapolate a lost fix
+        # or use it for speed. All held positions still constrain every arc.
+        if self._crossing and now>self._crossing.until:
+            self._crossing=None
+        intercept=bool(self._crossing and self._crossing.confirmed and not fix
+                       and not self.vertical.refined and not action)
+        if intercept:
+            preferred=self._crossing.intercept(p,l)
+        self.feedback['crossing_intercept']=intercept
         self.feedback['resume_survey_course']=resume
         if self.vertical.refined:
             # Keep the measured track while clearing a close column.
@@ -706,6 +775,15 @@ class Planner:
         options={0.,want,*(i*turn_cap/10 for i in range(-10,11))}
         if previous:
             options.add(clip(wrap(previous.course-course),-turn_cap,turn_cap))
+        if self.motion.alert and not self._crossing and not action and not self.vertical.refined:
+            self._crossing=_Crossing(now,now+2*l.horizon_m/max(speed,l.min_eas),
+                                     self.motion.alert,course,p.east,p.north)
+        hint=0.
+        if self._crossing and now-self._crossing.at<1.7*l.response_s and not action and not self.vertical.refined:
+            hint=clip(wrap(self._crossing.course+self._crossing.side*turn_cap-course),
+                      -turn_cap,turn_cap)
+            options.add(hint)
+        self.feedback['crossing_lead_rad']=hint
         best=None
         direct_ok=False
         direct_penalty=0.
@@ -727,6 +805,18 @@ class Planner:
             pending_points.append((points(*item.fix.position[:2]),
                                    self.track.minimum+item.expanded(now+delay,l)+speed*delay))
         left,right=crossing_angles(contacts,p,course,l)
+        steady=view_weight=0.
+        if (active and not action and not self.vertical.refined
+                and not self.motion.shadows and getattr(self.motion,'alert',None) is None):
+            view_weight=rollout_view(line,p,speed,l)
+            if contacts is not None:
+                steady=steady_diversion(self.motion._series,p,course,l)
+                if previous and previous.state=='AVOID':
+                    # Do not reward reversing an established diversion.
+                    prior_turn=wrap(previous.course-course)
+                    if abs(prior_turn)>.35 and prior_turn*steady<0:
+                        steady=0.
+        self.feedback.update(steady_diversion_rad=steady,rollout_view_weight=view_weight)
         rejected=[]
         self.feedback.update(column_retry=False,reserve_turn=False,turn_vetoes={})
 
@@ -755,7 +845,7 @@ class Planner:
                 room=float((distance(contacts[0],corridor)-contacts[1]).min())
                 if not math.isfinite(room) or room<=0:
                     return veto(delta,'static_contact')
-            if self.motion.blocks(corridor):
+            if self.motion.conflict(corridor,p,l,delta,now):
                 if abs(delta-want)<1e-8:
                     blocked_by_motion=True
                 return veto(delta,'moving_contact')
@@ -779,6 +869,9 @@ class Planner:
                 penalty+=2*math.atan2(shortfall,l.radius_m)
                 if delta<=left or delta>=right:
                     penalty+=2*math.atan2(l.cell_m+l.uncertainty_m+l.margin_m,l.radius_m)
+                if steady:
+                    side=math.copysign(1.,steady)
+                    penalty+=1.6*(1.-view_weight)*max(0.,abs(steady)-side*delta)
             for position,reserve in pending_points:
                 deficit=max(0.,reserve-hull.distance(position))
                 penalty+=4*math.atan2(deficit,l.radius_m)
@@ -787,7 +880,14 @@ class Planner:
                     prior_turn=wrap(previous.course-course)
                     if delta*prior_turn<0:
                         penalty+=min(.4,abs(prior_turn))
+            if hint:
+                penalty+=2.*abs(delta-hint)
             score=abs(wrap(course+delta-preferred))+penalty
+            if view_weight:
+                # Rank already admissible turns by projected nose offset.
+                # A lost or ambiguous frame never contributes a bearing.
+                offset=abs(wrap(p.yaw+delta-line))
+                score+=1.5*view_weight*max(0.,offset-.24)
             if not active and not pause:
                 score+=min(4.,self.visits.get(self._cell(*end),0))
                 score+=max(0.,2*l.radius_m+self.edge-self.area._clearance(end))/l.radius_m
@@ -841,6 +941,8 @@ class Planner:
         if best is None:
             self.feedback['rejected_turns']=rejected
             raise NoLocalRoute("No local path meets coverage, separation and turn checks. Pilot take over.")
+        if self._crossing and 'moving_contact' in self.feedback['turn_vetoes']:
+            self._crossing=replace(self._crossing,confirmed=True)
         state="FOLLOW" if active else ("ACQUIRE" if fix else "SEARCH")
         if pause and not fix:
             state="LOST"
