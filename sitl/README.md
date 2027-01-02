@@ -2,6 +2,16 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 6.2
+
+**[Results](RESULTS62.md)** · [Flight replay](Flight_study62.html) · [All 900 cases](records62/results62.csv) · [Moving obstacles](CROSSING62.md) · [Reproduction](CAMPAIGN62.md)
+
+**29/30 direct crossings verified, up from 28/30.** Both previously failed slots passed. The tailwind score rose from 5/6 to 6/6. Headwinds stayed at 5/6. In a different repeat, guidance stopped when the controller could no longer confirm bird separation after visual loss. Open the flight replay locally to see the PX4 paths, including the interrupted encounter.
+
+**894/900 scheduled cases passed, compared with 888/900 in 6.1.** Of the 12 previous failures, 11 passed. Five previously passing cases failed. The campaign includes 719/725 flight passes and 175/175 ground passes. The only repeat failure, case 809, stopped after losing visual contact. The moving crossings are separate.
+
+A generic PX4 fixed-wing simulator used synthetic Livox Mid-360L and camera measurements. The [speed check](CROSSING62.md#what-the-simulation-measures) found 23 deviations in 1,407 overlapping windows. No scored crossing used the shorter continuing-turn response allowance. In [supplementary tests](FOLLOWUP62.md), a [longer turn preference](rollout62.patch) verified 30/30 fresh crossings. The full 900-case run used the default controller. Aircraft and scanner performance remain unverified on hardware.
+
 ## Flight study in 6.1
 
 **[Results](RESULTS61.md)** · [Flight replay](Flight_study61.html) · [All 900 cases](records61/results61.csv) · [Moving obstacles](CROSSING61.md) · [Reproduction](CAMPAIGN61.md)

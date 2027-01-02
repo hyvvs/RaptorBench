@@ -1,0 +1,1861 @@
+{
+ "affinity": true,
+ "crossings": {
+  "a": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1003,
+     "payload_kg": 0.0,
+     "seed": 590102,
+     "side": -1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.809761902549164,
+     "origin": [
+      -192.2305908955047,
+      490.1137739494103
+     ],
+     "straight_s": 3.356814929670389,
+     "t": 58.161,
+     "velocity": [
+      -3.041430457208334,
+      -2.5980186246379198
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 2.8977,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.809761902549164,
+      "origin": [
+       -192.2305908955047,
+       490.1137739494103
+      ],
+      "straight_s": 3.356814929670389,
+      "t": 58.161,
+      "velocity": [
+       -3.041430457208334,
+       -2.5980186246379198
+      ]
+     },
+     "follow_after_s": 0.7563,
+     "matched_requests": 18,
+     "minimum_m": 19.9279,
+     "motion_veto_scans": 13,
+     "observed": 28
+    },
+    "trace": "245b83f517a2023829bb4eec230a1ab199826838bc82256c30a26bf9cdf1624e",
+    "ulog_sha256": "31949013b053ed171b4df265f7f23c2f8b9423b8b0e7167e358fec28356aaad7",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.861741717201447,
+     "origin": [
+      -212.09231484790388,
+      464.9479777418072
+     ],
+     "straight_s": 3.3432486008089626,
+     "t": 57.776,
+     "velocity": [
+      2.917178779124472,
+      2.736798854615709
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "15fff38339d935cb915e68ac53a39d2187c1ab504d915a7a90071f6c088d3af6",
+    "ulog_sha256": "0b53aa3b9dba7e774e11a5062159ef0d226a4df09718fc01af28a8827285fcaf",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1007,
+     "payload_kg": 0.0,
+     "seed": 590106,
+     "side": -1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "tail"
+    },
+    "fixture": {
+     "ground_speed": 12.617040064928064,
+     "origin": [
+      -215.5368658792776,
+      443.71661795568923
+     ],
+     "straight_s": 3.408089360001978,
+     "t": 58.221000000000004,
+     "velocity": [
+      -2.358714868689741,
+      -3.2305516817135027
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.4617,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.617040064928064,
+      "origin": [
+       -215.5368658792776,
+       443.71661795568923
+      ],
+      "straight_s": 3.408089360001978,
+      "t": 58.221000000000004,
+      "velocity": [
+       -2.358714868689741,
+       -3.2305516817135027
+      ]
+     },
+     "follow_after_s": 0.0123,
+     "matched_requests": 21,
+     "minimum_m": 14.6808,
+     "motion_veto_scans": 16,
+     "observed": 42
+    },
+    "trace": "e24c4bb33c2f8f1faff3ba8795346194f7eaa865ab29aa29d329de7c909ee59f",
+    "ulog_sha256": "b2e55a83f0f649d18b5ba8e47e41353da17271df09de517cbd3640cbd570028f",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1008,
+     "payload_kg": 0.0,
+     "seed": 590107,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "tail"
+    },
+    "fixture": {
+     "ground_speed": 12.564457807641363,
+     "origin": [
+      -217.20871011791985,
+      438.9206090539407
+     ],
+     "straight_s": 3.4223522143429514,
+     "t": 58.131,
+     "velocity": [
+      2.737881771474361,
+      2.916162444965715
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.3261,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.564457807641363,
+      "origin": [
+       -217.20871011791985,
+       438.9206090539407
+      ],
+      "straight_s": 3.4223522143429514,
+      "t": 58.131,
+      "velocity": [
+       2.737881771474361,
+       2.916162444965715
+      ]
+     },
+     "follow_after_s": 0.1229,
+     "matched_requests": 21,
+     "minimum_m": 16.9046,
+     "motion_veto_scans": 16,
+     "observed": 42
+    },
+    "trace": "c61fc2565b408daef75ea92b75a9583c2f42b9aaab1c511e0f8b3f33e49e34b1",
+    "ulog_sha256": "6a01dbafeb9c82183b5a549d1e46714e9ddf67f1bae35c7c56a948a998319698",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "b": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.05110340162854,
+     "origin": [
+      -220.13290598195786,
+      458.5722975198589
+     ],
+     "straight_s": 3.2947405806802808,
+     "t": 57.886,
+     "velocity": [
+      2.7491928380188018,
+      2.9055014609161915
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "9296c514815114785f88a465f223b82c779df3ed445af87b67b94c1dd8e5b88f",
+    "ulog_sha256": "b7e02d281b2a2a7ba6350eecb6d7c0878f5e54d8c0ad8f6c63812dc32b013654",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "c": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.906715306382178,
+     "origin": [
+      -207.0653325991361,
+      475.5375899207343
+     ],
+     "straight_s": 3.331599014873842,
+     "t": 57.926,
+     "velocity": [
+      3.0154845036951143,
+      2.6280892694074587
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "c5c83b950f34cd429212cfa1a187d8bba0f0735d450644e89e04ebcd7139f370",
+    "ulog_sha256": "5bb394a6c6eff2933df8ae27a44caa59c7eded3643009695c03d0f460758495d",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "d": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.18195736603635,
+     "origin": [
+      -218.0127157068789,
+      457.51624382858535
+     ],
+     "straight_s": 3.2620345223381313,
+     "t": 57.741,
+     "velocity": [
+      2.7856257595408414,
+      2.870590379657556
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "89feed760debcd71554c43db2c405f02373a3bb41977d62ec8e0030b804ca90c",
+    "ulog_sha256": "f3bdfe924ed9da7cbf97c6b33e661a9b469177de2920404112b2b5581098c546",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "e": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.631785305331942,
+     "origin": [
+      -219.48412933140764,
+      459.84866234681584
+     ],
+     "straight_s": 3.404111054820531,
+     "t": 57.816,
+     "velocity": [
+      2.8879528204616967,
+      2.7676214529424596
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "bfa618c0e959f57bd914fe41a18a36f8e25600e4514548970666bcbd08bae37d",
+    "ulog_sha256": "1203c0ad8d9e7688c1281e114317264b18aa996f1e7845ffc7780a92dea21a7f",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "f": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.78912428589229,
+     "origin": [
+      -204.58492622122492,
+      474.17139891674094
+     ],
+     "straight_s": 3.3622317712115275,
+     "t": 57.816,
+     "velocity": [
+      3.130785119053711,
+      2.4896153394273264
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "18a064d7aff8733b3a6b79b4d3708680c73e991e239edaee33e6007ad03e3b63",
+    "ulog_sha256": "844f1186901fd080644363b3b76fcfdfb2e222ed24461501e84762b112250d7e",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "g": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.046275330530166,
+     "origin": [
+      -218.1992787213316,
+      459.947419394423
+     ],
+     "straight_s": 3.295959874415175,
+     "t": 57.746,
+     "velocity": [
+      2.814596432291284,
+      2.8421905149608064
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.3919,
+     "first_match_s": 0.264,
+     "fixture": {
+      "ground_speed": 13.046275330530166,
+      "origin": [
+       -218.1992787213316,
+       459.947419394423
+      ],
+      "straight_s": 3.295959874415175,
+      "t": 57.746,
+      "velocity": [
+       2.814596432291284,
+       2.8421905149608064
+      ]
+     },
+     "follow_after_s": 0.3521,
+     "matched_requests": 33,
+     "minimum_m": 15.3035,
+     "motion_veto_scans": 20,
+     "observed": 42
+    },
+    "trace": "068dc0bf0137c268f0764daf26cea202c17570490774637ee062ec36b8c5cc76",
+    "ulog_sha256": "f131afb49832dd8a62a00a6fb3a0f4e2b80f037bfc7f983c8978bca92012bf4c",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "h": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.89359918719362,
+     "origin": [
+      -211.53608268106302,
+      475.0179524222056
+     ],
+     "straight_s": 3.334988111210183,
+     "t": 58.186,
+     "velocity": [
+      3.055779804225144,
+      2.581125682350579
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.5577,
+     "first_match_s": 0.254,
+     "fixture": {
+      "ground_speed": 12.89359918719362,
+      "origin": [
+       -211.53608268106302,
+       475.0179524222056
+      ],
+      "straight_s": 3.334988111210183,
+      "t": 58.186,
+      "velocity": [
+       3.055779804225144,
+       2.581125682350579
+      ]
+     },
+     "follow_after_s": 0.3063,
+     "matched_requests": 31,
+     "minimum_m": 16.3359,
+     "motion_veto_scans": 20,
+     "observed": 43
+    },
+    "trace": "d1a99b3fc2f427eb9fcb1e007d764358c650d2c073993fb022b17d62c6418ba0",
+    "ulog_sha256": "0f68b93882a57fae55af5e9479384cd368b462803e2c3b76eb95e86728828ced",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "i": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.931268305931944,
+     "origin": [
+      -211.2336038321902,
+      470.76457920251073
+     ],
+     "straight_s": 3.3252732046611904,
+     "t": 58.066,
+     "velocity": [
+      3.0437849612898713,
+      2.5952597383355713
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "c13f5b1fdc72d0bf2ca47ef2dd729ac9f2b00bc6258960b8648c0bbefd3389ca",
+    "ulog_sha256": "0023b2e214e02fdd0e895a2c588d9ee07250742e97588e06c76f46e9b6338f4c",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "j": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.82076440778786,
+     "origin": [
+      -213.14947078311627,
+      470.1666624129101
+     ],
+     "straight_s": 3.3539341830413814,
+     "t": 57.896,
+     "velocity": [
+      2.9265025708770382,
+      2.726826489282016
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "64e024c13ce058796ac5c74e7ddc73408a21c7900b2bee4bd0e7fbb7fe7fe0e9",
+    "ulog_sha256": "c2ac4750e787439229876cc0ea4963f5d2029378912b570f1fc46a0d99785055",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "k": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.136217111482285,
+     "origin": [
+      -226.56269843077683,
+      451.6464074413311
+     ],
+     "straight_s": 3.2733929132774433,
+     "t": 57.886,
+     "velocity": [
+      2.5243188140530237,
+      3.102871980120665
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.663,
+     "first_match_s": 0.269,
+     "fixture": {
+      "ground_speed": 13.136217111482285,
+      "origin": [
+       -226.56269843077683,
+       451.6464074413311
+      ],
+      "straight_s": 3.2733929132774433,
+      "t": 57.886,
+      "velocity": [
+       2.5243188140530237,
+       3.102871980120665
+      ]
+     },
+     "follow_after_s": 0.211,
+     "matched_requests": 31,
+     "minimum_m": 19.6055,
+     "motion_veto_scans": 18,
+     "observed": 45
+    },
+    "trace": "311cf79c6fd88adafaed9b172a8000edb7340383d5a96e5d63cc3082bda33c8f",
+    "ulog_sha256": "44e6d1798569545bb3ffceadb5b19dafd8f1b319c7c156e1c09827c66b0074cb",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "l": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.923718505136206,
+     "origin": [
+      -203.42156893015348,
+      482.4571431779447
+     ],
+     "straight_s": 3.327215768659054,
+     "t": 58.186,
+     "velocity": [
+      3.1415107025013396,
+      2.4760675487695285
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.8505,
+     "first_match_s": 0.254,
+     "fixture": {
+      "ground_speed": 12.923718505136206,
+      "origin": [
+       -203.42156893015348,
+       482.4571431779447
+      ],
+      "straight_s": 3.327215768659054,
+      "t": 58.186,
+      "velocity": [
+       3.1415107025013396,
+       2.4760675487695285
+      ]
+     },
+     "follow_after_s": 0.4485,
+     "matched_requests": 32,
+     "minimum_m": 20.2,
+     "motion_veto_scans": 19,
+     "observed": 47
+    },
+    "trace": "88415fe4ad089fcdc09d1971864be0b2e2a4ef64318731dcbc59a8552d0ae371",
+    "ulog_sha256": "56cfa9901ad33c205e76e85932ac3c2ceb3e4b99d9024ad368540688b5195360",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1008,
+     "payload_kg": 0.0,
+     "seed": 590107,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "tail"
+    },
+    "fixture": {
+     "ground_speed": 12.697165037912992,
+     "origin": [
+      -226.84092829997178,
+      419.4565780684474
+     ],
+     "straight_s": 3.386582742809479,
+     "t": 58.076,
+     "velocity": [
+      2.3564315270897582,
+      3.2322175759279306
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.7785,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.697165037912992,
+      "origin": [
+       -226.84092829997178,
+       419.4565780684474
+      ],
+      "straight_s": 3.386582742809479,
+      "t": 58.076,
+      "velocity": [
+       2.3564315270897582,
+       3.2322175759279306
+      ]
+     },
+     "follow_after_s": 0.0455,
+     "matched_requests": 20,
+     "minimum_m": 18.2856,
+     "motion_veto_scans": 15,
+     "observed": 46
+    },
+    "trace": "5c03499e7f0dcaa1e1b5db03d89da5226afaba2d8b2718d4370696ad663251bd",
+    "ulog_sha256": "27ac6ce43c662036342af33c59e765826cd332388b0c0a93add81d4b9e356806",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "m": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.656460800713601,
+     "origin": [
+      -210.44165445402425,
+      470.8965049820285
+     ],
+     "straight_s": 3.3974742763455295,
+     "t": 57.971000000000004,
+     "velocity": [
+      3.0087400103078545,
+      2.635807950206671
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "31b81ece67165247bd16691b94d685b84e5c200dd9f2cf8dfa960628717ddb60",
+    "ulog_sha256": "ecdfe965524a49856d0fb6042e967cced539878e1534143eca8dd190bde9dabd",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1008,
+     "payload_kg": 0.0,
+     "seed": 590107,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "tail"
+    },
+    "fixture": {
+     "ground_speed": 12.5035554943384,
+     "origin": [
+      -218.5245710438509,
+      440.87968380854335
+     ],
+     "straight_s": 3.439021806195075,
+     "t": 58.161,
+     "velocity": [
+      2.7192265444333152,
+      2.933565577935706
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.2726,
+     "first_match_s": 0.264,
+     "fixture": {
+      "ground_speed": 12.5035554943384,
+      "origin": [
+       -218.5245710438509,
+       440.87968380854335
+      ],
+      "straight_s": 3.439021806195075,
+      "t": 58.161,
+      "velocity": [
+       2.7192265444333152,
+       2.933565577935706
+      ]
+     },
+     "follow_after_s": 0.1314,
+     "matched_requests": 21,
+     "minimum_m": 17.0278,
+     "motion_veto_scans": 16,
+     "observed": 41
+    },
+    "trace": "9bb1161b88b601753f903114ebacf398d445c3cb152223e79da7a041703734e4",
+    "ulog_sha256": "77394399301324cafc5b863f81ba5fb3b8a8b722c0ee53b874da894a0a169e93",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "n": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.145402238045056,
+     "origin": [
+      -200.3232190521719,
+      479.6390276419357
+     ],
+     "straight_s": 3.271105685571994,
+     "t": 57.941,
+     "velocity": [
+      3.1646045702277896,
+      2.446482763906868
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.7241,
+     "first_match_s": 0.264,
+     "fixture": {
+      "ground_speed": 13.145402238045056,
+      "origin": [
+       -200.3232190521719,
+       479.6390276419357
+      ],
+      "straight_s": 3.271105685571994,
+      "t": 57.941,
+      "velocity": [
+       3.1646045702277896,
+       2.446482763906868
+      ]
+     },
+     "follow_after_s": 0.3699,
+     "matched_requests": 31,
+     "minimum_m": 18.3401,
+     "motion_veto_scans": 19,
+     "observed": 45
+    },
+    "trace": "8e481cc126e26aaf69d1f553d104aa0d1f04d3ea175050e7307ed05383b62527",
+    "ulog_sha256": "04af4f5aa00f6e96571e02c384505c023ef78fc592db03245c6da59e877b3a5e",
+    "uncertainty_m": 1.0
+   },
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1008,
+     "payload_kg": 0.0,
+     "seed": 590107,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "tail"
+    },
+    "fixture": {
+     "ground_speed": 12.526024908166198,
+     "origin": [
+      -225.54538876790195,
+      432.58971588243537
+     ],
+     "straight_s": 3.4328528256371778,
+     "t": 58.266,
+     "velocity": [
+      2.577034632827165,
+      3.059230704149224
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.4895,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.526024908166198,
+      "origin": [
+       -225.54538876790195,
+       432.58971588243537
+      ],
+      "straight_s": 3.4328528256371778,
+      "t": 58.266,
+      "velocity": [
+       2.577034632827165,
+       3.059230704149224
+      ]
+     },
+     "follow_after_s": 0.0745,
+     "matched_requests": 20,
+     "minimum_m": 18.5447,
+     "motion_veto_scans": 15,
+     "observed": 43
+    },
+    "trace": "5a2b44fa276553b81c2f609593a2c9fe458bac6e8e4d05d4be2339be927f8f0f",
+    "ulog_sha256": "3168f0f24a768e47148283899c59d284e497419c77979d94aaac165ed4b7fae5",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "o": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.944129943723524,
+     "origin": [
+      -228.14783360177407,
+      446.15311527026796
+     ],
+     "straight_s": 3.321969123220233,
+     "t": 57.866,
+     "velocity": [
+      2.524696533647377,
+      3.1025646508959195
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.2877,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 12.944129943723524,
+      "origin": [
+       -228.14783360177407,
+       446.15311527026796
+      ],
+      "straight_s": 3.321969123220233,
+      "t": 57.866,
+      "velocity": [
+       2.524696533647377,
+       3.1025646508959195
+      ]
+     },
+     "follow_after_s": 0.3863,
+     "matched_requests": 29,
+     "minimum_m": 17.5487,
+     "motion_veto_scans": 16,
+     "observed": 40
+    },
+    "trace": "fe2e989831f36c5371e6cfd70d17969a6951e925a161795913bc2cbd8f69e0c9",
+    "ulog_sha256": "d5126068c1d0b2238d39693d0268f864132f9217b739e4b4d86053fbca3b5ac9",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "p": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.160463517672925,
+     "origin": [
+      -227.36964509727161,
+      452.02146018729917
+     ],
+     "straight_s": 3.2673621215739215,
+     "t": 57.911,
+     "velocity": [
+      2.7263477423737745,
+      2.92694857960529
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.2612,
+     "first_match_s": 0.264,
+     "fixture": {
+      "ground_speed": 13.160463517672925,
+      "origin": [
+       -227.36964509727161,
+       452.02146018729917
+      ],
+      "straight_s": 3.2673621215739215,
+      "t": 57.911,
+      "velocity": [
+       2.7263477423737745,
+       2.92694857960529
+      ]
+     },
+     "follow_after_s": 0.4128,
+     "matched_requests": 29,
+     "minimum_m": 14.3196,
+     "motion_veto_scans": 18,
+     "observed": 41
+    },
+    "trace": "83f46e44d51b7d74cac0c7cd8cf96b78abe4ae3087d2f3e9491d22880e6d94c9",
+    "ulog_sha256": "5fa3944fcd1f3847a006ed83ce49a7995442627135862b05c18c024a8405aed9",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "q": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.131523140900295,
+     "origin": [
+      -218.70175443859603,
+      458.50743968435523
+     ],
+     "straight_s": 3.2745630144053437,
+     "t": 57.826,
+     "velocity": [
+      2.8542005065095877,
+      2.802416719305038
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.5062,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 13.131523140900295,
+      "origin": [
+       -218.70175443859603,
+       458.50743968435523
+      ],
+      "straight_s": 3.2745630144053437,
+      "t": 57.826,
+      "velocity": [
+       2.8542005065095877,
+       2.802416719305038
+      ]
+     },
+     "follow_after_s": 0.3428,
+     "matched_requests": 32,
+     "minimum_m": 17.5885,
+     "motion_veto_scans": 19,
+     "observed": 44
+    },
+    "trace": "f4929f6ae32ce3f494e4b47ff67322eac61912d26cebdd5d4794cdeda3a44fcb",
+    "ulog_sha256": "99c8e722993a6bf01bdea804f3c02367f29cd983484fe8f257788484e04c7f76",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "r": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 13.054669662614982,
+     "origin": [
+      -235.9431106341951,
+      437.60571471528147
+     ],
+     "straight_s": 3.2938405268989905,
+     "t": 57.956,
+     "velocity": [
+      2.334796726973982,
+      3.2478799614073766
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.2151,
+     "first_match_s": 0.259,
+     "fixture": {
+      "ground_speed": 13.054669662614982,
+      "origin": [
+       -235.9431106341951,
+       437.60571471528147
+      ],
+      "straight_s": 3.2938405268989905,
+      "t": 57.956,
+      "velocity": [
+       2.334796726973982,
+       3.2478799614073766
+      ]
+     },
+     "follow_after_s": 0.3389,
+     "matched_requests": 31,
+     "minimum_m": 16.3529,
+     "motion_veto_scans": 18,
+     "observed": 40
+    },
+    "trace": "8375d017b1915b71d21e3dedf37d18d4b966e413936157367e6e3dbd1df6649a",
+    "ulog_sha256": "9db69e8094bc6414ff88c35d284dfa147145072e5ed58df5e2185c8911ce8b69",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "s": [
+   {
+    "aligned": false,
+    "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.981956709217604,
+     "origin": [
+      -207.56411589382395,
+      477.32532871807814
+     ],
+     "straight_s": 3.312289584933574,
+     "t": 58.191,
+     "velocity": [
+      3.0072508231582957,
+      2.6375068694912924
+     ]
+    },
+    "mission": "FAIL",
+    "phase": "SURVEY CONFIRMED",
+    "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+    "review": null,
+    "trace": "60f976f7258ffcac0c82724ad48052691d8b33eb6a4529e10c3e3480c4bcbd07",
+    "ulog_sha256": "172b8a46f5d34da71c57a61760931e6f84d30d2ea96e0add6e0e1212a332b331",
+    "uncertainty_m": 1.0
+   }
+  ],
+  "t": [
+   {
+    "aligned": false,
+    "audit_error": null,
+    "case": {
+     "airframe": false,
+     "ambient_c": 20,
+     "camera": false,
+     "cycles": 0,
+     "group": "crossing",
+     "id": 1004,
+     "payload_kg": 0.0,
+     "seed": 590103,
+     "side": 1,
+     "sim_speed": 4.0,
+     "slope_deg": 0.0,
+     "surface": null,
+     "survey_s": 30,
+     "vertical": false,
+     "wind": "head"
+    },
+    "fixture": {
+     "ground_speed": 12.682625911064317,
+     "origin": [
+      -232.85601274110513,
+      439.266236507518
+     ],
+     "straight_s": 3.390465058382493,
+     "t": 57.831,
+     "velocity": [
+      2.4316730790817696,
+      3.1759984314336474
+     ]
+    },
+    "mission": "PASS",
+    "phase": "LANDED AND DISARMED",
+    "problem": null,
+    "review": {
+     "closest_s": 4.317,
+     "first_match_s": 0.264,
+     "fixture": {
+      "ground_speed": 12.682625911064317,
+      "origin": [
+       -232.85601274110513,
+       439.266236507518
+      ],
+      "straight_s": 3.390465058382493,
+      "t": 57.831,
+      "velocity": [
+       2.4316730790817696,
+       3.1759984314336474
+      ]
+     },
+     "follow_after_s": 0.492,
+     "matched_requests": 28,
+     "minimum_m": 18.2082,
+     "motion_veto_scans": 17,
+     "observed": 41
+    },
+    "trace": "f16194b961ec89dc84f8773780fd1eb152e906c4961f795f0a513833e5f44855",
+    "ulog_sha256": "35c7a7bd2fb387833e4cc4c03d84e9f309d66369ef87c69bc38c9ec2c47c65cd",
+    "uncertainty_m": 1.0
+   }
+  ]
+ },
+ "focused": [
+  {
+   "contact_m": 5.429,
+   "group": "surface",
+   "id": 207,
+   "max_air_mps": 12.95205,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 11.66321,
+   "min_post_m": 7.825,
+   "min_separation_m": 55.578,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 1.621,
+   "scenario": "weak_track",
+   "seed": 578359,
+   "speed_samples": 297,
+   "stop_m": 2.203,
+   "trace_sha256": "55e72fe103b4009c2b44e48d878818c1a156d0ebcefb1f61957cf57d6c71ac02",
+   "ulog_sha256": "7f2cd75ee594e8142bba1c0374daa5231ede2acf2b44f8e775d5ddd15c79de12",
+   "wind": "calm"
+  },
+  {
+   "contact_m": 5.797,
+   "group": "camera",
+   "id": 301,
+   "max_air_mps": 13.03414,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 10.21895,
+   "min_post_m": 9.384,
+   "min_separation_m": 54.921,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.128,
+   "scenario": "weak_track",
+   "seed": 591237,
+   "speed_samples": 298,
+   "stop_m": 3.341,
+   "trace_sha256": "1cbf2379d0413c227e3279c365f0b1c3200d86fbb32a9b65995cb4806eb8d25b",
+   "ulog_sha256": "1ec1edea632fa8ae46ab177cd0ed5149c71c7b89fcd3ee6a9a50c05635069e8e",
+   "wind": "calm"
+  },
+  {
+   "contact_m": 3.335,
+   "group": "camera",
+   "id": 319,
+   "max_air_mps": 13.23412,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 11.33694,
+   "min_post_m": 8.784,
+   "min_separation_m": 55.677,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.683,
+   "scenario": "weak_track",
+   "seed": 593703,
+   "speed_samples": 299,
+   "stop_m": 4.814,
+   "trace_sha256": "85fb6aff4d88746014f660291fe1c933c67370b7d6ceca3601e36149eed38de8",
+   "ulog_sha256": "ef50e21a385619c76b7658791cb1425f40fad7bd97cbc299db65d5f88046b4bc",
+   "wind": "calm"
+  },
+  {
+   "group": "sensor",
+   "id": 365,
+   "outcome": "PASS",
+   "phase": "WITHHELD",
+   "planned_fault": "gps_dropout",
+   "problem": "",
+   "seed": 600005,
+   "trace_sha256": "c7272e7c0a6029416bc0ae5b24db4b79d48ebe2bc9510a9ceec93c90c0cb38ba",
+   "ulog_sha256": "8f7b5f000853269b35ad86d884d6818b6ab634a7fd34c77b5f4efdab27196b6f",
+   "verified_fault": "gps_dropout"
+  },
+  {
+   "group": "sensor",
+   "id": 390,
+   "outcome": "PASS",
+   "phase": "WITHHELD",
+   "planned_fault": "baro_dropout",
+   "problem": "",
+   "seed": 603430,
+   "trace_sha256": "6c7ee5e1323fcd06accb2914b9b691587dbd4c2be15db2dba2d3a8e3e1187fd8",
+   "ulog_sha256": "9c5a4fb0f6fd42bc90a5258036b161398cb73ec2d3d3bfe21372485e640c0d5c",
+   "verified_fault": "baro_dropout"
+  },
+  {
+   "contact_m": 1.384,
+   "group": "extended",
+   "id": 650,
+   "max_air_mps": 14.3881,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.56085,
+   "min_post_m": 8.701,
+   "min_separation_m": 50.98,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.735,
+   "scenario": "vertical",
+   "seed": 639050,
+   "speed_samples": 1799,
+   "stop_m": 6.572,
+   "trace_sha256": "68e301b9fb255f2bc49277c94cd2241368b35322afe0a46238602e50e7f586eb",
+   "ulog_sha256": "c2a8e69ab0dbb99c5415b6ae02d499d44880f8e1492a4c9a8cd461220adf1050",
+   "wind": "gust"
+  },
+  {
+   "contact_m": 4.148,
+   "group": "mixed",
+   "id": 738,
+   "max_air_mps": 13.25107,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.81601,
+   "min_post_m": 7.428,
+   "min_separation_m": 47.471,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.78,
+   "scenario": "weak_track",
+   "seed": 651106,
+   "speed_samples": 596,
+   "stop_m": 1.077,
+   "trace_sha256": "7570648fcd6b7320ef46d774f2a4f13e7bad70e0a7a6b30948037055b779e3c4",
+   "ulog_sha256": "df555790a3459556ab35ec12b08f66ace6814e03a6640fe01711a5330c3cf822",
+   "wind": "field-651106"
+  },
+  {
+   "contact_m": 2.161,
+   "group": "mixed",
+   "id": 744,
+   "max_air_mps": 12.70764,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.8113,
+   "min_post_m": 7.963,
+   "min_separation_m": 52.61,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 1.32,
+   "scenario": "weak_track",
+   "seed": 651928,
+   "speed_samples": 597,
+   "stop_m": 1.309,
+   "trace_sha256": "34727cca4b2b21648716fcacba032ff897ef923d28aa1e951431a441406a43a9",
+   "ulog_sha256": "6212e8728b3317a385501a0ff0486a187a4f87a08eaa7c967d71666e21443e8b",
+   "wind": "field-651928"
+  },
+  {
+   "contact_m": 3.544,
+   "group": "mixed",
+   "id": 773,
+   "max_air_mps": 13.27362,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.8648,
+   "min_post_m": 8.629,
+   "min_separation_m": 50.96,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.756,
+   "scenario": "weak_track",
+   "seed": 655901,
+   "speed_samples": 599,
+   "stop_m": 2.183,
+   "trace_sha256": "d56edd673b7544864a97253caf9c3bc62ea31d9c5b4c6b6031a9e3cccdc3b73d",
+   "ulog_sha256": "c13af8803346ad391cac6e5e767d0e1b62f243fcac80b2d2c2c337dfd5637cd0",
+   "wind": "field-655901"
+  },
+  {
+   "contact_m": 4.039,
+   "group": "mixed",
+   "id": 809,
+   "max_air_mps": 12.74013,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.60925,
+   "min_post_m": 7.711,
+   "min_separation_m": 42.433,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 4.63,
+   "scenario": "weak_track",
+   "seed": 660833,
+   "speed_samples": 596,
+   "stop_m": 2.213,
+   "trace_sha256": "0eec3b37a1505bc1e6674f5ceb9ed112c7199ae80c966be5437d9e4061b365bd",
+   "ulog_sha256": "578cc58c52855ca681c2f7568503407eb1e7c46f095f6ee4814a0c6a7a847ba8",
+   "wind": "field-660833"
+  },
+  {
+   "contact_m": 3.07,
+   "group": "mixed",
+   "id": 830,
+   "max_air_mps": 13.0697,
+   "max_command_gap_ms": 110.0,
+   "max_speed_gap_ms": 100.0,
+   "min_air_mps": 9.39255,
+   "min_post_m": 8.753,
+   "min_separation_m": 39.644,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 4.82,
+   "scenario": "weak_track",
+   "seed": 663710,
+   "speed_samples": 599,
+   "stop_m": 0.866,
+   "trace_sha256": "09fa7a8ac2f30781e822e5bdecbbd5c11a928aba10dda2eb8f4351054ccae513",
+   "ulog_sha256": "0ffe99f6295f00e4ebafcb1bbf597562a5a2c595c8367fd6a54492a254351de4",
+   "wind": "field-663710"
+  },
+  {
+   "contact_m": 4.672,
+   "group": "mixed",
+   "id": 883,
+   "max_air_mps": 12.8867,
+   "max_command_gap_ms": 115.0,
+   "max_speed_gap_ms": 105.0,
+   "min_air_mps": 9.72365,
+   "min_post_m": 7.335,
+   "min_separation_m": 49.683,
+   "outcome": "PASS",
+   "phase": "LANDED AND DISARMED",
+   "problem": "",
+   "range_mae_m": 2.135,
+   "scenario": "weak_track",
+   "seed": 670971,
+   "speed_samples": 598,
+   "stop_m": 1.561,
+   "trace_sha256": "6b81708b06f36e8d494a43c9b036a847ebf438f34e0a226e2bb5686850f3c223",
+   "ulog_sha256": "39c9c7c46dec106d0f519333ae2d1a2316b9ef58ed16d905ff6fe2004ad163fa",
+   "wind": "field-670971"
+  }
+ ],
+ "modules": {
+  "a": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "d8cd075401aec68b9117dfa5a68b2116542ff90858aa2d2dc7cab354900d5f7c",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "b": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "ccbfd5943b108141c8c9024f533fd5431aee96907c0699ec7501e84cace06f75",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "c": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "89ab9bbc780f1c772dce4251226ebe6b188c2436260140f0607eb85fe29545c2",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "d": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "c9a9109988f24efc450b6dc4d0a5645a102ad4658239413a2c1bee0100da82a7",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "e": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "3fbf15b20e16e7e2cf88e7c43f7af682f3f933e69d0f66fb6f0131fc1f6ea71b",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "f": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "dab13e1d40b15a74ea870c6ed8efc4ad1b6c05a8ec6e3ca45b55426b8a76201f",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "g": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "c40043fc527d8b511c46506ac90fbced320268ddc7caeadbd5a51c4fefb148c7",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "h": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "0fb82fe2465ce4008d882548d3b05dde7b9c56a5e6da7ef5b4f9220bb9a98530",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "i": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "52b22f769c584c101c54570bb5b75dab8b3283aaa964c57f4f23402f168bf7a0",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "j": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "8cc996b85ab6e41ce4f4cccc0cf9c23334f71d987d52d1e4d50568df56d5f172",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "k": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "4b4fba0ffc2bc86ef768e11e3d8c7243be85aad200b944c2088140e960d8f12f",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "l": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "fc1d987adf85a760947110ebe5cdc0bfc59b4ea913a5e7bda4cc281179cad72a",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "m": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "fc1d987adf85a760947110ebe5cdc0bfc59b4ea913a5e7bda4cc281179cad72a",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "n": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "fc1d987adf85a760947110ebe5cdc0bfc59b4ea913a5e7bda4cc281179cad72a",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "o": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "9b67a82644028b6d3dbe89ef86edc1cb6e91b9c30c3a62903a7f893b52304ff3",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "p": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "9b67a82644028b6d3dbe89ef86edc1cb6e91b9c30c3a62903a7f893b52304ff3",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "q": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "9b67a82644028b6d3dbe89ef86edc1cb6e91b9c30c3a62903a7f893b52304ff3",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "r": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "4a9172458b1e8e9d8b856768dd4e3fa7a9817c0cc23e717cc313268c0e9998ce",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "s": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "4a9172458b1e8e9d8b856768dd4e3fa7a9817c0cc23e717cc313268c0e9998ce",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  },
+  "t": {
+   "app/avoidance_motion.py": "f78bf8614f52162bcddc5b093141d60b0ad11b24b5a872911f6cf5eb3aa14ff9",
+   "app/local_guidance.py": "4a9172458b1e8e9d8b856768dd4e3fa7a9817c0cc23e717cc313268c0e9998ce",
+   "app/runway_link.py": "e015afa5ed2dfa99c2a5a773e7fd00b1df7d83b75616d071a370c28d545a76f1",
+   "sitl/mission.py": "dd813534907e4b7a8d10abb1e4f0983de10ac356b357d99bd29663b010bade17"
+  }
+ },
+ "px4": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+ "summary": {
+  "exploratory": {
+   "appeared": 26,
+   "attempts": 26,
+   "failed": [
+    1004,
+    1004,
+    1004,
+    1004,
+    1004,
+    1004,
+    1004,
+    1004,
+    1004,
+    1004
+   ],
+   "latest_follow_s": 0.7563,
+   "maximum_m": 20.2,
+   "minimum_m": 14.3196,
+   "missions": 16,
+   "verified": 16,
+   "with_clearance": 16
+  },
+  "final_attempts": {
+   "appeared": 3,
+   "attempts": 3,
+   "failed": [],
+   "latest_follow_s": 0.4128,
+   "maximum_m": 17.5885,
+   "minimum_m": 14.3196,
+   "missions": 3,
+   "verified": 3,
+   "with_clearance": 3
+  },
+  "final_candidates": [
+   "o",
+   "p",
+   "q"
+  ],
+  "focused": {
+   "attempts": 12,
+   "failed": [],
+   "passed": 12
+  }
+ }
+}

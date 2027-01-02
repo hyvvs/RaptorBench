@@ -1,0 +1,450 @@
+{
+ "294": {
+  "landed": true,
+  "post": {
+   "closest_s": 2.9927,
+   "distance_m": 8.4511,
+   "first_command_s": 0.115,
+   "first_echo": {
+    "in_band_s": 0.01,
+    "scored_s": 0.11
+   },
+   "left_after_m": 2.5947,
+   "left_m": 2.5657,
+   "matched": 20,
+   "peak_left_deg": 14.122
+  },
+  "problem": "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in previous.timestamp at 75650000 us']",
+  "rejected": [],
+  "triplets": [
+   {
+    "changed": [
+     "current.alt",
+     "current.lat",
+     "current.loiter_radius",
+     "current.lon",
+     "current.timestamp",
+     "next.alt",
+     "next.alt_acceptance_radius",
+     "next.lat",
+     "next.lon",
+     "next.timestamp",
+     "next.type",
+     "next.valid",
+     "next.yaw",
+     "previous.alt",
+     "previous.alt_acceptance_radius",
+     "previous.lat",
+     "previous.lon",
+     "previous.timestamp",
+     "previous.type",
+     "previous.valid",
+     "previous.yaw"
+    ],
+    "current_alt_m": [
+     534.428955078125,
+     530.4625244140625
+    ],
+    "mission_sequence": [
+     [
+      2,
+      -1
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "time_us": 75650000
+   }
+  ],
+  "ulog_sha256": "462751f321bd7fc1527323932425e098d2d3b8eda504f1920d557660b839b780"
+ },
+ "532": {
+  "landed": true,
+  "post": {
+   "closest_s": 2.9303,
+   "distance_m": 10.7807,
+   "first_command_s": 0.01,
+   "first_echo": {
+    "in_band_s": 0.005,
+    "scored_s": 0.005
+   },
+   "left_after_m": 4.5924,
+   "left_m": 4.5945,
+   "matched": 21,
+   "peak_left_deg": 19.2074
+  },
+  "problem": "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in previous.timestamp at 75245000 us']",
+  "rejected": [],
+  "triplets": [
+   {
+    "changed": [
+     "current.alt",
+     "current.lat",
+     "current.loiter_radius",
+     "current.lon",
+     "current.timestamp",
+     "next.alt",
+     "next.alt_acceptance_radius",
+     "next.lat",
+     "next.lon",
+     "next.timestamp",
+     "next.type",
+     "next.valid",
+     "next.yaw",
+     "previous.alt",
+     "previous.alt_acceptance_radius",
+     "previous.lat",
+     "previous.lon",
+     "previous.timestamp",
+     "previous.type",
+     "previous.valid",
+     "previous.yaw"
+    ],
+    "current_alt_m": [
+     533.8535766601562,
+     529.9606323242188
+    ],
+    "mission_sequence": [
+     [
+      2,
+      -1
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "time_us": 75245000
+   }
+  ],
+  "ulog_sha256": "d03b521c23e26039eb7713be64386db7648b4c745aa2a7abf2f70e010f81f37c"
+ },
+ "533": {
+  "landed": true,
+  "post": {
+   "closest_s": 2.974,
+   "distance_m": 8.3032,
+   "first_command_s": 0.14,
+   "first_echo": {
+    "in_band_s": 0.01,
+    "scored_s": 0.01
+   },
+   "left_after_m": 2.3201,
+   "left_m": 2.2943,
+   "matched": 22,
+   "peak_left_deg": 11.9399
+  },
+  "problem": "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in previous.timestamp at 72720000 us']",
+  "rejected": [],
+  "triplets": [
+   {
+    "changed": [
+     "current.alt",
+     "current.lat",
+     "current.loiter_radius",
+     "current.lon",
+     "current.timestamp",
+     "next.alt",
+     "next.alt_acceptance_radius",
+     "next.lat",
+     "next.lon",
+     "next.timestamp",
+     "next.type",
+     "next.valid",
+     "next.yaw",
+     "previous.alt",
+     "previous.alt_acceptance_radius",
+     "previous.lat",
+     "previous.lon",
+     "previous.timestamp",
+     "previous.type",
+     "previous.valid",
+     "previous.yaw"
+    ],
+    "current_alt_m": [
+     534.37646484375,
+     530.4444580078125
+    ],
+    "mission_sequence": [
+     [
+      2,
+      -1
+     ],
+     [
+      3,
+      2
+     ]
+    ],
+    "time_us": 72720000
+   }
+  ],
+  "ulog_sha256": "8e60239cf8f4d3fa3a26ab1ae59744abd2656aee637cba2d557d4a3f5e9638a3"
+ },
+ "691": {
+  "landed": false,
+  "last_requests": [
+   {
+    "measured_mps": 11.517720222473145,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.38
+   },
+   {
+    "measured_mps": 11.413939476013184,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.49
+   },
+   {
+    "measured_mps": 11.443338394165039,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.6
+   },
+   {
+    "measured_mps": 11.251160621643066,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.705
+   },
+   {
+    "measured_mps": 11.316247940063477,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.805
+   },
+   {
+    "measured_mps": 11.488245010375977,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 97.91
+   },
+   {
+    "measured_mps": 10.842325210571289,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.02
+   },
+   {
+    "measured_mps": 11.179037094116211,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.125
+   },
+   {
+    "measured_mps": 11.268836975097656,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.225
+   },
+   {
+    "measured_mps": 11.335923194885254,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.33
+   },
+   {
+    "measured_mps": 11.282369613647461,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.44
+   },
+   {
+    "measured_mps": 10.944103240966797,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.545
+   },
+   {
+    "measured_mps": 10.826416969299316,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.645
+   },
+   {
+    "measured_mps": 10.722757339477539,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.755
+   },
+   {
+    "measured_mps": 10.405366897583008,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.86
+   },
+   {
+    "measured_mps": 9.932422637939453,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 98.965
+   },
+   {
+    "measured_mps": 9.537153244018555,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 99.07
+   },
+   {
+    "measured_mps": 9.538272857666016,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 99.17
+   },
+   {
+    "measured_mps": 9.338822364807129,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 99.28
+   },
+   {
+    "measured_mps": 9.184111595153809,
+    "requested_mps": 9.8875,
+    "state": "FOLLOW",
+    "t": 99.375
+   }
+  ],
+  "post": {
+   "closest_s": 3.0454,
+   "distance_m": 10.0954,
+   "first_command_s": 0.005,
+   "first_echo": {
+    "in_band_s": 0.005,
+    "scored_s": 0.005
+   },
+   "left_after_m": 4.093,
+   "left_m": 4.0943,
+   "matched": 22,
+   "peak_left_deg": 14.5907
+  },
+  "problem": "ValueError: Airspeed 8.898 m/s outside the approved 9.1 to 20 m/s range.",
+  "rejected": [],
+  "ulog_sha256": "74b0927fa1787ce19ca1d7a81fb6eb95292e27935bc759ba965a0d528c83965b"
+ },
+ "809": {
+  "landed": false,
+  "post": {
+   "closest_s": 2.9864,
+   "distance_m": 7.5183,
+   "first_command_s": 0.11,
+   "first_echo": {
+    "in_band_s": 0.005,
+    "scored_s": 0.11
+   },
+   "left_after_m": 1.8174,
+   "left_m": 1.7583,
+   "matched": 21,
+   "peak_left_deg": 17.289
+  },
+  "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+  "rejected": [
+   [
+    93.78,
+    "Bird separation unresolved after visual loss. Pilot take over."
+   ]
+  ],
+  "ulog_sha256": "04bf47b187ca66d40898e1c7fcda13885c48b200306f4035b2fbabe5d5746061",
+  "vision_changes": [
+   [
+    43.885,
+    "searching"
+   ],
+   [
+    46.625,
+    "tracking"
+   ],
+   [
+    47.845,
+    "ambiguous"
+   ],
+   [
+    48.15,
+    "tracking"
+   ],
+   [
+    90.625,
+    "ambiguous"
+   ],
+   [
+    90.94,
+    "tracking"
+   ],
+   [
+    92.095,
+    "searching"
+   ]
+  ]
+ },
+ "872": {
+  "landed": false,
+  "post": {
+   "closest_s": 3.0,
+   "distance_m": 7.9901,
+   "first_command_s": 0.125,
+   "first_echo": {
+    "in_band_s": 0.01,
+    "scored_s": 0.01
+   },
+   "left_after_m": 2.3102,
+   "left_m": 2.2224,
+   "matched": 22,
+   "peak_left_deg": 13.5457
+  },
+  "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+  "rejected": [
+   [
+    97.22,
+    "Bird separation unresolved after visual loss. Pilot take over."
+   ]
+  ],
+  "ulog_sha256": "6fac2314e532256bf25c8e56c9160a9adf5979d9940a26a9df569327e3c1cab8",
+  "vision_changes": [
+   [
+    44.915,
+    "searching"
+   ],
+   [
+    47.46,
+    "tracking"
+   ],
+   [
+    48.68,
+    "ambiguous"
+   ],
+   [
+    48.985,
+    "tracking"
+   ],
+   [
+    91.47,
+    "ambiguous"
+   ],
+   [
+    91.785,
+    "tracking"
+   ],
+   [
+    93.045,
+    "searching"
+   ],
+   [
+    93.35,
+    "tracking"
+   ],
+   [
+    94.18,
+    "searching"
+   ],
+   [
+    94.5,
+    "tracking"
+   ],
+   [
+    95.125,
+    "searching"
+   ]
+  ]
+ }
+}

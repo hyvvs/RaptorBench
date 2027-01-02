@@ -1,8 +1,18 @@
-# Raptor Bench 6.1 development · Fixed-wing bird study
+# Raptor Bench 6.2 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight study in 6.2
+
+**[Results](sitl/RESULTS62.md)** · [Flight replay](sitl/Flight_study62.html) · [All 900 cases](sitl/records62/results62.csv) · [Moving obstacles](sitl/CROSSING62.md) · [Reproduction](sitl/CAMPAIGN62.md)
+
+**29/30 direct crossings verified, up from 28/30.** Both previously failed slots passed. The tailwind score rose from 5/6 to 6/6. Headwinds stayed at 5/6. In a different repeat, guidance stopped when the controller could no longer confirm bird separation after visual loss. Open the flight replay locally to see the PX4 paths, including the interrupted encounter.
+
+**894/900 scheduled cases passed, compared with 888/900 in 6.1.** Of the 12 previous failures, 11 passed. Five previously passing cases failed. The campaign includes 719/725 flight passes and 175/175 ground passes. The only repeat failure, case 809, stopped after losing visual contact. The moving crossings are separate.
+
+A generic PX4 fixed-wing simulator used synthetic Livox Mid-360L and camera measurements. The [speed check](sitl/CROSSING62.md#what-the-simulation-measures) found 23 deviations in 1,407 overlapping windows. No scored crossing used the shorter continuing-turn response allowance. In [supplementary tests](sitl/FOLLOWUP62.md), a [longer turn preference](sitl/rollout62.patch) verified 30/30 fresh crossings. The full 900-case run used the default controller. Aircraft and scanner performance remain unverified on hardware.
 
 ## Flight study in 6.1
 

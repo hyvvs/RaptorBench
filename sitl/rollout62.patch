@@ -1,0 +1,15 @@
+--- a/app/local_guidance.py
++++ b/app/local_guidance.py
+@@ -824,9 +824,9 @@
+         if continuing and self._crossing.side*wrap(p.yaw-course)>.10:
+             displacement=((p.east-self._crossing.east)*math.cos(self._crossing.course)
+                           -(p.north-self._crossing.north)*math.sin(self._crossing.course))
+-            if (self._crossing.side*displacement<l.margin_m+2*l.uncertainty_m and
+-                    self._crossing.side*wrap(course-self._crossing.course)<.70):
+-                lead_time=6.*l.response_s
++            if (self._crossing.side*displacement<l.margin_m+l.lead and
++                    self._crossing.side*wrap(course-self._crossing.course)<math.pi/3):
++                lead_time=7.*l.response_s
+         if self._crossing and now-self._crossing.at<lead_time and not action and not self.vertical.refined:
+             hint=clip(wrap(self._crossing.course+self._crossing.side*turn_cap-course),
+                       -turn_cap,turn_cap)

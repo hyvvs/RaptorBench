@@ -1,0 +1,33 @@
+--- a/src/modules/navigator/rtl_direct_mission_land.cpp
++++ b/src/modules/navigator/rtl_direct_mission_land.cpp
+@@ -247,6 +247,18 @@
+ 
+ 	issue_command(_mission_item);
+ 
++#if defined(CONFIG_ARCH_BOARD_PX4_SITL) && defined(__PX4_POSIX)
++	// Returning from the climb to DO_LAND_START changes no setpoint.
++	// Keep any pending Navigator update and publish the next position normally.
++	const bool climb_marker = _work_item_type == WorkItemType::WORK_ITEM_TYPE_CLIMB &&
++				  new_work_item_type == WorkItemType::WORK_ITEM_TYPE_DEFAULT &&
++				  item_contains_marker(_mission_item) &&
++				  _vehicle_status_sub.get().vehicle_type == vehicle_status_s::VEHICLE_TYPE_FIXED_WING &&
++				  !_vehicle_status_sub.get().is_vtol;
++#else
++	constexpr bool climb_marker = false;
++#endif
++
+ 	/* set current work item type */
+ 	_work_item_type = new_work_item_type;
+ 
+@@ -257,7 +269,10 @@
+ 	}
+ 
+ 	publish_navigator_mission_item(); // for logging
+-	_navigator->set_position_setpoint_triplet_updated();
++
++	if (!climb_marker) {
++		_navigator->set_position_setpoint_triplet_updated();
++	}
+ }
+ 
+ rtl_time_estimate_s RtlDirectMissionLand::calc_rtl_time_estimate()

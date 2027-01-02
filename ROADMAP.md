@@ -2,6 +2,18 @@
 
 The first measure of success is useful observation time at the researcher's chosen distance. Record all launches, incomplete surveys and lost observations too. A successful landing alone cannot establish that the video supports a study.
 
+## Decisions from the 6.2 tests
+
+The [6.2 flight study](sitl/RESULTS62.md) verified 29/30 direct crossings. The [supplementary tests](sitl/FOLLOWUP62.md) keep different controller and simulator versions separate.
+
+| Priority | Observed result | Next experiment |
+| --- | --- | --- |
+| Headwind recovery | In run 2 of 1004 the camera returned 45 ms short of the required baseline. The last missed frame was 0.089° beyond the horizontal limit. | Repeat across a range of entry courses and wind angles. Measure usable observation time and remaining separation while keeping the confirmation interval fixed. |
+| Measured airspeed | Case 691 fell below 9.1 m/s despite a 9.89 m/s request. | Compare requested, validated and raw speed, throttle, wind and bank over the final two seconds. Keep the lower speed limit. |
+| Speed estimate | Travel fell below the lower estimate in 23 overlapping windows. Nine first deviated by closest approach. | Compare the continuous calculation with the exact bins. Measure speed loss during bank reversal. |
+| Tailwind turn timing | All six flights passed, but the shorter response allowance was never used. | Replay the specific bank and speed history of 6.1 run 2 of 1008 in closed loop and measure when the actual aircraft response begins. |
+| Telemetry | Some landed flights produced contradictory setpoints in a single PX4 tick. | Log each Navigator transition and compare the marker experiment with the original build using identical scenarios. Keep both records whenever a real change occurs. |
+
 ## Decisions from the 6.1 tests
 
 The [flight study](sitl/RESULTS61.md) verified 28/30 direct crossings and recorded a lower campaign score than 6.0. The next tests should keep both outcomes visible.
