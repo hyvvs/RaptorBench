@@ -1,4 +1,4 @@
-# Integrated survey · 5.9 development
+# Integrated survey · 6.0 development
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,14 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 6.0
+
+The [motion estimator](avoidance_motion.py) can use a short sequence of Livox returns to favour a turn before it has enough evidence to confirm a moving obstacle. A single fresh forecast can be checked against the aircraft's possible arrival times on a candidate turn. The [local planner](local_guidance.py) still checks each route against stationary obstacles, unknown areas, the geofence, held bird positions and the other flight limits.
+
+After confirming a crossing diversion, the planner can steer back toward the aircraft's own incoming line if the bird disappears. While a usable bird position is available, course selection considers how the current bank could move the bird out of view. A persistent stationary return can favour a wider diversion. The speed controller, operator's distance settings and detector have not changed. PX4 still handles roll, pitch and throttle.
+
+For diagnosis, see `feedback.crossing_lead_rad` for the early preference, `feedback.crossing_intercept` for a return to the incoming line and `feedback.turn_vetoes` for rejected choices. A preference is not evidence that PX4 flew that turn. The [PX4 replay](../sitl/Flight_study60.html) shows the measured paths. In the [30 direct crossings](../sitl/CROSSING60.md), 18 passed, eight ran out of acceptable routes and four lost confidence in bird separation. These were synthetic point returns. The new [landing aim](../sitl/LANDING60.md) applies only to the generic simulator.
 
 ## Flight behaviour in 5.9
 

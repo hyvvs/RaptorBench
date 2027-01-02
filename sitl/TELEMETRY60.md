@@ -27,3 +27,11 @@ These are historical examples. They do not identify the cause of an individual 5
 (cd app && python3 -m unittest test_integrated_session)
 (cd sitl && python3 -m unittest test_telemetry60 test_telemetry56 test_startup_health test_sensor_dropout test_terrain_report)
 ```
+
+## Findings in the new campaign
+
+Case 91 measured a 25 ms telemetry review against its 20 ms budget. It withheld transmission. This check is separate from the 50 ms camera and scan alignment wait. Case 769 failed the 350 ms global position freshness check while waiting for the survey anchor after launch. These results identify the checks that stopped each mission. The available measurements cannot distinguish all transport, scheduling and simulator timing effects.
+
+In case 797, two records of the PX4 `position_setpoint_triplet` topic at 103.235 s had different `current.alt` values of 529.979 and 534.503 m. Both had `current.type` equal to 2. The aircraft landed and disarmed. The independent replay rejected this flight because the setpoint at that time was ambiguous. The [campaign records](records60/results60.csv) retain the failure.
+
+Case 848 landed and disarmed but had a 435 ms gap in validated airspeed during the survey. The [speed audit](speed_audit.py) requires gaps of at most 350 ms. All 594 recorded samples used the required source and increased in time. Their calibrated speeds ranged from 10.596 to 13.680 m/s. Those measurements cannot establish airspeed during the missing interval.

@@ -2,11 +2,21 @@
 
 This harness runs a local build of **PX4-Autopilot v1.17.0** with the SIH airplane dynamics (airframe 10041). It checks the hand-launch workflow using a simulated external force, synthetic point obstacles and a synthetic moving bird. An additional search-only scenario tests early recovery. All coordinates, geometry, settings, dynamics, clearances and sensor evidence in this folder are test fixtures. They have no application to a field aircraft.
 
+## Flight study in 6.0
+
+**[Results](RESULTS60.md)** · [Flight replay](Flight_study60.html) · [All 900 cases](records60/results60.csv) · [Moving obstacles](CROSSING60.md) · [Reproduction](CAMPAIGN60.md)
+
+**890/900 scheduled PX4 cases passed.** The simulator recorded 715 passing flights out of 725 attempts and all 175 ground checks passed. All 19 previous failures passed this time. Ten other cases failed. The [5.9 campaign](RESULTS59.md) passed 881/900.
+
+**18/30 direct crossings verified.** In three fresh sets of ten, the same controller passed 7, 7 and 4 attempts. The eight route refusals and four unresolved bird separation checks remain open. The 900-case campaign uses a stationary post for lateral avoidance. These moving crossings are separate.
+
+The flight replay opens locally. Choose a crossing and move the time slider to inspect the measured PX4 path. These tests use a generic simulator with synthetic inputs. The proposed airframe and physical Livox have not been tested.
+
 ## Flight study in 5.9
 
 **[Results](RESULTS59.md)** · [Flight dashboard](Flight_study59.html) · [Case table](records59/results59.csv) · [Reproduction](CAMPAIGN59.md) · [Moving obstacles](CROSSING59.md)
 
-The full campaign passed 881/900 checks. These include 706/725 flights and 175/175 withheld launches. In 85 additional PX4 attempts we checked wind response, tracking recovery, direct crossings and earlier warning. None of ten direct crossing trials at the original uncertainty produced a verified pass. Open the dashboard locally for matched wind comparisons and individual failures. Use `python3 sitl/campaign59.py --check-source` and `python3 sitl/brief59.py --check` to validate this checkout.
+The full campaign passed 881/900 checks. These include 706/725 flights and 175/175 withheld launches. In 85 additional PX4 attempts we checked wind response, tracking recovery, direct crossings and earlier warning. None of ten direct crossing trials at the original uncertainty produced a verified pass. Open the dashboard locally for matched wind comparisons and individual failures. Use `python3 sitl/campaign59.py` and `python3 sitl/brief59.py --check` for the archived results. Run the 5.9 source check only in the [5.9 checkout](https://github.com/hyvvs/RaptorBench/commit/0040a06cad2cf05f141f7375dbe1bd351acddf7e).
 
 ## Flight study in 5.8
 

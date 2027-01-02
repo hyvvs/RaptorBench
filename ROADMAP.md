@@ -2,6 +2,18 @@
 
 The first measure of success is useful observation time at the researcher's chosen distance. Record all launches, incomplete surveys and lost observations too. A successful landing alone cannot establish that the video supports a study.
 
+## Decisions from the 6.0 tests
+
+The [flight study](sitl/RESULTS60.md) and [crossing recordings](sitl/Flight_study60.html) separate repeated outcomes from inferred causes. The controller now demonstrates active turns around late crossing points in PX4. Results vary enough across repeats that this still needs simulator work.
+
+| Priority | Observed result | Next experiment |
+| --- | --- | --- |
+| Late crossings | [18/30 verified](sitl/CROSSING60.md). Eight lost their route before much lateral movement. Only one of six tailwind runs passed. | Match the entry speed and initial bank across mirrored encounters. Compare the time from the first accepted course to measured roll and lateral motion. Vary point acceleration and size, missing returns and the first visible distance. Keep the 1 m nominal uncertainty as the reference. |
+| Recovery | Four left-to-right crossing attempts stopped after losing visual separation. Three were the same headwind case. | Compare the time to level the wings, sightline at rollout and remaining separation uncertainty during reacquisition. Record every failure before trying a new camera or detector. |
+| Static obstacles | A matching PX4 setpoint can still produce too little displacement before a pass. | Use the [post review](sitl/post60.py) on failed flights. Look at entry bank and trajectory response in left and right diversions. Retain the flown displacement and clearance checks. |
+| Timing | [Telemetry review](sitl/TELEMETRY60.md) found deadline, freshness, conflicting altitude and airspeed evidence failures. | Compare serialized runs at normal speed to accelerated concurrent runs and record both clocks. Investigate how PX4 publishes multiple setpoints during one simulator tick. |
+| Transfer to hardware | PX4 used a generic simulated aircraft, idealised returns and a [simulator-specific landing aim](sitl/LANDING60.md). | The [hardware checklist](FIELD_VALIDATION.md) still needs measured flight and sensor characteristics. Validate real scan timing, field of view, usable range and roll response before relying on these assumptions. |
+
 ## Decisions from the 5.9 tests
 
 **Keep the controller experimental.** The [full campaign](sitl/RESULTS59.md), [moving obstacle study](sitl/CROSSING59.md) and [geometric exercises](sitl/SENSING59.md) measure different things. A completed fixed-post flight does not show that the same aircraft can handle a direct crossing.

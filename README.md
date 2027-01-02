@@ -1,8 +1,18 @@
-# Raptor Bench 5.9 development · Fixed-wing bird study
+# Raptor Bench 6.0 development · Fixed-wing bird study
 
 **[Field workflow](app/INTEGRATED.md)** · **[Hand launch and landing patch](app/FIELD_PLAN.md)** · **[Runway option](app/RUNWAY_PLAN.md)** · **[PX4 ROS 2 bridge](ros2/raptor_px4/README.md)**
 
 **Flight test status** · [PX4 simulator evidence](sitl/README.md) · [Hardware and field checklist](FIELD_VALIDATION.md)
+
+## Flight study in 6.0
+
+**[Results](sitl/RESULTS60.md)** · [Flight replay](sitl/Flight_study60.html) · [All 900 cases](sitl/records60/results60.csv) · [Moving obstacles](sitl/CROSSING60.md) · [Reproduction](sitl/CAMPAIGN60.md)
+
+**890/900 scheduled PX4 cases passed.** The simulator recorded 715 passing flights out of 725 attempts and all 175 ground checks passed. All 19 previous failures passed this time. Ten other cases failed. The [5.9 campaign](sitl/RESULTS59.md) passed 881/900.
+
+**18/30 direct crossings verified.** In three fresh sets of ten, the same controller passed 7, 7 and 4 attempts. The eight route refusals and four unresolved bird separation checks remain open. The 900-case campaign uses a stationary post for lateral avoidance. These moving crossings are separate.
+
+The flight replay opens locally. Choose a crossing and move the time slider to inspect the measured PX4 path. These tests use a generic simulator with synthetic inputs. The proposed airframe and physical Livox have not been tested.
 
 ## Flight study in 5.9
 
