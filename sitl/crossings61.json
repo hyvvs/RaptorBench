@@ -1,0 +1,2583 @@
+{
+  "crossings": {
+    "cross1": [
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1001,
+          "payload_kg": 0.0,
+          "seed": 590100,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.1,
+          "hint_s": 0.264,
+          "intercept_s": 2.209,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.294
+        },
+        "fixture": {
+          "ground_speed": 12.70846174798508,
+          "origin": [
+            -190.725702434736,
+            481.3921431156625
+          ],
+          "straight_s": 3.3835723671920896,
+          "t": 58.066,
+          "velocity": [
+            -2.993281229022956,
+            -2.653350237714355
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.925,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.0719,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.70846174798508,
+            "origin": [
+              -190.725702434736,
+              481.3921431156625
+            ],
+            "straight_s": 3.3835723671920896,
+            "t": 58.066,
+            "velocity": [
+              -2.993281229022956,
+              -2.653350237714355
+            ]
+          },
+          "follow_after_s": 0.0721,
+          "matched_requests": 24,
+          "minimum_m": 18.4497,
+          "motion_veto_scans": 15,
+          "observed": 39
+        },
+        "trace": "d89ed4736a8b345cc548e931a7e38d21cfb9bae659625b1bdf02d66ee30d8980",
+        "ulog_sha256": "cd3c44b7b51e3a22717c7d3e8463c2c267f2e785015178937922cdf5c7e903af",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1002,
+          "payload_kg": 0.0,
+          "seed": 590101,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.794,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.264
+        },
+        "fixture": {
+          "ground_speed": 12.681017309348647,
+          "origin": [
+            -221.18580611263272,
+            447.35599181302194
+          ],
+          "straight_s": 3.3908951427973935,
+          "t": 57.881,
+          "velocity": [
+            2.715870435300982,
+            2.9366729097156963
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 8.0,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3529,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.681017309348647,
+            "origin": [
+              -221.18580611263272,
+              447.35599181302194
+            ],
+            "straight_s": 3.3908951427973935,
+            "t": 57.881,
+            "velocity": [
+              2.715870435300982,
+              2.9366729097156963
+            ]
+          },
+          "follow_after_s": 0.0911,
+          "matched_requests": 27,
+          "minimum_m": 17.1376,
+          "motion_veto_scans": 16,
+          "observed": 42
+        },
+        "trace": "4bf61d4dbb3c7cc82ca6235a85e6f2cebf00429ac6ae675af3e6b78904c47ada",
+        "ulog_sha256": "bdbb70163f8cf127e96f2f08ff72069490c7df236705b71a76dbb6ce5f0e083b",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1003,
+          "payload_kg": 0.0,
+          "seed": 590102,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.254,
+          "echo_s": 0.1,
+          "hint_s": 0.254,
+          "intercept_s": 2.204,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.264
+        },
+        "fixture": {
+          "ground_speed": 12.941982073855613,
+          "origin": [
+            -189.70974583159264,
+            490.55779091099083
+          ],
+          "straight_s": 3.3225204419704197,
+          "t": 58.146,
+          "velocity": [
+            -3.0690816733736064,
+            -2.565294852870185
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.905,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 2.8194,
+          "first_match_s": 0.254,
+          "fixture": {
+            "ground_speed": 12.941982073855613,
+            "origin": [
+              -189.70974583159264,
+              490.55779091099083
+            ],
+            "straight_s": 3.3225204419704197,
+            "t": 58.146,
+            "velocity": [
+              -3.0690816733736064,
+              -2.565294852870185
+            ]
+          },
+          "follow_after_s": 0.9096,
+          "matched_requests": 14,
+          "minimum_m": 19.9845,
+          "motion_veto_scans": 11,
+          "observed": 25
+        },
+        "trace": "c1393a2fb45bb6dae5e2d5e73d180b1f3932112496e8a14fe59423b5960148d3",
+        "ulog_sha256": "c33444ec211f003eba9d4f307457b92d290849b03c635d40d95afd8a537287fb",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1004,
+          "payload_kg": 0.0,
+          "seed": 590103,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.269,
+          "echo_s": 0.11,
+          "hint_s": 0.269,
+          "intercept_s": 1.594,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.284
+        },
+        "fixture": {
+          "ground_speed": 12.690421584801665,
+          "origin": [
+            -216.36619858012486,
+            462.59811782299755
+          ],
+          "straight_s": 3.3883823096545327,
+          "t": 57.846000000000004,
+          "velocity": [
+            2.9061288274432364,
+            2.7485296502500023
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 4.72,
+        "mission": "FAIL",
+        "phase": "SURVEY CONFIRMED",
+        "problem": "ValueError: Bird separation unresolved after visual loss. Pilot take over.",
+        "review": null,
+        "trace": "8b1a96ddd00de33dd2c635d4dfa23687f11c233908639fbb91eb8a19764b4daf",
+        "ulog_sha256": "a2d64b8517673cecfda7958eef9b97b63e187800f454c8e5a291c0d7c87e767b",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1005,
+          "payload_kg": 0.0,
+          "seed": 590104,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.269,
+          "echo_s": 0.105,
+          "hint_s": 0.269,
+          "intercept_s": 2.014,
+          "motion_veto_s": 0.625,
+          "px4_course_s": 0.269
+        },
+        "fixture": {
+          "ground_speed": 12.735847046820247,
+          "origin": [
+            -217.4870827669452,
+            465.6296693100518
+          ],
+          "straight_s": 3.3762968290935773,
+          "t": 55.371,
+          "velocity": [
+            -2.5659855901111186,
+            -3.0685041879296975
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.995,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.1801,
+          "first_match_s": 0.269,
+          "fixture": {
+            "ground_speed": 12.735847046820247,
+            "origin": [
+              -217.4870827669452,
+              465.6296693100518
+            ],
+            "straight_s": 3.3762968290935773,
+            "t": 55.371,
+            "velocity": [
+              -2.5659855901111186,
+              -3.0685041879296975
+            ]
+          },
+          "follow_after_s": 0.0739,
+          "matched_requests": 28,
+          "minimum_m": 17.9084,
+          "motion_veto_scans": 16,
+          "observed": 35
+        },
+        "trace": "15a7ca48055ce5cc5642e4d5aeae04c95b86dc6346436c0cdc9b4dc7381790ef",
+        "ulog_sha256": "7c7325559a3f5d5a23582d3cbc3253dfc4562e23038edb441ddbb86b531fdd8f",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1006,
+          "payload_kg": 0.0,
+          "seed": 590105,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.105,
+          "hint_s": 0.259,
+          "intercept_s": 2.004,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.289
+        },
+        "fixture": {
+          "ground_speed": 12.94450076287224,
+          "origin": [
+            -251.84956978338997,
+            413.3441228473324
+          ],
+          "straight_s": 3.3218739592749484,
+          "t": 55.401,
+          "velocity": [
+            2.005484836808783,
+            3.4609291482678533
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.915,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 2.97,
+          "first_match_s": 0.364,
+          "fixture": {
+            "ground_speed": 12.94450076287224,
+            "origin": [
+              -251.84956978338997,
+              413.3441228473324
+            ],
+            "straight_s": 3.3218739592749484,
+            "t": 55.401,
+            "velocity": [
+              2.005484836808783,
+              3.4609291482678533
+            ]
+          },
+          "follow_after_s": 1.484,
+          "matched_requests": 14,
+          "minimum_m": 17.124,
+          "motion_veto_scans": 10,
+          "observed": 22
+        },
+        "trace": "9fb2390b8f1e0b0c1de6424ef843abadcb13cf3be166ab6bf4011c604c4006bd",
+        "ulog_sha256": "25ad0c7aad5bf23b55140819dcd174bd7d963dcfa8b592a6e653f3bcb964d111",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1007,
+          "payload_kg": 0.0,
+          "seed": 590106,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 2.099,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.294
+        },
+        "fixture": {
+          "ground_speed": 12.593065552120342,
+          "origin": [
+            -215.21827708002266,
+            435.3427403275675
+          ],
+          "straight_s": 3.4145776357655766,
+          "t": 58.021,
+          "velocity": [
+            -2.1694479304445475,
+            -3.3605796638511443
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.905,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.4482,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.593065552120342,
+            "origin": [
+              -215.21827708002266,
+              435.3427403275675
+            ],
+            "straight_s": 3.4145776357655766,
+            "t": 58.021,
+            "velocity": [
+              -2.1694479304445475,
+              -3.3605796638511443
+            ]
+          },
+          "follow_after_s": 0.0008,
+          "matched_requests": 19,
+          "minimum_m": 14.5435,
+          "motion_veto_scans": 17,
+          "observed": 36
+        },
+        "trace": "ed5e1f1ac56e236d179fe8e68402288ceedacb0cb7f587bfcfcc7d56a954235e",
+        "ulog_sha256": "722e959a11ac1aef1b0a0c3c476a63ddd813f7fadd608f9cf42b2bd79156a832",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1008,
+          "payload_kg": 0.0,
+          "seed": 590107,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.904,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.269
+        },
+        "fixture": {
+          "ground_speed": 12.557173248784935,
+          "origin": [
+            -235.9315828358089,
+            401.6830127975843
+          ],
+          "straight_s": 3.4243375597418626,
+          "t": 58.466,
+          "velocity": [
+            2.0673442569976457,
+            3.4243375597418626
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.935,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.4773,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.557173248784935,
+            "origin": [
+              -235.9315828358089,
+              401.6830127975843
+            ],
+            "straight_s": 3.4243375597418626,
+            "t": 58.466,
+            "velocity": [
+              2.0673442569976457,
+              3.4243375597418626
+            ]
+          },
+          "follow_after_s": 0.0867,
+          "matched_requests": 19,
+          "minimum_m": 16.9645,
+          "motion_veto_scans": 15,
+          "observed": 40
+        },
+        "trace": "ca088ae7d3686300bf0ad0209430c93ca933eb6fb321ddc55ee9877c0867c746",
+        "ulog_sha256": "79b088ff234d7c326ee45d6c9546d74a10aa4454f37a4c3acd716cee2ba0552f",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1009,
+          "payload_kg": 0.0,
+          "seed": 590108,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 2.004,
+          "motion_veto_s": 0.62,
+          "px4_course_s": 0.284
+        },
+        "fixture": {
+          "ground_speed": 13.485877798645515,
+          "origin": [
+            -204.50911313510096,
+            472.10539017773084
+          ],
+          "straight_s": 3.1885206615411277,
+          "t": 56.186,
+          "velocity": [
+            -2.788101787766195,
+            -2.8681855625211816
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.9,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.9661,
+          "first_match_s": 0.364,
+          "fixture": {
+            "ground_speed": 13.485877798645515,
+            "origin": [
+              -204.50911313510096,
+              472.10539017773084
+            ],
+            "straight_s": 3.1885206615411277,
+            "t": 56.186,
+            "velocity": [
+              -2.788101787766195,
+              -2.8681855625211816
+            ]
+          },
+          "follow_after_s": 0.1079,
+          "matched_requests": 22,
+          "minimum_m": 19.1959,
+          "motion_veto_scans": 13,
+          "observed": 31
+        },
+        "trace": "bd6f7f221e1d3d447fe7ac1d12a43da97ac7636527699013eaad39fd6a2cc9a6",
+        "ulog_sha256": "1079005fa7fcaebd6d8c03d60afa2650daf4ea3430354a922d8b4d8eed5601bd",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1010,
+          "payload_kg": 0.0,
+          "seed": 590109,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.254,
+          "echo_s": 0.1,
+          "hint_s": 0.254,
+          "intercept_s": 1.794,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.254
+        },
+        "fixture": {
+          "ground_speed": 13.431399778131839,
+          "origin": [
+            -220.88448277089276,
+            455.95235916443005
+          ],
+          "straight_s": 3.2014533637819267,
+          "t": 56.311,
+          "velocity": [
+            2.7636732293857005,
+            2.891731363936978
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.985,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.0359,
+          "first_match_s": 0.254,
+          "fixture": {
+            "ground_speed": 13.431399778131839,
+            "origin": [
+              -220.88448277089276,
+              455.95235916443005
+            ],
+            "straight_s": 3.2014533637819267,
+            "t": 56.311,
+            "velocity": [
+              2.7636732293857005,
+              2.891731363936978
+            ]
+          },
+          "follow_after_s": 0.3581,
+          "matched_requests": 25,
+          "minimum_m": 14.8004,
+          "motion_veto_scans": 15,
+          "observed": 35
+        },
+        "trace": "55e4887183c9533736887cb37f8c8b3e55cc063f5adcfcc727b7bcadda53aac0",
+        "ulog_sha256": "b2529fd10c01f1d51aee18dd0711b349427ac5198858bed529f2e14734d253e6",
+        "uncertainty_m": 1.0
+      }
+    ],
+    "cross2": [
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1001,
+          "payload_kg": 0.0,
+          "seed": 590100,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.1,
+          "hint_s": 0.264,
+          "intercept_s": 2.209,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.294
+        },
+        "fixture": {
+          "ground_speed": 12.728047768609292,
+          "origin": [
+            -201.8724163034282,
+            462.6683391680264
+          ],
+          "straight_s": 3.378365699259025,
+          "t": 58.051,
+          "velocity": [
+            -2.8409698531443333,
+            -2.815828527010313
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.935,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3003,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.728047768609292,
+            "origin": [
+              -201.8724163034282,
+              462.6683391680264
+            ],
+            "straight_s": 3.378365699259025,
+            "t": 58.051,
+            "velocity": [
+              -2.8409698531443333,
+              -2.815828527010313
+            ]
+          },
+          "follow_after_s": 0.0537,
+          "matched_requests": 23,
+          "minimum_m": 19.9496,
+          "motion_veto_scans": 15,
+          "observed": 38
+        },
+        "trace": "139a4a4912a1f19c814e5fed20e5c8cf38b5422feb707dfac0b787441e1f3698",
+        "ulog_sha256": "01631ef22b93cef59e01e778403381959c81e6a90000c6c8808cc9b13a5f508d",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1002,
+          "payload_kg": 0.0,
+          "seed": 590101,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 1.804,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.264
+        },
+        "fixture": {
+          "ground_speed": 12.783289873893965,
+          "origin": [
+            -229.01846804617173,
+            435.9806982666313
+          ],
+          "straight_s": 3.363766324959477,
+          "t": 58.346000000000004,
+          "velocity": [
+            2.572107831736456,
+            3.063374169428212
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.91,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3989,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.783289873893965,
+            "origin": [
+              -229.01846804617173,
+              435.9806982666313
+            ],
+            "straight_s": 3.363766324959477,
+            "t": 58.346000000000004,
+            "velocity": [
+              2.572107831736456,
+              3.063374169428212
+            ]
+          },
+          "follow_after_s": 0.1601,
+          "matched_requests": 25,
+          "minimum_m": 17.6271,
+          "motion_veto_scans": 15,
+          "observed": 40
+        },
+        "trace": "46d39744e517e988bdb6c7c3a01343095daf3c162800ce19ba97a2c5b336f283",
+        "ulog_sha256": "d729c5d1614c4927a6ea7eb929c729e1af4d80870d451875d3d7aab12e817698",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1003,
+          "payload_kg": 0.0,
+          "seed": 590102,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 2.314,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.259
+        },
+        "fixture": {
+          "ground_speed": 12.925981587484952,
+          "origin": [
+            -204.11568193737267,
+            475.5909330938632
+          ],
+          "straight_s": 3.3266332393381233,
+          "t": 58.046,
+          "velocity": [
+            -2.8191282614297952,
+            -2.8376955167191245
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.94,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.0054,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.925981587484952,
+            "origin": [
+              -204.11568193737267,
+              475.5909330938632
+            ],
+            "straight_s": 3.3266332393381233,
+            "t": 58.046,
+            "velocity": [
+              -2.8191282614297952,
+              -2.8376955167191245
+            ]
+          },
+          "follow_after_s": 0.5336,
+          "matched_requests": 16,
+          "minimum_m": 19.814,
+          "motion_veto_scans": 11,
+          "observed": 26
+        },
+        "trace": "01926f225a57fb2c8512c1ac2cdd44da2e3c9b9f439e5d31be088119bc018d12",
+        "ulog_sha256": "27ecd0d2a188b69c7b44d3e51365a08e57befab1eab8bb1cb994944650989b09",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1004,
+          "payload_kg": 0.0,
+          "seed": 590103,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.589,
+          "motion_veto_s": 0.715,
+          "px4_course_s": 0.274
+        },
+        "fixture": {
+          "ground_speed": 12.874012583495482,
+          "origin": [
+            -201.95730115655505,
+            480.2350114447772
+          ],
+          "straight_s": 3.340061983093454,
+          "t": 58.061,
+          "velocity": [
+            3.2033524693668385,
+            2.395523524618654
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.935,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3576,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.874012583495482,
+            "origin": [
+              -201.95730115655505,
+              480.2350114447772
+            ],
+            "straight_s": 3.340061983093454,
+            "t": 58.061,
+            "velocity": [
+              3.2033524693668385,
+              2.395523524618654
+            ]
+          },
+          "follow_after_s": 0.3214,
+          "matched_requests": 27,
+          "minimum_m": 13.828,
+          "motion_veto_scans": 19,
+          "observed": 37
+        },
+        "trace": "ceec5f71c1b0c57dce47d5a6c49ea7e49787022a6dc553b8699e167ca0901bf6",
+        "ulog_sha256": "f206da40353b0cf566825c5f38c53dd97d101cefaa330f7516de4f97298035c8",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1005,
+          "payload_kg": 0.0,
+          "seed": 590104,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.799,
+          "motion_veto_s": 0.61,
+          "px4_course_s": 0.269
+        },
+        "fixture": {
+          "ground_speed": 12.688045554773202,
+          "origin": [
+            -225.3334849085544,
+            457.7074955959837
+          ],
+          "straight_s": 3.389016835916351,
+          "t": 55.601,
+          "velocity": [
+            -2.4085663838512485,
+            -3.193557260263501
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.905,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3088,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.688045554773202,
+            "origin": [
+              -225.3334849085544,
+              457.7074955959837
+            ],
+            "straight_s": 3.389016835916351,
+            "t": 55.601,
+            "velocity": [
+              -2.4085663838512485,
+              -3.193557260263501
+            ]
+          },
+          "follow_after_s": 0.0602,
+          "matched_requests": 31,
+          "minimum_m": 18.3702,
+          "motion_veto_scans": 18,
+          "observed": 36
+        },
+        "trace": "7bce99eeee44530f82a0b24e8c679ffbfbd13dc851d1dcd900676b6cec7f332b",
+        "ulog_sha256": "051b13acdd8bbb998aa2696244361b10cf7f49b6c4da56de5e3e8afdc99273e4",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1006,
+          "payload_kg": 0.0,
+          "seed": 590105,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 1.904,
+          "motion_veto_s": 0.715,
+          "px4_course_s": 0.279
+        },
+        "fixture": {
+          "ground_speed": 12.467658160215974,
+          "origin": [
+            -236.6490712557955,
+            442.24397275028787
+          ],
+          "straight_s": 3.4489235626632806,
+          "t": 55.996,
+          "velocity": [
+            2.4768083631405142,
+            3.1409266677649783
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.915,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.1666,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.467658160215974,
+            "origin": [
+              -236.6490712557955,
+              442.24397275028787
+            ],
+            "straight_s": 3.4489235626632806,
+            "t": 55.996,
+            "velocity": [
+              2.4768083631405142,
+              3.1409266677649783
+            ]
+          },
+          "follow_after_s": 0.2224,
+          "matched_requests": 22,
+          "minimum_m": 16.8739,
+          "motion_veto_scans": 14,
+          "observed": 35
+        },
+        "trace": "f98c3f6d33a2705efcd542c4c94fe65c7be103dad6b430b01dd6913f2529afd2",
+        "ulog_sha256": "a1159b438307e1ec2dc66fa7b8efc9e2bce14972bc02ea3933f8e6f9f66b8af5",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1007,
+          "payload_kg": 0.0,
+          "seed": 590106,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.1,
+          "hint_s": 0.264,
+          "intercept_s": 2.209,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.279
+        },
+        "fixture": {
+          "ground_speed": 12.621283611423998,
+          "origin": [
+            -217.93709224965275,
+            431.92430811807594
+          ],
+          "straight_s": 3.4069434871964277,
+          "t": 58.621,
+          "velocity": [
+            -2.1614283332725246,
+            -3.3657432403745173
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.965,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.4421,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.621283611423998,
+            "origin": [
+              -217.93709224965275,
+              431.92430811807594
+            ],
+            "straight_s": 3.4069434871964277,
+            "t": 58.621,
+            "velocity": [
+              -2.1614283332725246,
+              -3.3657432403745173
+            ]
+          },
+          "follow_after_s": 0.0219,
+          "matched_requests": 22,
+          "minimum_m": 15.8725,
+          "motion_veto_scans": 17,
+          "observed": 43
+        },
+        "trace": "388ef241556ebf6e86c860eab10fa9a9252fd767e11b4e7592ad7fb592e3171d",
+        "ulog_sha256": "5e9d0fcc101c597a034183d4eecdd095d7f381e88551944f5d431b0d247400ea",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": "Incomplete vehicle_global_position_groundtruth evidence",
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1008,
+          "payload_kg": 0.0,
+          "seed": 590107,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "motion_veto_s": 0.615,
+          "px4_course_s": 0.269
+        },
+        "fixture": {
+          "ground_speed": 12.612953658838205,
+          "origin": [
+            -223.42213246086172,
+            434.0908634269823
+          ],
+          "straight_s": 3.409193529373578,
+          "t": 58.686,
+          "velocity": [
+            2.552930968507656,
+            3.079373876299297
+          ]
+        },
+        "last_vetoes": {
+          "coverage": 28,
+          "moving_contact": 58,
+          "static_contact": 3
+        },
+        "latest_scan_s": 0.615,
+        "mission": "FAIL",
+        "phase": "SURVEY CONFIRMED",
+        "problem": "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.",
+        "review": null,
+        "trace": "e700d009e7646f283b5a51b9af8a76ab571bfdd3496477c39199b310f60400f0",
+        "ulog_sha256": "f0d4031b7bf36924162d6377792472499ee5c7b03ab5715d7d9d059789d01fe3",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1009,
+          "payload_kg": 0.0,
+          "seed": 590108,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 2.004,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.294
+        },
+        "fixture": {
+          "ground_speed": 13.020203531435289,
+          "origin": [
+            -214.40083090133496,
+            466.7062278440007
+          ],
+          "straight_s": 3.302559740804595,
+          "t": 56.521,
+          "velocity": [
+            -2.5468111861646596,
+            -3.0844371904816867
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.975,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.0015,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 13.020203531435289,
+            "origin": [
+              -214.40083090133496,
+              466.7062278440007
+            ],
+            "straight_s": 3.302559740804595,
+            "t": 56.521,
+            "velocity": [
+              -2.5468111861646596,
+              -3.0844371904816867
+            ]
+          },
+          "follow_after_s": 0.0325,
+          "matched_requests": 29,
+          "minimum_m": 17.7651,
+          "motion_veto_scans": 16,
+          "observed": 37
+        },
+        "trace": "237bc4b01530c20cfb1bb1a209352443a144e705e22737de4a43baf6184ec67c",
+        "ulog_sha256": "3cfbc7e6f36e77dd2a4c1b2b3871d1be4a9317b43d6b7040b8eabbbfe135da9c",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1010,
+          "payload_kg": 0.0,
+          "seed": 590109,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.254,
+          "echo_s": 0.1,
+          "hint_s": 0.254,
+          "intercept_s": 1.884,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.254
+        },
+        "fixture": {
+          "ground_speed": 13.036644506927386,
+          "origin": [
+            -227.6912006993025,
+            449.4090111406881
+          ],
+          "straight_s": 3.298394765397702,
+          "t": 56.271,
+          "velocity": [
+            2.6203061671159418,
+            3.022250087364406
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.985,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.9782,
+          "first_match_s": 0.254,
+          "fixture": {
+            "ground_speed": 13.036644506927386,
+            "origin": [
+              -227.6912006993025,
+              449.4090111406881
+            ],
+            "straight_s": 3.298394765397702,
+            "t": 56.271,
+            "velocity": [
+              2.6203061671159418,
+              3.022250087364406
+            ]
+          },
+          "follow_after_s": 0.3858,
+          "matched_requests": 22,
+          "minimum_m": 14.844,
+          "motion_veto_scans": 14,
+          "observed": 33
+        },
+        "trace": "e5c7a2a74d9dfc06c57256624b6d5f865f4168a0e54b78b15e31ae370406fd4d",
+        "ulog_sha256": "4af1e2142a517f7dc72e91561a9c401adb1c06510177b077ecdb5c459808506b",
+        "uncertainty_m": 1.0
+      }
+    ],
+    "cross3": [
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1001,
+          "payload_kg": 0.0,
+          "seed": 590100,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 2.309,
+          "motion_veto_s": 0.715,
+          "px4_course_s": 0.274
+        },
+        "fixture": {
+          "ground_speed": 12.591572578514569,
+          "origin": [
+            -188.679616074149,
+            484.28120650770575
+          ],
+          "straight_s": 3.4149824997532376,
+          "t": 58.451,
+          "velocity": [
+            -3.005184599782849,
+            -2.639860890506921
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.93,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.0078,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.591572578514569,
+            "origin": [
+              -188.679616074149,
+              484.28120650770575
+            ],
+            "straight_s": 3.4149824997532376,
+            "t": 58.451,
+            "velocity": [
+              -3.005184599782849,
+              -2.639860890506921
+            ]
+          },
+          "follow_after_s": 0.0362,
+          "matched_requests": 21,
+          "minimum_m": 19.5637,
+          "motion_veto_scans": 13,
+          "observed": 37
+        },
+        "trace": "3dc1aefb7d5e7fad8ad170641fa62d63b5ed1819212591a55d88da3e9bdec90b",
+        "ulog_sha256": "bd1a48e4c788e2444be7aba26786c4c316131e5da3e7fe11848bd4837425cbfb",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1002,
+          "payload_kg": 0.0,
+          "seed": 590101,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "calm"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.809,
+          "motion_veto_s": 0.715,
+          "px4_course_s": 0.269
+        },
+        "fixture": {
+          "ground_speed": 12.650822107673477,
+          "origin": [
+            -227.56876730749784,
+            442.94305957274094
+          ],
+          "straight_s": 3.398988590150038,
+          "t": 58.506,
+          "velocity": [
+            2.630659076283564,
+            3.0132429082911494
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.97,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.245,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 12.650822107673477,
+            "origin": [
+              -227.56876730749784,
+              442.94305957274094
+            ],
+            "straight_s": 3.398988590150038,
+            "t": 58.506,
+            "velocity": [
+              2.630659076283564,
+              3.0132429082911494
+            ]
+          },
+          "follow_after_s": 0.334,
+          "matched_requests": 24,
+          "minimum_m": 16.9563,
+          "motion_veto_scans": 16,
+          "observed": 40
+        },
+        "trace": "5b87add7ef88ee6244a4a4c6ec0c2310447614de5e96d37d37294f4e86a56652",
+        "ulog_sha256": "3571fb2c7324c573aa6514f148af10c106a6ec7cfa92d17a152995e2259f57f2",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1003,
+          "payload_kg": 0.0,
+          "seed": 590102,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 2.309,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.279
+        },
+        "fixture": {
+          "ground_speed": 13.046256167958685,
+          "origin": [
+            -210.13608126627827,
+            468.4635040771397
+          ],
+          "straight_s": 3.2959647155792515,
+          "t": 58.131,
+          "velocity": [
+            -2.6122436629521135,
+            -3.0292215246440004
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.92,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.0341,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 13.046256167958685,
+            "origin": [
+              -210.13608126627827,
+              468.4635040771397
+            ],
+            "straight_s": 3.2959647155792515,
+            "t": 58.131,
+            "velocity": [
+              -2.6122436629521135,
+              -3.0292215246440004
+            ]
+          },
+          "follow_after_s": 0.6099,
+          "matched_requests": 16,
+          "minimum_m": 18.4884,
+          "motion_veto_scans": 12,
+          "observed": 28
+        },
+        "trace": "62e06f83796098d3c63edbbee9bf16d377ef0c489781a9b225940be80d3e1ead",
+        "ulog_sha256": "eb6a3070aa406e73872d07ec17a07f1ac5d1df1fbd4159b0a2f95bc202ceeae7",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1004,
+          "payload_kg": 0.0,
+          "seed": 590103,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "head"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.684,
+          "motion_veto_s": 0.71,
+          "px4_course_s": 0.274
+        },
+        "fixture": {
+          "ground_speed": 13.383011619213368,
+          "origin": [
+            -235.820945042055,
+            428.53518919465915
+          ],
+          "straight_s": 3.21302866824586,
+          "t": 57.701,
+          "velocity": [
+            2.256592227465697,
+            3.3026945845690006
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.99,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.1313,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 13.383011619213368,
+            "origin": [
+              -235.820945042055,
+              428.53518919465915
+            ],
+            "straight_s": 3.21302866824586,
+            "t": 57.701,
+            "velocity": [
+              2.256592227465697,
+              3.3026945845690006
+            ]
+          },
+          "follow_after_s": 0.4177,
+          "matched_requests": 25,
+          "minimum_m": 16.8499,
+          "motion_veto_scans": 15,
+          "observed": 36
+        },
+        "trace": "7303a5e3b1ab288716ff3459cfc0893a113dd02f43d8763b61078658a62b3a36",
+        "ulog_sha256": "ca90c00309caa40d2fafc9d3249cb0fa7e1c5c5f611226eacc5f49aa1d5f1ee7",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1005,
+          "payload_kg": 0.0,
+          "seed": 590104,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.254,
+          "echo_s": 0.1,
+          "hint_s": 0.254,
+          "intercept_s": 1.894,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.279
+        },
+        "fixture": {
+          "ground_speed": 12.575054671849342,
+          "origin": [
+            -211.4746944368686,
+            474.0627634284902
+          ],
+          "straight_s": 3.4194682346996297,
+          "t": 55.591,
+          "velocity": [
+            -2.6783183754577564,
+            -2.9709612383343758
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.97,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.3508,
+          "first_match_s": 0.254,
+          "fixture": {
+            "ground_speed": 12.575054671849342,
+            "origin": [
+              -211.4746944368686,
+              474.0627634284902
+            ],
+            "straight_s": 3.4194682346996297,
+            "t": 55.591,
+            "velocity": [
+              -2.6783183754577564,
+              -2.9709612383343758
+            ]
+          },
+          "follow_after_s": 0.0982,
+          "matched_requests": 30,
+          "minimum_m": 17.3884,
+          "motion_veto_scans": 17,
+          "observed": 40
+        },
+        "trace": "9d7395049da350d8960868e4c31058e04cfe5d714c050da8106dcf07808c4e26",
+        "ulog_sha256": "1f395ba5a8096c85b900bc68508a5ac8d9282364c45bd3f767446ce8e2e2199b",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1006,
+          "payload_kg": 0.0,
+          "seed": 590105,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "cross"
+        },
+        "events": {
+          "avoid_s": 0.269,
+          "echo_s": 0.105,
+          "hint_s": 0.269,
+          "intercept_s": 1.819,
+          "motion_veto_s": 0.64,
+          "px4_course_s": 0.299
+        },
+        "fixture": {
+          "ground_speed": 12.865865691821908,
+          "origin": [
+            -234.67664915605957,
+            456.0616005478623
+          ],
+          "straight_s": 3.342176968886954,
+          "t": 55.741,
+          "velocity": [
+            2.7607936263922004,
+            2.8944807051476786
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.925,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.4087,
+          "first_match_s": 0.269,
+          "fixture": {
+            "ground_speed": 12.865865691821908,
+            "origin": [
+              -234.67664915605957,
+              456.0616005478623
+            ],
+            "straight_s": 3.342176968886954,
+            "t": 55.741,
+            "velocity": [
+              2.7607936263922004,
+              2.8944807051476786
+            ]
+          },
+          "follow_after_s": 1.2903,
+          "matched_requests": 18,
+          "minimum_m": 16.4049,
+          "motion_veto_scans": 14,
+          "observed": 30
+        },
+        "trace": "4066bd216759f8750e4e9c72a6218ada49094af00591fe424fd551af3914e1ff",
+        "ulog_sha256": "6d8e1defe567bd6b4b2849a7667baf323975e154d36c4be9377252673df14275",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1007,
+          "payload_kg": 0.0,
+          "seed": 590106,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.254,
+          "echo_s": 0.1,
+          "hint_s": 0.254,
+          "intercept_s": 2.109,
+          "motion_veto_s": 0.705,
+          "px4_course_s": 0.279
+        },
+        "fixture": {
+          "ground_speed": 12.496399481450647,
+          "origin": [
+            -204.88649281327872,
+            451.05527155461334
+          ],
+          "straight_s": 3.4409911481965794,
+          "t": 58.126,
+          "velocity": [
+            -2.5607375986579197,
+            -3.0728851183895034
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.915,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.5066,
+          "first_match_s": 0.254,
+          "fixture": {
+            "ground_speed": 12.496399481450647,
+            "origin": [
+              -204.88649281327872,
+              451.05527155461334
+            ],
+            "straight_s": 3.4409911481965794,
+            "t": 58.126,
+            "velocity": [
+              -2.5607375986579197,
+              -3.0728851183895034
+            ]
+          },
+          "follow_after_s": 0.0474,
+          "matched_requests": 20,
+          "minimum_m": 17.1668,
+          "motion_veto_scans": 16,
+          "observed": 41
+        },
+        "trace": "8b80b39cdd60f5163258769e45d0cc3d3a538d131a20c0562a8f4c9d3d67caa0",
+        "ulog_sha256": "c676b340b5e499223ffb2a2bd916f58ebc3d74676489d0724e4f612ff0115c70",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1008,
+          "payload_kg": 0.0,
+          "seed": 590107,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "tail"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 1.999,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.274
+        },
+        "fixture": {
+          "ground_speed": 12.545234154849403,
+          "origin": [
+            -236.36774927549334,
+            404.3062085119415
+          ],
+          "straight_s": 3.4275964457290105,
+          "t": 58.176,
+          "velocity": [
+            2.0725001764873086,
+            3.4212195221090496
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.91,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.564,
+          "first_match_s": 0.264,
+          "fixture": {
+            "ground_speed": 12.545234154849403,
+            "origin": [
+              -236.36774927549334,
+              404.3062085119415
+            ],
+            "straight_s": 3.4275964457290105,
+            "t": 58.176,
+            "velocity": [
+              2.0725001764873086,
+              3.4212195221090496
+            ]
+          },
+          "follow_after_s": 0.095,
+          "matched_requests": 18,
+          "minimum_m": 17.4089,
+          "motion_veto_scans": 14,
+          "observed": 39
+        },
+        "trace": "b0cd8168c843e12d1ca5394ce3e5f5b60ee72c280dc41f4a1b0482bb1b75568c",
+        "ulog_sha256": "9d081e5a78ffc5dd07764e6b26d675abb775af5bcd0ef6b37c1a22fafb35af6e",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1009,
+          "payload_kg": 0.0,
+          "seed": 590108,
+          "side": -1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.264,
+          "echo_s": 0.105,
+          "hint_s": 0.264,
+          "intercept_s": 1.909,
+          "motion_veto_s": 0.72,
+          "px4_course_s": 0.264
+        },
+        "fixture": {
+          "ground_speed": 13.504684372468688,
+          "origin": [
+            -209.35209562137084,
+            467.8299663209755
+          ],
+          "straight_s": 3.1840803393866732,
+          "t": 56.311,
+          "velocity": [
+            -2.742751994671683,
+            -2.9115823010391626
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.93,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 3.8613,
+          "first_match_s": 0.464,
+          "fixture": {
+            "ground_speed": 13.504684372468688,
+            "origin": [
+              -209.35209562137084,
+              467.8299663209755
+            ],
+            "straight_s": 3.1840803393866732,
+            "t": 56.311,
+            "velocity": [
+              -2.742751994671683,
+              -2.9115823010391626
+            ]
+          },
+          "follow_after_s": 0.0027,
+          "matched_requests": 25,
+          "minimum_m": 20.8301,
+          "motion_veto_scans": 14,
+          "observed": 32
+        },
+        "trace": "45c64e8d647ea2ee5114ee39f53055ac0cd6b46d885902cfc3f06e2c10ad6c74",
+        "ulog_sha256": "dd7a4061d1439f04c7ae50b119072c9f67e95826a90e7f75286dd821df06fbe4",
+        "uncertainty_m": 1.0
+      },
+      {
+        "aligned": false,
+        "audit_error": null,
+        "case": {
+          "airframe": false,
+          "ambient_c": 20,
+          "camera": false,
+          "cycles": 0,
+          "group": "crossing",
+          "id": 1010,
+          "payload_kg": 0.0,
+          "seed": 590109,
+          "side": 1,
+          "sim_speed": 4.0,
+          "slope_deg": 0.0,
+          "surface": null,
+          "survey_s": 30,
+          "vertical": false,
+          "wind": "gust"
+        },
+        "events": {
+          "avoid_s": 0.259,
+          "echo_s": 0.1,
+          "hint_s": 0.259,
+          "intercept_s": 1.904,
+          "motion_veto_s": 0.715,
+          "px4_course_s": 0.264
+        },
+        "fixture": {
+          "ground_speed": 13.166814345163374,
+          "origin": [
+            -220.10032009347796,
+            459.2214660849588
+          ],
+          "straight_s": 3.2657861554640504,
+          "t": 56.201,
+          "velocity": [
+            2.8526262325402265,
+            2.8040191827844825
+          ]
+        },
+        "last_vetoes": {},
+        "latest_scan_s": 7.97,
+        "mission": "PASS",
+        "phase": "LANDED AND DISARMED",
+        "problem": null,
+        "review": {
+          "closest_s": 4.0363,
+          "first_match_s": 0.259,
+          "fixture": {
+            "ground_speed": 13.166814345163374,
+            "origin": [
+              -220.10032009347796,
+              459.2214660849588
+            ],
+            "straight_s": 3.2657861554640504,
+            "t": 56.201,
+            "velocity": [
+              2.8526262325402265,
+              2.8040191827844825
+            ]
+          },
+          "follow_after_s": 0.4127,
+          "matched_requests": 24,
+          "minimum_m": 14.4159,
+          "motion_veto_scans": 17,
+          "observed": 31
+        },
+        "trace": "b9a1a514c5ca3c2815cb44fdb11456129419d2577ff98f8dbe2f5f6df9083c96",
+        "ulog_sha256": "657f5cffcd6d2d3b397a109538b866eebfe170bcff47793a2ead9ac9945021e5",
+        "uncertainty_m": 1.0
+      }
+    ]
+  },
+  "modules": {
+    "app/area_guard.py": "fbc6348260d9900e097df8bc5e5e6855565f8c7e46ab8ad5070e5b844c2fe030",
+    "app/avoidance_motion.py": "4c34c6680d25a62d4aedf33acfc96c8a50d9a390b2d1af40692d891d98f1d53d",
+    "app/bird_stream.py": "44cdaeac912020a9eebb045d1dac4ba1223823620297e1ba542c601dd96fb52d",
+    "app/field_plan.py": "01c58a0a29236db4ef428313277a8f3255a9536bfc0e5d9fd49eff4925268609",
+    "app/flight_dynamics.py": "5b5c5ea295bf97ba377af11761d70b2d16f688af501d99a2d81f0cfc5a5d5fb4",
+    "app/flight_health.py": "ec8b7ba52e525ed487c82709bd2beb5d734970992dd4b7ed162a832f769b9345",
+    "app/flight_input.py": "b0e5e5f94ff42f0e70ac77cc6c6816dcff0a8f8f5e46af0caa4de2906540594f",
+    "app/guidance_review.py": "51119e5254cf766b6fd804425d22521d7e37bee9060bea62228e39737b23d6d0",
+    "app/horizon_scan.py": "ea6b42d4e985549cf3ae790d6a307dae2c47632bca71bb321e526be3f7701fca",
+    "app/integrated_session.py": "18fd8dd5b96fbfb3658ddb940c46c494c8ee8f0bcd8b8ad65ee5a499ca4a786d",
+    "app/livox_input.py": "48d569808080077edb549efce3be85b99df272ce15b96975db6c95d2e751c191",
+    "app/local_guidance.py": "ea58427f21b4e82cb14df5b061318b8b10592d4de0069ac19bde83aeb2f1957e",
+    "app/observation_time.py": "3dd2a20bed0a2567f4e3f5267a63fcbff8c16bf4aeff67da3092ae21f655f0e1",
+    "app/px4_bridge.py": "5ea2dc92ea5df42e502c019695681caf9a1e927410c8aae964f1e9cd14a14bd2",
+    "app/route_recovery.py": "6512ee024db88814e5bc6e6348855ae6e2dbc9e3789d45d02133e8865f9a4bdf",
+    "app/runway_link.py": "5569c52dc122c85814f1a2ec67b48c030ed3b5abd3c1e50debbd20974c8d9d9c",
+    "app/runway_session.py": "3e3387e1f9436459fa4c074fe23552290456e3e3b454e11e2f2909e634dad15b",
+    "app/steady61.py": "d16027b523c474ca8ebcd4d60c8a4b018f464c33863c2ad0a1f038073ba1f000",
+    "app/survey_link.py": "07fc846d4d084f2ae0f2e092a08401efd480b24d3ade5c49ae672b7c940ab88b",
+    "app/vertical_guidance.py": "7df7bdfe2a07763c61dd08d93a956db59d62276a32a787dc054802fec93e8c78",
+    "app/watchdog58.py": "70ff7ae4fca06b90fc53f16a4c1ff81d749348626cf9f100bf1f90c10ecaa3f5",
+    "sitl/camera_loop55.py": "27b3f37d5c36f1016e453602a67502d2f009b4a0186e9c5541388c503876aa22",
+    "sitl/campaign.py": "c951b840acc0bf311d37ffe2e9622157ffe506a92269db0663de6b69fec07e2f",
+    "sitl/crossing59.py": "c2a451638a55b205770627c13a6134ee12bc892195daa7cac0cffca6a3d283ff",
+    "sitl/flight55.py": "6fdde48b722874a55e644f3ba34d64a3c3538f6e8e506d84cfba5d3ab24d8430",
+    "sitl/landing_aim60.py": "8b663d0a6dbe1e26f7c85aebf8a973bba6072e46589cf7ac7e99e85fda6d1766",
+    "sitl/landing_series.py": "f5218b00ad1d61d2af7376ef58ac9d799a4f6c58842a85189dbdabc89fe9b1b7",
+    "sitl/lateral_exercise.py": "de3db5658ed9c3ae62e8a7582da12b57b5b9b2d8cf7c56b99b3f8cef8882275e",
+    "sitl/long_survey.py": "524412a660ce13224b939dbadb8da9af1616fc69ee23f902c68de96b158fcd96",
+    "sitl/mission.py": "d660b6802f02adc19f0bbfa694a7016ec1c3cce79c2f5d198d62e82f5045f870",
+    "sitl/performance57.py": "06fbbca04c183ea4af0ca6a9243d57fcd2fd25778a12d05339d87992c560f898",
+    "sitl/physics55.py": "f84a909e341c9a51b6c80b446119ca1af50759a14bb879206397a0091dc526e7",
+    "sitl/range_report.py": "9c530baa71aace85fcfa4b9d5fb952cf18b5f0161a474c7dac6ec53c0ef5b0f4",
+    "sitl/slide_comparison.py": "023b0dc411ef2a97b8d0a6019daf5bbd50c1d0f03d938a602f272525bda4c0a7",
+    "sitl/speed_audit.py": "a0d69b990d237df9476c5729b28844952b5ee05d05137786f1be033e8afb3e32",
+    "sitl/startup_health.py": "5b07fe603f8fa97d35af250bbcfea7340353e61b5c366c1f8ce690137021f9e5",
+    "sitl/sweep55.py": "ec6e54333775a935e8101365a7e993dfb3bde507c426be070483247c8918c2b0",
+    "sitl/terrain_report.py": "9e5bb1a4f4c5371bdb08204e331ea5dcf5309f0659c2ad3294f14bb7dc93690c",
+    "sitl/ulog_timeline.py": "aecffecc0526b66e94fc441173915820aed36fd56fee0b846d925685c84b0c30",
+    "sitl/validate.py": "905f2695149f10cf12f1a75ee8acf6fafa624e56252635d198e9fc0fb6f2ea28",
+    "sitl/vertical_report.py": "bc7ba522fe3fc2381d4a8cdb996d7cd04c25fb30ae29b0baf69c3f756195a513",
+    "sitl/wind_report.py": "abbeb2a839892e0cb9613516eae8d63f1604515f113cf6cfffb3f8fc9ae611c0"
+  },
+  "px4": "c4e098f4918582c4d1180d30d8c1461ee8e6982e7eb0affc6bb45116bf5262d4",
+  "summary": {
+    "batches": {
+      "cross1": {
+        "appeared": 10,
+        "attempts": 10,
+        "failed": [
+          1004
+        ],
+        "latest_follow_s": 1.484,
+        "maximum_m": 19.9845,
+        "minimum_m": 14.5435,
+        "missions": 9,
+        "verified": 9,
+        "with_clearance": 9
+      },
+      "cross2": {
+        "appeared": 10,
+        "attempts": 10,
+        "failed": [
+          1008
+        ],
+        "latest_follow_s": 0.5336,
+        "maximum_m": 19.9496,
+        "minimum_m": 13.828,
+        "missions": 9,
+        "verified": 9,
+        "with_clearance": 9
+      },
+      "cross3": {
+        "appeared": 10,
+        "attempts": 10,
+        "failed": [],
+        "latest_follow_s": 1.2903,
+        "maximum_m": 20.8301,
+        "minimum_m": 14.4159,
+        "missions": 10,
+        "verified": 10,
+        "with_clearance": 10
+      }
+    },
+    "by_case": {
+      "1001": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.0721,
+        "maximum_m": 19.9496,
+        "minimum_m": 18.4497,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1002": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.334,
+        "maximum_m": 17.6271,
+        "minimum_m": 16.9563,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1003": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.9096,
+        "maximum_m": 19.9845,
+        "minimum_m": 18.4884,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1004": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [
+          1004
+        ],
+        "latest_follow_s": 0.4177,
+        "maximum_m": 16.8499,
+        "minimum_m": 13.828,
+        "missions": 2,
+        "verified": 2,
+        "with_clearance": 2
+      },
+      "1005": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.0982,
+        "maximum_m": 18.3702,
+        "minimum_m": 17.3884,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1006": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 1.484,
+        "maximum_m": 17.124,
+        "minimum_m": 16.4049,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1007": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.0474,
+        "maximum_m": 17.1668,
+        "minimum_m": 14.5435,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1008": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [
+          1008
+        ],
+        "latest_follow_s": 0.095,
+        "maximum_m": 17.4089,
+        "minimum_m": 16.9645,
+        "missions": 2,
+        "verified": 2,
+        "with_clearance": 2
+      },
+      "1009": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.1079,
+        "maximum_m": 20.8301,
+        "minimum_m": 17.7651,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      },
+      "1010": {
+        "appeared": 3,
+        "attempts": 3,
+        "failed": [],
+        "latest_follow_s": 0.4127,
+        "maximum_m": 14.844,
+        "minimum_m": 14.4159,
+        "missions": 3,
+        "verified": 3,
+        "with_clearance": 3
+      }
+    },
+    "by_side": {
+      "-1": {
+        "after": {
+          "appeared": 15,
+          "attempts": 15,
+          "failed": [],
+          "latest_follow_s": 0.9096,
+          "maximum_m": 20.8301,
+          "minimum_m": 14.5435,
+          "missions": 15,
+          "verified": 15,
+          "with_clearance": 15
+        },
+        "before": {
+          "appeared": 15,
+          "attempts": 15,
+          "failed": [
+            1007,
+            1007
+          ],
+          "latest_follow_s": 0.1021,
+          "maximum_m": 13.2335,
+          "minimum_m": 9.5639,
+          "missions": 13,
+          "verified": 13,
+          "with_clearance": 13
+        }
+      },
+      "1": {
+        "after": {
+          "appeared": 15,
+          "attempts": 15,
+          "failed": [
+            1004,
+            1008
+          ],
+          "latest_follow_s": 1.484,
+          "maximum_m": 17.6271,
+          "minimum_m": 13.828,
+          "missions": 13,
+          "verified": 13,
+          "with_clearance": 13
+        },
+        "before": {
+          "appeared": 15,
+          "attempts": 15,
+          "failed": [
+            1004,
+            1008,
+            1002,
+            1004,
+            1008,
+            1002,
+            1004,
+            1006,
+            1008,
+            1010
+          ],
+          "latest_follow_s": 1.116,
+          "maximum_m": 11.9331,
+          "minimum_m": 9.8063,
+          "missions": 5,
+          "verified": 5,
+          "with_clearance": 5
+        }
+      }
+    },
+    "by_wind": {
+      "calm": {
+        "after": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [],
+          "latest_follow_s": 0.334,
+          "maximum_m": 19.9496,
+          "minimum_m": 16.9563,
+          "missions": 6,
+          "verified": 6,
+          "with_clearance": 6
+        },
+        "before": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1002,
+            1002
+          ],
+          "latest_follow_s": 0.4258,
+          "maximum_m": 13.2335,
+          "minimum_m": 10.7606,
+          "missions": 4,
+          "verified": 4,
+          "with_clearance": 4
+        }
+      },
+      "cross": {
+        "after": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [],
+          "latest_follow_s": 1.484,
+          "maximum_m": 18.3702,
+          "minimum_m": 16.4049,
+          "missions": 6,
+          "verified": 6,
+          "with_clearance": 6
+        },
+        "before": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1006
+          ],
+          "latest_follow_s": 0.6375,
+          "maximum_m": 12.4656,
+          "minimum_m": 10.4259,
+          "missions": 5,
+          "verified": 5,
+          "with_clearance": 5
+        }
+      },
+      "gust": {
+        "after": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [],
+          "latest_follow_s": 0.4127,
+          "maximum_m": 20.8301,
+          "minimum_m": 14.4159,
+          "missions": 6,
+          "verified": 6,
+          "with_clearance": 6
+        },
+        "before": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1010
+          ],
+          "latest_follow_s": 1.116,
+          "maximum_m": 13.1126,
+          "minimum_m": 9.8063,
+          "missions": 5,
+          "verified": 5,
+          "with_clearance": 5
+        }
+      },
+      "head": {
+        "after": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1004
+          ],
+          "latest_follow_s": 0.9096,
+          "maximum_m": 19.9845,
+          "minimum_m": 13.828,
+          "missions": 5,
+          "verified": 5,
+          "with_clearance": 5
+        },
+        "before": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1004,
+            1004,
+            1004
+          ],
+          "latest_follow_s": 0.083,
+          "maximum_m": 10.6488,
+          "minimum_m": 9.5639,
+          "missions": 3,
+          "verified": 3,
+          "with_clearance": 3
+        }
+      },
+      "tail": {
+        "after": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1008
+          ],
+          "latest_follow_s": 0.095,
+          "maximum_m": 17.4089,
+          "minimum_m": 14.5435,
+          "missions": 5,
+          "verified": 5,
+          "with_clearance": 5
+        },
+        "before": {
+          "appeared": 6,
+          "attempts": 6,
+          "failed": [
+            1007,
+            1008,
+            1008,
+            1007,
+            1008
+          ],
+          "latest_follow_s": 0.0435,
+          "maximum_m": 12.5794,
+          "minimum_m": 12.5794,
+          "missions": 1,
+          "verified": 1,
+          "with_clearance": 1
+        }
+      }
+    },
+    "failures": {
+      "ValueError: Bird separation unresolved after visual loss. Pilot take over.": 1,
+      "ValueError: Insufficient coverage or nearby Livox contact for automatic Return.": 1
+    },
+    "logs": 30,
+    "overall": {
+      "appeared": 30,
+      "attempts": 30,
+      "failed": [
+        1004,
+        1008
+      ],
+      "latest_follow_s": 1.484,
+      "maximum_m": 20.8301,
+      "minimum_m": 13.828,
+      "missions": 28,
+      "verified": 28,
+      "with_clearance": 28
+    },
+    "vs60": {
+      "gained": [
+        "cross1/1007",
+        "cross1/1008",
+        "cross2/1002",
+        "cross2/1004",
+        "cross3/1002",
+        "cross3/1004",
+        "cross3/1006",
+        "cross3/1007",
+        "cross3/1008",
+        "cross3/1010"
+      ],
+      "lost": [],
+      "prior_failed": 12,
+      "prior_verified": 18,
+      "still_failing": [
+        "cross1/1004",
+        "cross2/1008"
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "assessed_after_restart": [
+    55,
+    56,
+    58,
+    60,
+    62
+  ],
+  "interrupted": {
+    "cross3/case-1010": {
+      "case": 1010,
+      "last_phase": "SURVEY CONFIRMED",
+      "partial_ulog_sha256": "a53b6410631282c1fa54e3d8533f5466d3c137eb56c661b85732160f6a0ab60c",
+      "trace_sha256": "74c08c66514395c155f8200bd40d0ce8f2bae965e37173820e5a9386a8addb19"
+    },
+    "expanded/case-063": {
+      "case": 63,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "7540a6402ace956fe0d93ea08526ac7e5229ac617e61ce0b30161f26d5e4afb0",
+      "trace_sha256": "71ac4b080872ef5c74837698696698cfb442ffcfe88eda2d06616520d6d40952"
+    },
+    "expanded/case-066": {
+      "case": 66,
+      "last_phase": null,
+      "partial_ulog_sha256": "6c1f8a9e4160a2521fa4724c091570752b3b5bc56cc02bc1e8367cf814016a55",
+      "trace_sha256": null
+    },
+    "expanded/case-068": {
+      "case": 68,
+      "last_phase": null,
+      "partial_ulog_sha256": "470595ce3d4af59dd1f219307d8a84d4f04ece941d499c0a61188a073bb8082c",
+      "trace_sha256": null
+    },
+    "expanded/case-070": {
+      "case": 70,
+      "last_phase": null,
+      "partial_ulog_sha256": null,
+      "trace_sha256": null
+    },
+    "expanded/case-611": {
+      "case": 611,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "e1acbf5ea3b3cf7915ed75d5225be8ee80aa3c4e7627ee02f29dfd2796f17995",
+      "trace_sha256": "9d14621a9496c178d24833945e6d0448c342deca283f9b80cebdc0b5e0bf4eb0"
+    },
+    "expanded/case-612": {
+      "case": 612,
+      "last_phase": "LAUNCH EVENT",
+      "partial_ulog_sha256": "01911569f7256592bffbe9e3fc049b6d603fad5622cbe37775853f338a35ef46",
+      "trace_sha256": "be7cf840a73132f2e144f6ac52bcd481822c2a185014065497310d6f78538d0e"
+    },
+    "expanded/case-613": {
+      "case": 613,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "0c251aeac047f1c608d22d248ce933fd4053e447941a522d42f3d8cd8126ce8b",
+      "trace_sha256": "5da7958c545ae491d4fc89806f9df8218d254b83ef814c7a2323e07089bc3b9c"
+    },
+    "expanded/case-615": {
+      "case": 615,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "2df4a31d309ff533e4cb2112b67587136ebb9999a4afd30c965fd86b37f5e132",
+      "trace_sha256": "9f749214b9b81cec2c4b7c707d03c240f8db8131f64fc962bb8a17c0fd147c3b"
+    },
+    "expanded/case-616": {
+      "case": 616,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "45f49f440e50ccc1bc705757f32c4aa718e88ce2eb6f966bd51027ac3e01f58a",
+      "trace_sha256": "292e4f419debd0c60aeb3c1b4e6ceecbe518df65f693faf8b928c3eef1e74ada"
+    },
+    "expanded/case-617": {
+      "case": 617,
+      "last_phase": "AIRBORNE REVIEW",
+      "partial_ulog_sha256": "807fc9112118826c10a491e1e63770607f95a413373a289e39480d50bfc74c3e",
+      "trace_sha256": "b4aeea35b4a0be1763bab7d07811bd05c8e6c31bc4d056e4596372c8596813f5"
+    },
+    "expanded/case-618": {
+      "case": 618,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "0dfaf6040905b71d56afcdf52004c063718f710170dd2ec6c4114dae691224d1",
+      "trace_sha256": "7b766d4ff57eff14ce11afe7d9460f4ff7e4d6931d3b40a87ada548b4d91afd8"
+    },
+    "expanded/case-619": {
+      "case": 619,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "fd3c26cc921b3213cb963984fb2648f2985cf1163a27c13f00102f81ce66723c",
+      "trace_sha256": "7a730b2aa5b0308bddf686b82799650509c63f3953521630a8d66ef45d87c312"
+    },
+    "expanded/case-620": {
+      "case": 620,
+      "last_phase": "RETURN CONFIRMED",
+      "partial_ulog_sha256": "c940c368197aceb5b662bbcf56d9525206aaf91bd70c01f46ee8b8f81c8d11ad",
+      "trace_sha256": "b5c59deb33e7a32f3d4c4880af3d1b49c22c8361b1aa40793650b72cb955d2a7"
+    },
+    "expanded/case-624": {
+      "case": 624,
+      "last_phase": "LAUNCH EVENT",
+      "partial_ulog_sha256": "3c9689edd44d284609b4841379c180a3afe4a6b1784827f90164f5f0207c07c2",
+      "trace_sha256": "d98eb83f12df32584a27d48cd29c9780f9a7a716a1c5996af9eef9d38d76afc3"
+    }
+  }
+}

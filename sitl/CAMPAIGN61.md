@@ -13,12 +13,19 @@ python3 sitl/campaign61.py --check-source
 python3 sitl/trials61.py --check-source
 python3 sitl/trials61.py --paths --check-source
 python3 sitl/trials61.py --joint --check-source
+python3 sitl/arrival61.py
+python3 sitl/development61.py --joint
+python3 sitl/brief61.py --check
+node sitl/test_replay60.js sitl/Flight_study61.html
 python3 -m unittest discover -s sitl -p 'test_campaign61.py'
+python3 -m unittest discover -s sitl -p 'test_report61.py'
 ```
 
 The campaign verifier rebuilds the summary, the CSV and four batches of 225 case records. The crossing verifier rechecks the schedule, grading and logged event evidence. The position check recomputes closest approach on the recorded segments. It never extends a recording beyond its last measured point. The joint check compares the flight module hashes and rejects shared log IDs. A scheduled failure without a log stays in the denominator and appears in `missing_campaign_logs`.
 
 The verifiers reject reuse of any of the 1,029 logged 6.0 attempts, including development flights and crossing repeats. The optional `--check-source` also compares the listed modules with this checkout. Omit it when examining historical data from a later code version. The compact records preserve the audit outputs and hashes. Repeating the raw log analysis requires the original PX4 recordings.
+
+The [arrival check](arrival61.py) summarizes complete and partial speed windows independently of the grades. The [development audit](development61.py) checks for overlap with the experimental trials. The [offline report](Flight_study61.html) uses the recorded points and does not need a connection to PX4. The Node test exercises the same viewer used for 6.0.
 
 ## Read the comparisons
 
@@ -65,4 +72,6 @@ python3 sitl/trials61.py --archive "$OUT/crossings61.json" --tracks "$OUT/paths6
     --paths --check-source
 python3 sitl/trials61.py --archive "$OUT/crossings61.json" --records "$OUT/records61" \
     --joint --check-source
+python3 sitl/arrival61.py --archive "$OUT/crossings61.json" --root "$OUT" > "$OUT/arrival61.json"
+python3 sitl/arrival61.py --archive "$OUT/crossings61.json" --travel "$OUT/arrival61.json"
 ```
