@@ -18,12 +18,14 @@ if __package__:
     from .vertical_guidance import VerticalMap
     from .flight_dynamics import AirMotion, Lost, smoothed_course
     from .diversion import _allowed
-    from .avoidance_motion import Echo, MotionMap
+    from .avoidance_motion import Echo, MotionMap, steady_approach
+    from .steady61 import bank_compensation, counter_roll
 else:
     from vertical_guidance import VerticalMap
     from flight_dynamics import AirMotion, Lost, smoothed_course
     from diversion import _allowed
-    from avoidance_motion import Echo, MotionMap
+    from avoidance_motion import Echo, MotionMap, steady_approach
+    from steady61 import bank_compensation, counter_roll
 
 FIELDS = (
     ("min_eas","Lower airspeed (m/s EAS)"), ("cruise_eas","Survey airspeed (m/s EAS)"),
@@ -757,7 +759,7 @@ class Planner:
         # or use it for speed. All held positions still constrain every arc.
         if self._crossing and now>self._crossing.until:
             self._crossing=None
-        intercept=bool(self._crossing and self._crossing.confirmed and not fix
+        intercept=bool(self._crossing and self._crossing.confirmed and not active
                        and not self.vertical.refined and not action)
         if intercept:
             preferred=self._crossing.intercept(p,l)
@@ -779,11 +781,18 @@ class Planner:
             self._crossing=_Crossing(now,now+2*l.horizon_m/max(speed,l.min_eas),
                                      self.motion.alert,course,p.east,p.north)
         hint=0.
-        if self._crossing and now-self._crossing.at<1.7*l.response_s and not action and not self.vertical.refined:
+        continuing=bool(self._crossing and self._crossing.confirmed and
+                        self.motion.continuing(self._crossing.course,self._crossing.side))
+        lead_time=(4.5 if continuing else 1.7)*l.response_s
+        if self._crossing and now-self._crossing.at<lead_time and not action and not self.vertical.refined:
             hint=clip(wrap(self._crossing.course+self._crossing.side*turn_cap-course),
                       -turn_cap,turn_cap)
             options.add(hint)
         self.feedback['crossing_lead_rad']=hint
+        braking=bool(self._crossing and self.motion.shadows and
+                     self.motion.continuing(self._crossing.course,self._crossing.side)
+                     and steady_approach(self.pose_history,now))
+        self.feedback['crossing_braking_model']=braking
         best=None
         direct_ok=False
         direct_penalty=0.
@@ -811,6 +820,10 @@ class Planner:
             view_weight=rollout_view(line,p,speed,l)
             if contacts is not None:
                 steady=steady_diversion(self.motion._series,p,course,l)
+                if steady and self._crossing is None:
+                    steady=bank_compensation(steady,self.motion._series,self.pose_history,course,l)
+                elif not steady and self._crossing is None:
+                    steady=counter_roll(self.motion._series,p,course,l)
                 if previous and previous.state=='AVOID':
                     # Do not reward reversing an established diversion.
                     prior_turn=wrap(previous.course-course)
@@ -845,7 +858,7 @@ class Planner:
                 room=float((distance(contacts[0],corridor)-contacts[1]).min())
                 if not math.isfinite(room) or room<=0:
                     return veto(delta,'static_contact')
-            if self.motion.conflict(corridor,p,l,delta,now):
+            if self.motion.conflict(corridor,p,l,delta,now,braking=braking):
                 if abs(delta-want)<1e-8:
                     blocked_by_motion=True
                 return veto(delta,'moving_contact')
@@ -938,6 +951,24 @@ class Planner:
                     best=result
             if best is not None:
                 break
+        # A coarse grid can keep adding bank when a smaller turn already
+        # clears a confirmed crossing. Approach the preferred heading from
+        # the admissible side. Only accept a fully screened improvement.
+        if (best and self._crossing and self._crossing.confirmed
+                and not (self.vertical.refined or action or direct_ok or hint)):
+            chosen=wrap(best[1]-course)
+            lo=chosen
+            hi=chosen+clip(want-chosen,-turn_cap/10.,turn_cap/10.)
+            for _ in range(4):
+                angle=(lo+hi)*.5
+                self.feedback['candidates_checked']+=1
+                trial=evaluate(angle)
+                if trial is None:
+                    hi=angle
+                else:
+                    lo=angle
+                    if trial[0]<best[0]:
+                        best=trial
         if best is None:
             self.feedback['rejected_turns']=rejected
             raise NoLocalRoute("No local path meets coverage, separation and turn checks. Pilot take over.")

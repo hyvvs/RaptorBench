@@ -328,7 +328,7 @@ class PilotLink:
             raise ValueError("PX4 velocities disagree.")
         pos = self.guard.status.point
         stamp = min(pos_time, att_time)
-        if self.area.clearance(pos) <= self.limits.margin_m + self.limits.max_ground * (time.monotonic() - stamp):
+        if self.guard.clearance(pos) <= self.limits.margin_m + self.limits.max_ground * (time.monotonic() - stamp):
             raise ValueError("Insufficient time-adjusted fence clearance.")
         east, north = self.area._project(pos, "Aircraft")
         return Pose(stamp, east, north, gps.alt / 1000., gps.vy / 100., gps.vx / 100.,

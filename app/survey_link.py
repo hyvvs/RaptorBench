@@ -269,8 +269,21 @@ class Link:
 
     def fresh(self, kind, age=2.5):
         row = self.seen.get(kind)
-        if not row or time.monotonic()-row[0] > age:
+        if not row:
             raise ValueError(f"Missing or stale {kind}. Check the dedicated MAVLink stream.")
+        # A reading at exactly 350 ms can round above .35 in float seconds.
+        # Use the same integer timebase as the final transmission deadline.
+        elapsed = round(time.monotonic()*1e9) - round(row[0]*1e9)
+        limit = round(age*1e9)
+        if elapsed < 0:
+            raise ValueError(f"{kind} receipt clock reversal.")
+        if elapsed > limit:
+            # Ground fault identification uses this exact error. Attach
+            # numerical detail without changing the protocol text.
+            error = ValueError(f"Missing or stale {kind}. Check the dedicated MAVLink stream.")
+            if hasattr(error, 'add_note'):
+                error.add_note(f"Age {elapsed} ns, limit {limit} ns.")
+            raise error
         return row[2]
 
     def _wait(self, kind, after, end, predicate=lambda m: True):

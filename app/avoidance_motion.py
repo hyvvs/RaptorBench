@@ -242,23 +242,65 @@ class MotionMap:
                 and abs(side+cross*(along/speed+now-t1))<width):
             self.alert=math.copysign(1.,-side)
 
-    def conflict(self,corridor,p,limits,delta,now):
+    def continuing(self, course, side):
+        """Only extend the turn preference for the same crossing direction."""
+        if self._orphaned or len(self.shadows)!=1 or not self._active:
+            return False
+        ve,vn=self.shadows[0].velocity
+        return (ve*math.cos(course)-vn*math.sin(course))*side>0.
+
+    def conflict(self,corridor,p,limits,delta,now,*,braking=False):
         """Refine a broad overlap only for an uninterrupted fresh track."""
         if not self.blocks(corridor):
             return False
         if (len(self.shadows)!=1 or self._orphaned or not self._active
                 or self._now!=now or self.stamp!=self.shadows[0].start):
             return True
-        return not timed_clearance(self.shadows[0],p,limits,delta,now)
+        return not timed_clearance(self.shadows[0],p,limits,delta,now,braking=braking)
 
 
-def timed_clearance(shadow,p,limits,delta,now):
+# Experimental ground-speed model, independent of the airspeed request
+# slew rate. These constants require validation on any different aircraft.
+LOSS_MPS2=1.5
+SPEED_ALLOWANCE_MPS=.2
+
+
+def steady_approach(poses,now):
+    """Reject the braking model on sparse, stale or already decelerating data."""
+    if not poses or not 0<=now-poses[-1].stamp<=.1:
+        return False
+    latest=poses[-1]
+    speed=math.hypot(latest.east_mps,latest.north_mps)
+    last=latest.stamp
+    for p in reversed(poses):
+        dt=latest.stamp-p.stamp
+        if (not 0<=last-p.stamp<=.25 or not math.isfinite(speed)
+                or not math.hypot(p.east_mps,p.north_mps)<=speed+SPEED_ALLOWANCE_MPS+LOSS_MPS2*dt):
+            return False
+        if dt>=.5:
+            return True
+        last=p.stamp
+    return False
+
+
+def latest_arrival(station,initial,floor):
+    """Time to a station when speed drops linearly, then stays at its floor."""
+    a=LOSS_MPS2
+    initial=np.maximum(initial,floor)
+    braking_distance=(initial**2-floor**2)/(2*a)
+    # Rationalised positive root avoids loss of precision near zero.
+    while_slowing=2*station/(initial+np.sqrt(np.maximum(0.,initial**2-2*a*station)))
+    at_floor=(initial-floor)/a+(station-braking_distance)/floor
+    return np.where(station<=braking_distance,while_slowing,at_floor)
+
+
+def timed_clearance(shadow,p,limits,delta,now,*,braking=False):
     """Bound the *whole* arc and rollout against a moving uncertainty disc.
 
-    Like the turn and separation models, assume a constant ground speed per
-    trajectory. Cover the continuous speed range, including the minimum EAS
-    under current drift, and every response delay up to response_s. No
-    observed return, static map entry or coverage limit is removed.
+    Default to the full constant-speed range. The optional braking model
+    bounds travel time from measured speed, including a speed allowance,
+    while retaining the same minimum EAS under current drift. Both models
+    include every response delay up to response_s.
     """
     speed=math.hypot(p.east_mps,p.north_mps)
     slow=max(.1,speed+limits.min_eas-p.eas)
@@ -297,7 +339,19 @@ def timed_clearance(shadow,p,limits,delta,now):
     ymin=position(s0,d0)[1]
     ymax=position(s1,d1)[1]
     t0=age+s0/limits.max_ground
-    t1=age+s1/np.maximum(slow,d0/limits.response_s)
+    if braking and speed>slow:
+        # If the delay distance has already been covered, the mean speed
+        # up to that point must have reached at least d0 / response_s.
+        # Under bounded deceleration this also bounds the subsequent
+        # speed below by that mean minus LOSS_MPS2 * elapsed time.
+        # Do not use a future delay distance before its station.
+        initial=np.maximum(speed-SPEED_ALLOWANCE_MPS,
+                           np.where(s0>=d0,d0/limits.response_s,0.))
+        # Retain all earlier arrivals over the first second, including
+        # transients faster than the assumed longer-term loss rate.
+        t1=age+np.maximum(np.minimum(1.,s1/slow),latest_arrival(s1,initial,slow))
+    else:
+        t1=age+s1/np.maximum(slow,d0/limits.response_s)
     clear=np.zeros_like(xmin,dtype=bool)
     # Try separating directions from the box to the forecast. One direction
     # must separate BOTH endpoint discs from the box. Convexity then covers

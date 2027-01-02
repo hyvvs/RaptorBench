@@ -29,7 +29,16 @@ def samples(data, start, end):
     # this stream. Also disclose gaps above 1.5 nominal 100 ms periods.
     if (len(t) < 10 or np.any(np.diff(t) <= 0.) or gaps.max() > 350_000
             or not np.isfinite(air).all() or np.any(source[keep] != 1)):
-        raise ValueError('Missing, unordered or substituted PX4 airspeed samples')
+        # Leave enough context after compaction to distinguish a publication
+        # gap from an out-of-order reading, invalid value or source change.
+        index=int(np.argmax(gaps))
+        stamps=np.r_[start,t,end]
+        raise ValueError('Missing, unordered or substituted PX4 airspeed samples. '
+                         f'{len(t)} samples, maximum gap {gaps[index]:.0f} us '
+                         f'from {stamps[index]:.0f} to {stamps[index+1]:.0f} us, '
+                         f'{np.count_nonzero(np.diff(t)<=0.)} non-increasing, '
+                         f'{np.count_nonzero(~np.isfinite(air))} non-finite, '
+                         f'{np.count_nonzero(source[keep]!=1)} alternate source')
     return dict(count=len(air), max_gap_ms=float(gaps.max()) / 1000,
                 gaps_over_150ms=int(np.sum(gaps > 150_000)),
                 min_mps=round(float(air.min()), 5), max_mps=round(float(air.max()), 5),

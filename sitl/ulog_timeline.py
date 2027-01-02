@@ -54,7 +54,10 @@ class TopicView:
                     # even if compact logging discards the raw file.
                     i = next(i for i in repeated if not np.array_equal(
                         column[i-1], column[i], equal_nan=True))
-                    raise ValueError(f'Conflicting {name} timestamp in {field} at {int(t[i])} us')
+                    detail=''
+                    if name=='position_setpoint_triplet' and field=='current.alt' and column.ndim==1:
+                        detail=f' ({float(column[i-1]):.6f} and {float(column[i]):.6f} m)'
+                    raise ValueError(f'Conflicting {name} timestamp in {field} at {int(t[i])} us{detail}')
             keep = np.ones(len(t), dtype=bool)
             keep[repeated] = False
             values = {k: v[keep] for k, v in values.items()}

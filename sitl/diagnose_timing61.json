@@ -1,0 +1,44 @@
+[
+  {
+    "case": 91,
+    "reason": "ValueError: PX4 telemetry did not settle in time. No transmission. Elapsed 25.00 ms of 20 ms, 2 packets, 1 drains, 1 reviews, 1 superseded, 0 undecoded bytes. Read 0 ns, decode 0 ns, review 25000000 ns, peak 80 queued bytes, total 25000000 ns. Reads [(0, 80, 80, 2)]",
+    "last_phase": "AIRBORNE REVIEW",
+    "ulog_sha256": "4024cde8a813da74285a6ac7ea12cec44ca4c5710ca038e6fb364016c8626b4c",
+    "sortie_sha256": "74f1d66301db0598e8e942dbcc9e728f818590775265c4288b0e04af25cee54a",
+    "dropouts": 0,
+    "sent": 4,
+    "bridge": "PRIMING",
+    "last_sent_s": 44.98
+  },
+  {
+    "case": 769,
+    "reason": "ValueError: Missing or stale GLOBAL_POSITION_INT. Check the dedicated MAVLink stream.",
+    "last_phase": "LAUNCH EVENT",
+    "ulog_sha256": "13e782c644034bdcf4cd87574478865f1ce66e20445e50e4bb76bbe59fb1eed7",
+    "sortie_sha256": "1c289fb4b01c8435b1bd8bddc678565cb0c1cbeabdcebdd10114bdacd0de9189",
+    "dropouts": 0,
+    "last_displayed_boot_ms": 22205,
+    "positions_in_next_350ms": 36,
+    "max_publish_gap_us": 10000
+  },
+  {
+    "case": 797,
+    "reason": "ValueError: Unverified replay inputs ['Landing: Conflicting position_setpoint_triplet timestamp in current.alt at 103235000 us']",
+    "last_phase": "LANDED AND DISARMED",
+    "ulog_sha256": "2f5015134b4dbe82b0e79425d51435a3b4b1ed45c81fcc74c82902c3aee752ac",
+    "sortie_sha256": "d100e103b8e2a1a8d4c8b1fea93165ec80ae1adc6ce94f7a257f58925e75ce12",
+    "dropouts": 0,
+    "review": "Conflicting position_setpoint_triplet timestamp in current.alt at 103235000 us (529.979065 and 534.502808 m)"
+  },
+  {
+    "case": 848,
+    "reason": "ValueError: Missing, unordered or substituted PX4 airspeed samples",
+    "last_phase": "LANDED AND DISARMED",
+    "ulog_sha256": "071cb8a915b1a2b326a68aec7b40e2c3cf737746bb14aa2c64197e123f54e342",
+    "sortie_sha256": "cdcf209bb1477021c57e1bdd4dae962c252f5caa8436c445d0e740851a02cc36",
+    "dropouts": 0,
+    "review": "Missing, unordered or substituted PX4 airspeed samples. 594 samples, maximum gap 435000 us from 88235000 to 88670000 us, 0 non-increasing, 0 non-finite, 0 alternate source",
+    "raw_rows_inside_gap": 9,
+    "max_raw_spacing_us": 50000
+  }
+]

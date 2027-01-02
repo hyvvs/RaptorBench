@@ -39,6 +39,7 @@ class SimClock:
         self.fd=os.memfd_create('raptor_sitl_clock')
         os.ftruncate(self.fd,16)
         self.last=0
+        self.ack=0
         self.paced=False
         self.progress=wall.monotonic()
     def monotonic_ns(self):
@@ -48,10 +49,26 @@ class SimClock:
             self.last,self.progress=stamp,wall.monotonic()
         if wall.monotonic()-self.progress>15: raise TimeoutError("PX4 simulation stopped")
         if not self.paced:
-            os.pwrite(self.fd,struct.pack("=Q",stamp),8)
+            self._grant(stamp)
         return stamp
     def monotonic(self):
         return self.monotonic_ns()/1e9
+    def _grant(self,through):
+        # Offset 8 is the host's scheduling watermark. Offset 0 is the
+        # PX4 clock and is only ever written by the simulator itself.
+        if through>self.ack:
+            os.pwrite(self.fd,struct.pack("=Q",through),8)
+            self.ack=through
+    def handoff(self,channel):
+        now=self.monotonic_ns()
+        # The SIH fixture permits 40 ms of lead before survey activation
+        # and 10 ms when active. At the hand launch and hold, grant only
+        # the same 10 ms of new lead. A read with buffered bytes never
+        # advances this grant. Keep outstanding grants monotonic and let
+        # the native session own pacing as soon as the mode is READY.
+        priming=(channel is not None and channel.state=='PRIMING'
+                 and channel.vehicle=='MISSION')
+        self._grant(now-30_000_000 if priming else now)
 
 time=wall
 
@@ -121,6 +138,7 @@ class Loopback:
         self.sender = c.MAVLink(self,srcSystem=survey_link.GCS,srcComponent=survey_link.COMPONENT)
         self.gcs = 0.
         self.child = None
+        self.channel = None
 
     @property
     def in_waiting(self):
@@ -142,7 +160,7 @@ class Loopback:
         # Draining telemetry already received is part of the current step.
         # Keep checking all queued packets before the application transmits.
         if not self.backlog:
-            os.pwrite(time.fd,struct.pack("=Q",time.monotonic_ns()),8)
+            time.handoff(self.channel)
         if time.monotonic() > self.gcs:
             self.gcs = time.monotonic()+.5
             self.sender.heartbeat_send(c.MAV_TYPE_GCS,c.MAV_AUTOPILOT_INVALID,0,0,c.MAV_STATE_ACTIVE)
@@ -256,6 +274,7 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
     proc.stdin.flush()
     port.child=proc
     link=px4_bridge.Channel(parent,runway=True)
+    port.channel=link
     try:
         until=time.monotonic()+30.
         while not link.mode_id:

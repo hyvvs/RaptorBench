@@ -54,6 +54,7 @@ class AreaGuard:
         self.status = Boundary("unknown", "Waiting for position and PX4 health.")
         self.readback = None
         self._position = None
+        self._geometry = None
         self._source_ms = None
         self._bad_clock = False
         self._generation = 0
@@ -135,6 +136,17 @@ class AreaGuard:
             return "PX4 geofence status unavailable, stale or breached."
         return None
 
+    def clearance(self, point):
+        """Reuse only a geometric calculation for the same immutable area and point."""
+        cached = self._geometry
+        if cached is not None and cached[0] is self.area and cached[1] == point:
+            return cached[2]
+        gap = self.area.clearance(point)
+        if not math.isfinite(gap):
+            raise ValueError("No usable boundary distance.")
+        self._geometry = self.area, tuple(point), gap
+        return gap
+
     def refresh(self, link, now=None):
         now = time.monotonic() if now is None else now
         if link.fence_breached:
@@ -155,9 +167,7 @@ class AreaGuard:
             if self._position[1:] == (0,0):
                 raise ValueError("No usable position.")
             point = (self._position[1]/1e7,self._position[2]/1e7)
-            gap = self.area.clearance(point)
-            if not math.isfinite(gap):
-                raise ValueError("No usable boundary distance.")
+            gap = self.clearance(point)
         except ValueError as exc:
             return self._set("unknown",str(exc))
         if gap <= 0:
