@@ -143,6 +143,14 @@ class AutomaticPilot(flight_input.PilotLink):
             self.phase=="TAKEOFF" and self.armed and not self.hand.air_transition or
             self.phase=="RECOVERY" and self.returning)
         expected = c.MAV_STATE_ACTIVE if armed else c.MAV_STATE_STANDBY
+        if (self.phase=="TAKEOFF" and self.hand and self.armed and armed
+                and not self.hand.air_transition and m.system_status==c.MAV_STATE_CRITICAL
+                and m.base_mode & c.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED):
+            # A native failsafe and its critical heartbeat can arrive in
+            # either order. Surface a queued STOP with its source reason
+            # before failing on the generic state mismatch. Never wait for
+            # the bridge or resume on a healthy bridge report.
+            self.channel.poll()
         if (not m.base_mode & c.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED or
                 (m.system_status != expected and not (passive and m.system_status==c.MAV_STATE_UNINIT))):
             raise ValueError("Unexpected PX4 state.")

@@ -1,4 +1,4 @@
-# Integrated survey · 6.1 development
+# Integrated survey · 6.2 development
 
 **Open Map & aircraft → Integrated survey.** This is the panel that links the camera, Livox and PX4. It has a real aircraft command path. See the [PX4 simulator test](../sitl/README.md) for what was exercised with a native simulator adapter and synthetic inputs. The ROS 2 node, installed controller, aircraft response and sensor performance still need integration testing. Keep propulsion disconnected for bench work.
 
@@ -86,6 +86,14 @@ The 213 m figure in the older guide concerns the next waypoint of one example mi
 | [px4_bridge.py](px4_bridge.py) and [bridge.cpp](../ros2/raptor_px4/src/bridge.cpp) | Send commands over a private socket to a [PX4 fixed-wing ROS 2 mode](https://docs.px4.io/v1.17/en/ros2/px4_ros2_control_interface) that publishes course, AMSL altitude and equivalent airspeed while active |
 
 PX4 runs the lower-level flight and energy controllers. Aircraft setup, V-tail mixing, calibration and tuning belong on the actual autopilot. The app does not directly set throttle or servo positions. The chosen distance is a feedback goal. The airframe may be unable to match a slow, diving or rapidly turning bird. Loss of a usable sighting removes it from steering. Reacquisition requires new measurements. A short [visual association check](TRACKING.md) can reject a conflicting appearance after loss. Reacquisition can still select another individual of the same class. The route generator prefers less-visited cells but cannot guarantee complete coverage or a sighting.
+
+## Flight behaviour in 6.2
+
+The [survey planner](local_guidance.py) now uses heading, ground course and bank to keep a confirmed bird closer to the centre of view when the route is clear. During a confirmed crossing, it can sustain the initial diversion while the aircraft gains room to turn back toward its original survey line. It still stops when it cannot establish separation after losing sight of the bird.
+
+When every new route fails the checks, the planner can reconsider **holding the exact previous course** if three recent avoidance requests agree and measured bank and course show that the aircraft is already turning. Only the moving-point timing calculation can credit up to 100 ms of that existing response. It retains at least 250 ms, the existing speed model, and the full static, visibility, fence and bird checks. The [roll-in model](avoidance_motion.py) is an experimental assumption. A measured roll does not guarantee that the aircraft will complete the turn.
+
+The [simulator scheduling changes](../sitl/TELEMETRY62.md) apply to PX4 software-in-the-loop. The scanner range and uncertainty, flight deadlines and automatic return checks remain unchanged. No physical airframe or Livox has been tested here.
 
 ## Flight behaviour in 6.1
 

@@ -62,12 +62,11 @@ class SimClock:
     def handoff(self,channel):
         now=self.monotonic_ns()
         # The SIH fixture permits 40 ms of lead before survey activation
-        # and 10 ms when active. At the hand launch and hold, grant only
-        # the same 10 ms of new lead. A read with buffered bytes never
-        # advances this grant. Keep outstanding grants monotonic and let
-        # the native session own pacing as soon as the mode is READY.
-        priming=(channel is not None and channel.state=='PRIMING'
-                 and channel.vehicle=='MISSION')
+        # and 10 ms when active. Keep the 10 ms allowance throughout
+        # priming, including ground review, arming and the climb. A read
+        # with buffered bytes never advances this grant. Outstanding
+        # grants stay monotonic. READY restores native session pacing.
+        priming=channel is not None and channel.state=='PRIMING'
         self._grant(now-30_000_000 if priming else now)
 
 time=wall
@@ -199,6 +198,30 @@ class Loopback:
                 if ack: break
 
 @contextmanager
+def child_cpu(instance):
+    """Optionally place the SIH child and its work queues on one allowed CPU.
+
+    On Linux the calling thread's affinity is inherited across exec. Apply
+    the mask only around Popen, before PX4 can create any threads. Restore
+    the host thread immediately, even when Popen fails. No preexec_fn in
+    the multithreaded campaign launcher.
+    """
+    setting=os.environ.get('RAPTOR_SIM_AFFINITY','0')
+    if setting not in ('0','1'):
+        raise ValueError('RAPTOR_SIM_AFFINITY must be 0 or 1')
+    if setting=='0':
+        yield None
+        return
+    allowed=os.sched_getaffinity(0)
+    target=sorted(allowed)[instance%len(allowed)]
+    os.sched_setaffinity(0,{target})
+    try:
+        yield target
+    finally:
+        os.sched_setaffinity(0,allowed)
+
+
+@contextmanager
 def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None,flare_time=.5,speed_weight=1.,
               flare_height=.6,flare_pitch=4.,sim_speed=1.25,experiment=None):
     binary=build/'bin/px4'
@@ -262,7 +285,9 @@ def simulator(build,work,descent_test=False,instance=0,precision=False,wind=None
         import physics55
         env['RAPTOR_SIH_RESISTANCE']=str(physics55.SURFACES[experiment['surface']].friction)
     env.update({'PX4_PARAM_'+k:str(v) for k,v in params.items()})
-    with child,(work/'px4.log').open('w') as log:
+    with child,(work/'px4.log').open('w') as log,child_cpu(instance) as cpu:
+        if cpu is not None:
+            print(f'PX4 SIH instance {instance} on CPU {cpu}',file=log,flush=True)
         proc=subprocess.Popen([str(binary),'-i',str(instance),'-s','init.sh','-w',str(work)],stdin=subprocess.PIPE,cwd=work,env=env,stdout=log,
                               stderr=subprocess.STDOUT,pass_fds=(child.fileno(),time.fd),start_new_session=True)
     commands += (etc/'init.d-posix/px4-rc.mavlink').read_text().splitlines()

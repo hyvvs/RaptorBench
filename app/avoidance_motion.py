@@ -283,6 +283,42 @@ def steady_approach(poses,now):
     return False
 
 
+def continuing_response(commands, pose, side, now, limits):
+    """Remaining delay for *holding* a measured roll-in on the same course.
+
+    Three preceding, nearly identical avoidance requests must span at least
+    two scans. Confirm that bank is actually building in the requested
+    direction and that the measured ground track is turning that way. Never
+    take credit for more than 100 ms or leave less than a command timeout.
+    This is an empirical model of a continuing turn, not an acknowledgement.
+    """
+    if len(commands)<3 or side not in (-1,1) or not 0<=now-pose.stamp<=.05:
+        return None
+    history=list(commands)[-3:]
+    last=history[-1][1]
+    turn=side*math.remainder(last.course-math.atan2(pose.east_mps,pose.north_mps),math.tau)
+    if not math.radians(30)<turn<math.pi/2:
+        return None
+    for t,cmd,p in history:
+        if (cmd.state!='AVOID' or not 0<=t-p.stamp<=.05 or
+                not abs(math.remainder(cmd.course-last.course,math.tau))<=math.radians(1)):
+            return None
+    times=[t for t,_,_ in history]+[now]
+    points=[p for _,_,p in history]+[pose]
+    if not all(.05<=b-a<=.15 for a,b in zip(times,times[1:])):
+        return None
+    if not all(.04<=b.stamp-a.stamp<=.16 and side*(b.roll-a.roll)>0
+               for a,b in zip(points,points[1:])):
+        return None
+    prev=points[-2]
+    if (side*prev.roll<=0 or side*pose.roll<math.radians(5) or
+            side*(pose.roll-prev.roll)<math.radians(1) or
+            not side*(prev.north_mps*pose.east_mps-prev.east_mps*pose.north_mps)>0):
+        return None
+    remaining=max(.25,limits.response_s-min(.1, (now-times[0])/3))
+    return remaining if remaining<limits.response_s else None
+
+
 def latest_arrival(station,initial,floor):
     """Time to a station when speed drops linearly, then stays at its floor."""
     a=LOSS_MPS2

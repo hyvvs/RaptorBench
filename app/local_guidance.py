@@ -18,13 +18,13 @@ if __package__:
     from .vertical_guidance import VerticalMap
     from .flight_dynamics import AirMotion, Lost, smoothed_course
     from .diversion import _allowed
-    from .avoidance_motion import Echo, MotionMap, steady_approach
+    from .avoidance_motion import Echo, MotionMap, steady_approach, continuing_response
     from .steady61 import bank_compensation, counter_roll
 else:
     from vertical_guidance import VerticalMap
     from flight_dynamics import AirMotion, Lost, smoothed_course
     from diversion import _allowed
-    from avoidance_motion import Echo, MotionMap, steady_approach
+    from avoidance_motion import Echo, MotionMap, steady_approach, continuing_response
     from steady61 import bank_compensation, counter_roll
 
 FIELDS = (
@@ -131,6 +131,26 @@ def rollout_view(line,p,speed,limits):
     roll=9.80665*math.tan(p.roll)*limits.response_s/speed
     widening=clip(-math.copysign(1.,bearing)*roll,0.,.14)
     return clip((abs(bearing)+widening-.35)/.14,0.,1.)
+
+
+def framing_reserve(preferred,line,course,p,speed,limits):
+    """Keep some camera travel available for a subsequent diversion.
+
+    The nose need not point along the ground track. Estimate the residual
+    bearing after the requested turn under the *current* crab angle. Only
+    correct a residual on the same side as the measured bearing. Credit
+    bank that is already bringing the view back toward the centre.
+    """
+    bearing=wrap(line-p.yaw)
+    if not .14<abs(bearing)<math.pi/2:
+        return preferred
+    side=math.copysign(1.,bearing)
+    closing=max(0.,side*9.80665*math.tan(p.roll)*limits.response_s/speed)
+    offset=side*wrap(line+wrap(course-p.yaw)-preferred)
+    extra=min(.14,abs(bearing)-.14-closing,offset-.10)
+    if extra<=0.:
+        return preferred
+    return wrap(line+clip(wrap(preferred-line)+side*extra,-.35,.35))
 
 
 def steady_diversion(series,p,course,limits):
@@ -479,6 +499,7 @@ class Planner:
         self.track=Track(cfg)
         self.visits={}
         self.last=self.last_t=None
+        self._avoid_history=deque(maxlen=3)
         self.contacts={}
         self.vertical=VerticalMap(limits)
         self.motion=MotionMap()
@@ -647,7 +668,7 @@ class Planner:
         pause=not active and (bool(self.pending) or
                               sample.state in ("ambiguous","uncertain","lost"))
         rate=None
-        view_adjustment=recovery_adjustment=0.
+        view_adjustment=recovery_adjustment=framing_adjustment=0.
         if pause:
             # Stay with measured ground course. No extrapolated steering.
             target_eas=min(base_eas,p.eas)
@@ -700,6 +721,17 @@ class Planner:
                                      desired,self.track.minimum,l)
                 recovery_adjustment=wrap(held-preferred)
                 preferred=held
+            # Only bias a continuing, supported observation with room
+            # beyond the local horizon. Leave the reserve turn, obstacle
+            # ranking and reacquisition procedures in charge otherwise.
+            if (previous and previous.state=="FOLLOW" and previous.track==fix.key
+                    and self.air.trust and self.vertical.goal is None
+                    and not contacts and not self.motion.shadows and not self.motion.alert
+                    and self._crossing is None and not recovery_adjustment
+                    and fix.distance-fix.error>l.horizon_m+self.track.minimum):
+                framed=framing_reserve(preferred,line,course,p,speed,l)
+                framing_adjustment=wrap(framed-preferred)
+                preferred=framed
             target_eas=clip(target_eas,l.min_eas,l.max_eas)
             if fix.distance-fix.error<=desired or self.pending:
                 target_eas=min(target_eas,p.eas,base_eas)
@@ -725,6 +757,7 @@ class Planner:
             target_eas=max(target_eas,floor)
         self.feedback=dict(**self.air.report(),range_rate_mps=rate,
                            view_adjustment_rad=view_adjustment,
+                           framing_reserve_rad=framing_adjustment,
                            recovery_adjustment_rad=recovery_adjustment,
                            slowdown_limited=target_eas>before_reserve,
                            last_positions_held=len(self.pending),
@@ -784,6 +817,16 @@ class Planner:
         continuing=bool(self._crossing and self._crossing.confirmed and
                         self.motion.continuing(self._crossing.course,self._crossing.side))
         lead_time=(4.5 if continuing else 1.7)*l.response_s
+        # A nose offset into the turn can put the camera behind the
+        # reversal. Continue the lead only while the confirmed diversion
+        # still lacks lateral room for the intercept. Keep a fixed deadline
+        # from the first hint even if the heading changes.
+        if continuing and self._crossing.side*wrap(p.yaw-course)>.10:
+            displacement=((p.east-self._crossing.east)*math.cos(self._crossing.course)
+                          -(p.north-self._crossing.north)*math.sin(self._crossing.course))
+            if (self._crossing.side*displacement<l.margin_m+2*l.uncertainty_m and
+                    self._crossing.side*wrap(course-self._crossing.course)<.70):
+                lead_time=6.*l.response_s
         if self._crossing and now-self._crossing.at<lead_time and not action and not self.vertical.refined:
             hint=clip(wrap(self._crossing.course+self._crossing.side*turn_cap-course),
                       -turn_cap,turn_cap)
@@ -793,6 +836,10 @@ class Planner:
                      self.motion.continuing(self._crossing.course,self._crossing.side)
                      and steady_approach(self.pose_history,now))
         self.feedback['crossing_braking_model']=braking
+        remaining=None
+        if braking and hint and previous and not self.pending and active:
+            remaining=continuing_response(self._avoid_history,p,self._crossing.side,now,l)
+        self.feedback['continued_response_s']=None
         best=None
         direct_ok=False
         direct_penalty=0.
@@ -841,7 +888,7 @@ class Planner:
             counts[reason]=counts.get(reason,0)+1
             return None
 
-        def evaluate(delta):
+        def evaluate(delta, motion_limits=l):
             nonlocal blocked_by_motion
             # The hull covers the intermediate response points. Also test
             # a half-delay trajectory against time-varying bird separation.
@@ -858,7 +905,7 @@ class Planner:
                 room=float((distance(contacts[0],corridor)-contacts[1]).min())
                 if not math.isfinite(room) or room<=0:
                     return veto(delta,'static_contact')
-            if self.motion.conflict(corridor,p,l,delta,now,braking=braking):
+            if self.motion.conflict(corridor,p,motion_limits,delta,now,braking=braking):
                 if abs(delta-want)<1e-8:
                     blocked_by_motion=True
                 return veto(delta,'moving_contact')
@@ -951,6 +998,18 @@ class Planner:
                     best=result
             if best is not None:
                 break
+        # A new command requires the full response interval. Only consider
+        # holding the exact previous course when its roll-in is measurable.
+        # Recheck the entire corridor, including the original static,
+        # coverage, fence, turn-space and bird separation envelopes.
+        if (best is None and remaining is not None and not self.vertical.refined
+                and 'moving_contact' in self.feedback['turn_vetoes']):
+            hold=wrap(previous.course-course)
+            if abs(hold)<=turn_cap:
+                self.feedback['candidates_checked']+=1
+                best=evaluate(hold,replace(l,response_s=remaining))
+                if best is not None:
+                    self.feedback['continued_response_s']=remaining
         # A coarse grid can keep adding bank when a smaller turn already
         # clears a confirmed crossing. Approach the preferred heading from
         # the admissible side. Only accept a fully screened improvement.
@@ -1012,6 +1071,7 @@ class Planner:
         self.last_t=now
         self.last=Command(best[1],altitude,eas,state,fix.distance if fix else None,
                           fix.key if fix else None,detail)
+        self._avoid_history.append((now,self.last,p))
         return self.last
 
     def _exit(self,end,course):
